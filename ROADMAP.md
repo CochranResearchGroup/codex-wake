@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P269 | Supervisor poll architecture
+
+[Spec #793](https://github.com/CochranResearchGroup/codex-wake/issues/793)
+and [Plan 0269](docs/dev/plans/0269-2026-11-30-supervisor-poll-architecture.md)
+sequence per-root timing evidence, wake record read reuse, receipt-free
+scheduled occurrence reconciliation, and isolated package acceptance.
+
 ## P268 | Private HTTPS Wake network
 
 Status CLOSED. [Spec #783](https://github.com/CochranResearchGroup/codex-wake/issues/783)
