@@ -27,8 +27,7 @@ class RecurringSchedules(unittest.TestCase):
         self.assertEqual(code, 0)
         return json.loads(out.getvalue())
     def test_cancelled_schedule_poll_does_not_scan_all_wakes_for_each_child(self):
-        from codex_wake import records
-        from codex_wake.daemon import poll_once
+        from codex_wake import daemon, records
         from codex_wake.recurring_schedules import ScheduleStore
 
         with tempfile.TemporaryDirectory() as directory:
@@ -44,13 +43,18 @@ class RecurringSchedules(unittest.TestCase):
                             state='cancelled', occurrences=occurrences))
             clock = {'utc': {'lower': 2000000000, 'upper': 2000000000,
                              'status': 'network', 'sources': ['a', 'b']}, 'counter': None}
-            with patch('codex_wake.native_clock.snapshot', return_value=clock), \
-                    patch.object(records, 'iter_records', wraps=records.iter_records) as scans:
-                poll_once(root, dispatch=False)
+            with (patch('codex_wake.native_clock.snapshot', return_value=clock),
+                  patch.object(records, 'iter_records', wraps=records.iter_records) as scans,
+                  patch.object(daemon, 'iter_records', scans)):
+                daemon.poll_once(root, dispatch=False)
             self.assertEqual([item.record['status'] for item in all_records(root)],
                              ['submitted', 'cancelled'])
             self.assertEqual(store.read(schedule_id)['occurrences'][1]['state'], 'cancelled')
-            self.assertEqual(scans.call_count, 1)
+            self.assertEqual(scans.call_count, 2)
+            persisted = store.path(schedule_id).stat()
+            with patch('codex_wake.native_clock.snapshot', return_value=clock):
+                daemon.poll_once(root, dispatch=False)
+            self.assertEqual(store.path(schedule_id).stat().st_ino, persisted.st_ino)
 
     def test_live_schedule_is_not_armed_without_missing_tab_restoration(self):
         with tempfile.TemporaryDirectory() as d:
