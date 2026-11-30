@@ -94,6 +94,8 @@ class RecurringSchedules(unittest.TestCase):
                 self.assertEqual(receipt['scheduling_status'], 'held_restoration')
 
     def test_interval_occurrences_survive_restart_without_rearming_or_duplicate(self):
+        from codex_wake.wake_live_restore import LiveWakeRestorer
+
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); spec=root/'request.json'; spec.write_text(json.dumps(request()))
             registered=self.cli(root, 'register', '--request', str(spec), '--codex-path', sys.executable)
@@ -101,14 +103,21 @@ class RecurringSchedules(unittest.TestCase):
             self.assertFalse(registered['armed'])
             from codex_wake.recurring_schedules import poll_schedules
             clock={'utc': {'lower':2000000000,'upper':2000000000,'status':'network','sources':['clock-a','clock-b']}, 'counter':None}
-            poll_schedules(root, clock)
-            first=self.cli(root, 'show', registered['id'])
+            with patch.object(LiveWakeRestorer, 'inspect', autospec=True,
+                              side_effect=LiveWakeRestorer.inspect) as inspect_restoration:
+                self.assertEqual(poll_schedules(root, clock, include_receipts=False), [])
+                inspect_restoration.assert_not_called()
+                first = self.cli(root, 'show', registered['id'])
+                inspect_restoration.assert_called_once()
+            self.assertEqual(first['restoration'], {'status': 'not_required'})
+            self.assertIn('delivery', first)
+            self.assertIn('monitor', first)
             self.assertEqual(len(first['occurrences']),1)
             self.assertEqual(first['occurrences'][0]['due_at'],'2033-05-18T03:33:20Z')
-            poll_schedules(root, clock)
+            poll_schedules(root, clock, include_receipts=False)
             self.assertEqual(len(all_records(root)),1)
             self.assertEqual(self.cli(root, 'show', registered['id'])['occurrences'],first['occurrences'])
-            poll_schedules(root, {'utc':dict(clock['utc'],lower=2000043200,upper=2000043200),'counter':None})
+            poll_schedules(root, {'utc':dict(clock['utc'],lower=2000043200,upper=2000043200),'counter':None}, include_receipts=False)
             self.assertEqual(len(self.cli(root,'show',registered['id'])['occurrences']),2)
     def test_unconfirmed_submission_does_not_block_an_independent_schedule_after_restart(self):
         from codex_wake.recurring_schedules import poll_schedules
@@ -121,7 +130,7 @@ class RecurringSchedules(unittest.TestCase):
                              'status': 'network', 'sources': ['clock-a', 'clock-b']}, 'counter': None}
             spec.write_text(json.dumps(request()))
             first = self.cli(root, 'register', '--request', str(spec), '--codex-path', sys.executable)
-            poll_schedules(root, clock)
+            poll_schedules(root, clock, include_receipts=False)
             wake, = all_records(root)
             replace_record(root, wake, dict(wake.record, status='firing',
                 native_delivery={'state': 'uncertain'},
@@ -130,8 +139,8 @@ class RecurringSchedules(unittest.TestCase):
             spec.write_text(json.dumps(request(idempotency_key='independent')))
             second = self.cli(root, 'register', '--request', str(spec), '--codex-path', sys.executable)
             with patch('codex_wake.recurring_schedules.scheduler_generation', return_value={'pid': 1}):
-                poll_schedules(root, clock)
-                poll_schedules(root, clock)
+                poll_schedules(root, clock, include_receipts=False)
+                poll_schedules(root, clock, include_receipts=False)
 
             first_now = self.cli(root, 'show', first['id'])
             self.assertEqual(first_now['state'], 'enabled')
@@ -302,5 +311,5 @@ class RecurringAttention(unittest.TestCase):
                 policy_outcome={'state': 'held', 'reason': 'wake_route_unavailable',
                                 'routes': routes or ['existing_tab:unsupported', 'background:unsupported']},
                 runtime_observation={'state': 'unavailable', 'reason': reason}))
-            poll_schedules(root, clock)
+            self.assertEqual(poll_schedules(root, clock, include_receipts=False), [])
             return store.read(registered['id'])
