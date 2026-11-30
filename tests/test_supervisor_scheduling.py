@@ -146,6 +146,46 @@ class SchedulingTests(unittest.TestCase):
                 self.assertTrue((blocked / 'monitor-reconciliation.json').is_file())
                 self.assertLessEqual(len(scheduler.worker_pids), 2)
 
+    def test_status_reports_bounded_per_root_timing_across_restart(self):
+        from codex_wake.supervisor import supervisor_status
+        from codex_wake.supervisor_scheduler import SupervisorScheduler
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            config = build_supervisor_config(registry_dir=base / 'registry',
+                state_dir=base / 'state/supervisor', interval=0.05,
+                max_workers=2, poll_timeout=1.5, validate_executable=False)
+            slow = base / 'slow'
+            (slow / 'pending').mkdir(parents=True)
+            os.mkfifo(slow / 'pending/wake-blocked.json')
+            enroll_root(wake_root=slow, registry_dir=config.registry_dir, root_id='slow')
+            enroll_root(wake_root=base / 'healthy', registry_dir=config.registry_dir, root_id='healthy')
+
+            def readback():
+                return {root['root_id']: root['last_poll'] for root in supervisor_status(config)['roots']}
+
+            with SupervisorScheduler(config, dispatch=False) as scheduler:
+                end = time.monotonic() + 6
+                while time.monotonic() < end:
+                    results = scheduler.tick()
+                    if any(result.get('error') == 'poll_timeout_outcome_unknown' for result in results):
+                        break
+                    time.sleep(0.01)
+                else:
+                    self.fail('blocked root never timed out')
+                self.assertEqual(readback()['healthy']['outcome'], 'completed')
+
+            retained = readback()
+            self.assertEqual(retained['healthy']['outcome'], 'completed')
+            self.assertGreaterEqual(retained['healthy']['cpu_seconds'], 0)
+            self.assertGreater(retained['healthy']['elapsed_seconds'], 0)
+            self.assertEqual(retained['slow']['outcome'], 'uncertain')
+            self.assertIsNone(retained['slow']['cpu_seconds'])
+            self.assertGreaterEqual(retained['slow']['elapsed_seconds'], config.poll_timeout)
+            self.assertEqual(set(retained['slow']), {'outcome', 'cpu_seconds', 'elapsed_seconds'})
+            with SupervisorScheduler(config, dispatch=False):
+                self.assertEqual(readback(), retained)
+
     def test_cli_enrollment_rejects_nonfinite_values_and_publishes_cadence(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

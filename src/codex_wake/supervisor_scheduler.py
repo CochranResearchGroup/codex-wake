@@ -18,7 +18,11 @@ from typing import Any, Literal
 from .records import WakeError
 from .supervisor import (
     SupervisorConfig, _atomic_write_json, iter_registry_entries, poll_registered_root,
+    read_poll_timings,
 )
+
+
+POLL_TIMING_WRITE_INTERVAL = 5.0
 
 
 @dataclass
@@ -182,6 +186,9 @@ class SupervisorScheduler:
         self._entries: list[dict[str, Any]] = []
         self._refresh_at = 0.0
         self._startup_recovery: set[str] = set()
+        self._poll_timings: dict[str, Any] = {}
+        self._timings_dirty = False
+        self._next_timing_write = 0.0
 
     def __enter__(self):
         self.config.state_dir.mkdir(parents=True, exist_ok=True)
@@ -193,6 +200,7 @@ class SupervisorScheduler:
             self._lock = None
             raise WakeError('another supervisor owns this state directory') from None
         try:
+            self._poll_timings = read_poll_timings(self.config.state_dir)
             for path in (self.config.state_dir / 'inflight').glob('*.json'):
                 task = json.loads(path.read_text())
                 _hold(task, 'coordinator_restarted_with_inflight_poll')
@@ -247,10 +255,41 @@ class SupervisorScheduler:
         worker.connection.close()
         self.workers.remove(worker)
 
+    def _record_poll_timing(self, task: dict[str, Any], outcome: str, *,
+                            cpu: float | None = None, elapsed: float | None = None) -> None:
+        self._poll_timings[task['root_id']] = {
+            'wake_root': task['wake_root'],
+            'sample': {'outcome': outcome, 'cpu_seconds': cpu, 'elapsed_seconds': elapsed},
+        }
+        self._timings_dirty = True
+
+    def _flush_poll_timings(self, now: float, *, force: bool = False) -> None:
+        if not self._timings_dirty or (not force and now < self._next_timing_write):
+            return
+        self._next_timing_write = now + POLL_TIMING_WRITE_INTERVAL
+        try:
+            _atomic_write_json(self.config.state_dir / 'poll-timing.json', self._poll_timings)
+        except OSError:
+            # Diagnostic evidence must never change poll outcomes or admission.
+            return
+        self._timings_dirty = False
+
+    def _record_worker_result(self, task: dict[str, Any], result: dict[str, Any], elapsed: float) -> None:
+        if result.get('reconciliation_token'):
+            outcome = 'uncertain'
+        elif not result['ok']:
+            outcome = 'failed'
+        elif result.get('skipped'):
+            outcome = 'skipped'
+        else:
+            outcome = 'completed'
+        self._record_poll_timing(task, outcome, cpu=result.get('poll_cpu_seconds'), elapsed=elapsed)
+
     def _uncertain(self, worker: _Worker, reason: str) -> dict[str, Any]:
         task = worker.task
         assert task is not None
         _hold(task, reason)
+        self._record_poll_timing(task, 'uncertain', elapsed=time.monotonic() - worker.started)
         self._journal(task).unlink(missing_ok=True)
         self._retire(worker)
         return {'root_id': task['root_id'], 'wake_root': task['wake_root'],
@@ -279,6 +318,7 @@ class SupervisorScheduler:
                     result['reconciliation_token'] = task['token']
                 self._journal(task).unlink(missing_ok=True)
                 result['poll_wall_seconds'] = now - worker.started
+                self._record_worker_result(task, result, result['poll_wall_seconds'])
                 completed.append(result)
                 if result['ok'] and not result.get('skipped'):
                     self.started_roots.add(task['key'])
@@ -292,6 +332,10 @@ class SupervisorScheduler:
         # Registry reads are bounded independently of the fastest root cadence.
         if now >= self._refresh_at:
             self._entries = iter_registry_entries(self.config.registry_dir)
+            registered = {entry['root_id'] for entry in self._entries}
+            for removed_id in self._poll_timings.keys() - registered:
+                del self._poll_timings[removed_id]
+                self._timings_dirty = True
             self._refresh_at = now + min(self.config.interval, 1.0)
             for entry in self._entries:
                 if (entry.get('root_id') in self._startup_recovery
@@ -345,6 +389,7 @@ class SupervisorScheduler:
             except (BrokenPipeError, OSError):
                 completed.append(self._uncertain(worker, 'worker_admission_outcome_unknown'))
                 continue
+        self._flush_poll_timings(now)
         return completed
 
     def wait_seconds(self) -> float:
@@ -369,6 +414,8 @@ class SupervisorScheduler:
                             continue
                         if not result['ok'] and self.dispatch:
                             _hold(worker.task, 'poll_failed_with_possible_effects')
+                            result['reconciliation_token'] = worker.task['token']
+                        self._record_worker_result(worker.task, result, time.monotonic() - worker.started)
                         self._journal(worker.task).unlink(missing_ok=True)
                         worker.task = None
                 if any(w.task for w in self.workers):
@@ -376,8 +423,10 @@ class SupervisorScheduler:
             for worker in list(self.workers):
                 if worker.task is not None:
                     _hold(worker.task, 'supervisor_stopped_with_inflight_poll')
+                    self._record_poll_timing(worker.task, 'uncertain', elapsed=time.monotonic() - worker.started)
                     self._journal(worker.task).unlink(missing_ok=True)
                 self._retire(worker)
+            self._flush_poll_timings(time.monotonic(), force=True)
         finally:
             if self._lock is not None:
                 self._lock.close()
