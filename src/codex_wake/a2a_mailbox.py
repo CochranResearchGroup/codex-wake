@@ -465,15 +465,21 @@ class Mailbox:
 
     def _admit(self, database, actor, recipient, *, body, kind, ttl, key, delivery,
                subject, selector, now, original=None, correlation=None, acknowledgement=None,
-               resume_missing=False, task_id=None):
+               resume_missing=False, task_id=None, busy_policy='wait', redirect=None):
         if type(resume_missing) is not bool or (resume_missing and delivery != 'notify'):
             raise BusError('invalid_argument', 'explicit reopening requires notification delivery')
+        if busy_policy not in ('wait', 'queue', 'idle-only') or (busy_policy != 'wait' and delivery != 'notify'):
+            raise BusError('invalid_argument', 'unsupported notification busy policy')
         body_digest = self._parameters(body, kind, ttl, key, delivery, subject, selector, correlation)
         recipient_key = thread_key(recipient)
         parent_id = original['message_id'] if original else None
         parameters = dict(recipient=recipient_key, body_digest=body_digest,
             kind=kind, ttl=ttl, delivery=delivery, subject=subject, in_reply_to=parent_id,
             correlation=correlation, acknowledgement=acknowledgement)
+        if busy_policy != 'wait':
+            parameters['busy_policy'] = busy_policy
+        if redirect is not None:
+            parameters['redirected_from'] = redirect['message_id']
         if task_id is not None:
             parameters['task_id']=task_id
         if resume_missing:
@@ -492,6 +498,10 @@ class Mailbox:
         if database.execute('SELECT 1 FROM mail_retired_keys WHERE key_digest=?',
                 (retired_key_digest(actor.key, key),)).fetchone():
             raise BusError('idempotency_horizon', 'retired intent requires an explicitly new idempotency key')
+        if redirect is not None:
+            self._deadline_clear(database, redirect, now)
+            if redirect['expires'] <= self._time_upper(database, now):
+                raise BusError('message_expired', 'redirect must retain the original delivery window')
         if original is not None and json.loads(original['envelope']).get('compacted'):
             raise BusError('message_compacted', 'new replies require a retained full envelope')
         target = self.bus.authorize_pair(database, actor, recipient)
@@ -515,14 +525,18 @@ class Mailbox:
         database.execute('INSERT INTO mail_sequences VALUES (?,?) ON CONFLICT(recipient_key) DO UPDATE SET next_sequence=excluded.next_sequence', (recipient_key, sequence + 1))
         identifier = 'msg_' + uuid.uuid4().hex
         created = self._time_upper(database,now)
+        expires = redirect['expires'] if redirect is not None else created + ttl
         envelope = dict(schema_version=1, bus_id=self.bus.bus_id, message_id=identifier,
             conversation_id=parent['conversation_id'] if parent else 'conversation_' + uuid.uuid4().hex,
             sender=dict(namespace=actor.namespace, thread_id=actor.thread_id, root=actor.root),
             recipient=dict(namespace=target.namespace, thread_id=target.thread_id, root=target.root),
-            kind=kind, subject=subject, body_digest=body_digest, created_at=created, expires_at=created + ttl,
+            kind=kind, subject=subject, body_digest=body_digest, created_at=created, expires_at=expires,
             idempotency_key=key, in_reply_to=parent_id, correlation=parent['correlation'] if parent else correlation,
             lineage=(parent['lineage'] + [parent_id]) if parent else [], hop_count=hop,
             selector_observation=selector, delivery=delivery)
+        if busy_policy != 'wait':envelope['busy_policy']=busy_policy
+        if redirect is not None:
+            envelope['redirected_from'] = redirect['message_id']
         if task_id is not None:envelope['task_id']=task_id
         if permission is not None:envelope['permission_admission']=permission
         if resume_missing:
@@ -532,7 +546,7 @@ class Mailbox:
                 recipient=dict(actor_id=target.actor_id, generation=target.generation, root=target.root))
         database.execute('INSERT INTO mail_identities VALUES (?)', (identifier,))
         database.execute('INSERT INTO mail_envelopes(message_id,sender_key,recipient_key,idempotency_key,fingerprint,created,expires,envelope,in_reply_to) VALUES (?,?,?,?,?,?,?,?,?)',
-                         (identifier, actor.key, recipient_key, key, fingerprint, created, created + ttl, encoded(envelope), parent_id))
+                         (identifier, actor.key, recipient_key, key, fingerprint, created, expires, encoded(envelope), parent_id))
         database.execute('INSERT INTO mail_bodies VALUES (?,?)', (identifier, body))
         database.execute('INSERT INTO mail_state(message_id,recipient_seq,admission,notification,recipient) VALUES (?,?,?,?,?)',
                          (identifier, sequence, 'accepted', 'pending' if delivery == 'notify' else 'suppressed', 'unread'))
@@ -544,16 +558,52 @@ class Mailbox:
         return dict(message=self._projection(database, self._row(database, identifier)), deduplicated=False, receipt_id=receipt)
 
     def send(self, actor, recipient, *, body, idempotency_key, kind='request', ttl=86400,
-             delivery='notify', subject=None, selector=None, correlation=None, resume_missing=False, task_id=None):
+             delivery='notify', subject=None, selector=None, correlation=None, resume_missing=False, task_id=None, busy_policy='wait'):
         with self.transaction(actor, permission='send') as database:
             now = self._now(database)
             value = self._admit(database, actor, recipient, body=body, kind=kind, ttl=float(ttl),
                                 key=idempotency_key, delivery=delivery, subject=subject,
                                 selector=selector or {}, correlation=correlation, now=now,
-                                resume_missing=resume_missing,task_id=task_id)
+                                resume_missing=resume_missing,task_id=task_id,busy_policy=busy_policy)
             self._finish(database, message_id=value['message']['message_id'], idempotency_key=idempotency_key,
                          receipt_id=value.get('receipt_id'))
+            self._share_admission(database, value, body)
             return value
+
+    def redirect(self, actor, identifier, recipient, *, idempotency_key):
+        with self.transaction(actor, permission='send') as database:
+            original = self._row(database, identifier)
+            self._require_current_work(database, original)
+            if actor.key != original['sender_key']:
+                raise BusError('authorization_denied', 'only the original sender may redirect')
+            if original['admission'] != 'bounced' or not database.execute(
+                    "SELECT 1 FROM mail_receipts WHERE message_id=? AND kind='bounced'", (identifier,)).fetchone():
+                raise BusError('not_bounced', 'redirect requires a proven bounce of the original message')
+            if original['recipient_key'] == thread_key(recipient):
+                raise BusError('invalid_argument', 'redirect requires a distinct recipient')
+            stored_body = database.execute('SELECT body FROM mail_bodies WHERE message_id=?', (identifier,)).fetchone()
+            if stored_body is None:
+                raise BusError('message_compacted', 'redirect requires the retained original body')
+            envelope = json.loads(original['envelope'])
+            body = stored_body['body']
+            now = self._now(database)
+            value = self._admit(database, actor, recipient, body=body, kind=envelope['kind'],
+                                ttl=original['expires'] - original['created'], key=idempotency_key,
+                                delivery=envelope['delivery'], subject=envelope['subject'],
+                                selector=dict(redirected_from=identifier), correlation=envelope['correlation'],
+                                now=now, task_id=envelope.get('task_id'),
+                                busy_policy=envelope.get('busy_policy', 'wait'), redirect=original)
+            self._finish(database, message_id=value['message']['message_id'], idempotency_key=idempotency_key,
+                         receipt_id=value.get('receipt_id'))
+            self._share_admission(database, value, body)
+            return value
+
+    def _share_admission(self, database, value, body):
+        from .message_delivery import configured_store, direct_message, admission_status
+        store = configured_store(self.bus.root)
+        if store is not None:
+            envelope = json.loads(self._row(database, value['message']['message_id'])['envelope'])
+            value['shared_admission'] = admission_status(store, direct_message(envelope, body))
 
     def show(self, actor, identifier):
         with self.transaction(actor) as database:
@@ -572,6 +622,8 @@ class Mailbox:
             self._require_current_work(database, row)
             recipient = actor.key == row['recipient_key']
             if recipient:
+                if row['admission'] == 'bounced':
+                    raise BusError('not_processable', 'The original delivery was bounced')
                 self.bus.validate_actor(database, actor, permission='receive')
                 from .permission_a2a import check_message
                 check_message(self.bus,database,row)
@@ -594,6 +646,8 @@ class Mailbox:
             return value
 
     def _ack(self, database, actor, row, outcome, evidence, now):
+        if row['admission'] == 'bounced':
+            raise BusError('not_processable', 'The original delivery was bounced')
         if actor.key != row['recipient_key']:
             raise BusError('authorization_denied', 'only the exact recipient may acknowledge')
         self.bus.validate_actor(database, actor, permission='receive')
@@ -644,7 +698,7 @@ class Mailbox:
             return value
 
     def reply(self, actor, identifier, *, body, idempotency_key, kind='result', ttl=86400,
-              delivery='notify', subject=None, outcome=None, evidence=None, resume_missing=False, task_id=None):
+              delivery='notify', subject=None, outcome=None, evidence=None, resume_missing=False, task_id=None, busy_policy='wait'):
         with self.transaction(actor, permission='send') as database:
             original = self._row(database, identifier)
             self._require_current_work(database, original)
@@ -666,11 +720,12 @@ class Mailbox:
                                 delivery=delivery, subject=subject, selector=dict(reply_to=identifier),
                                 now=now, original=original,
                                 acknowledgement=dict(outcome=outcome, evidence=evidence) if outcome else None,
-                                resume_missing=resume_missing,task_id=task_id)
+                                resume_missing=resume_missing,task_id=task_id,busy_policy=busy_policy)
             if outcome:
                 value['acknowledgement'] = self._ack(database, actor, original, outcome, evidence, now)
             self._finish(database, message_id=value['message']['message_id'], idempotency_key=idempotency_key,
                          receipt_id=value.get('receipt_id'))
+            self._share_admission(database, value, body)
             return value
 
     def cancel(self, actor, identifier):
@@ -702,12 +757,16 @@ class Mailbox:
                                        dict(time_status='uncertain') if now is None else {}, signal=now is not None)
                 value = dict(message=self._projection(database, self._row(database, identifier)), receipt_id=receipt, deduplicated=False)
             self._finish(database, message_id=identifier, receipt_id=value.get('receipt_id'))
+            from .message_policy import note_terminal
+            retirement = note_terminal(self.bus.root, 'a2a:' + self.bus.bus_id, identifier)
+            if retirement is not None:
+                value['shared_retirement'] = 'released' if retirement else 'pending_shared_store'
             return value
 
     def list(self, actor, *, outbox=False, cursor=0, limit=100, state=None):
         if type(cursor) is not int or cursor < 0 or type(limit) is not int or not 1 <= limit <= 100:
             raise BusError('invalid_argument', 'page size must be 1 to 100 and cursor a nonnegative integer')
-        if state is not None and state not in ('unread','received','accepted','declined','completed','failed','cancelled','expired'):
+        if state is not None and state not in ('unread','received','accepted','declined','completed','failed','cancelled','expired','bounced'):
             raise BusError('invalid_argument', 'unsupported mailbox state filter')
         with self.transaction(actor) as database:
             now = None if self._network_mode(database) else self._now(database)
@@ -718,7 +777,7 @@ class Mailbox:
                 current = self._row(database, row['message_id'])
                 if now is not None:
                     current = self._expire(database,current,now)
-                if state is None or state == current['admission' if state in ('cancelled','expired') else 'recipient']:
+                if state is None or state == current['admission' if state in ('cancelled','expired','bounced') else 'recipient']:
                     values.append(self._projection(database, current))
             next_cursor = rows[limit - 1]['global_seq'] if len(rows) > limit else None
             database.execute('COMMIT')

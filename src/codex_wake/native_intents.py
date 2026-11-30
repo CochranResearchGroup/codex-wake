@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 import math
 import re
 
+from .native_clock import valid_utc
 from .records import WakeError, WakeLifecycleLock, all_records, parse_duration, parse_timestamp, write_record
 
 SCHEMA_VERSION = 6
@@ -64,7 +65,7 @@ def _request(args, root):
     require_native_policy(busy_policy)
     # Absence is the historical immutable wait default. Preserve old request
     # fingerprints on replay; queue must be retained explicitly.
-    if busy_policy == 'queue':
+    if busy_policy != 'wait':
         target['busy_policy'] = busy_policy
     else:
         target.pop('busy_policy', None)
@@ -72,6 +73,9 @@ def _request(args, root):
     content = {"root": str(root), "cwd": str(cwd), "target": target,
                "schedule": schedule, "ttl_seconds": ttl, "prompt": prompt,
                "tolerance_seconds": tolerance, "stop_at": stop}
+    redirected_from = getattr(args, '_redirected_from', None)
+    if redirected_from is not None:
+        target['redirected_from'] = redirected_from
     from .wake_policy import request_policy
     policy = (args._schedule_wake_policy if hasattr(args, "_schedule_wake_policy")
               else request_policy(root, args, "codex:" + args.thread_id))
@@ -210,6 +214,19 @@ def _receipt(args, record, path, deduplicated):
             'Monitor owns this intent; inspect delivery separately.' if armed else
             'Enroll a compatible monitor for this exact wake root; then reconcile this retained ID, do not create a duplicate.'
             if not monitored else 'Inspect retained time/owner state; preserve the original origin and deadline.'))
+    if record['target'].get('redirected_from'):
+        value['redirected_from'] = record['target']['redirected_from']
+    from .message_delivery import admission_status, configured_store, wake_message
+    store = configured_store(root)
+    if store is not None:
+        from .runtime_delivery import original_submission_expiry
+        if projection['expires_at'] is None:
+            value['shared_admission'] = 'awaiting_original_expiry'
+        else:
+            from .message_policy import discover_native_identity
+            message = wake_message(root, record, original_submission_expiry(record),
+                                   order_recipient=discover_native_identity(record['target']))
+            value['shared_admission'] = admission_status(store, message)
     if getattr(args, "as_json", False):
         print(json.dumps(value, sort_keys=True))
     else:
@@ -263,16 +280,6 @@ def retain(args, root):
         return _receipt(args, record, path, False)
 
 
-def valid_utc(value):
-    return (isinstance(value, dict) and value.get("status") in {"network", "windows"}
-            and isinstance(value.get("sources"), (tuple, list))
-            and all(isinstance(x, str) and x for x in value["sources"])
-            and len(set(value["sources"])) == len(value["sources"])
-            and len(value["sources"]) >= (2 if value["status"] == "network" else 1)
-            and all(type(value.get(key)) in (int, float) and math.isfinite(value[key]) for key in ("lower", "upper"))
-            and 0 < value["lower"] <= value["upper"] and value["upper"] - value["lower"] <= 300)
-
-
 def valid_counter(value):
     return (isinstance(value, dict) and isinstance(value.get("epoch"), str)
             and 0 < len(value["epoch"]) <= 200
@@ -287,8 +294,11 @@ def valid_record(record):
 
 
 def _valid_native_target(target):
-    return (target['transport'] == 'native' and str(UUID(target['thread_id'])) == target['thread_id']
-            and target.get('busy_policy', 'wait') in ('wait', 'queue')
+    redirected_from = target.get('redirected_from')
+    return ((redirected_from is None or (isinstance(redirected_from, str)
+                and re.fullmatch(r'wake_intent_[0-9a-f]{32}', redirected_from)))
+            and target['transport'] == 'native' and str(UUID(target['thread_id'])) == target['thread_id']
+            and target.get('busy_policy', 'wait') in ('wait', 'queue', 'idle-only')
             and target['endpoint'].startswith('unix://') and Path(target['codex_cmd']).is_absolute())
 
 

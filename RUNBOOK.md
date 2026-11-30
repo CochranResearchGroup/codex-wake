@@ -10875,6 +10875,33 @@ first-focus marker while retaining placement. Plan 0264 records the source
 commits, one Standards and Spec review, one red/green remediation pass,
 dual-Python validation and receipt hashes. No production restart or deployment.
 
+## Turn P267 | 2026-11-25 | Unified messages and terminal control checkpoint
+
+Closed #767–#772 and #774–#778 on `feat/plan0267-unified-messages`.
+The [execution ledger](docs/dev/plans/0267-execution.json) gives the exact
+test source, acceptance evidence, and restart sequence. The final local
+WSL run used the configured StableTime client and disposable PostgreSQL.
+It ran 2,975 tests, with three failures reproduced on the starting commit
+and one skip. Focused cross-backend, OAuth, and elevation checks passed.
+
+#773 still needs native Bastion startup and boot acceptance. #779 still
+needs the identified ChatGPT app and workspace and a reachable isolated
+candidate connector. #780 waits for #773. The single review and TDD
+remediation remain sequenced after ticket closure. No production deploy.
+
+## Turn P267 | 2026-11-26 | Bastion acceptance and ticket batch review
+
+Closed #773 after the second operator reboot. A retained wake completed once
+in the original stock Codex conversation before the first SSH login. The
+isolated native PostgreSQL, Wake, stock Codex, and tmux fixture was removed
+after verification. Evidence is in `docs/dev/evidence/plan0267/773-bastion-boot.md`.
+
+All fourteen implementation tickets are closed. Reviewed the integration
+diff from `70ff3585` to `f95850cd` once and ran one TDD remediation pass.
+Added the missing PostgreSQL upgrade for intervention authorization columns.
+The regression verified existing rows and new DND/interrupt receipts. The
+focused PostgreSQL, OAuth, owner, and controller run passed 25 tests.
+
 ## Upgrade build cache retention
 
 The autonomous upgrade owner retains Cargo intermediates under its private
@@ -10894,3 +10921,30 @@ Live migration and other Cargo target roots are separate. Verify producer
 custody, live references, and Cargo locks before retiring those outputs. Measure
 single-link allocated bytes separately from observed filesystem free-space
 change.
+
+## Turn P268 | 2026-11-27 | HTTPS Wake network checkpoint
+
+Closed #784–#788 and #790 after local verification. Actual isolated HTTPS
+covered peer scoping, original message and reply custody, disconnect and
+revocation, and recipient receipt recovery after an older database restore.
+The OAuth gateway retrieved saved history and performed a reversible tmux
+rename. The installed pilot rehearsal used two stock Codex owners and
+completed one exact turn per message and reply. The Linux recipient adapter
+resumed its original conversation after app-server restart.
+
+#789 remains open for the persistent production pilot. The installed
+candidate, rehearsal evidence, and live gates are in Plan 0268. The broad
+local run was interrupted under host contention. The 29 focused tests and
+local static checks passed. Single review and TDD follow ticket closure.
+
+## Turn P268 | 2026-11-29 | HTTPS Wake network acceptance
+
+Closed #789 using verified native Bastion startup and delivery evidence
+together with the operator-selected disposable Linux restart proof. The
+Bastion delivery occurred after first SSH. The original expired canary
+had zero owner attempts, and the replacement had one native completion.
+
+A single Standards and Spec review identified an HTTPS sizing mismatch.
+The focused red-green pass aligned admission and pull limits and covered
+legal maximum-size messages and a backlog spanning multiple pull pages.
+The execution ledger records the remaining evidence distinctions.

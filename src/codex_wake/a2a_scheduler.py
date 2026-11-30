@@ -9,6 +9,7 @@ import uuid
 
 from .a2a_identity import BusError
 from .a2a_mailbox import Mailbox, encoded
+from .message_policy import DELIVERY_HOLD_REASONS
 
 
 @dataclass(frozen=True)
@@ -139,7 +140,9 @@ class MailScheduler:
     def defer(self, lease, job_id, reason, *, seconds=5):
         if reason not in {'paused','busy','offline','capability_unavailable','rate_limit','authorization_denied',
                           'identity_changed','composer_protected','runtime_unavailable','client_offline',
-                          'reply_arm_unavailable'} or not 1 <= seconds <= 300:
+                          'reply_arm_unavailable','recipient_dnd','message_policy_unavailable',
+                          'interrupt_unavailable','interrupt_uncertain','interrupt_requested',
+                          'interrupt_observed','interrupt_turn_changed'} or not 1 <= seconds <= 300:
             raise BusError('invalid_argument', 'unsupported bounded deferral')
         with self.mailbox.transaction() as database:
             self._operator(database)
@@ -158,7 +161,25 @@ class MailScheduler:
                     self.mailbox._record(database, row['message_id'], 'deferred', 'scheduler', now, dict(reason=reason))
             database.execute('COMMIT')
 
-    def notification_context(self, job, *, attempt_id=None):
+    def bounce(self, lease, job, reason):
+        with self.mailbox.transaction() as database:
+            self._operator(database)
+            now = self.mailbox._now(database)
+            self._fence(database, lease, now)
+            row = self.mailbox._expire(database, self.mailbox._row(database, job['message_id']), now)
+            self.mailbox._deadline_clear(database, row, now)
+            if row['admission'] != 'accepted' or not self._authorized(database, row):
+                raise BusError('authorization_denied', 'original notification authority is unavailable')
+            updated = database.execute(
+                """UPDATE mail_outbox SET status='failed' WHERE outbox_id=? AND message_id=?
+                   AND status IN ('pending','published','deferred')""", (job['job_id'], row['message_id']))
+            if updated.rowcount != 1:
+                raise BusError('not_processable', 'notification is not pending')
+            database.execute("UPDATE mail_state SET notification='failed',admission='bounced' WHERE message_id=?", (row['message_id'],))
+            self.mailbox._record(database, row['message_id'], 'bounced', 'scheduler', now, dict(reason=reason))
+            database.execute('COMMIT')
+
+    def notification_context(self, job, *, attempt_id=None, include_payload=False):
         """Revalidate original notification authority immediately before effects."""
         with self.mailbox.transaction() as database:
             self._operator(database)
@@ -197,10 +218,16 @@ class MailScheduler:
             window=row['expires']-upper
             if attempt_id is not None:window=min(window,intent['lease_until']-upper)
             envelope['dispatch_window_seconds']=max(0,window)
+            if include_payload:
+                payload = database.execute('SELECT body FROM mail_bodies WHERE message_id=?',
+                                           (row['message_id'],)).fetchone()
+                if payload is None:
+                    raise BusError('authorization_denied', 'original message payload is unavailable')
+                envelope['payload'] = payload[0]
             database.execute('COMMIT')
             return envelope
 
-    def claim(self, dispatcher, recipient_lease, job_ids):
+    def claim(self, dispatcher, recipient_lease, job_ids, *, ordered_in_shared_store=False):
         if not isinstance(job_ids, list) or not 1 <= len(job_ids) <= 20 or len(set(job_ids)) != len(job_ids):
             raise BusError('invalid_argument', 'notification batch requires one to twenty distinct intent IDs')
         with self.mailbox.transaction() as database:
@@ -229,8 +256,8 @@ class MailScheduler:
             if count >= 10:
                 raise BusError('rate_limit', 'recipient notification hourly limit reached')
             # Prevent overtaking any earlier still-pending message to this recipient.
-            earlier = database.execute("SELECT o.outbox_id FROM mail_outbox o JOIN mail_envelopes e USING(message_id) JOIN mail_state s USING(message_id) WHERE o.kind='notification' AND e.recipient_key=? AND s.admission='accepted' AND o.status IN ('pending','published','deferred','dispatching','uncertain') ORDER BY e.global_seq LIMIT ?", (recipient_key, len(job_ids))).fetchall()
-            if [r[0] for r in earlier] != job_ids:
+            earlier = database.execute("SELECT o.outbox_id FROM mail_outbox o JOIN mail_envelopes e USING(message_id) JOIN mail_state s USING(message_id) WHERE o.kind='notification' AND e.recipient_key=? AND s.admission='accepted' AND (e.expires>? OR o.status IN ('dispatching','uncertain')) AND o.status IN ('pending','published','deferred','dispatching','uncertain') ORDER BY e.global_seq LIMIT ?", (recipient_key, now, len(job_ids))).fetchall()
+            if not ordered_in_shared_store and [r[0] for r in earlier] != job_ids:
                 raise BusError('fifo_conflict', 'notification batch would overtake earlier intent')
             attempt = 'attempt_' + uuid.uuid4().hex
             database.execute('INSERT INTO mail_attempts VALUES (?,?,?,?,?,?,?,?)', (attempt, recipient_key, encoded([r['message_id'] for _, r in rows]), self.owner, recipient_lease.generation, now, 'dispatching', encoded(dict(dispatcher_generation=dispatcher.generation))))
@@ -259,12 +286,15 @@ class MailScheduler:
                     not isinstance(evidence.get('transport'), str) or not evidence['transport'] or
                     not isinstance(evidence.get('receipt_id'), str) or not evidence['receipt_id']):
                 raise BusError('transport_evidence_invalid', 'submission requires an exact-thread transport receipt')
-            if outcome == 'unsent' and evidence.get('reason') not in {'pre_io_failure','explicit_not_sent','fixture_pre_io'}:
+            if outcome == 'unsent' and evidence.get('reason') not in ({'pre_io_failure', 'explicit_not_sent', 'fixture_pre_io'} | DELIVERY_HOLD_REASONS):
                 raise BusError('transport_evidence_invalid', 'only qualified provably-unsent evidence permits retry')
             database.execute('UPDATE mail_attempts SET state=?,evidence=? WHERE attempt_id=?', (outcome, encoded(evidence), attempt_id))
             for message_id in json.loads(attempt['message_ids']):
                 intent = database.execute("SELECT * FROM mail_outbox WHERE message_id=? AND kind='notification'", (message_id,)).fetchone()
-                if outcome == 'unsent':
+                if outcome == 'unsent' and evidence.get('reason') in DELIVERY_HOLD_REASONS:
+                    state, next_attempt = 'deferred', now + 5
+                    database.execute('UPDATE mail_outbox SET attempts=attempts-1 WHERE outbox_id=?', (intent['outbox_id'],))
+                elif outcome == 'unsent':
                     state = 'failed' if intent['attempts'] >= 3 else 'deferred'
                     next_attempt = now + (5, 30, 120)[intent['attempts'] - 1]
                 else:

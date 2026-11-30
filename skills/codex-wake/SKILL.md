@@ -9,6 +9,12 @@ Use durable triggers when work must resume after a defined event. Load the
 matching reference before acting; inspect the returned receipt before claiming
 registration, delivery, enforcement or refresh.
 
+In stock Codex or Wake Codex, an operator asking about “my tabs,” naming a tab
+such as “amazon ads,” or asking you to tell an agent in a named tab to do
+something is referring to the host's Codex Wake service. Use the human tab
+target workflow below with the operator's words and your existing authority.
+Ask which target they mean if Wake reports multiple candidates.
+
 | Request | Required reference |
 | --- | --- |
 | Grok inference or workers inside Codex | [Native Grok provider status](references/grok-native-provider.md) |

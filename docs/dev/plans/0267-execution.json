@@ -1,0 +1,459 @@
+{
+  "spec": "https://github.com/CochranResearchGroup/codex-wake/issues/766",
+  "branch": "feat/plan0267-unified-messages",
+  "base": "70ff358598738c5ab1343e0a03133f41c71a4312",
+  "implementation_stop": "2026-11-25T01:50:00-06:00",
+  "hard_stop": "2026-11-25T02:00:00-06:00",
+  "review_passes": 1,
+  "tdd_remediation_passes": 1,
+  "tickets": [
+    {
+      "issue": 767,
+      "title": "Unify one direct message and one timed wake",
+      "blockers": [],
+      "status": "validated",
+      "owner": "primary",
+      "owned_paths": [
+        "runtime message delivery",
+        "wake dispatch",
+        "A2A dispatcher",
+        "PostgreSQL store"
+      ],
+      "evidence": [
+        "91 focused tests including opt-in PostgreSQL CLI and duplicate recovery",
+        "installed stock Codex timed wake completed one exact turn",
+        "final PostgreSQL eligibility projection regression passed"
+      ],
+      "local_evidence": "/tmp/wake766.b5mChY/evidence",
+      "result_sha": "46b0476f8a28d3b35ab075400c0005b81dd6d468",
+      "tracker": "closed"
+    },
+    {
+      "issue": 768,
+      "title": "Deliver messages to busy and DND recipients",
+      "blockers": [
+        767
+      ],
+      "status": "validated",
+      "owner": "/root/busy_dnd",
+      "branch": "feat/issue-768-busy-dnd",
+      "base": "46b0476f8a28d3b35ab075400c0005b81dd6d468",
+      "owned_paths": [
+        "delivery policy",
+        "DND settings",
+        "qualified interrupt"
+      ],
+      "worker_results": [
+        "bbf2c095",
+        "2f26c8ed3a598a1800a546e6c2c7e68ff294b2e8"
+      ],
+      "integration_results": [
+        "664aea69",
+        "914093d7"
+      ],
+      "evidence": [
+        "63 integrated PostgreSQL and terminal tests",
+        "36 worker focused tests including exact turn/interrupt on private WebSocket",
+        "both orders of direct/wake FIFO verified"
+      ]
+    },
+    {
+      "issue": 769,
+      "title": "Complete the reply and cancellation lifecycle",
+      "blockers": [
+        767
+      ],
+      "status": "validated",
+      "owner": "/root/former_tab",
+      "branch": "feat/issue-769-reply-cancel",
+      "base": "6f248955",
+      "owned_paths": [
+        "reply and cancellation lifecycle"
+      ],
+      "tracker": "closed",
+      "worker_results": [
+        "da5018b7",
+        "08bb54f9",
+        "31141f43"
+      ],
+      "integration_results": [
+        "45a0735a",
+        "235f1e6e",
+        "56e3aa37"
+      ],
+      "evidence": [
+        "66 integration tests with disposable PostgreSQL",
+        "Public CLI and native MCP runner against installed bounded Codex app-server",
+        "Correlated reply, exact sender wake, linked direct and timed redirect, exact cancellation and started-turn evidence"
+      ]
+    },
+    {
+      "issue": 770,
+      "title": "Cut over one existing execution scope",
+      "blockers": [
+        767
+      ],
+      "status": "validated",
+      "owner": "/root/cutover",
+      "branch": "feat/issue-770-message-cutover",
+      "base": "46b0476f8a28d3b35ab075400c0005b81dd6d468",
+      "owned_paths": [
+        "migration CLI",
+        "legacy scope import",
+        "activation guard"
+      ],
+      "worker_results": [
+        "f5fb5026535cd4596f6447291f408d816701cf1e"
+      ],
+      "integration_results": [
+        "b42fe03d"
+      ],
+      "evidence": [
+        "62 integrated tests against isolated PostgreSQL",
+        "exact lost receipt reconciled without replay through native reconcile"
+      ],
+      "tracker": "closed"
+    },
+    {
+      "issue": 771,
+      "title": "Inspect a destroyed tab by its former name",
+      "blockers": [],
+      "status": "validated",
+      "owner": "/root/former_tab",
+      "branch": "feat/issue-771-former-tabs",
+      "worktree": "/home/ecochran76/workspace.local/.worktrees/codex-wake/issue-771-former-tabs",
+      "owned_paths": [
+        "former tab inventory",
+        "history reads"
+      ],
+      "worker_results": [
+        "0943a45c722c1ff4f7a0faef15f35a70bf584ea6",
+        "d6c9baddd9e684cc9d1cda9d8e21bdf4a342dbb6"
+      ],
+      "integration_results": [
+        "d6cdad32",
+        "3ebde7cb"
+      ],
+      "evidence": [
+        "49 integrated history/terminal/command tests",
+        "worker 50 focused tests",
+        "disposable stock Codex tmux tab loss retained exact authorized history without reopening"
+      ],
+      "local_evidence": "/tmp/wake766.b5mChY/evidence/771-native-tab-loss.json",
+      "tracker": "closed"
+    },
+    {
+      "issue": 772,
+      "title": "Recover a tmux or Byobu recipient through shared delivery",
+      "blockers": [
+        767
+      ],
+      "status": "validated",
+      "owner": "/root/former_tab",
+      "branch": "feat/issue-772-postgres-tmux-recovery",
+      "base": "8243e614",
+      "owned_paths": [
+        "tmux/Byobu recovery qualification"
+      ],
+      "worker_results": [
+        "a72f97ea5b4658dec236a52e85e308f4310c3a30",
+        "2170834f0e12cb6336b0d8c8872a412d5a46b1b2"
+      ],
+      "integration_results": [
+        "05893397",
+        "87a7df91"
+      ],
+      "evidence": [
+        "63 worker and 70 integration tests",
+        "installed stock Codex public CLI tab loss and full tmux/native server loss",
+        "PostgreSQL single effect receipt and placement matrix"
+      ],
+      "tracker": "closed"
+    },
+    {
+      "issue": 773,
+      "title": "Qualify Linux-only boot recovery",
+      "blockers": [
+        770,
+        772
+      ],
+      "status": "validated",
+      "tracker": "closed",
+      "owner": "/root/busy_dnd",
+      "branch": "feat/issue-773-linux-recovery",
+      "base": "6f248955",
+      "worker_results": [
+        "2da43e7e"
+      ],
+      "evidence": [
+        "90 focused and six in-container tests",
+        "Exact original tab and one retained wake after PostgreSQL, Wake and tmux restart on disposable Linux",
+        "32 integration tests with disposable PostgreSQL",
+        "Native Bastion boot completed one original retained wake before the first SSH authentication; docs/dev/evidence/plan0267/773-bastion-boot.md."
+      ],
+      "integration_results": [
+        "1d7372d6"
+      ]
+    },
+    {
+      "issue": 774,
+      "title": "Deliver across normal Windows and WSL",
+      "blockers": [
+        770
+      ],
+      "status": "validated",
+      "owner": "/root/cutover",
+      "branch": "feat/issue-774-windows-wsl-messages",
+      "base": "b42fe03d",
+      "owned_paths": [
+        "Windows/WSL ownership and handoff",
+        "Windows startup and isolated qualification"
+      ],
+      "tracker": "closed",
+      "worker_results": [
+        "175bfde3",
+        "91da2097",
+        "bc642345"
+      ],
+      "integration_results": [
+        "99b9ccab",
+        "5f7a31f6",
+        "46d80dc2"
+      ],
+      "evidence": [
+        "29 passing integration tests with fresh isolated PostgreSQL schema",
+        "Native Windows PostgreSQL and normal owner plus WSL CLI in both directions",
+        "PowerShell readiness, optional WSL startup, physical restore, and WSL-only continuity during outage"
+      ],
+      "broader_spec_gates": [
+        "Native cold boot and SCM deployment",
+        "Real Codex harness transport under Windows"
+      ]
+    },
+    {
+      "issue": 775,
+      "title": "Restore Windows psmux recipients",
+      "blockers": [
+        774
+      ],
+      "status": "validated",
+      "owner": "/root/cutover",
+      "base": "ea04c771",
+      "branch": "feat/issue-775-psmux-recovery",
+      "tracker": "closed",
+      "worker_results": [
+        "f6c1d11e",
+        "2a27b2c4",
+        "74efd814"
+      ],
+      "integration_results": [
+        "8fe341b9",
+        "320f0e3d",
+        "4f05652d"
+      ],
+      "evidence": [
+        "Native Windows psmux 3.4.0 and stock Codex 0.169.1",
+        "Five public scheduled placement and original conversation cases",
+        "Exact original Message UUID, deadline, receipt, and no duplicate delivery"
+      ]
+    },
+    {
+      "issue": 776,
+      "title": "Recover SSH views in both directions",
+      "blockers": [
+        772,
+        774
+      ],
+      "status": "validated",
+      "owner": "/root/busy_dnd",
+      "base": "ea04c771",
+      "branch": "feat/issue-776-ssh-views",
+      "tracker": "closed",
+      "worker_results": [
+        "25ff18b7"
+      ],
+      "integration_results": [
+        "48989b6d"
+      ],
+      "evidence": [
+        "Actual bidirectional Windows OpenSSH and psmux, WSL OpenSSH and tmux",
+        "Saved and active original remote turn survived source tab loss",
+        "Both views stayed closed during actual PostgreSQL handoff and one original-ID native turn each way"
+      ]
+    },
+    {
+      "issue": 777,
+      "title": "Qualify elevated Windows recovery",
+      "blockers": [
+        775,
+        776
+      ],
+      "status": "validated",
+      "owner": "/root/busy_dnd",
+      "branch": "feat/issue-777-elevated-recovery",
+      "base": "77de099a",
+      "tracker": "closed",
+      "worker_results": [
+        "08b0bf4e"
+      ],
+      "integration_results": [
+        "b0af40ed",
+        "6ef377ca"
+      ],
+      "evidence": [
+        "Actual normal and elevated Windows SSH tokens and isolated psmux/native Codex",
+        "Retained original timed message while elevated disabled, then one original-ID receipt in original elevated thread and slot",
+        "36 integration tests including exact OAuth owner and elevation crossover"
+      ]
+    },
+    {
+      "issue": 778,
+      "title": "Expose the shared workflow in Codex",
+      "blockers": [
+        768,
+        769,
+        771,
+        772
+      ],
+      "status": "validated",
+      "owner": "/root/former_tab",
+      "base": "a6b90326",
+      "branch": "feat/issue-778-harness-commands",
+      "tracker": "closed",
+      "worker_results": [
+        "e6fff98e",
+        "23d4cd20",
+        "ef6f1166"
+      ],
+      "integration_results": [
+        "1856ab57",
+        "2625db37",
+        "0bbb432b"
+      ],
+      "evidence": [
+        "Fresh stock Codex 0.171 and actual Wake MCP send, read, restore, and ambiguity",
+        "Exact isolated Wake Codex TUI package send, inbox, read, reply and DND through socket alias",
+        "Native source ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664 with verified patch and bundle"
+      ],
+      "broader_spec_gates": [
+        "Deployment and updater rollback"
+      ]
+    },
+    {
+      "issue": 779,
+      "title": "Qualify ChatGPT through external OAuth MCP",
+      "blockers": [
+        768,
+        769,
+        771,
+        772,
+        775
+      ],
+      "status": "validated",
+      "owner": "/root/cutover",
+      "base": "5aebe9e1",
+      "branch": "feat/issue-779-connected-chatgpt",
+      "tracker": "closed",
+      "worker_results": [
+        "f44a25c7",
+        "7d38a9b2"
+      ],
+      "integration_results": [
+        "6780bc1d",
+        "1fc1c064"
+      ],
+      "evidence": [
+        "Actual OAuth PKCE and MCP SDK, isolated tmux and native Windows psmux restoration",
+        "Exact grant separates control, metadata history and content scope",
+        "42 matched and 29 repeated integration tests passed using disposable PostgreSQL",
+        "23 fresh connector, consent, history and psmux regression tests on da34a065. Public ingress metadata returned 200 and anonymous MCP returned 401."
+      ],
+      "acceptance_client": "External MCP SDK client over OAuth and Streamable HTTP, approved as the acceptance client by the operator.",
+      "broader_spec_gates": [
+        "ChatGPT-specific installation and authenticated use of the deployed production connector remain unverified."
+      ]
+    },
+    {
+      "issue": 780,
+      "title": "Deliver through another Wake server",
+      "blockers": [
+        773,
+        774
+      ],
+      "status": "validated",
+      "tracker": "closed",
+      "owner": "/root/busy_dnd",
+      "base": "c231ea60",
+      "branch": "feat/issue-780-cross-server",
+      "worker_results": [
+        "d26ab5da"
+      ],
+      "integration_results": [
+        "0707ee7e"
+      ],
+      "evidence": [
+        "Two restricted OpenSSH listeners and independent PostgreSQL databases",
+        "Public CLI preserved original ID, due, expiry, recipient receipt and correlated reverse reply through lost acknowledgments",
+        "35 worker regressions plus one exact receipt regression; 10 integration tests"
+      ],
+      "broader_spec_gates": [
+        "Native Linux-to-Linux deployment acceptance remains deferred with #773."
+      ]
+    }
+  ],
+  "integration_tip_at_validation": "7a4deb38341db49c759b9723e332603325a32d50",
+  "checkpoint": {
+    "recorded_at": "2026-11-25T00:56:48-06:00",
+    "state": "ticket_batch_reviewed",
+    "closed_issues": [
+      767,
+      768,
+      769,
+      770,
+      771,
+      772,
+      773,
+      774,
+      775,
+      776,
+      777,
+      778,
+      779,
+      780
+    ],
+    "open_issues": [],
+    "next": [],
+    "validation": {
+      "source": "5d5ad5eb5d2fec73f2064eaee103c6b7d1f01e1f",
+      "runner": "Python 3.12.13 on WSL, configured StableTime, isolated XDG roots and disposable PostgreSQL. No hosted Actions.",
+      "command": "PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py'",
+      "outcome": "2975 tests, 3 failures and 1 skip. All three failing cases independently reproduced on starting commit 70ff3585.",
+      "baseline_failures": [
+        "test_cli.CliTests.test_schema_command_reports_version_and_json",
+        "test_controller_defaults.ControllerDefaultTests.test_saved_default_explicit_override_and_project_wakes_remain_separate",
+        "test_local_validation.LocalValidationTests.test_real_planning_header_failure_then_corrected_fresh_receipt"
+      ],
+      "checks": [
+        "Ruff F821/F822/F823",
+        "compileall",
+        "policy wiring",
+        "native artifact provenance",
+        "command reference freshness",
+        "diff whitespace"
+      ]
+    },
+    "private_evidence_locator": "/tmp/wake766-active"
+  },
+  "review": {
+    "base": "70ff358598738c5ab1343e0a03133f41c71a4312",
+    "reviewed_head": "f95850cd",
+    "standards": [
+      "Existing intervention tables lacked additive migration for two authorization columns."
+    ],
+    "spec": [
+      "The same upgrade gap violated the requirement to preserve existing message and intervention custody."
+    ],
+    "remediation_sha": "7a4deb38341db49c759b9723e332603325a32d50",
+    "validation": "Disposable PostgreSQL 17: existing table reproduced UndefinedColumn before fix; preservation and new authorization receipts passed after fix; 25 focused tests passed."
+  }
+}

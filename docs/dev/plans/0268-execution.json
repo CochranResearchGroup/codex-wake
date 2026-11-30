@@ -1,0 +1,200 @@
+{
+  "spec": 783,
+  "branch": "feat/spec783-wake-network",
+  "base": "9802311ae774296004e06caa19d9a2da739ba3c3",
+  "main_prerequisite": "d836db22",
+  "unified_delivery_prerequisite": "c5d0ca7d",
+  "hard_stop": "2026-11-30T00:22:40-06:00",
+  "checkpoint_target": "2026-11-30T00:12:40-06:00",
+  "review_passes": 1,
+  "tdd_remediation_passes": 1,
+  "tickets": [
+    {
+      "issue": 784,
+      "blockers": [],
+      "status": "validated",
+      "owner": "primary",
+      "evidence": [
+        "Disposable PostgreSQL HTTP/OAuth MCP acceptance",
+        "Certificate-verified HTTPS publish and wrong-peer credential refusal"
+      ],
+      "tracker": "closed",
+      "result": "6f5f2526",
+      "followup": "82714350 requires explicit peer OAuth target; regression passed."
+    },
+    {
+      "issue": 785,
+      "blockers": [
+        784
+      ],
+      "status": "validated",
+      "owner": "/root/busy_dnd",
+      "base": "6f5f2526",
+      "tracker": "closed",
+      "worker_result": "f23b9503",
+      "result": "76d1710d",
+      "evidence": [
+        "Real TLS with three PostgreSQL databases; recipient-only exact submission and correlated replies",
+        "Loss after commit and after receipt, original timing and IDs, client HTTP/MCP receipt parity",
+        "Three integrated tests passed across directory, messaging, and management."
+      ]
+    },
+    {
+      "issue": 786,
+      "blockers": [
+        785
+      ],
+      "status": "validated",
+      "owner": "/root/busy_dnd",
+      "tracker": "closed",
+      "worker_result": "33a17724",
+      "result": "3dc7abb1",
+      "evidence": "TLS outage, local native wake during outage, exact-peer revocation and re-enrollment with preserved receipts."
+    },
+    {
+      "issue": 787,
+      "blockers": [
+        785
+      ],
+      "status": "validated",
+      "owner": "/root/cutover",
+      "tracker": "closed",
+      "worker_result": "019ad859",
+      "result": "3fba62af",
+      "evidence": "Actual PostgreSQL dump and restore with credential quarantine, exact receipt recovery, preserved uncertainty, zero replay."
+    },
+    {
+      "issue": 788,
+      "blockers": [
+        784
+      ],
+      "status": "validated",
+      "owner": "/root/cutover",
+      "base": "6f5f2526",
+      "tracker": "closed",
+      "worker_result": "841f0289",
+      "result": "766c2cc5",
+      "evidence": [
+        "OAuth HTTP and MCP returned saved history under distinct scopes",
+        "Private tmux rename verified, then reversed",
+        "PostgreSQL enrolled peer, offline and uncertain operations never replayed",
+        "Two integration tests passed using the opt-in database",
+        "Trusted deadline and one-use start follow-up cf70e49f passed integration."
+      ]
+    },
+    {
+      "issue": 789,
+      "blockers": [
+        786,
+        787,
+        788
+      ],
+      "status": "validated",
+      "owner": "/root",
+      "remaining": "",
+      "tracker": "closed",
+      "worker_result": "14b92580",
+      "result": "413f48e3",
+      "evidence": [
+        "Exact installed wheel staged and verified; four stock turns over HTTPS and two replies",
+        "Linux recipient resumed original conversation after stock app-server restart",
+        "29 focused integrated tests passed",
+        "Persistent Cooper and Bastion peers exchanged one request and linked reply each via HTTPS. Each receiving native session recorded one input and completion per delivery.",
+        "While only the Cooper pilot spoke was stopped, Bastion accepted an undelivered canary and Cooper independently completed a local wake on its original thread. After reconnect, the original canary completed once with the same expiry and one PostgreSQL attempt.",
+        "Exact installed cefac52b wheel passed isolated PostgreSQL pg_dump and pg_restore with a held unavailable owner, two exact reconciliations and one tombstone.",
+        "The installed Cooper controller used temporary exact-scope PKCE grants to read the original stock conversation and rename then restore a dedicated tmux window. Grants were revoked. The enrolled Cooper peer authenticated to the Bastion management poll endpoint and received 200 idle.",
+        "Bastion private same-domain issuer accepted browser consent through Bastion Authelia, completed PKCE exchange and authenticated MCP initialization; temporary grant revoked. Cooper used an exact browser resolver mapping; public endpoint returned 404.",
+        "The live Bastion private issuer on dc45aa5e returned 63 saved Cooper records via OAuth MCP. HTTPS API renamed and restored the dedicated tmux window. After the poller stopped, a rename returned offline and the exact window retained its baseline name. Temporary grants revoked.",
+        "Native Bastion boot changed. PostgreSQL, hub, owner and spoke started at 21:20:51 CST; first accepted SSH session opened at 21:20:58. Original preboot canary expired before this reboot and the Bastion owner journal confirms zero execution attempts. Replacement was queued from Cooper during the outage. Bastion recorded exactly one submitted attempt, matching the Cooper HTTPS receipt and one native completion on the original stock conversation at 21:21:24 CST.",
+        "Disposable Linux Python and PostgreSQL 17 containers passed the existing HTTPS message acceptance test extended to restart the hub after durable admission. The original ID and expiry survived and the recreated spoke produced one effect. The test containers and bridge were removed.",
+        "Operator chose disposable Linux Docker for recovery. Bastion was restored to its running state on the same boot. The combined evidence closes #789 without claiming a Bastion delivery before SSH."
+      ],
+      "rollout_authorized": true,
+      "live_staging": {
+        "candidate": "Cooper and Bastion spokes use cefac52b. Dedicated Bastion hub uses exact 5426e547. Live DCR returns 201 and authorization reaches the identity provider, which returns 503 because the fixed verifier is unavailable.",
+        "origin_candidate": "https://bastion.tail3548d2.ts.net:8443",
+        "peers": [
+          "bastion",
+          "cooper-wsl"
+        ],
+        "bastion": "Native PostgreSQL, private stock Codex, loopback responder, hub and spoke active and enabled.",
+        "cooper": "Dedicated WSL stock Codex, private database and spoke active. Local wake previously completed exactly once with the network inactive.",
+        "ingress": "Operator applied a Tailnet-only HTTPS Serve route to the dedicated Bastion loopback hub. Trusted TLS, OAuth discovery and 401 responses on anonymous MCP and peer requests verified from Cooper.",
+        "time": "Installed cefac52b obtained native Linux adjtimex UTC bounds on Bastion without StableTime. WSL still used StableTime. 13 local clock/adapter tests passed.",
+        "reboot": "Original canary expiry passed with no delivery receipt in Cooper HTTPS readback. Stage a fresh canary only when Wake and Fleet are ready for the operator-led shared reboot. Keep SSH closed until Cooper verifies delivery.",
+        "fleet": "Fleet Receipts #219 tracks broker-owned Serve maintenance and is blocked by Fleet #180 and #203."
+      }
+    },
+    {
+      "issue": 790,
+      "blockers": [
+        788
+      ],
+      "status": "validated",
+      "owner": "/root/former_tab",
+      "tracker": "closed",
+      "worker_result": "9e8b73fb",
+      "result": "2e52e5f6",
+      "evidence": "All controller contracts map to existing scopes. API/MCP catalog and live local history and reversible tmux action."
+    }
+  ],
+  "integration_tests": {
+    "source": "3fba62af",
+    "result": "4 passed",
+    "command": "PYTHONPATH=src:tests python -m unittest test_wake_network_restore test_wake_network_messages test_wake_network.WakeNetworkTests test_wake_network_management -q",
+    "environment": "isolated PostgreSQL, real loopback TLS, OAuth MCP and private tmux"
+  },
+  "checkpoint": {
+    "at": "2026-11-29T22:16:37-06:00",
+    "status": "tickets_closed_review_and_tdd_complete",
+    "closed_issues": [
+      784,
+      785,
+      786,
+      787,
+      788,
+      789,
+      790
+    ],
+    "open_issues": [],
+    "review_and_tdd": "One two-axis review and one focused red-green remediation complete.",
+    "private_evidence_dir": "/tmp/wake783.reIAEp",
+    "full_suite": "Attempt on c77a981c stopped under host contention before it finished; no passing full-suite claim.",
+    "next": "Reviewed integration branch is ready for the separately authorized merge and release."
+  },
+  "review": {
+    "base": "9802311ae774296004e06caa19d9a2da739ba3c3",
+    "reviewed_tip": "7ad52aeb",
+    "standards": [
+      {
+        "status": "blocking_fixed",
+        "finding": "Message body and HTTPS frame limits disagreed on both send and pull."
+      },
+      {
+        "status": "nonblocking_backlog",
+        "finding": "Live and restore receipt validation repeat some state predicates without observed divergence."
+      }
+    ],
+    "spec": [
+      {
+        "status": "blocking_fixed",
+        "finding": "Oversized pull pages repeatedly blocked valid retained work and exact recovery."
+      },
+      {
+        "status": "nonblocking_backlog",
+        "finding": "Offline status can expose the last owner outcome after expiry. An elapsed deadline display can be added without falsely asserting that an unreported effect did not occur."
+      },
+      {
+        "status": "needs_evidence",
+        "finding": "Local wake continuity during a full hub outage was exercised in disposable Linux with a shell driver. Live owner evidence stopped the Cooper spoke while Bastion remained active."
+      }
+    ],
+    "remediation": {
+      "seam": "Public certificate-verified peer HTTPS, OAuth HTTP and MCP, with three isolated PostgreSQL databases.",
+      "red": "PYTHONPATH=src:tests python -m unittest test_wake_network_messages -q returned invalid_argument for a valid 64 KiB message.",
+      "green": "The same command passed maximum-size peer and MCP admission and drained a 16-message backlog across bounded pages.",
+      "focused": "PYTHONPATH=src:tests python -m unittest test_wake_network test_wake_network_management test_wake_network_messages test_wake_network_native test_linux_clock test_external_oauth_connector -q",
+      "result": "15 passed in 51.088s."
+    }
+  }
+}

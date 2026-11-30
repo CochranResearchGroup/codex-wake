@@ -257,6 +257,10 @@ class NotificationDispatcher:
         return load_bindings(self.bindings_file).get(job['recipient_key'])
 
     def tick(self, *, limit=10):
+        from .message_cutover import database_unready
+
+        if reason := database_unready(self.scheduler.mailbox.bus.root):
+            return dict(status='held', reason=reason, submitted=0, results=[])
         if self.receipt_gate is not None:
             self.receipt_gate.tick()
         # An opted-in worker can start before its first recipient is discovered.
@@ -276,7 +280,15 @@ class NotificationDispatcher:
                 database.execute('ROLLBACK')
             if paused:
                 return dict(status='paused', submitted=0, results=[], recovered=recovered)
+            from .message_delivery import configured_store, direct_message, deliver, DeliveryReceipt
+            from .message_policy import DELIVERY_HOLD_REASONS, decide, interrupt_decision, recipient_policy
+            from .native_clock import snapshot
+
+            store = configured_store(scheduler.mailbox.bus.root)
+            submitted_recipients = set()
             for job in scheduler.jobs(dispatcher, limit=limit):
+                if store is not None and job['recipient_key'] in submitted_recipients:
+                    continue
                 with (self.receipt_gate.guard(job) if self.receipt_gate is not None else nullcontext(None)) as receipt:
                     if receipt is False:
                         scheduler.defer(dispatcher, job['job_id'], 'capability_unavailable')
@@ -285,6 +297,24 @@ class NotificationDispatcher:
                     dispatcher = scheduler.acquire()
                     if dispatcher is None:
                         raise BusError('stale_lease', 'dispatcher ownership changed')
+                    try:
+                        context = scheduler.notification_context(job, include_payload=store is not None)
+                        busy_policy = context.get('busy_policy', 'wait')
+                        message = direct_message(context, context['payload']) if store is not None else None
+                        policy, intervention = (recipient_policy(store, message, clock=snapshot(), busy_policy=busy_policy)
+                                                if message is not None else (decide('ready'), None))
+                        if policy.state != 'ready':
+                            bounced = policy.state == 'bounce' and store.record_bounce(message, policy.reason)
+                            if bounced:
+                                scheduler.bounce(dispatcher, job, policy.reason)
+                            else:
+                                scheduler.defer(dispatcher, job['job_id'], policy.reason)
+                            results.append(dict(message_id=job['message_id'],
+                                                status='bounced' if bounced else 'deferred', reason=policy.reason))
+                            continue
+                    except BusError as error:
+                        results.append(dict(message_id=job['message_id'], status='denied', reason=error.code))
+                        continue
                     binding = bindings.get(job['recipient_key'])
                     try:
                         binding = self._current_binding(job, binding)
@@ -304,6 +334,31 @@ class NotificationDispatcher:
                         saved_probe = saved.probe()
                         if saved_probe.get('reason') != 'reopening_not_authorized':
                             binding, probe = saved, saved_probe
+                    if intervention and intervention[1] and intervention[3] not in ('interrupted', 'unavailable'):
+                        from functools import partial
+                        from .a2a_tmux_delivery import TmuxBinding
+                        from .native_protocol import exact_message_interrupt
+
+                        transport = None
+                        if isinstance(binding, TmuxBinding):
+                            transport = partial(exact_message_interrupt, 'unix://', 'codex',
+                                                job['recipient_key'], binding.thread_id)
+
+                        def authorize_interrupt():
+                            scheduler.notification_context(job)
+                            binding.locate()
+
+                        decision = interrupt_decision(store, message, intervention, transport,
+                                                      authorize_interrupt, snapshot)
+                        if decision.state != 'ready':
+                            scheduler.defer(dispatcher, job['job_id'], decision.reason)
+                            results.append(dict(message_id=job['message_id'], status='deferred', reason=decision.reason))
+                            continue
+                    if probe.get('reason') == 'busy' and busy_policy == 'idle-only':
+                        if message is None or store.record_bounce(message, 'recipient_busy'):
+                            scheduler.bounce(dispatcher, job, 'recipient_busy')
+                            results.append(dict(message_id=job['message_id'], status='bounced', reason='recipient_busy'))
+                            continue
                     if probe.get('status') != 'ready':
                         reason = probe.get('reason', 'capability_unavailable')
                         scheduler.defer(dispatcher, job['job_id'], reason if reason in
@@ -321,12 +376,17 @@ class NotificationDispatcher:
                         continue
                     try:
                         try:
-                            claim = scheduler.claim(dispatcher, recipient, [job['job_id']])
+                            shared_order = bool(intervention and (
+                                intervention[3] == 'interrupted' or
+                                intervention[0] and intervention[3] != 'unavailable'))
+                            claim = scheduler.claim(dispatcher, recipient, [job['job_id']],
+                                                    ordered_in_shared_store=shared_order)
                         except BusError as error:
                             results.append(dict(message_id=job['message_id'], status='denied', reason=error.code))
                             continue
                         try:
-                            scheduler.notification_context(job,attempt_id=claim['attempt_id'])
+                            context = scheduler.notification_context(
+                                job, attempt_id=claim['attempt_id'], include_payload=store is not None)
                         except BusError as error:
                             scheduler.finish(dispatcher,recipient,claim['attempt_id'],outcome='unsent',
                                 evidence=dict(reason='explicit_not_sent'))
@@ -334,10 +394,32 @@ class NotificationDispatcher:
                             continue
                         from .a2a_tmux_delivery import TmuxBinding
                         from .runtime_a2a import GrokNotificationBinding
-                        if isinstance(binding, (TmuxBinding,GrokNotificationBinding)):
-                            result = binding.deliver(claim, job, scheduler.mailbox.bus.root, scheduler=scheduler)
+
+                        def submit():
+                            if isinstance(binding, (TmuxBinding, GrokNotificationBinding)):
+                                return binding.deliver(claim, job, scheduler.mailbox.bus.root, scheduler=scheduler)
+                            return binding.deliver(claim, job, scheduler.mailbox.bus.root)
+
+                        if store is None:
+                            result = submit()
                         else:
-                            result = binding.deliver(claim, job, scheduler.mailbox.bus.root)
+                            def effect():
+                                try:
+                                    scheduler.notification_context(job, attempt_id=claim['attempt_id'])
+                                except BusError as error:
+                                    return DeliveryReceipt('unsent', reason=error.code)
+                                latest, _ = recipient_policy(store, message, clock=snapshot(), busy_policy=busy_policy)
+                                if latest.state != 'ready':
+                                    return DeliveryReceipt('unsent', reason=latest.reason)
+                                raw = submit()
+                                return DeliveryReceipt(raw.get('status'), raw.get('receipt_id'), raw.get('reason'),
+                                                       raw.get('evidence_kind'), raw.get('execution'),
+                                                       raw.get('acknowledgment'))
+
+                            message = direct_message(context, context['payload'])
+                            shared = deliver(store, message, claim['attempt_id'], effect)
+                            result = {key: value for key, value in vars(shared).items() if value is not None}
+                            result['status'] = shared.state
                         outcome = result.get('status')
                         evidence = dict(transport=getattr(binding, 'delivery_transport', binding.transport), exact_thread_id=binding.thread_id,
                                         daemon_generation=binding.generation)
@@ -346,15 +428,19 @@ class NotificationDispatcher:
                             for key in ('evidence_kind','execution','acknowledgment'):
                                 if key in result:evidence[key]=result[key]
                         elif outcome == 'unsent':
-                            evidence['reason'] = 'pre_io_failure' if result.get('reason') == 'pre_io_failure' else 'explicit_not_sent'
+                            reason = result.get('reason')
+                            evidence['reason'] = reason if reason in ({'pre_io_failure'} | DELIVERY_HOLD_REASONS) else 'explicit_not_sent'
                         else:
                             outcome = 'uncertain'
                             evidence['reason'] = 'client_response_unqualified'
                         scheduler.finish(dispatcher, recipient, claim['attempt_id'], outcome=outcome, evidence=evidence)
                         results.append(dict(message_id=job['message_id'], attempt_id=claim['attempt_id'],
                             status=outcome, reason=result.get('reason'), receipt_id=result.get('receipt_id')))
-                        if outcome == 'submitted' and self.receipt_gate is not None:
-                            self.receipt_gate.submitted(receipt, job, claim['attempt_id'], result['receipt_id'], transport=evidence['transport'])
+                        if outcome == 'submitted':
+                            submitted_recipients.add(job['recipient_key'])
+                            if self.receipt_gate is not None:
+                                self.receipt_gate.submitted(receipt, job, claim['attempt_id'], result['receipt_id'],
+                                                            transport=evidence['transport'])
                         if outcome == 'uncertain':
                             break
                     finally:

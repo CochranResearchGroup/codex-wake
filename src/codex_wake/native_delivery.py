@@ -19,6 +19,16 @@ from .records import WakeError, append_event, format_utc, parse_duration, parse_
 def add_native_parser(subparsers):
     native = subparsers.add_parser('native', help='schedule an exact-thread native Codex wake')
     commands = native.add_subparsers(dest='native_command', required=True)
+    redirect = commands.add_parser('redirect', help='redirect a confirmed timed bounce to a distinct exact recipient')
+    from .wake_policy import add_options
+    add_options(redirect)
+    redirect.add_argument('wake_id')
+    redirect.add_argument('--to', required=True)
+    redirect.add_argument('--idempotency-key', required=True)
+    redirect.add_argument('--codex-path', default='codex')
+    redirect.add_argument('--endpoint', default='unix://')
+    redirect.add_argument('--json', dest='as_json', action='store_true')
+    redirect.set_defaults(resume_missing=False)
     reconcile = commands.add_parser('reconcile', help='inspect native evidence without resubmitting')
     reconcile.add_argument('wake_id')
     reconcile.add_argument('--read-codex-path', help='qualified read-only replacement for a removed historical executable; accepted completion only')
@@ -27,7 +37,6 @@ def add_native_parser(subparsers):
     migrate.add_argument('--apply', action='store_true', help='save original and promote schema1 native record to schema4')
     for verb in ('after', 'at', 'file'):
         command = commands.add_parser(verb)
-        from .wake_policy import add_options
         add_options(command)
         from .wake_session_modes import REGISTRATION_MODES
         command.add_argument('--session-mode', choices=REGISTRATION_MODES, help='session lifecycle mode, or explicit_policy with explicit lifetime/startup/routes')
@@ -40,7 +49,7 @@ def add_native_parser(subparsers):
         command.add_argument('--time-tolerance', help='maximum admitted clock interval, at most 5m')
         command.add_argument('--stop-at', help='absolute UTC stop; requires qualified UTC before any dispatch')
         command.add_argument('--json', dest='as_json', action='store_true', help='structured native intent receipt')
-        command.add_argument('--busy-policy',choices=['wait','queue','interrupt'],default='wait')
+        command.add_argument('--busy-policy',choices=['wait','queue','idle-only','interrupt'],default='wait')
         command.add_argument('--require-monitor', action='store_true', help='require an active worker compatible with this record')
         command.add_argument('--resume-missing', action='store_true',
                              help='explicitly resume the same saved thread when it is not loaded')
@@ -82,7 +91,7 @@ def create_native(args, root):
     if existing is not None:
         return existing
     from .native_clock import configuration
-    if getattr(args, 'wake_policy_enabled', False) or configuration() or any(getattr(args, name, None) for name in ('idempotency_key', 'time_tolerance', 'stop_at', 'as_json')):
+    if getattr(args, 'wake_policy_enabled', False) or configuration() or os.environ.get('CODEX_WAKE_MESSAGE_DB_DSN') or any(getattr(args, name, None) for name in ('idempotency_key', 'time_tolerance', 'stop_at', 'as_json')):
         return retain(args, root)
     try:
         observation = read_time()
@@ -174,6 +183,10 @@ def dispatch_native(root, found, now, *, clock_provider=None, runtime_adapter: R
         record = append_event(record, 'expired', 'native recipient deadline elapsed', now)
         replace_record(root, found, record)
         return DispatchResult('failed', 'native recipient deadline elapsed')
+    from .message_policy import DELIVERY_HOLD_REASONS, Decision, native_preflight, persist_native_decision
+    verdict = native_preflight(root, record, clock_provider)
+    if verdict.state != 'ready':
+        return persist_native_decision(root, found, record, verdict, now, clock_provider)
     adapter = runtime_adapter if runtime_adapter is not None else _codex_adapter()
     try:
         recipient = adapter.resolve(target)
@@ -182,6 +195,9 @@ def dispatch_native(root, found, now, *, clock_provider=None, runtime_adapter: R
         if recipient.runtime != 'codex' or recipient.session_id != target['thread_id']:
             raise RuntimeTargetError('unavailable', 'resolved_recipient_changed')
         observation = adapter.observe(recipient)
+        if target.get('busy_policy') == 'idle-only' and observation.state == 'busy':
+            verdict = native_preflight(root, record, clock_provider, observation='busy')
+            return persist_native_decision(root, found, record, verdict, now, clock_provider)
         record['runtime_observation'] = observation.summary(recipient)
         from .wake_policy import startup_reason
         policy_reason = startup_reason(record, observation)
@@ -268,11 +284,25 @@ def dispatch_native(root, found, now, *, clock_provider=None, runtime_adapter: R
     record = append_event(record, 'native_submission_started', 'native queue submission started', now)
     replace_record(root, found, record)
     try:
-        if idle_submit:
-            submitted = adapter.submit(recipient, prompt)
-        else:
-            submitted = submit_bounded(adapter, recipient, prompt, submission_envelope(record))
         from .runtime_delivery import validate_native_submission
+
+        def submit():
+            current = native_preflight(root, record, clock_provider, record_bounce=False)
+            if current.state != 'ready':
+                return RuntimeSubmission('not_sent', reason=current.reason, pre_io=True)
+            if idle_submit:
+                result = adapter.submit(recipient, prompt)
+            else:
+                result = submit_bounded(adapter, recipient, prompt, submission_envelope(record))
+            validate_native_submission(result, target['thread_id'], allow_background=target.get('session_mode') == 'background')
+            return result
+
+        from .message_delivery import configured_store, submit_native_message, wake_message
+        store = configured_store(root)
+        submitted = (submit_native_message(store, wake_message(root, record, original_expiry),
+                                          record['native_delivery']['submission_id'], submit,
+                                          clock=clock_provider if intent else None)
+                     if store is not None else submit())
         validate_native_submission(submitted, target['thread_id'], allow_background=target.get('session_mode') == 'background')
     except Exception as exc:
         submitted = RuntimeSubmission(
@@ -281,6 +311,10 @@ def dispatch_native(root, found, now, *, clock_provider=None, runtime_adapter: R
         )
     if submitted.state == 'not_sent' and submitted.pre_io is True:
         record.pop('native_delivery', None)
+        if submitted.reason in DELIVERY_HOLD_REASONS:
+            record['attempts'] -= 1
+            return persist_native_decision(root, found, record, Decision('hold', submitted.reason),
+                                           now, clock_provider)
         record.update(status='cancelled' if submitted.reason == 'session_closed' else 'pending',
                       policy_outcome=dict(state='retired' if submitted.reason == 'session_closed' else 'held', reason=submitted.reason))
         if intent and record['status'] == 'pending':
@@ -346,16 +380,36 @@ def cancel_native_pending(root, found, *, runtime_adapter=None):
         observed = method(recipient, prompt, submission_envelope(record), delivery.get('queue_id'))
     except Exception as exc:
         raise WakeError('native cancellation evidence unavailable: ' + type(exc).__name__) from exc
-    if (not isinstance(observed, RuntimeReconciliation) or observed.evidence is not None
-            or observed.reason not in ('bounded_native_canceled', 'bounded_native_expired')):
+    evidence = observed.evidence if isinstance(observed, RuntimeReconciliation) else None
+    if (isinstance(evidence, dict) and evidence.get('source') == 'bounded_native_admission'
+            and evidence.get('client_message_id') == delivery['submission_id']
+            and (not delivery.get('queue_id') or evidence.get('queue_id') == delivery['queue_id'])
+            and isinstance(evidence.get('turn_id'), str) and evidence['turn_id']):
+        return dict(state='started', phase='native_turn_started', turn_id=evidence['turn_id'])
+    if (not isinstance(observed, RuntimeReconciliation)
+            or observed.reason not in ('bounded_native_canceled', 'bounded_native_expired')
+            or not isinstance(evidence, dict) or evidence.get('source') != 'bounded_native_queue_terminal'
+            or evidence.get('client_message_id') != delivery['submission_id']
+            or not isinstance(evidence.get('queue_id'), str) or not evidence['queue_id']
+            or (delivery.get('queue_id') and evidence['queue_id'] != delivery['queue_id'])):
         reason = observed.reason if isinstance(observed, RuntimeReconciliation) else 'invalid cancellation outcome'
         raise WakeError('submission uncertain; reconcile original effect before cancellation: ' + str(reason))
+    queue_id = evidence['queue_id']
+    from .message_delivery import configured_store, wake_message
+    store = configured_store(root)
+    if store is not None:
+        try:
+            message = wake_message(root, record, delivery['expires_at_unix_micros'])
+            store.reconcile_queue_removal(message, delivery['submission_id'], queue_id, observed.reason)
+        except Exception as exc:
+            raise WakeError('shared cancellation evidence could not be committed') from exc
     record['status'] = 'cancelled' if observed.reason == 'bounded_native_canceled' else 'expired'
-    delivery['reconciliation'] = dict(state='resolved', reason=observed.reason)
+    delivery.update(queue_id=queue_id, reconciliation=dict(state='resolved', reason=observed.reason))
     record['native_delivery'] = delivery
     record = append_event(record, 'native_bounded_terminal', observed.reason + '; no replay', None)
     replace_record(root, found, record)
-    return record['status']
+    return dict(state=record['status'], queue_id=queue_id,
+                phase='native_queue_removed' if record['status'] == 'cancelled' else 'native_queue_expired')
 
 
 def reconcile_native(root, found, now, *, force=False, runtime_adapter: RuntimeAdapter | None = None):
@@ -411,6 +465,22 @@ def reconcile_native(root, found, now, *, force=False, runtime_adapter: RuntimeA
                 record['events'][-1].update(at=None, time_status='not_observed')
         replace_record(root, found, record)
         return DispatchResult('skipped', 'native submission unresolved; no resend')
+    from .message_cutover import activated_store
+    try:
+        shared = activated_store(root)
+        if shared is not None:
+            from .message_delivery import DeliveryReceipt, wake_message
+            from .runtime_delivery import original_submission_expiry
+
+            message = wake_message(root, record, original_submission_expiry(record))
+            attempt = delivery.get('submission_id') or 'legacy-disposition:' + message.identifier
+            receipt = DeliveryReceipt(
+                'submitted', evidence.get('queue_id') or evidence.get('turn_id'),
+                evidence_kind=evidence['source'] + '_acceptance', execution=evidence['execution'],
+                acknowledgment='not_observed')
+            shared.reconcile_acceptance(message, attempt, receipt)
+    except Exception:
+        return DispatchResult('skipped', 'shared native reconciliation unavailable; no resend')
     delivery.update(state='accepted', reconciled=True, evidence=evidence,
                     execution=evidence['execution'], acknowledgment='not_observed',
                     reconciliation=dict(state='resolved', checked_at=format_utc(now) if now else None))
