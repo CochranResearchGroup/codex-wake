@@ -25,7 +25,7 @@ state. Working-host deployment and Native Codex changes are outside this plan.
 | #795 | None | Primary | Validated | Supervisor status, supervisor scheduler, supervisor scheduling tests |
 | #796 | None | wake_reads | Validated | Wake record and daemon modules, dedicated read-reuse tests |
 | #797 | None | schedule_receipts | Validated | Recurring schedule module and its tests |
-| #798 | #795, #796, #797 | Primary | Running | Isolated package acceptance and performance evidence |
+| #798 | #795, #796, #797 | Primary | Validated on the first integrated package | Isolated package acceptance and performance evidence |
 
 Worktree lanes use `issue-793-supervisor-poll`, `issue-796-wake-reads`, and
 `issue-797-schedule-receipts` under the repo worktree directory. The primary
@@ -54,6 +54,31 @@ test_supervisor_scheduling` selection passed 31 tests. The daemon test also
 confirms a scheduled wake reaches firing in the same poll while later
 inspection shows the same occurrence and deadline. Exact original worker
 commits are retained as integration ancestors for worktree custody.
+
+## Review and tracker readback
+
+GitHub verified #795–#798 closed as completed after the first integration
+qualification at `0f210446`. The parent spec remains open. The exact wheel
+passed nine installed supervisor checks under UID 1017. A separate launcher
+run observed fresh worker health on baseline, candidate, candidate restart,
+and baseline rollback. The first harness attempt sampled a terminating child
+before its exit. The retained follow-up used a bounded exit observation and
+found no survivors.
+
+One review compared `git diff a0f05d6e...0f210446` with #793 and the repository
+standards. Standards had no accepted findings. The Spec axis had two accepted
+findings, both remediated in one test-first pass.
+
+- Medium, blocking. Abandoned in-flight work left the previous successful
+  timing visible. The status test reproduced the stale success, then verified
+  an uncertain outcome with unknown times after restart. Fix `0bfef61f`.
+- Medium, blocking. A completed legacy occurrence triggered an archived
+  record read and a redundant history traversal. The root-poll test reproduced
+  the read and then verified unchanged settled history with no archived read
+  and at most one active read per record. Fix `1cb499c4`.
+
+The candidate package qualification and local affected suite must be repeated
+on the remediated source before final closeout.
 
 ## Stop and closeout
 
