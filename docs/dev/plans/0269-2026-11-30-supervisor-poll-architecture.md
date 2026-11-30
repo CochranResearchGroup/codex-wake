@@ -1,6 +1,6 @@
 # Plan 0269 | Supervisor poll architecture
 
-State: OPEN
+State: CLOSED
 Owner: primary integration agent
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/793
 Work items: #795 through #798
@@ -22,10 +22,10 @@ state. Working-host deployment and Native Codex changes are outside this plan.
 
 | Issue | Blockers | Owner | State | Write scope |
 | --- | --- | --- | --- | --- |
-| #795 | None | Primary | Validated | Supervisor status, supervisor scheduler, supervisor scheduling tests |
-| #796 | None | wake_reads | Validated | Wake record and daemon modules, dedicated read-reuse tests |
-| #797 | None | schedule_receipts | Validated | Recurring schedule module and its tests |
-| #798 | #795, #796, #797 | Primary | Validated on the first integrated package | Isolated package acceptance and performance evidence |
+| #795 | None | Primary | Validated and closed | Supervisor status, supervisor scheduler, supervisor scheduling tests |
+| #796 | None | wake_reads | Validated and closed | Wake record and daemon modules, dedicated read-reuse tests |
+| #797 | None | schedule_receipts | Validated and closed | Recurring schedule module and its tests |
+| #798 | #795, #796, #797 | Primary | Validated and closed | Isolated package acceptance and performance evidence |
 
 Worktree lanes use `issue-793-supervisor-poll`, `issue-796-wake-reads`, and
 `issue-797-schedule-receipts` under the repo worktree directory. The primary
@@ -77,8 +77,32 @@ findings, both remediated in one test-first pass.
   the read and then verified unchanged settled history with no archived read
   and at most one active read per record. Fix `1cb499c4`.
 
-The candidate package qualification and local affected suite must be repeated
-on the remediated source before final closeout.
+The final code was qualified at `c99cc94c4796a530bebe6498e634084b5a3a6be1`.
+The local affected selection passed 113 tests with CPython 3.12.3. Pinned Ruff
+undefined-name checks and policy wiring passed. The planning audit reported
+the same three pre-existing plan-state findings on the base and candidate
+(0259, 0260 and 0261). The baseline and candidate tested identical declared
+dependency versions and the same dispatch-disabled fixture shape.
+
+Package SHA-256
+`9e09d0dfc45e2e86e02dcb90bccc490583c129a6cb095e46fd41eb9851ca37d5`
+passed the nine installed supervisor checks and the launcher upgrade,
+restart, and rollback sequence under separate UID 1017 on the shared host
+kernel. There were no surviving test processes. The working supervisor
+remained on its previous release.
+
+| Median of five matched synthetic root polls | Base | Candidate |
+| --- | ---: | ---: |
+| Wake record opens | 2,102 | 1,105 |
+| CPU seconds | 0.107603 | 0.059347 |
+| Elapsed seconds | 0.127188 | 0.087945 |
+| Durable fsync calls | 12 | 12 |
+| Operator restoration probes | 3 | 0 |
+
+Two timing-enabled seven-second trials each wrote three snapshots including
+the shutdown flush. Cumulative snapshot-writing cost was 1.70–1.89 ms of
+coordinator CPU per trial and 11.4–11.7 ms elapsed. Whole-coordinator CPU
+varied across the on/off trials. These are isolated measurements.
 
 ## Stop and closeout
 
