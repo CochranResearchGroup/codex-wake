@@ -94,6 +94,7 @@ class RecurringSchedules(unittest.TestCase):
                 self.assertEqual(receipt['scheduling_status'], 'held_restoration')
 
     def test_interval_occurrences_survive_restart_without_rearming_or_duplicate(self):
+        from codex_wake.daemon import poll_once
         from codex_wake.wake_live_restore import LiveWakeRestorer
 
         with tempfile.TemporaryDirectory() as d:
@@ -103,9 +104,10 @@ class RecurringSchedules(unittest.TestCase):
             self.assertFalse(registered['armed'])
             from codex_wake.recurring_schedules import poll_schedules
             clock={'utc': {'lower':2000000000,'upper':2000000000,'status':'network','sources':['clock-a','clock-b']}, 'counter':None}
-            with patch.object(LiveWakeRestorer, 'inspect', autospec=True,
-                              side_effect=LiveWakeRestorer.inspect) as inspect_restoration:
-                self.assertEqual(poll_schedules(root, clock, include_receipts=False), [])
+            with (patch('codex_wake.native_clock.snapshot', return_value=clock),
+                  patch.object(LiveWakeRestorer, 'inspect', autospec=True,
+                               side_effect=LiveWakeRestorer.inspect) as inspect_restoration):
+                poll_once(root, dispatch=False)
                 inspect_restoration.assert_not_called()
                 first = self.cli(root, 'show', registered['id'])
                 inspect_restoration.assert_called_once()
@@ -116,7 +118,10 @@ class RecurringSchedules(unittest.TestCase):
             self.assertEqual(first['occurrences'][0]['due_at'],'2033-05-18T03:33:20Z')
             poll_schedules(root, clock, include_receipts=False)
             self.assertEqual(len(all_records(root)),1)
-            self.assertEqual(self.cli(root, 'show', registered['id'])['occurrences'],first['occurrences'])
+            after_restart, = self.cli(root, 'show', registered['id'])['occurrences']
+            self.assertEqual(after_restart['wake_id'], first['occurrences'][0]['wake_id'])
+            self.assertEqual(after_restart['due_at'], first['occurrences'][0]['due_at'])
+            self.assertEqual(after_restart['state'], 'firing')
             poll_schedules(root, {'utc':dict(clock['utc'],lower=2000043200,upper=2000043200),'counter':None}, include_receipts=False)
             self.assertEqual(len(self.cli(root,'show',registered['id'])['occurrences']),2)
     def test_unconfirmed_submission_does_not_block_an_independent_schedule_after_restart(self):

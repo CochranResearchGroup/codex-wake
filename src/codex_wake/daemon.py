@@ -378,7 +378,7 @@ def poll_once(
             from dataclasses import asdict
             schedule_clock = {'utc': asdict(time_provider()), 'counter': None}
         record_reads = WakeRecordReads(root)
-        poll_schedules(root, schedule_clock, record_reads=record_reads)
+        poll_schedules(root, schedule_clock, include_receipts=False, record_reads=record_reads)
     poll_handoffs(root,supervision=None if emergency['paused'] else lifecycle_supervision,
                   stop_reason='emergency_interrupt' if emergency['interrupt_requested'] else None)
     from .lifecycle_supervision import poll_spawns
