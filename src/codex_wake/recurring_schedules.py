@@ -391,8 +391,10 @@ def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool 
             recovering = value.get('last_poll_generation') is None or value.get('last_poll_generation') != generation
             value['last_poll_generation'] = generation
             for item in value['occurrences']:
+                if item['state'] in ('completed', 'turn_failed', 'turn_interrupted'):
+                    continue
                 wake = wakes.get(item.get('wake_id'))
-                if wake and item['state'] not in ('completed', 'turn_failed', 'turn_interrupted'):
+                if wake:
                     item['state'] = wake['status']
                     delivery = wake.get('native_delivery', {})
                     if delivery.get('state') == 'uncertain':

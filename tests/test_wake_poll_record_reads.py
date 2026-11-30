@@ -74,6 +74,29 @@ class WakePollRecordReadsTests(unittest.TestCase):
             self.assertEqual(result.checked, 0)
             self.assertLessEqual(sum(reads.values()), len(history))
 
+    def test_completed_legacy_occurrence_does_not_force_history_scan(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            schedule = register(root, start_at='2033-05-18T04:33:20Z')
+            store = ScheduleStore(root)
+            value = store.read(schedule['id'])
+            write_record(root, {'id': 'legacy-completed', 'schema_version': 1,
+                                'status': 'submitted'})
+            archived = archive_record(root, 'legacy-completed', now=NOW)
+            history = write_record(root, {'id': 'unrelated-history', 'schema_version': 1,
+                                          'status': 'submitted'})
+            value['occurrences'] = [{'wake_id': 'legacy-completed', 'state': 'completed'}]
+            store.save(value)
+
+            with (count_record_reads({archived, history}) as reads,
+                  patch('codex_wake.native_clock.snapshot', return_value=CLOCK)):
+                result = poll_once(root, NOW, dispatch=False)
+
+            self.assertEqual(result.checked, 0)
+            self.assertEqual(store.read(schedule['id'])['occurrences'], value['occurrences'])
+            self.assertEqual(reads[archived], 0)
+            self.assertLessEqual(reads[history], 1)
+
     def test_new_scheduled_occurrence_is_evaluated_in_its_emitting_poll(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
