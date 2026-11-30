@@ -23,9 +23,9 @@ state. Working-host deployment and Native Codex changes are outside this plan.
 | Issue | Blockers | Owner | State | Write scope |
 | --- | --- | --- | --- | --- |
 | #795 | None | Primary | Validated | Supervisor status, supervisor scheduler, supervisor scheduling tests |
-| #796 | None | wake_reads | Running | Wake record and daemon modules, dedicated read-reuse tests |
-| #797 | None | schedule_receipts | Implemented, caller integration pending | Recurring schedule module and its tests |
-| #798 | #795, #796, #797 | Primary | Pending | Isolated package acceptance and performance evidence |
+| #796 | None | wake_reads | Validated | Wake record and daemon modules, dedicated read-reuse tests |
+| #797 | None | schedule_receipts | Validated | Recurring schedule module and its tests |
+| #798 | #795, #796, #797 | Primary | Running | Isolated package acceptance and performance evidence |
 
 Worktree lanes use `issue-793-supervisor-poll`, `issue-796-wake-reads`, and
 `issue-797-schedule-receipts` under the repo worktree directory. The primary
@@ -45,6 +45,15 @@ removed 320 inspection probes across 40 polls. The coordinator's normal
 daemon test reproduced the remaining caller gap by detecting one restoration
 probe before the integration change. GitHub readback verified #795–#798 as
 children of #793 and #795–#797 as the prerequisites for #798.
+
+The #796 worker delivered `156d65f1`, cherry-picked as `c33f62f9`. Its
+997-record fixture dropped from 2,102 to 1,105 record opens per poll.
+The shared schedule wiring is `54fd2f69`. The integrated
+`test_recurring_schedules test_wake_poll_record_reads
+test_supervisor_scheduling` selection passed 31 tests. The daemon test also
+confirms a scheduled wake reaches firing in the same poll while later
+inspection shows the same occurrence and deadline. Exact original worker
+commits are retained as integration ancestors for worktree custody.
 
 ## Stop and closeout
 
