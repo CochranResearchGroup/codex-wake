@@ -559,6 +559,22 @@ def find_record(root: Path, wake_id: str) -> WakePath:
     raise WakeError(f"wake not found: {wake_id}")
 
 
+def find_schedule_occurrence(root: Path, wake_id: str) -> WakePath:
+    # A schema-8 child has one canonical live file until terminal archival.
+    if re.fullmatch(r"wake_intent_[0-9a-f]{32}", wake_id):
+        for directory in ("pending", "archive"):
+            path = root / directory / f"{wake_id}.json"
+            try:
+                record = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                continue
+            if (isinstance(record, dict) and record.get("id") == wake_id
+                    and record.get("schema_version") == 8
+                    and (directory != "archive" or record.get("status") == "archived")):
+                return WakePath(path=path, record=record)
+    return find_record(root, wake_id)
+
+
 def all_records(root: Path, include_archive: bool = False) -> list[WakePath]:
     records = iter_records(root)
     if include_archive:

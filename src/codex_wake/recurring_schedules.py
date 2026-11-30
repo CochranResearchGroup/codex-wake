@@ -253,22 +253,27 @@ class ScheduleStore:
             self.save(value)
             return self.receipt(value)
 
-    def cancel_pending(self, value):
-        from .records import find_record, replace_record, append_event
+    def cancel_pending(self, value) -> bool:
+        from .records import find_schedule_occurrence, replace_record, append_event
+        changed = False
         for item in value['occurrences']:
             if item['state'] == 'queued':
                 item['state'] = 'cancelled'
+                changed = True
             if not item.get('wake_id'):
                 continue
             with WakeLifecycleLock(self.root, item['wake_id']):
-                found = find_record(self.root, item['wake_id'])
+                found = find_schedule_occurrence(self.root, item['wake_id'])
                 record = dict(found.record)
                 if record['status'] not in ('pending', 'firing') or record.get('native_delivery', {}).get('state') in ('accepted', 'uncertain'):
                     continue
                 record['status'] = 'cancelled'
                 record = append_event(record, 'schedule_cancelled', value['id'], None)
                 replace_record(self.root, found, record)
-                item['state'] = 'cancelled'
+                if item['state'] != 'cancelled':
+                    item['state'] = 'cancelled'
+                    changed = True
+        return changed
 
     def bind_restoration(self, identifier, *, profiles, managed_agent_id, profile, principal, authorize=None):
         from .wake_live_restore import LiveWakeRestorer
@@ -364,8 +369,8 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
         wakes = {w.record['id']: w.record for w in all_records(store.root, include_archive=True)}
         for value in store.records():
             if value['state'] == 'cancelled':
-                store.cancel_pending(value)
-                store.save(value)
+                if store.cancel_pending(value):
+                    store.save(value)
                 continue
             if value['state'] not in ('enabled', 'exhausted'):
                 continue
