@@ -1,0 +1,25 @@
+# Render the placeholders using the existing Bastion issuer and backend.
+# Install as a Traefik file-provider route on the reviewed HTTPS entrypoint.
+http:
+  routers:
+    codex-wake-bastion-public:
+      rule: >-
+        Host(`WAKE_PUBLIC_HOST`) && (
+        (Path(`/.well-known/oauth-protected-resource`) && Method(`GET`)) ||
+        (Path(`/.well-known/oauth-protected-resource/mcp`) && Method(`GET`)) ||
+        (Path(`/.well-known/oauth-authorization-server`) && Method(`GET`)) ||
+        (Path(`/authorize`) && (Method(`GET`) || Method(`POST`))) ||
+        (Path(`/register`) && Method(`POST`)) ||
+        (Path(`/token`) && Method(`POST`)) ||
+        (Path(`/revoke`) && Method(`POST`)) ||
+        (Path(`/mcp`) && (Method(`GET`) || Method(`POST`) || Method(`DELETE`))))
+      entryPoints:
+        - https
+      service: codex-wake-bastion-public
+      tls:
+        certResolver: http
+  services:
+    codex-wake-bastion-public:
+      loadBalancer:
+        servers:
+          - url: WAKE_BACKEND_URL
