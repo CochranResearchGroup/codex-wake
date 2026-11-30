@@ -294,15 +294,16 @@ def create_app(config, root, *, identify=None, operations=None):
                 return JSONResponse({'error': 'invalid_request'}, status_code=400, headers={'Cache-Control': 'no-store'})
         return endpoint
 
-    network_routes = []
-    if network is not None:
+    def routes_for(host):
         from .wake_network_http import routes
-        network_routes = routes(network, verifier, url.netloc)
         from .wake_network_management import routes as management_routes
-        network_routes += management_routes(management, verifier, url.netloc)
         from .wake_network_messages_http import message_routes
-        network_routes += message_routes(network_messages, verifier, url.netloc)
-    return Starlette(routes=network_routes + [Route('/register', guarded(consent.register), methods=['POST']),
+
+        return (routes(network, verifier, host) + management_routes(management, verifier, host)
+                + message_routes(network_messages, verifier, host))
+
+    network_routes = routes_for(url.netloc) if network is not None else []
+    app = Starlette(routes=network_routes + [Route('/register', guarded(consent.register), methods=['POST']),
         Route('/token', guarded(consent.token), methods=['POST']),
         Route('/revoke', guarded(consent.revoke), methods=['POST']),
         Route('/authorize', guarded(consent.authorize), methods=['GET','POST']),
@@ -310,6 +311,15 @@ def create_app(config, root, *, identify=None, operations=None):
         Route('/.well-known/oauth-protected-resource', guarded(metadata)),
         Route('/.well-known/oauth-protected-resource/mcp', guarded(metadata)),
         Route('/.well-known/oauth-authorization-server', guarded(metadata))], lifespan=lifespan)
+    if 'peer_http' in config:
+        from .wake_network_peer_listener import listeners, peer_routes
+
+        app.state.peer_apps = {}
+        for peer in listeners(config['peer_http']).values():
+            private_app = Starlette(routes=peer_routes(routes_for(peer.netloc)))
+            private_app.router.redirect_slashes = False
+            app.state.peer_apps[peer.hostname, peer.port] = private_app
+    return app
 
 
 def load_config(path):
@@ -344,6 +354,12 @@ def validate_config(config):
     if 'wake_network' in config:
         from .wake_network import validate
         validate(config['wake_network'])
+    if 'peer_http' in config:
+        from .wake_network_peer_listener import listeners
+
+        if 'wake_network' not in config:
+            raise ValueError('peer HTTP requires Wake network custody')
+        listeners(config['peer_http'])
     if 'windows_message_owner' in config:
         from .external_owner_schedules import validate
         validate(config['windows_message_owner'], config['host'], config['environment'])
@@ -369,7 +385,12 @@ def serve(path):
     import uvicorn
     config = load_config(path)
     app = create_app(config, Path(config['wake_root']))
-    uvicorn.run(app, host='127.0.0.1', port=config['port'], access_log=False,
-                proxy_headers=False, server_header=False, log_level='warning',
-                limit_concurrency=32, timeout_keep_alive=5, timeout_graceful_shutdown=30)
+    options = dict(access_log=False, proxy_headers=False, server_header=False, log_level='warning',
+                   limit_concurrency=32, timeout_keep_alive=5, timeout_graceful_shutdown=30)
+    if 'peer_http' in config:
+        from .wake_network_peer_listener import run
+
+        run(app, config['port'], config['peer_http'], options)
+    else:
+        uvicorn.run(app, host='127.0.0.1', port=config['port'], **options)
     return 0

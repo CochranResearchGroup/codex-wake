@@ -9,78 +9,22 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-import ssl
 import sys
 import time
-from urllib import error, parse, request
 from uuid import uuid4
 
 from .message_delivery import DeliveryReceipt, Message, PostgresMessages, deliver
 from .message_handoff import MessageHandoff
 from .message_owner import _driver, _object, _private
 from .message_policy import recipient_policy
-from .native_clock import NoRedirect, snapshot
+from .native_clock import snapshot
 from .wake_network import _IDENTIFIER, _check
-from .wake_network_messages import MESSAGE_BODY_BYTES, PULL_RESPONSE_BYTES, _PEER_SEND, _RECEIPT
+from .wake_network_messages import MESSAGE_BODY_BYTES, _PEER_SEND, _RECEIPT
+from .wake_network_peer_transport import ExchangeUnavailable, PeerHTTPS as PeerHTTPS, PeerTransport, checked_origin, peer_path
 
 
 _FINAL = {'submitted', 'uncertain', 'expired', 'bounced'}
 _MESSAGE_REFUSALS = {'message_conflict', 'invalid_argument', 'unknown_recipient', 'insufficient_scope', 'restore_held'}
-
-
-class ExchangeUnavailable(OSError):
-    pass
-
-
-class PeerHTTPS:
-    def __init__(self, origin, peer, credential_file, *, ca_file=None):
-        url = parse.urlsplit(origin)
-        self.credential_file = credential_file
-        if (url.scheme != 'https' or not url.hostname or url.username or url.password
-                or url.path not in ('', '/') or url.query or url.fragment
-                or not re.fullmatch(_IDENTIFIER, peer)):
-            raise ValueError('explicit HTTPS Wake peer and private credential required')
-        context = ssl.create_default_context(cafile=ca_file)
-        self.opener = request.build_opener(request.ProxyHandler({}), NoRedirect(),
-                                           request.HTTPSHandler(context=context))
-        self.origin = origin.rstrip('/') + '/network/v1/peers/' + parse.quote(peer, safe='')
-    def _authorization(self):
-        try:
-            with _private(self.credential_file).open(encoding='utf-8') as stream:
-                raw = stream.read(258)
-            secret = raw.removesuffix('\n')
-            if len(raw) > 257 or not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', secret):
-                raise ValueError('invalid peer credential')
-        except (OSError, ValueError):
-            raise ExchangeUnavailable('peer_credential_unavailable') from None
-        return 'Bearer ' + secret
-
-    def __call__(self, verb, value):
-        suffix = '/directory' if verb == 'directory' else '/messages/' + verb
-        body = json.dumps(value, ensure_ascii=False).encode()
-        req = request.Request(self.origin + suffix, data=body,
-            headers={'Authorization': self._authorization(), 'Content-Type': 'application/json'},
-            method='PUT' if verb == 'directory' else 'POST')
-        try:
-            with self.opener.open(req, timeout=5) as response:
-                raw = response.read(PULL_RESPONSE_BYTES + 1)
-            if len(raw) > PULL_RESPONSE_BYTES:
-                raise ExchangeUnavailable('network_response_too_large')
-            result = json.loads(raw)
-            if not isinstance(result, dict):
-                raise ExchangeUnavailable('network_response_invalid')
-            return result
-        except error.HTTPError as exc:
-            with exc:
-                raw = exc.read(4097)
-            try:
-                reason = json.loads(raw)['error'] if len(raw) <= 4096 else None
-            except (ValueError, TypeError, KeyError):
-                reason = None
-            raise ExchangeUnavailable(reason if isinstance(reason, str) and re.fullmatch(_IDENTIFIER, reason)
-                                      else 'network_request_refused') from None
-        except (OSError, ValueError):
-            raise ExchangeUnavailable('network_unavailable') from None
 
 
 class NetworkSpoke:
@@ -392,7 +336,7 @@ def main(argv=None):
     try:
         config = _object(_private(args.config))
         expected = {'root', 'peer_id', 'origin', 'credential_file', 'owner_dsn_file', 'bindings', 'directory'}
-        if not expected <= set(config) <= expected | {'ca_file'}:
+        if not expected <= set(config) <= expected | {'ca_file', 'peer_transport', 'hub_identity'}:
             raise ValueError('invalid operator-owned spoke configuration')
         root = _private(config['root'], directory=True)
         clock = snapshot
@@ -408,13 +352,16 @@ def main(argv=None):
                 recipient_keys[identity] = recipient_key(namespace, identity)
                 value = value['argv']
             bindings[identity] = _driver(value, identity, clock)
-        exchange = PeerHTTPS(config['origin'], config['peer_id'], config['credential_file'],
-                             ca_file=config.get('ca_file'))
+        transport = config.get('peer_transport', 'https')
+        identity = config.get('hub_identity', config['origin'])
+        checked_origin(identity, 'https')
+        exchange = PeerTransport(config['origin'], config['peer_id'], config['credential_file'],
+                                 transport=transport, ca_file=config.get('ca_file'))
         dsn = _private(config['owner_dsn_file']).read_text().strip()
         if not dsn or len(dsn) > 16384:
             raise ValueError('invalid local owner database configuration')
         worker = NetworkSpoke(root, config['peer_id'], PostgresMessages(dsn), exchange, bindings,
-                              hub=exchange.origin, recipient_keys=recipient_keys, clock=clock)
+                              hub=identity.rstrip('/') + peer_path(config['peer_id']), recipient_keys=recipient_keys, clock=clock)
         directory = _private(config['directory'])
         if args.command == 'tick':
             result = worker.tick(_object(directory))
