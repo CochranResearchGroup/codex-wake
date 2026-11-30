@@ -27,6 +27,11 @@ rollback. Publish only the OAuth discovery, authorization, registration,
 token, revocation, and MCP endpoints. Verify public peer and administrative
 paths independently.
 
+The staged route passed a 19-case path and method matrix through actual
+Traefik in disposable Docker. The live publication and browser checks
+remain pending operator authority. The three-hour allocation ends at
+14:01 CST. Checkpoint by 13:50 CST.
+
 The runtime rollout needs live authority and is distinct from source and
 disposable checks. Record actual observed state for each peer. Do one
 Standards and Spec review and one TDD remediation pass after the
