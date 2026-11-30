@@ -17,7 +17,7 @@ Use disposable Linux for restart qualification. Bastion remains running.
 | Ticket | Owner | Blocked by | State |
 | --- | --- | --- | --- |
 | #801 Public OAuth and MCP | Primary | None | In progress |
-| #802 Private peer HTTP | cutover | None | Integrated and verified in disposable Linux |
+| #802 Private peer HTTP | cutover | None | Validated and closed |
 | #803 Pilot cutover | Unassigned | #801 and #802 | Pending |
 
 The existing public DNS path returns HTTP 404 before the route reaches
@@ -48,7 +48,9 @@ restart, local wake continuity, and wrong or revoked credential denial.
 A LAN-side container could not reach the listener. A backlog of
 eighteen 64 KiB messages drained across bounded pages.
 Existing HTTPS peer tests and journal rollback passed in the worker lane.
-The live Tailnet binding and ACL check is still pending.
+A temporary real Cooper-to-Bastion Tailnet probe returned HTTP 204;
+the Bastion LAN address refused. The probe listener exited. Installed
+Wake units and routes await #803.
 
 For cutover, configure the same-domain issuer with separate Tailnet
 and optional co-located loopback peer listeners. Switch the remote peer
