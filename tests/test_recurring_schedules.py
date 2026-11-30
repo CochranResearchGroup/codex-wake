@@ -26,6 +26,59 @@ class RecurringSchedules(unittest.TestCase):
             code = run(['--wake-root', str(root), 'schedules', *args])
         self.assertEqual(code, 0)
         return json.loads(out.getvalue())
+    def test_cancelled_schedule_poll_does_not_scan_all_wakes_for_each_child(self):
+        from codex_wake import daemon, records
+        from codex_wake.recurring_schedules import ScheduleStore
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            store = ScheduleStore(root)
+            occurrences = []
+            for index, status in enumerate(('submitted', 'pending')):
+                identifier = f'wake_intent_{index:032x}'
+                records.write_record(root, dict(id=identifier, schema_version=8, status=status))
+                occurrences.append(dict(wake_id=identifier, state=status))
+            schedule_id = 'schedule_' + '0' * 32
+            store.save(dict(id=schedule_id, version=1, root=str(root), request=request(),
+                            state='cancelled', occurrences=occurrences))
+            clock = {'utc': {'lower': 2000000000, 'upper': 2000000000,
+                             'status': 'network', 'sources': ['a', 'b']}, 'counter': None}
+            with (patch('codex_wake.native_clock.snapshot', return_value=clock),
+                  patch.object(records, 'iter_records', wraps=records.iter_records) as scans,
+                  patch.object(daemon, 'iter_records', scans)):
+                daemon.poll_once(root, dispatch=False)
+            self.assertEqual([item.record['status'] for item in all_records(root)],
+                             ['submitted', 'cancelled'])
+            self.assertEqual(store.read(schedule_id)['occurrences'][1]['state'], 'cancelled')
+            self.assertLessEqual(scans.call_count, 2)
+            persisted = store.path(schedule_id).stat()
+            with patch('codex_wake.native_clock.snapshot', return_value=clock):
+                daemon.poll_once(root, dispatch=False)
+            self.assertEqual(store.path(schedule_id).stat().st_ino, persisted.st_ino)
+
+    def test_cancelled_schedule_remains_pollable_after_child_is_archived(self):
+        from codex_wake.daemon import poll_once
+        from codex_wake.records import archive_record
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec = root / 'request.json'
+            spec.write_text(json.dumps(request()))
+            schedule = self.cli(root, 'register', '--request', str(spec), '--codex-path', sys.executable)
+            clock = {'utc': {'lower': 2000000000, 'upper': 2000000000,
+                             'status': 'network', 'sources': ['a', 'b']}, 'counter': None}
+            with patch('codex_wake.native_clock.snapshot', return_value=clock):
+                poll_once(root, dispatch=False)
+                cancelled = self.cli(root, 'cancel', schedule['id'], '--expected-revision', '1')
+                archived = archive_record(root, cancelled['occurrences'][0]['wake_id'])
+                original = archived.read_bytes()
+                poll_once(root, dispatch=False)
+
+            self.assertEqual(archived.read_bytes(), original)
+            shown = self.cli(root, 'show', schedule['id'])
+            self.assertEqual(shown['state'], 'cancelled')
+            self.assertEqual(shown['occurrences'][0]['state'], 'cancelled')
+
     def test_live_schedule_is_not_armed_without_missing_tab_restoration(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
