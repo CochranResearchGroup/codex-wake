@@ -106,7 +106,8 @@ class NetworkMessageTests(unittest.TestCase):
             credentials.append(private(root/(peer + '.key'), token))
 
         def start_hub():
-            with patch('codex_wake.wake_network.snapshot', clock):
+            with (patch('codex_wake.wake_network.snapshot', clock),
+                  patch('codex_wake.external_connector.connector_utc_bounds', lambda: (now, now))):
                 app = create_app(config, root, identify=lambda request: 'operator', operations=fixture.operations(root))
             sock = socket.socket()
             self.addCleanup(sock.close)
@@ -172,6 +173,10 @@ class NetworkMessageTests(unittest.TestCase):
         self.assertEqual(a.send(original)['status'], 'waiting_for_hub')
         self.assertEqual(a.tick()['failures']['outgoing'], 'fixture_lost_response')
         self.assertEqual(a.status(original['id'])['status'], 'waiting_for_hub')
+        self.assertEqual(a.status(original['id'], refresh=True)['status'], 'hub_accepted')
+        stop_hub()
+        stop_hub = start_hub()
+        self.assertEqual(a.status(original['id'], refresh=True)['status'], 'hub_accepted')
         self.assertEqual(b.tick()['status'], 'ready')
         self.assertEqual(b.status(original['id'], inbound=True)['status'], 'waiting_for_time')
         self.assertEqual(effects, [])
@@ -213,7 +218,7 @@ class NetworkMessageTests(unittest.TestCase):
 
             tls = ssl.create_default_context(cafile=str(cert))
             async with httpx.AsyncClient(base_url=origin, verify=tls) as client:
-                with patch('codex_wake.controller_auth._qualified_upper', return_value=now):
+                with self.subTest('OAuth through recovered hub'):
                     access = await authorize(client, config, 'observe control content.observe', '0')
                     local_only = await authorize(client, config, 'observe control', '1')
                     value = envelope(peer_b, conv_b, 'OAuth original')
