@@ -1,6 +1,6 @@
 # Plan 0269 | Supervisor poll architecture
 
-State: ACTIVE
+State: OPEN
 Owner: primary integration agent
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/793
 Work items: #795 through #798
@@ -16,7 +16,9 @@ cadence, worker bounds, restart recovery, and no-replay semantics from Plan
 0264. Qualify the exact installed integration package and rollback in disposable
 state. Working-host deployment and Native Codex changes are outside this plan.
 
-## Execution ledger
+## Current State
+
+### Execution ledger
 
 | Issue | Blockers | Owner | State | Write scope |
 | --- | --- | --- | --- | --- |
