@@ -146,6 +146,33 @@ class SchedulingTests(unittest.TestCase):
                 self.assertTrue((blocked / 'monitor-reconciliation.json').is_file())
                 self.assertLessEqual(len(scheduler.worker_pids), 2)
 
+    def test_status_replaces_old_timing_on_abandoned_poll_recovery(self):
+        from codex_wake.supervisor import supervisor_status
+        from codex_wake.supervisor_scheduler import SupervisorScheduler
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            config = build_supervisor_config(registry_dir=base / 'registry',
+                state_dir=base / 'state/supervisor', interval=0.05, validate_executable=False)
+            root = base / 'wake'
+            enroll_root(wake_root=root, registry_dir=config.registry_dir, root_id='one')
+            with SupervisorScheduler(config, dispatch=False) as scheduler:
+                end = time.monotonic() + 6
+                while not scheduler.tick():
+                    if time.monotonic() >= end:
+                        self.fail('initial poll did not complete')
+                    time.sleep(0.01)
+            self.assertEqual(supervisor_status(config)['roots'][0]['last_poll']['outcome'], 'completed')
+
+            inflight = config.state_dir / 'inflight'
+            (inflight / 'interrupted.json').write_text(json.dumps({
+                'root_id': 'one', 'wake_root': str(root), 'token': 'interrupted'}))
+            with SupervisorScheduler(config, dispatch=False):
+                status, = supervisor_status(config)['roots']
+                self.assertTrue(status['reconciliation_required'])
+                self.assertEqual(status['last_poll'],
+                                 {'outcome': 'uncertain', 'cpu_seconds': None, 'elapsed_seconds': None})
+
     def test_status_reports_bounded_per_root_timing_across_restart(self):
         from codex_wake.supervisor import supervisor_status
         from codex_wake.supervisor_scheduler import SupervisorScheduler

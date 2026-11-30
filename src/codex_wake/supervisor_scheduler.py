@@ -204,7 +204,10 @@ class SupervisorScheduler:
             for path in (self.config.state_dir / 'inflight').glob('*.json'):
                 task = json.loads(path.read_text())
                 _hold(task, 'coordinator_restarted_with_inflight_poll')
+                if isinstance(task.get('root_id'), str):
+                    self._record_poll_timing(task, 'uncertain')
                 path.unlink()
+            self._flush_poll_timings(time.monotonic())
             for entry in iter_registry_entries(self.config.registry_dir):
                 if entry.get('enabled') and entry.get('wake_root'):
                     self._recover_startup_entry(entry)
