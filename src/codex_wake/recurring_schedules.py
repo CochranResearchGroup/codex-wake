@@ -354,8 +354,8 @@ class ScheduleStore:
         occurrence['state'] = 'pending'
 
 
-def poll_schedules(root, clock, *, runtime_adapter=None):
-    """Bounded scheduling only; existing daemon owns native dispatch and evidence."""
+def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool = True, record_reads=None):
+    """Advance scheduled occurrences and optionally return operator inspection receipts."""
     store = ScheduleStore(root)
     if not store.directory.exists():
         return []
@@ -366,7 +366,9 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
     results = []
     generation = scheduler_generation()
     with WakeLifecycleLock(store.root, 'recurring-schedules'):
-        wakes = {w.record['id']: w.record for w in all_records(store.root, include_archive=True)}
+        wakes = record_reads if record_reads is not None else {
+            item.record['id']: item.record for item in all_records(store.root, include_archive=True)
+        }
         for value in store.records():
             if value['state'] == 'cancelled':
                 if store.cancel_pending(value):
@@ -389,8 +391,10 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
             recovering = value.get('last_poll_generation') is None or value.get('last_poll_generation') != generation
             value['last_poll_generation'] = generation
             for item in value['occurrences']:
+                if item['state'] in ('completed', 'turn_failed', 'turn_interrupted'):
+                    continue
                 wake = wakes.get(item.get('wake_id'))
-                if wake and item['state'] not in ('completed', 'turn_failed', 'turn_interrupted'):
+                if wake:
                     item['state'] = wake['status']
                     delivery = wake.get('native_delivery', {})
                     if delivery.get('state') == 'uncertain':
@@ -436,7 +440,8 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
             newly_due = []
             if value['state'] == 'attention':
                 store.save(value)
-                results.append(store.receipt(value, wake_records=wakes))
+                if include_receipts:
+                    results.append(store.receipt(value, wake_records=wakes))
                 continue
             for _ in range(MAX_POLL_OCCURRENCES):
                 due = timestamp(value['next_due_at'])
@@ -520,7 +525,8 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
                     candidate['reason'] = str(exc)
                     value['attention'] = str(exc)
             store.save(value)
-            results.append(store.receipt(value, wake_records=wakes))
+            if include_receipts:
+                results.append(store.receipt(value, wake_records=wakes))
     return results
 
 

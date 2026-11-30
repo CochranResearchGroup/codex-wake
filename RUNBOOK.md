@@ -10948,3 +10948,11 @@ A single Standards and Spec review identified an HTTPS sizing mismatch.
 The focused red-green pass aligned admission and pull limits and covered
 legal maximum-size messages and a backlog spanning multiple pull pages.
 The execution ledger records the remaining evidence distinctions.
+
+## Turn P269 | 2026-11-30 | Supervisor poll architecture acceptance
+
+The [Plan 0269 ledger](docs/dev/plans/0269-2026-11-30-supervisor-poll-architecture.md)
+records closed tickets #795–#798, one broad review, two test-first fixes,
+113 passing focused checks, and the exact isolated wheel and rollback evidence.
+The published integration branch retains both worker commits. Working-host
+activation and main integration were outside this turn.

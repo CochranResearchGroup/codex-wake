@@ -15,6 +15,7 @@ from .records import (
     WakeError,
     WakeLifecycleLock,
     WakePath,
+    WakeRecordReads,
     classify_record,
     default_wake_root,
     find_record,
@@ -367,6 +368,7 @@ def poll_once(
     from .wake_control import read_control
     emergency = read_control(root)
     current = now
+    record_reads = None
     if not emergency['paused'] and (root / 'schedules').is_dir():
         from .recurring_schedules import poll_schedules
         if time_provider is None:
@@ -375,7 +377,8 @@ def poll_once(
         else:
             from dataclasses import asdict
             schedule_clock = {'utc': asdict(time_provider()), 'counter': None}
-        poll_schedules(root, schedule_clock)
+        record_reads = WakeRecordReads(root)
+        poll_schedules(root, schedule_clock, include_receipts=False, record_reads=record_reads)
     poll_handoffs(root,supervision=None if emergency['paused'] else lifecycle_supervision,
                   stop_reason='emergency_interrupt' if emergency['interrupt_requested'] else None)
     from .lifecycle_supervision import poll_spawns
@@ -454,7 +457,11 @@ def poll_once(
                 terminal_signal_ids.add(wake_id)
                 signal_runtime.retire_terminal_record(terminal.record, now=current)
     intent_clock = None
-    for item in pending_records(root):
+    candidates = (
+        pending_records(root) if record_reads is None else
+        [item for item in record_reads.active() if item.record.get("status") == "pending"]
+    )
+    for item in candidates:
         checked += 1
         classification = classify_record(item.record)
         if classification == "hold":

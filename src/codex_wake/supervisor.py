@@ -407,12 +407,29 @@ def entry_status(entry: dict[str, Any], *, state_dir: Path | None = None) -> dic
     }
 
 
+def read_poll_timings(state_dir: Path) -> dict[str, Any]:
+    try:
+        payload = json.loads((state_dir / "poll-timing.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
 def supervisor_status(config: SupervisorConfig, runner: CommandRunner | None = None) -> dict[str, Any]:
     try:
         active, enabled = supervisor_service_status(config, runner)
     except Exception as exc:
         active, enabled = "unknown", f"unknown ({exc})"
     entries = iter_registry_entries(config.registry_dir)
+    timings = read_poll_timings(config.state_dir)
+    roots = [entry_status(entry, state_dir=config.state_dir) for entry in entries]
+    for root in roots:
+        timing = timings.get(root["root_id"])
+        root["last_poll"] = (
+            timing.get("sample")
+            if isinstance(timing, dict) and timing.get("wake_root") == root["wake_root"]
+            else None
+        )
     return {
         "service": {
             "name": config.name,
@@ -424,7 +441,7 @@ def supervisor_status(config: SupervisorConfig, runner: CommandRunner | None = N
         "registry_dir": str(config.registry_dir),
         "state_dir": str(config.state_dir),
         "root_count": len(entries),
-        "roots": [entry_status(entry, state_dir=config.state_dir) for entry in entries],
+        "roots": roots,
     }
 
 

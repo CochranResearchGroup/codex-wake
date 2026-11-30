@@ -1,6 +1,7 @@
 # P260 | Reconcile accepted until-event source with current main
 
-State: CLOSED (source integration acceptance; deployment separate)
+State: CLOSED
+Closure scope: source integration acceptance; deployment separate
 Work item: https://github.com/CochranResearchGroup/codex-wake/issues/733
 Original accepted source: #697;2b9f7a9cf3f2e1831f3e3ab1bda79c067d56d821
 Owner: primary / ecochran76; implementation merge_core

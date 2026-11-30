@@ -8,6 +8,7 @@ import os
 import subprocess
 import re
 import secrets
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
@@ -519,21 +520,33 @@ def write_record(root: Path, record: dict[str, Any]) -> Path:
     return final_path
 
 
-def iter_records(root: Path) -> list[WakePath]:
+def _read_record(path: Path) -> WakePath | None:
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    if isinstance(record, dict):
+        return WakePath(path=path, record=record)
+    return None
+
+
+def _iter_records(
+    root: Path, read: Callable[[Path], WakePath | None]
+) -> list[WakePath]:
     results: list[WakePath] = []
     for status in ACTIVE_STATUS_DIRS:
         directory = root / status
         if not directory.exists():
             continue
         for path in sorted(directory.glob("*.json")):
-            try:
-                record = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, json.JSONDecodeError):
-                continue
-            if not isinstance(record, dict):
-                continue
-            results.append(WakePath(path=path, record=record))
+            item = read(path)
+            if item is not None:
+                results.append(item)
     return sorted(results, key=lambda item: (item.record.get("created_at", ""), item.record.get("id", "")))
+
+
+def iter_records(root: Path) -> list[WakePath]:
+    return _iter_records(root, _read_record)
 
 
 def iter_archived_records(root: Path) -> list[WakePath]:
@@ -559,20 +572,23 @@ def find_record(root: Path, wake_id: str) -> WakePath:
     raise WakeError(f"wake not found: {wake_id}")
 
 
-def find_schedule_occurrence(root: Path, wake_id: str) -> WakePath:
+def _canonical_schedule_occurrence(
+    root: Path, wake_id: str, read: Callable[[Path], WakePath | None]
+) -> WakePath | None:
     # A schema-8 child has one canonical live file until terminal archival.
     if re.fullmatch(r"wake_intent_[0-9a-f]{32}", wake_id):
         for directory in ("pending", "archive"):
-            path = root / directory / f"{wake_id}.json"
-            try:
-                record = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, json.JSONDecodeError):
-                continue
-            if (isinstance(record, dict) and record.get("id") == wake_id
-                    and record.get("schema_version") == 8
-                    and (directory != "archive" or record.get("status") == "archived")):
-                return WakePath(path=path, record=record)
-    return find_record(root, wake_id)
+            item = read(root / directory / f"{wake_id}.json")
+            if (item is not None and item.record.get("id") == wake_id
+                    and item.record.get("schema_version") == 8
+                    and (directory != "archive" or item.record.get("status") == "archived")):
+                return item
+    return None
+
+
+def find_schedule_occurrence(root: Path, wake_id: str) -> WakePath:
+    child = _canonical_schedule_occurrence(root, wake_id, _read_record)
+    return child if child is not None else find_record(root, wake_id)
 
 
 def all_records(root: Path, include_archive: bool = False) -> list[WakePath]:
@@ -580,6 +596,60 @@ def all_records(root: Path, include_archive: bool = False) -> list[WakePath]:
     if include_archive:
         records.extend(iter_archived_records(root))
     return sorted(records, key=lambda item: (item.record.get("created_at", ""), item.record.get("id", "")))
+
+
+class WakeRecordReads:
+    """Reuse unchanged schedule child reads during one root poll."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self._children: dict[Path, tuple[tuple[int, ...], WakePath]] = {}
+        self._legacy: dict[str, dict[str, Any]] | None = None
+
+    @staticmethod
+    def _identity(path: Path) -> tuple[int, ...]:
+        info = path.stat()
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    def _read_child(self, path: Path) -> WakePath | None:
+        try:
+            identity = self._identity(path)
+        except OSError:
+            self._children.pop(path, None)
+            return None
+        cached = self._children.get(path)
+        if cached is not None and cached[0] == identity:
+            return cached[1]
+        item = _read_record(path)
+        if item is not None:
+            self._children[path] = (identity, item)
+        else:
+            self._children.pop(path, None)
+        return item
+
+    def get(self, wake_id: str | None, default: Any = None) -> Any:
+        if not wake_id:
+            return default
+        child = _canonical_schedule_occurrence(self.root, wake_id, self._read_child)
+        if child is not None:
+            return deepcopy(child.record)
+        if self._legacy is None:
+            # Historical layouts may not use a canonical child path. Capture
+            # their history once, as the schedule poll did before point reads.
+            self._legacy = {
+                item.record["id"]: item.record
+                for item in all_records(self.root, include_archive=True)
+            }
+        record = self._legacy.get(wake_id)
+        return deepcopy(record) if record is not None else default
+
+    def active(self) -> list[WakePath]:
+        # Enumerate current paths, even after earlier phases emitted, moved or
+        # replaced records. Effectful lookups keep using the uncached readers.
+        return _iter_records(
+            self.root,
+            lambda path: self._read_child(path) if path in self._children else _read_record(path),
+        )
 
 
 def status_summary(root: Path) -> dict[str, Any]:
