@@ -354,8 +354,8 @@ class ScheduleStore:
         occurrence['state'] = 'pending'
 
 
-def poll_schedules(root, clock, *, runtime_adapter=None):
-    """Bounded scheduling only; existing daemon owns native dispatch and evidence."""
+def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool = True):
+    """Advance scheduled occurrences and optionally return operator inspection receipts."""
     store = ScheduleStore(root)
     if not store.directory.exists():
         return []
@@ -436,7 +436,8 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
             newly_due = []
             if value['state'] == 'attention':
                 store.save(value)
-                results.append(store.receipt(value, wake_records=wakes))
+                if include_receipts:
+                    results.append(store.receipt(value, wake_records=wakes))
                 continue
             for _ in range(MAX_POLL_OCCURRENCES):
                 due = timestamp(value['next_due_at'])
@@ -520,7 +521,8 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
                     candidate['reason'] = str(exc)
                     value['attention'] = str(exc)
             store.save(value)
-            results.append(store.receipt(value, wake_records=wakes))
+            if include_receipts:
+                results.append(store.receipt(value, wake_records=wakes))
     return results
 
 
