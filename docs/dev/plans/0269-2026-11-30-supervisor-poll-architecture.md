@@ -24,7 +24,7 @@ state. Working-host deployment and Native Codex changes are outside this plan.
 | --- | --- | --- | --- | --- |
 | #795 | None | Primary | Validated | Supervisor status, supervisor scheduler, supervisor scheduling tests |
 | #796 | None | wake_reads | Running | Wake record and daemon modules, dedicated read-reuse tests |
-| #797 | None | schedule_receipts | Running | Recurring schedule module and its tests |
+| #797 | None | schedule_receipts | Implemented, caller integration pending | Recurring schedule module and its tests |
 | #798 | #795, #796, #797 | Primary | Pending | Isolated package acceptance and performance evidence |
 
 Worktree lanes use `issue-793-supervisor-poll`, `issue-796-wake-reads`, and
@@ -37,7 +37,14 @@ The #795 regression first failed on missing `last_poll`. The focused
 `test_supervisor test_supervisor_scheduling` selection passed 22 tests under
 Python 3.12 after the change. One retained timing sample per enrolled root is
 saved in a single snapshot at most once every five seconds during normal
-polling, plus a clean shutdown flush. Unknown CPU time is null.
+polling, plus a clean shutdown flush. Unknown CPU time is null. Timing is independent of the recovery authority.
+
+The #797 worker delivered `ca9ac1f5`, cherry-picked as `744bd307`. The
+receipt-free schedule tests passed 46 focused tests. Its synthetic A/B
+removed 320 inspection probes across 40 polls. The coordinator's normal
+daemon test reproduced the remaining caller gap by detecting one restoration
+probe before the integration change. GitHub readback verified #795–#798 as
+children of #793 and #795–#797 as the prerequisites for #798.
 
 ## Stop and closeout
 
