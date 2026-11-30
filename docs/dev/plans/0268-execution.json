@@ -6,8 +6,8 @@
   "unified_delivery_prerequisite": "c5d0ca7d",
   "hard_stop": "2026-11-30T00:22:40-06:00",
   "checkpoint_target": "2026-11-30T00:12:40-06:00",
-  "review_passes": 0,
-  "tdd_remediation_passes": 0,
+  "review_passes": 1,
+  "tdd_remediation_passes": 1,
   "tickets": [
     {
       "issue": 784,
@@ -89,10 +89,10 @@
         787,
         788
       ],
-      "status": "in_progress",
+      "status": "validated",
       "owner": "/root",
-      "remaining": "Operator decision on whether separate native pre-login service startup and isolated Docker custody proof satisfy the observed live Bastion delivery gap.",
-      "tracker": "open",
+      "remaining": "",
+      "tracker": "closed",
       "worker_result": "14b92580",
       "result": "413f48e3",
       "evidence": [
@@ -106,7 +106,8 @@
         "Bastion private same-domain issuer accepted browser consent through Bastion Authelia, completed PKCE exchange and authenticated MCP initialization; temporary grant revoked. Cooper used an exact browser resolver mapping; public endpoint returned 404.",
         "The live Bastion private issuer on dc45aa5e returned 63 saved Cooper records via OAuth MCP. HTTPS API renamed and restored the dedicated tmux window. After the poller stopped, a rename returned offline and the exact window retained its baseline name. Temporary grants revoked.",
         "Native Bastion boot changed. PostgreSQL, hub, owner and spoke started at 21:20:51 CST; first accepted SSH session opened at 21:20:58. Original preboot canary expired before this reboot and the Bastion owner journal confirms zero execution attempts. Replacement was queued from Cooper during the outage. Bastion recorded exactly one submitted attempt, matching the Cooper HTTPS receipt and one native completion on the original stock conversation at 21:21:24 CST.",
-        "Disposable Linux Python and PostgreSQL 17 containers passed the existing HTTPS message acceptance test extended to restart the hub after durable admission. The original ID and expiry survived and the recreated spoke produced one effect. The test containers and bridge were removed."
+        "Disposable Linux Python and PostgreSQL 17 containers passed the existing HTTPS message acceptance test extended to restart the hub after durable admission. The original ID and expiry survived and the recreated spoke produced one effect. The test containers and bridge were removed.",
+        "Operator chose disposable Linux Docker for recovery. Bastion was restored to its running state on the same boot. The combined evidence closes #789 without claiming a Bastion delivery before SSH."
       ],
       "rollout_authorized": true,
       "live_staging": {
@@ -144,22 +145,56 @@
     "environment": "isolated PostgreSQL, real loopback TLS, OAuth MCP and private tmux"
   },
   "checkpoint": {
-    "at": "2026-11-29T21:27:00-06:00",
-    "status": "native_startup_and_docker_recovery_verified",
+    "at": "2026-11-29T22:16:37-06:00",
+    "status": "tickets_closed_review_and_tdd_complete",
     "closed_issues": [
       784,
       785,
       786,
       787,
       788,
+      789,
       790
     ],
-    "open_issues": [
-      789
-    ],
-    "review_and_tdd": "Pending until #789 acceptance and closure.",
+    "open_issues": [],
+    "review_and_tdd": "One two-axis review and one focused red-green remediation complete.",
     "private_evidence_dir": "/tmp/wake783.reIAEp",
     "full_suite": "Attempt on c77a981c stopped under host contention before it finished; no passing full-suite claim.",
-    "next": "Resolve whether the combined proof satisfies #789. If accepted, close tickets and run the one review and one remediation pass."
+    "next": "Reviewed integration branch is ready for the separately authorized merge and release."
+  },
+  "review": {
+    "base": "9802311ae774296004e06caa19d9a2da739ba3c3",
+    "reviewed_tip": "7ad52aeb",
+    "standards": [
+      {
+        "status": "blocking_fixed",
+        "finding": "Message body and HTTPS frame limits disagreed on both send and pull."
+      },
+      {
+        "status": "nonblocking_backlog",
+        "finding": "Live and restore receipt validation repeat some state predicates without observed divergence."
+      }
+    ],
+    "spec": [
+      {
+        "status": "blocking_fixed",
+        "finding": "Oversized pull pages repeatedly blocked valid retained work and exact recovery."
+      },
+      {
+        "status": "nonblocking_backlog",
+        "finding": "Offline status can expose the last owner outcome after expiry. An elapsed deadline display can be added without falsely asserting that an unreported effect did not occur."
+      },
+      {
+        "status": "needs_evidence",
+        "finding": "Local wake continuity during a full hub outage was exercised in disposable Linux with a shell driver. Live owner evidence stopped the Cooper spoke while Bastion remained active."
+      }
+    ],
+    "remediation": {
+      "seam": "Public certificate-verified peer HTTPS, OAuth HTTP and MCP, with three isolated PostgreSQL databases.",
+      "red": "PYTHONPATH=src:tests python -m unittest test_wake_network_messages -q returned invalid_argument for a valid 64 KiB message.",
+      "green": "The same command passed maximum-size peer and MCP admission and drained a 16-message backlog across bounded pages.",
+      "focused": "PYTHONPATH=src:tests python -m unittest test_wake_network test_wake_network_management test_wake_network_messages test_wake_network_native test_linux_clock test_external_oauth_connector -q",
+      "result": "15 passed in 51.088s."
+    }
   }
 }

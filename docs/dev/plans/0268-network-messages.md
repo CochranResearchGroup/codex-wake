@@ -33,6 +33,10 @@ Peer-authenticated message requests use POST under
 `/network/v1/peers/{peer_id}/directory`. An exact peer credential is
 required at each exchange.
 
+Message bodies allow up to 64 KiB of UTF-8. HTTPS admission budgets for
+JSON escaping and envelope fields. The hub bounds pull pages to 1 MiB
+and can return a continuation when a byte limit shortens a page.
+
 The spoke reads a private owner configuration file. Create the journal
 directory before starting the worker.
 

@@ -254,8 +254,9 @@ def create_app(config, root, *, identify=None, operations=None):
 
     from .managed_inventory import InventoryError
     server = Server('codex-wake', version=__version__, on_list_tools=list_tools, on_call_tool=call_tool)
+    from .wake_network_messages import MESSAGE_REQUEST_BYTES
     manager = StreamableHTTPSessionManager(server, json_response=True, stateless=True,
-        max_request_body_size=65536, max_sessions=64,
+        max_request_body_size=MESSAGE_REQUEST_BYTES if network_messages is not None else 65536, max_sessions=64,
         security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,
             allowed_hosts=[url.netloc], allowed_origins=[issuer]))
 

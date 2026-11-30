@@ -1,6 +1,6 @@
 # Plan 0268 | Bastion HTTPS Wake network
 
-State: OPEN
+State: CLOSED
 Owner: primary integration agent
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/783
 Work items: #784 through #790
@@ -10,6 +10,9 @@ Work items: #784 through #790
 The [execution ledger](0268-execution.json) records the tracked ticket graph
 and verified changes. The integration branch combines current main with the
 qualified Plan 0267 branch so the network reuses durable message custody.
+All seven implementation tickets are closed. The reviewed integration
+branch is published. The pilot evidence includes native Bastion startup,
+disposable Linux recovery, and authenticated gateway management.
 
 ## Scope and acceptance
 

@@ -21,7 +21,7 @@ from .message_owner import _driver, _object, _private
 from .message_policy import recipient_policy
 from .native_clock import NoRedirect, snapshot
 from .wake_network import _IDENTIFIER, _check
-from .wake_network_messages import _PEER_SEND, _RECEIPT
+from .wake_network_messages import MESSAGE_BODY_BYTES, PULL_RESPONSE_BYTES, _PEER_SEND, _RECEIPT
 
 
 _FINAL = {'submitted', 'uncertain', 'expired', 'bounced'}
@@ -63,8 +63,8 @@ class PeerHTTPS:
             method='PUT' if verb == 'directory' else 'POST')
         try:
             with self.opener.open(req, timeout=5) as response:
-                raw = response.read(1024 * 1024 + 1)
-            if len(raw) > 1024 * 1024:
+                raw = response.read(PULL_RESPONSE_BYTES + 1)
+            if len(raw) > PULL_RESPONSE_BYTES:
                 raise ExchangeUnavailable('network_response_too_large')
             result = json.loads(raw)
             if not isinstance(result, dict):
@@ -135,7 +135,7 @@ class NetworkSpoke:
         _check(_PEER_SEND, value)
         if value['sender_conversation_id'] not in self.bindings:
             raise ValueError('exact local sending conversation is not owned')
-        if not value['body'].strip() or '\x00' in value['body'] or len(value['body'].encode()) > 65536:
+        if not value['body'].strip() or '\x00' in value['body'] or len(value['body'].encode()) > MESSAGE_BODY_BYTES:
             raise ValueError('invalid message body')
         due = value.get('not_before_micros')
         if due is not None and due >= value['expires_at_micros']:
@@ -186,6 +186,9 @@ class NetworkSpoke:
         authorized = set() if pull.get('restore_allowlist') else None
         if not isinstance(replies, list) or len(replies) > 16:
             raise ExchangeUnavailable('network_response_invalid')
+        more = pull.get('more', len(replies) == 16)
+        if type(more) is not bool or (more and not replies):
+            raise ExchangeUnavailable('network_response_invalid')
         try:
             with self._db() as db, db:
                 for result in replies:
@@ -200,7 +203,7 @@ class NetworkSpoke:
                     self._retain(db, message.identifier, 'in', envelope, {'status': 'owner_admitted'})
                     if authorized is not None:
                         authorized.add(message.identifier)
-                db.execute('UPDATE owner SET pull_after=?', (after if len(replies) == 16 else 0,))
+                db.execute('UPDATE owner SET pull_after=?', (after if more else 0,))
         except (KeyError, TypeError, ValueError):
             raise ExchangeUnavailable('network_response_invalid') from None
         return authorized

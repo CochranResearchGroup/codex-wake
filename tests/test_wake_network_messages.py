@@ -168,7 +168,8 @@ class NetworkMessageTests(unittest.TestCase):
             self.assertEqual(ready, {'status': 'ready', 'failures': {}})
             workers.append(worker)
         a, b = workers
-        original = dict(envelope(peer_b, conv_b, 'retained-body', due=now+10), sender_conversation_id=conv_a)
+        maximum_body = '"' * 65536
+        original = dict(envelope(peer_b, conv_b, maximum_body, due=now+10), sender_conversation_id=conv_a)
         losses.add((peer_a, 'send'))
         self.assertEqual(a.send(original)['status'], 'waiting_for_hub')
         self.assertEqual(a.tick()['failures']['outgoing'], 'fixture_lost_response')
@@ -221,7 +222,7 @@ class NetworkMessageTests(unittest.TestCase):
                 with self.subTest('OAuth through recovered hub'):
                     access = await authorize(client, config, 'observe control content.observe', '0')
                     local_only = await authorize(client, config, 'observe control', '1')
-                    value = envelope(peer_b, conv_b, 'OAuth original')
+                    value = envelope(peer_b, conv_b, maximum_body)
                     rejected = await client.post('/network/v1/messages/send', json=value,
                                                 headers={'Authorization': 'Bearer ' + local_only})
                     self.assertEqual(rejected.status_code, 403)
@@ -337,6 +338,18 @@ class NetworkMessageTests(unittest.TestCase):
         self.assertEqual([message.identifier for _,message in effects].count(unreported['id']), 1)
         self.assertEqual([message.identifier for _,message in effects].count(pending['id']), 1)
         self.assertEqual(len(effects), 5)
+
+        backlog = [dict(envelope(peer_b, conv_b, maximum_body), sender_conversation_id=conv_a)
+                   for _ in range(16)]
+        for original in backlog:
+            a.send(original)
+        self.assertEqual(a.tick()['status'], 'ready')
+        for _ in range(len(backlog)):
+            self.assertEqual(b.tick(), {'status': 'ready', 'failures': {}})
+            if all(a.status(message['id'], refresh=True)['status'] == 'submitted' for message in backlog):
+                break
+        self.assertEqual([message.identifier for _, message in effects[5:]],
+                         [original['id'] for original in backlog])
 
     def local_wake_during_outage(self, root, dsn, clock, now):
         from codex_wake.cli import run

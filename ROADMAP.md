@@ -2,12 +2,12 @@
 
 ## P268 | Private HTTPS Wake network
 
-Status OPEN. [Spec #783](https://github.com/CochranResearchGroup/codex-wake/issues/783)
+Status CLOSED. [Spec #783](https://github.com/CochranResearchGroup/codex-wake/issues/783)
 and [Plan 0268](docs/dev/plans/0268-2026-11-27-bastion-wake-network.md).
 Bastion is the first hub. Cooper connects outbound over private HTTPS.
 Deliver durable messages and replies across the two peers, expose live
 spoke management through one API and MCP endpoint, then reach full catalog
-parity before dashboard work. Persistent rollout has a separate live gate.
+parity before dashboard work. The pilot passed the agreed rollout checks.
 
 ## P261 | Worktree chaos tamed
 

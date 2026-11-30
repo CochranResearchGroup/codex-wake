@@ -22,29 +22,30 @@ async def read_json(request, *, limit=65536):
 
 
 def guard(verifier, host):
-    def guarded(function, *, client=False, reverify=False, peer_body=None):
+    def guarded(function, *, client=False, reverify=False, peer_body=None, client_body_limit=65536):
         async def endpoint(request):
             status = 200
             try:
                 if request.headers.get('host', '').lower() != host.lower():
                     raise InventoryError('invalid_argument', 'unexpected request host')
                 authorization = request.headers.get('authorization', '')
-                if peer_body is None:
-                    value = await read_json(request)
-                else:
-                    authenticate, limit = peer_body
-                    await anyio.to_thread.run_sync(authenticate, request.path_params['peer_id'], authorization)
-                    value = await read_json(request, limit=limit)
                 if client:
                     if not authorization.startswith('Bearer '):
                         raise AuthError()
                     verify = partial(verifier.actor, authorization[7:])
                     actor = await anyio.to_thread.run_sync(verify)
+                    value = await read_json(request, limit=client_body_limit)
                     args = (actor, value, verify) if reverify else (actor, value)
                     value = await anyio.to_thread.run_sync(function, *args)
                 else:
-                    value = await anyio.to_thread.run_sync(
-                        function, request.path_params['peer_id'], authorization, value)
+                    peer = request.path_params['peer_id']
+                    if peer_body is None:
+                        value = await read_json(request)
+                    else:
+                        authenticate, limit = peer_body
+                        await anyio.to_thread.run_sync(authenticate, peer, authorization)
+                        value = await read_json(request, limit=limit)
+                    value = await anyio.to_thread.run_sync(function, peer, authorization, value)
             except AuthError as error:
                 value, status = {'error': error.code}, 403 if error.code == 'insufficient_scope' else 401
             except InventoryError as error:

@@ -22,7 +22,11 @@ POLICIES = {
 
 _UUID = {'type': 'string', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'}
 _MICROS = {'type': 'integer', 'minimum': 1, 'maximum': 2**63 - 1}
-_BODY = {'type': 'string', 'minLength': 1, 'maxLength': 65536}
+MESSAGE_BODY_BYTES = 65536
+# Every permitted byte can occupy six JSON bytes after escaping.
+MESSAGE_REQUEST_BYTES = 6 * MESSAGE_BODY_BYTES + 8192
+PULL_RESPONSE_BYTES = 1024 * 1024
+_BODY = {'type': 'string', 'minLength': 1, 'maxLength': MESSAGE_BODY_BYTES}
 
 
 def _schema(properties, required=()):
@@ -154,7 +158,7 @@ class NetworkMessages:
         lower, expiry = value.get('not_before_micros'), value['expires_at_micros']
         reply = value.get('in_reply_to')
         peer, conversation = value['peer_id'], value['conversation_id']
-        if str(UUID(identifier)) != identifier or not body.strip() or '\x00' in body or len(body.encode()) > 65536:
+        if str(UUID(identifier)) != identifier or not body.strip() or '\x00' in body or len(body.encode()) > MESSAGE_BODY_BYTES:
             raise _error('invalid_argument', 'invalid message body or identity')
         if lower is not None and lower >= expiry:
             raise _error('invalid_argument', 'message eligibility must precede expiry')
@@ -225,6 +229,10 @@ class NetworkMessages:
             self.network.authorize_peer(db, peer, authorization)
             return self._admit(db, _peer(peer), value['sender_conversation_id'], value)
 
+    def authorize_peer(self, peer, authorization):
+        with self._connect() as db:
+            self.network.authorize_peer(db, peer, authorization)
+
     def peer_status(self, peer, authorization, value):
         _check(_STATUS, value)
         with self._connect() as db:
@@ -251,10 +259,19 @@ class NetworkMessages:
                                 WHERE h.id=wake_network_messages_v1.id)
                 AND coalesce(outcome->>'status','') <> ALL(%s)
                 ORDER BY ordinal LIMIT %s""", (_peer(peer), value.get('after', 0), sorted(_TERMINAL), value.get('limit', 16))).fetchall()
-        result = dict(deliveries=[dict(sequence=row[0], message=row[6], sender=self._summary(row))
-                                  for row in rows])
+        result = {'deliveries': []}
         if restored:
             result['restore_allowlist'] = True
+        # Reserve space for framing and the optional continuation marker.
+        remaining = PULL_RESPONSE_BYTES - 128
+        for row in rows:
+            item = dict(sequence=row[0], message=row[6], sender=self._summary(row))
+            size = len(json.dumps(item, ensure_ascii=False, separators=(',', ':')).encode()) + 1
+            if size > remaining:
+                result['more'] = True
+                break
+            result['deliveries'].append(item)
+            remaining -= size
         return result
 
     def receipt(self, peer, authorization, value):

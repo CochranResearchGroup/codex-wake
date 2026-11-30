@@ -10936,3 +10936,15 @@ resumed its original conversation after app-server restart.
 candidate, rehearsal evidence, and live gates are in Plan 0268. The broad
 local run was interrupted under host contention. The 29 focused tests and
 local static checks passed. Single review and TDD follow ticket closure.
+
+## Turn P268 | 2026-11-29 | HTTPS Wake network acceptance
+
+Closed #789 using verified native Bastion startup and delivery evidence
+together with the operator-selected disposable Linux restart proof. The
+Bastion delivery occurred after first SSH. The original expired canary
+had zero owner attempts, and the replacement had one native completion.
+
+A single Standards and Spec review identified an HTTPS sizing mismatch.
+The focused red-green pass aligned admission and pull limits and covered
+legal maximum-size messages and a backlog spanning multiple pull pages.
+The execution ledger records the remaining evidence distinctions.
