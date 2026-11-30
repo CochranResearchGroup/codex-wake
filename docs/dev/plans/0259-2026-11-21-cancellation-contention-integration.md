@@ -1,6 +1,7 @@
 # P259 | Durable cancellation under delivery contention
 
-State: CLOSED (source acceptance; deployment separate)
+State: CLOSED
+Closure scope: source acceptance; deployment separate
 Work item: https://github.com/CochranResearchGroup/codex-wake/issues/731
 Owner: primary / ecochran76; source worker merge_core
 Priority: P1

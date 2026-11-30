@@ -1,6 +1,7 @@
 # P261 | Tame retained Wake and native worktrees
 
-State: CLOSED (preservation/retirement acceptance; final own checkout closure after merge)
+State: CLOSED
+Closure scope: preservation/retirement acceptance; final own checkout closure after merge
 Work item: LOCAL-P261-WORKTREE-TAMING; related #420
 Owner: primary / ecochran76
 Priority: P1
