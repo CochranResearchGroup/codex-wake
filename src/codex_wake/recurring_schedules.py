@@ -254,14 +254,14 @@ class ScheduleStore:
             return self.receipt(value)
 
     def cancel_pending(self, value):
-        from .records import find_record, replace_record, append_event
+        from .records import find_schedule_occurrence, replace_record, append_event
         for item in value['occurrences']:
             if item['state'] == 'queued':
                 item['state'] = 'cancelled'
             if not item.get('wake_id'):
                 continue
             with WakeLifecycleLock(self.root, item['wake_id']):
-                found = find_record(self.root, item['wake_id'])
+                found = find_schedule_occurrence(self.root, item['wake_id'])
                 record = dict(found.record)
                 if record['status'] not in ('pending', 'firing') or record.get('native_delivery', {}).get('state') in ('accepted', 'uncertain'):
                     continue

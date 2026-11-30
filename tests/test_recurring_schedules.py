@@ -26,6 +26,32 @@ class RecurringSchedules(unittest.TestCase):
             code = run(['--wake-root', str(root), 'schedules', *args])
         self.assertEqual(code, 0)
         return json.loads(out.getvalue())
+    def test_cancelled_schedule_poll_does_not_scan_all_wakes_for_each_child(self):
+        from codex_wake import records
+        from codex_wake.daemon import poll_once
+        from codex_wake.recurring_schedules import ScheduleStore
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            store = ScheduleStore(root)
+            occurrences = []
+            for index, status in enumerate(('submitted', 'pending')):
+                identifier = f'wake_intent_{index:032x}'
+                records.write_record(root, dict(id=identifier, schema_version=8, status=status))
+                occurrences.append(dict(wake_id=identifier, state=status))
+            schedule_id = 'schedule_' + '0' * 32
+            store.save(dict(id=schedule_id, version=1, root=str(root), request=request(),
+                            state='cancelled', occurrences=occurrences))
+            clock = {'utc': {'lower': 2000000000, 'upper': 2000000000,
+                             'status': 'network', 'sources': ['a', 'b']}, 'counter': None}
+            with patch('codex_wake.native_clock.snapshot', return_value=clock), \
+                    patch.object(records, 'iter_records', wraps=records.iter_records) as scans:
+                poll_once(root, dispatch=False)
+            self.assertEqual([item.record['status'] for item in all_records(root)],
+                             ['submitted', 'cancelled'])
+            self.assertEqual(store.read(schedule_id)['occurrences'][1]['state'], 'cancelled')
+            self.assertEqual(scans.call_count, 1)
+
     def test_live_schedule_is_not_armed_without_missing_tab_restoration(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
