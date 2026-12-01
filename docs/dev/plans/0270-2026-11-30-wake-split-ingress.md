@@ -16,9 +16,9 @@ Use disposable Linux for restart qualification. Bastion remains running.
 
 | Ticket | Owner | Blocked by | State |
 | --- | --- | --- | --- |
-| #801 Public OAuth and MCP | Primary | None | In progress |
+| #801 Public OAuth and MCP | Primary | None | Validated and closed |
 | #802 Private peer HTTP | cutover | None | Validated and closed |
-| #803 Pilot cutover | Unassigned | #801 and #802 | Pending |
+| #803 Pilot cutover | busy_dnd | #801 and #802 | In progress |
 
 The existing public DNS path returns HTTP 404 before the route reaches
 Wake. The dedicated Bastion issuer and original message hub units are
@@ -28,9 +28,14 @@ token, revocation, and MCP endpoints. Verify public peer and administrative
 paths independently.
 
 The staged route passed a 19-case path and method matrix through actual
-Traefik in disposable Docker. The live publication and browser checks
-remain pending operator authority. The three-hour allocation ends at
-14:01 CST. Checkpoint by 13:50 CST.
+Traefik in disposable Docker. The operator approved live publication and cutover. The separate
+public route went live through normal DNS. Disposable Chromium with no
+Tailnet interface completed Bastion Authelia consent and a PKCE exchange.
+It read 63 saved records, denied a different target, and renamed and
+restored the pilot tab through MCP. Anonymous MCP returned 401. Public
+peer and admin paths returned 404. A temporary tunnel connected the
+scoped test poller, and it exited after restoring the original tab. The initial three-hour allocation was checkpointed before its cutoff.
+The later direct approval authorized the bounded live rollout.
 
 The runtime rollout needs live authority and is distinct from source and
 disposable checks. Record actual observed state for each peer. Do one
