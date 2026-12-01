@@ -16,6 +16,7 @@ from .wake_network_messages import PULL_RESPONSE_BYTES
 
 _TAILNET = IPv4Network('100.64.0.0/10')
 _INTERFACES = {'tailnet-http': 'tailscale0', 'loopback-http': 'lo'}
+_CREDENTIAL_FILE_LIMIT = 4096
 
 
 class ExchangeUnavailable(OSError):
@@ -114,9 +115,9 @@ class PeerTransport:
     def _authorization(self):
         try:
             with _private(self.credential_file).open(encoding='utf-8') as stream:
-                raw = stream.read(258)
-            secret = raw.removesuffix('\n')
-            if len(raw) > 257 or not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', secret):
+                raw = stream.read(_CREDENTIAL_FILE_LIMIT + 1)
+            secret = raw.strip()
+            if len(raw) > _CREDENTIAL_FILE_LIMIT or not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', secret):
                 raise ValueError('invalid peer credential')
         except (OSError, ValueError):
             raise ExchangeUnavailable('peer_credential_unavailable') from None

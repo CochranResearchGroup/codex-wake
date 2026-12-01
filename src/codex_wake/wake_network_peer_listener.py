@@ -1,6 +1,7 @@
 """Same-process socket routing for private Wake peer HTTP."""
-from contextlib import ExitStack
-import socket
+import asyncio
+from contextlib import nullcontext
+import logging
 
 from .wake_network_peer_transport import checked_origin, open_listener
 
@@ -24,24 +25,53 @@ def peer_routes(routes):
     return [route for route in routes if route.path in _PEER_PATHS]
 
 
-def dispatch(public_app):
-    """Select by the accepted socket, independent of Host and forwarded headers."""
-    async def application(scope, receive, send):
-        address = scope.get('server')
-        selected = public_app.state.peer_apps.get(tuple(address[:2])) if address else None
-        await (selected or public_app)(scope, receive, send)
-    return application
-
-
 def run(public_app, port, policy, config):
     import uvicorn
 
-    with ExitStack() as stack:
-        public = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
-        public.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        public.bind(('127.0.0.1', port))
-        public.listen()
-        sockets = [public]
-        for transport, url in listeners(policy).items():
-            sockets.append(stack.enter_context(open_listener(url.geturl(), transport)))
-        uvicorn.Server(uvicorn.Config(dispatch(public_app), **config)).run(sockets=sockets)
+    class PeerServer(uvicorn.Server):
+        def capture_signals(self):
+            return nullcontext()
+
+    async def serve():
+        public = uvicorn.Server(uvicorn.Config(public_app, host='127.0.0.1', port=port, **config))
+        stopped = asyncio.Event()
+        running = []
+
+        async def run_peer(transport, url, app):
+            while not public.started:
+                if stopped.is_set():
+                    return
+                await asyncio.sleep(.05)
+            logger = logging.getLogger(__name__)
+            reported = False
+            while not stopped.is_set():
+                try:
+                    listener = open_listener(url.geturl(), transport)
+                except (OSError, ValueError):
+                    if not reported:
+                        logger.warning('Wake %s listener unavailable; will retry', transport)
+                        reported = True
+                    try:
+                        await asyncio.wait_for(stopped.wait(), timeout=2)
+                    except TimeoutError:
+                        pass
+                    continue
+                with listener:
+                    peer = PeerServer(uvicorn.Config(app, **dict(config, lifespan='off')))
+                    running.append(peer)
+                    await peer.serve(sockets=[listener])
+                return
+
+        tasks = [
+            asyncio.create_task(run_peer(transport, url, public_app.state.peer_apps[url.hostname, url.port]))
+            for transport, url in listeners(policy).items()
+        ]
+        try:
+            await public.serve()
+        finally:
+            stopped.set()
+            for peer in running:
+                peer.should_exit = True
+            await asyncio.gather(*tasks)
+
+    asyncio.run(serve())
