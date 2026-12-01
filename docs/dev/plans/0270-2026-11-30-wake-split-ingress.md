@@ -1,6 +1,6 @@
 # Plan 0270 | Public Wake OAuth and private peer HTTP
 
-State: OPEN
+State: CLOSED
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/799
 Integration branch: feat/spec799-split-ingress
 Base: 5f70b32bb5c0ec67d368b8638b4e98e5c2d38f5a
@@ -18,7 +18,7 @@ Use disposable Linux for restart qualification. Bastion remains running.
 | --- | --- | --- | --- |
 | #801 Public OAuth and MCP | Primary | None | Validated and closed |
 | #802 Private peer HTTP | cutover | None | Validated and closed |
-| #803 Pilot cutover | busy_dnd | #801 and #802 | In progress |
+| #803 Pilot cutover | busy_dnd | #801 and #802 | Validated and closed |
 
 The existing public DNS path returns HTTP 404 before the route reaches
 Wake. The dedicated Bastion issuer and original message hub units are
@@ -55,7 +55,7 @@ eighteen 64 KiB messages drained across bounded pages.
 Existing HTTPS peer tests and journal rollback passed in the worker lane.
 A temporary real Cooper-to-Bastion Tailnet probe returned HTTP 204;
 the Bastion LAN address refused. The probe listener exited. Installed
-Wake units and routes await #803.
+unit qualification is recorded below.
 
 For cutover, configure the same-domain issuer with separate Tailnet
 and optional co-located loopback peer listeners. Switch the remote peer
@@ -65,6 +65,41 @@ Keep the previous config and binary for rollback. Avoid running two
 management processes for a single request rendezvous. The private
 peer listener and public OAuth handler used for the same management
 request must share the same in-process owner.
+
+## Live pilot checkpoint
+
+The same-domain issuer, remote Cooper Tailnet spoke, and co-located
+Bastion loopback spoke ran the qualified pilot wheel from `81775880`.
+Cooper switched first, demonstrated mixed HTTPS and HTTP, and rolled
+back once before both peers migrated. The original work kept its exact
+ID, deadline, and journal identity and produced one native completion.
+Its linked reverse reply produced one native completion after migration.
+The old HTTPS message service remained available for rollback. The public
+connector briefly returned 502 during its dedicated restart and recovered.
+Bastion stayed running. Public MCP then reached Cooper directly through
+the new private management listener, read 63 records, denied another
+target, and restored the original tab after a rename.
+
+## Review and remediation
+
+One Standards and Spec review covered `5f70b32b...66512f22` after the
+implementation tickets closed. Both axes found that private bind errors
+could prevent public OAuth startup. The Spec axis also found a regression
+in HTTPS management credential-file whitespace handling. The Standards
+axis caught a test port reservation race and a possible route-ownership
+duplication. The remediation removes the port release race and verifies
+the public/private boundary. The explicit route filter stays in place.
+
+One TDD pass reproduced startup failure and credential rejection with
+`PYTHONPATH=src:tests python -m unittest test_wake_network_peer_transport -q`.
+Public startup now proceeds independently. Private listeners retry and
+share the same hub owner once bound. Credential files normalize bounded
+surrounding whitespace without expanding the enrolled token format.
+The final focused run passed 16 transport, OAuth, message, and
+management tests with three disposable PostgreSQL databases. An initial
+combined run had one intermittent control-only mailbox assertion failure;
+the single repeat passed all 16. The live pilot remains on the
+pre-review wheel pending separate integration and release.
 
 ## Done
 

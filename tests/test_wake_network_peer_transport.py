@@ -1,6 +1,12 @@
 """Source and real-socket boundary coverage for the split peer transport."""
+import importlib.util
 import json
+import re
+import subprocess
+import sys
+import time
 from pathlib import Path
+from types import SimpleNamespace
 import socket
 import tempfile
 import threading
@@ -9,6 +15,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
 
 from codex_wake.wake_network_peer_transport import ExchangeUnavailable, PeerTransport, checked_origin, open_listener
+
+
+def ephemeral_loopback_listener():
+    endpoint = SimpleNamespace(hostname='127.0.0.1', port=0)
+    with patch('codex_wake.wake_network_peer_transport.checked_origin', return_value=endpoint):
+        return open_listener('http://127.0.0.1:8444', 'loopback-http')
 
 
 class WakePeerTransportTests(unittest.TestCase):
@@ -50,20 +62,17 @@ class WakePeerTransportTests(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
-        with socket.socket() as candidate:
-            candidate.bind(('127.0.0.1', 0))
-            port = candidate.getsockname()[1]
-        server = HTTPServer(('127.0.0.1', port), Handler, bind_and_activate=False)
+        server = HTTPServer(('127.0.0.1', 0), Handler, bind_and_activate=False)
         server.socket.close()
-        server.socket = open_listener(f'http://127.0.0.1:{port}', 'loopback-http')
-        server.server_port = port
+        server.socket = ephemeral_loopback_listener()
+        server.server_port = server.socket.getsockname()[1]
         owner = threading.Thread(target=server.serve_forever, daemon=True)
         owner.start()
         try:
             with tempfile.TemporaryDirectory() as directory:
                 credential = Path(directory) / 'key'
                 credential.touch(mode=0o600)
-                credential.write_text('x' * 40)
+                credential.write_text('  ' + 'x' * 256 + '\n\n')
                 origin = f'http://127.0.0.1:{server.server_port}'
                 peer = PeerTransport(origin, 'fixture', credential, transport='loopback-http')
                 with patch.dict('os.environ', {'http_proxy': 'http://127.0.0.1:1', 'no_proxy': ''}):
@@ -79,10 +88,76 @@ class WakePeerTransportTests(unittest.TestCase):
 
     @unittest.skipUnless(hasattr(socket, 'SO_BINDTODEVICE'), 'requires Linux interface binding')
     def test_listener_binds_loopback_device(self):
-        with socket.socket() as candidate:
-            candidate.bind(('127.0.0.1', 0))
-            port = candidate.getsockname()[1]
-        with open_listener(f'http://127.0.0.1:{port}', 'loopback-http') as listener:
+        with ephemeral_loopback_listener() as listener:
             device = listener.getsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, 16)
             self.assertEqual(device.rstrip(b'\0'), b'lo')
-            self.assertEqual(listener.getsockname(), ('127.0.0.1', port))
+            self.assertEqual(listener.getsockname()[0], '127.0.0.1')
+            self.assertGreater(listener.getsockname()[1], 0)
+
+    @unittest.skipUnless(importlib.util.find_spec('uvicorn') and importlib.util.find_spec('starlette'),
+                         'requires MCP HTTP dependencies')
+    def test_public_http_starts_when_private_binding_fails(self):
+        from urllib.error import HTTPError
+        from urllib.request import urlopen
+
+        code = """
+import socket
+from unittest.mock import patch
+from starlette.applications import Starlette
+from starlette.responses import PlainTextResponse
+from starlette.routing import Route
+from codex_wake.wake_network_peer_listener import run
+
+async def discovery(request):
+    return PlainTextResponse('issuer available')
+app = Starlette(routes=[Route('/.well-known/oauth-authorization-server', discovery)])
+async def peer(request):
+    return PlainTextResponse('peer available')
+app.state.peer_apps = {('100.64.0.1', 8444): Starlette(routes=[Route('/peer', peer)])}
+attempts = 0
+def bind_after_delay(*args):
+    global attempts
+    attempts += 1
+    if attempts == 1:
+        raise OSError('private interface unavailable')
+    listener = socket.socket()
+    listener.bind(('127.0.0.1', 0))
+    listener.listen()
+    print(f'Private retry bound port {listener.getsockname()[1]}', flush=True)
+    return listener
+with patch('codex_wake.wake_network_peer_listener.open_listener', side_effect=bind_after_delay):
+    run(app, 0, {'tailnet': 'http://100.64.0.1:8444'}, {'access_log': False})
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / 'server.log'
+            with log_path.open('ab') as log, subprocess.Popen(
+                    [sys.executable, '-c', code], stdout=log, stderr=log) as process:
+                try:
+                    deadline = time.monotonic() + 8
+                    while time.monotonic() < deadline:
+                        output = log_path.read_text()
+                        address = re.search(r'Uvicorn running on http://127\.0\.0\.1:(\d+)', output)
+                        if address or process.poll() is not None:
+                            break
+                        time.sleep(.05)
+                    self.assertIsNotNone(address, output)
+                    with urlopen(f'http://127.0.0.1:{address[1]}/.well-known/oauth-authorization-server',
+                                 timeout=2) as response:
+                        self.assertEqual(response.read(), b'issuer available')
+                    while time.monotonic() < deadline:
+                        output = log_path.read_text()
+                        private = re.search(r'Private retry bound port (\d+)', output)
+                        if private:
+                            break
+                        time.sleep(.05)
+                    self.assertIsNotNone(private, output)
+                    with urlopen(f'http://127.0.0.1:{private[1]}/peer', timeout=2) as response:
+                        self.assertEqual(response.read(), b'peer available')
+                    with self.assertRaises(HTTPError) as denied:
+                        urlopen(f'http://127.0.0.1:{private[1]}/.well-known/oauth-authorization-server', timeout=2)
+                    self.assertEqual(denied.exception.code, 404)
+                    denied.exception.close()
+                finally:
+                    if process.poll() is None:
+                        process.terminate()
+                    process.wait(timeout=5)

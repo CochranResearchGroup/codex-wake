@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P270 | Public Wake OAuth and private peer HTTP
+
+[Spec #799](https://github.com/CochranResearchGroup/codex-wake/issues/799) and
+[Plan 0270](docs/dev/plans/0270-2026-11-30-wake-split-ingress.md)
+cover the public Bastion OAuth issuer and private Wake peer transport.
+The pilot cutover preserved HTTPS rollback and durable message custody.
+
 ## P269 | Supervisor poll architecture
 
 Status CLOSED. [Spec #793](https://github.com/CochranResearchGroup/codex-wake/issues/793)
