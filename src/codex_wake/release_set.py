@@ -50,20 +50,30 @@ def _object(pairs):
     return result
 
 
-def read_manifest(root: Path, trusted_key: Path):
-    from cryptography.exceptions import InvalidSignature
+def _public_key(payload):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
-    payload = _metadata(root / MANIFEST, _METADATA_LIMIT)
-    signature = _metadata(root / SIGNATURE, 64)
-    key = load_pem_public_key(_metadata(trusted_key, 4096))
+    key = load_pem_public_key(payload)
     if not isinstance(key, Ed25519PublicKey):
         raise ValueError('Wake release trust requires an Ed25519 public key')
+    return key
+
+
+def _verify_signature(key, signature, payload, description):
+    from cryptography.exceptions import InvalidSignature
+
     try:
         key.verify(signature, payload)
     except InvalidSignature:
-        raise ValueError('invalid Wake release signature') from None
+        raise ValueError(f'invalid Wake {description} signature') from None
+
+
+def read_manifest(root: Path, trusted_key: Path):
+    payload = _metadata(root / MANIFEST, _METADATA_LIMIT)
+    signature = _metadata(root / SIGNATURE, 64)
+    key = _public_key(_metadata(trusted_key, 4096))
+    _verify_signature(key, signature, payload, 'release')
     return _parse_manifest(payload)
 
 
@@ -150,22 +160,54 @@ def prepare_release_set(root: Path, version: str, inventory):
     return {'version': version, 'artifacts': artifacts}
 
 
-def sign_release_set(root: Path, signing_key: Path, trusted_key: Path):
-    """Sign existing manifest bytes after checking all packages and signer identity."""
+def _signer(signing_key, pinned):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from cryptography.hazmat.primitives.serialization import load_pem_private_key, load_pem_public_key
+    from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
-    payload = _metadata(root / MANIFEST, _METADATA_LIMIT)
-    result = _verify_artifacts(root, _parse_manifest(payload), None)
     signer = load_pem_private_key(_metadata(signing_key, 4096), password=None)
     if not isinstance(signer, Ed25519PrivateKey):
         raise ValueError('Wake release signing requires an Ed25519 private key')
-    pinned = load_pem_public_key(_metadata(trusted_key, 4096))
     if signer.public_key() != pinned:
         raise ValueError('signing key does not match the pinned release key')
-    signature = signer.sign(payload)
-    _write_new_metadata(root, SIGNATURE, signature)
+    return signer
+
+
+def sign_release_set(root: Path, signing_key: Path, trusted_key: Path):
+    """Sign existing manifest bytes after checking all packages and signer identity."""
+    payload = _metadata(root / MANIFEST, _METADATA_LIMIT)
+    result = _verify_artifacts(root, _parse_manifest(payload), None)
+    pinned = _public_key(_metadata(trusted_key, 4096))
+    _write_new_metadata(root, SIGNATURE, _signer(signing_key, pinned).sign(payload))
     return result
+
+
+def _key_transition(trusted_key, successor_key):
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+    pinned = _public_key(_metadata(trusted_key, 4096))
+    successor = _public_key(_metadata(successor_key, 4096))
+    if successor == pinned:
+        raise ValueError('successor key must differ from the pinned release key')
+    successor_raw = successor.public_bytes(Encoding.Raw, PublicFormat.Raw)
+    payload = b'Codex Wake release signing key transition v1\x00' + successor_raw
+    return pinned, successor, payload, hashlib.sha256(successor_raw).hexdigest()
+
+
+def sign_key_transition(trusted_key, successor_key, signature_file, signing_key):
+    pinned, _, payload, fingerprint = _key_transition(trusted_key, successor_key)
+    signature = _signer(signing_key, pinned).sign(payload)
+    _write_new_metadata(signature_file.parent, signature_file.name, signature)
+    return {'successor_sha256': fingerprint}
+
+
+def verify_key_transition(trusted_key, successor_key, signature_file, output_key):
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+    pinned, successor, payload, fingerprint = _key_transition(trusted_key, successor_key)
+    _verify_signature(pinned, _metadata(signature_file, 64), payload, 'key transition')
+    successor_pem = successor.public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    _write_new_metadata(output_key.parent, output_key.name, successor_pem)
+    return {'successor_sha256': fingerprint}
 
 
 def fetch_release_set(version: str, destination: Path, trusted_key: Path, *, target: str, open_url=None):
@@ -234,6 +276,14 @@ def main(argv=None):
     prepare.add_argument('--version', required=True)
     prepare.add_argument('--artifact', required=True, action='append', nargs=4,
                          metavar=('TARGET', 'COMPONENT', 'FILENAME', 'REVISION'))
+    sign_transition = commands.add_parser('sign-transition', help='authorize a successor release key')
+    verify_transition = commands.add_parser('verify-transition', help='verify and export a successor release key')
+    for transition in (sign_transition, verify_transition):
+        transition.add_argument('--trusted-key', required=True, type=Path)
+        transition.add_argument('--successor-key', required=True, type=Path)
+        transition.add_argument('--signature', required=True, type=Path)
+    sign_transition.add_argument('--signing-key', required=True, type=Path)
+    verify_transition.add_argument('--output-key', required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == 'fetch':
@@ -242,6 +292,10 @@ def main(argv=None):
             result = sign_release_set(args.directory, args.signing_key, args.trusted_key)
         elif args.command == 'prepare':
             result = prepare_release_set(args.directory, args.version, args.artifact)
+        elif args.command == 'sign-transition':
+            result = sign_key_transition(args.trusted_key, args.successor_key, args.signature, args.signing_key)
+        elif args.command == 'verify-transition':
+            result = verify_key_transition(args.trusted_key, args.successor_key, args.signature, args.output_key)
         else:
             result = verify_release_set(args.directory, args.trusted_key, target=args.target)
     except (OSError, TypeError, ValueError) as error:
@@ -250,6 +304,6 @@ def main(argv=None):
     except ImportError:
         print(json.dumps({'status': 'refused', 'reason': 'Wake release verification dependencies unavailable'}))
         return 2
-    status = {'prepare': 'prepared', 'sign': 'signed'}.get(args.command, 'verified')
+    status = {'prepare': 'prepared', 'sign': 'signed', 'sign-transition': 'signed'}.get(args.command, 'verified')
     print(json.dumps({'status': status, **result}))
     return 0

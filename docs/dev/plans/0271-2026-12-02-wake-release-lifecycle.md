@@ -52,3 +52,10 @@ FILENAME REVISION` per package. The command validates package pairs and
 names, then records sizes and SHA-256 digests from the staged files.
 The focused entrypoint test exercises prepare, sign, and offline verify
 as a single flow.
+
+The release-set CLI can sign and verify key transitions. The existing
+pin verifies a domain-specific signature over the exact successor's raw
+Ed25519 public key. The verifier exports the verified successor to a new
+PEM path. A focused test rejects a substituted successor, an unrelated
+current pin, and an existing export destination. Production transition
+publication and lifecycle activation still require qualification.

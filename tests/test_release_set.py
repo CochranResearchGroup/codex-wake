@@ -114,3 +114,36 @@ class ReleaseSetTests(unittest.TestCase):
             self.assertEqual(result['version'], 'v1.0.0')
             self.assertEqual(requested, ['wake-release.json', 'wake-release.sig', *(item['name'] for item in assets[:2])])
             self.assertEqual(sorted(p.name for p in destination.iterdir()), sorted(requested))
+
+    def test_key_transition_requires_the_current_pin_and_exact_successor(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
+        from codex_wake.release_set import sign_key_transition, verify_key_transition
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def public_file(name, key):
+                path = root / name
+                path.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+                return path
+
+            current = Ed25519PrivateKey.generate()
+            trusted = public_file('current.pem', current)
+            successor = public_file('successor.pem', Ed25519PrivateKey.generate())
+            unrelated = public_file('unrelated.pem', Ed25519PrivateKey.generate())
+            private = root / 'signing.pem'
+            private.write_bytes(current.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+            signature = root / 'transition.sig'
+            output = root / 'verified.pem'
+
+            signed = sign_key_transition(trusted, successor, signature, private)
+            with self.assertRaisesRegex(ValueError, 'transition signature'):
+                verify_key_transition(unrelated, successor, signature, output)
+            with self.assertRaisesRegex(ValueError, 'transition signature'):
+                verify_key_transition(trusted, unrelated, signature, output)
+            self.assertFalse(output.exists())
+            self.assertEqual(verify_key_transition(trusted, successor, signature, output), signed)
+            self.assertEqual(output.read_bytes(), successor.read_bytes())
+            with self.assertRaises(FileExistsError):
+                verify_key_transition(trusted, successor, signature, output)
