@@ -34,6 +34,7 @@ codex-wake-mcp = "codex_wake.mcp_server:main"
 postgres = ["psycopg[binary]>=3.2,<4"]
 mcp = ["mcp>=2.2,<2.3"]
 dev = ["ruff==0.14.2"]
+release = ["cryptography>=44,<49"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

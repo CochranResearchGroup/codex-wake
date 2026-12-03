@@ -1,0 +1,37 @@
+# Plan 0271 | Standalone Wake release lifecycle
+
+State: IN_PROGRESS
+Spec: https://github.com/CochranResearchGroup/codex-wake/issues/804
+Integration branch: feat/spec804-wake-release-lifecycle
+Base: 5f70b32bb5c0ec67d368b8638b4e98e5c2d38f5a
+Allocation checkpoint: 2026-12-03 01:10 CST
+Allocation ends: 2026-12-03 01:20 CST
+
+Wake owns standalone lifecycle operations. Fleet can invoke the same
+operations. ADR 0011 records the accepted packaging and update decisions.
+
+| Issue | Blocked by | Owner | State |
+| --- | --- | --- | --- |
+| #805 Signed release set | None | Primary | In progress |
+| #806 Linux installation | #805 | Pending assignment | Pending |
+| #807 Windows spoke | #806 | Pending assignment | Pending |
+| #808 WSL spoke | #806 | Pending assignment | Pending |
+| #809 Standalone updater | #806 | Pending assignment | Pending |
+| #810 Pilot adoption | #806, #808 | Pending assignment | Pending |
+| #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
+
+Publish release assets under separate release authority. The implementation
+and disposable tests use independent trust and artifacts. Live rollout to
+the Bastion and Cooper pilot deployments requires separate approval.
+
+Done means all seven tickets have verified acceptance and are closed, and
+one two-axis review and one TDD remediation pass are recorded.
+
+## #805 checkpoint
+
+The initial release-set command verifies an Ed25519 signature against
+independently provided trust, then validates the paired platform artifacts
+and their exact sizes and SHA-256 digests. The focused entrypoint test
+accepted a signed set and refused a changed manifest or artifact. GitHub
+retrieval, publisher, pinned runtime assets, trust transition, and signed
+withdrawal remain open.
