@@ -216,6 +216,28 @@ def verify_key_transition(trusted_key, successor_key, signature_file, output_key
     return {'successor_sha256': fingerprint}
 
 
+def fetch_key_transition(trusted_key: Path, output_key: Path, *, open_url=None):
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+    current_pem = _metadata(trusted_key, 4096)
+    current = _public_key(current_pem)
+    current_raw = current.public_bytes(Encoding.Raw, PublicFormat.Raw)
+    current_fingerprint = hashlib.sha256(current_raw).hexdigest()
+    base = _RELEASE_BASE + 'key-transition-' + current_fingerprint + '/'
+    open_url = open_url or build_opener(ReleaseRedirect()).open
+    with tempfile.TemporaryDirectory(prefix='.wake-transition-', dir=output_key.parent) as temporary:
+        root = Path(temporary)
+        (root / 'current.pem').write_bytes(current_pem)
+        for name, limit in (('wake-successor.pem', 4096), ('wake-key-transition.sig', 64)):
+            with open_url(base + name, timeout=30) as source:
+                data = source.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError(f'release transition metadata exceeds its size limit: {name}')
+            (root / name).write_bytes(data)
+        return verify_key_transition(root / 'current.pem', root / 'wake-successor.pem',
+                                     root / 'wake-key-transition.sig', output_key)
+
+
 def _withdrawal_payload(version):
     if not _VERSION.fullmatch(version):
         raise ValueError('an exact version is required for release withdrawal')
@@ -347,6 +369,9 @@ def main(argv=None):
         transition.add_argument('--signature', required=True, type=Path)
     sign_transition.add_argument('--signing-key', required=True, type=Path)
     verify_transition.add_argument('--output-key', required=True, type=Path)
+    fetch_transition = commands.add_parser('fetch-transition', help='fetch and verify a successor release key')
+    fetch_transition.add_argument('--trusted-key', required=True, type=Path)
+    fetch_transition.add_argument('--output-key', required=True, type=Path)
     sign_hold = commands.add_parser('sign-withdrawal', help='authorize withdrawal of an exact release')
     verify_hold = commands.add_parser('verify-withdrawal', help='verify withdrawal of an exact release')
     fetch_hold = commands.add_parser('fetch-withdrawal', help='fetch and verify a signed GitHub withdrawal')
@@ -371,6 +396,8 @@ def main(argv=None):
             result = sign_key_transition(args.trusted_key, args.successor_key, args.signature, args.signing_key)
         elif args.command == 'verify-transition':
             result = verify_key_transition(args.trusted_key, args.successor_key, args.signature, args.output_key)
+        elif args.command == 'fetch-transition':
+            result = fetch_key_transition(args.trusted_key, args.output_key)
         elif args.command == 'sign-withdrawal':
             result = sign_withdrawal(args.version, args.trusted_key, args.signing_key, args.signature)
         elif args.command == 'verify-withdrawal':

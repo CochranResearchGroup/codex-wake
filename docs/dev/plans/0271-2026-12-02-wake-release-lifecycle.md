@@ -227,3 +227,11 @@ download path, offline verification of the retrieved signature, and
 refusal under the wrong pin without writing a receipt. No production
 withdrawal has been published. Update selection still needs to consume
 this command's result.
+
+A key transition uses a companion `key-transition-<fingerprint>` tag,
+where the fingerprint hashes the pinned key's raw Ed25519 public bytes.
+`release-set fetch-transition` retrieves the successor PEM and detached
+signature from that tag, verifies the transition against the original
+pin, and exports a new PEM path. The focused test verified the download
+path and rejected a substituted successor before export. Production key
+provisioning and publication remain pending.

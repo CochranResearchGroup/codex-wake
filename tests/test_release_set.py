@@ -131,7 +131,7 @@ class ReleaseSetTests(unittest.TestCase):
     def test_key_transition_requires_the_current_pin_and_exact_successor(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
-        from codex_wake.release_set import sign_key_transition, verify_key_transition
+        from codex_wake.release_set import fetch_key_transition, sign_key_transition, verify_key_transition
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -160,6 +160,26 @@ class ReleaseSetTests(unittest.TestCase):
             self.assertEqual(output.read_bytes(), successor.read_bytes())
             with self.assertRaises(FileExistsError):
                 verify_key_transition(trusted, successor, signature, output)
+
+            current_raw = current.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+            fingerprint = hashlib.sha256(current_raw).hexdigest()
+            expected_base = ('https://github.com/CochranResearchGroup/codex-wake/releases/download/'
+                             f'key-transition-{fingerprint}/')
+            downloads = {'wake-successor.pem': successor.read_bytes(),
+                         'wake-key-transition.sig': signature.read_bytes()}
+
+            def open_url(url, *, timeout):
+                self.assertTrue(url.startswith(expected_base))
+                return io.BytesIO(downloads[url.rsplit('/', 1)[-1]])
+
+            downloaded = root / 'downloaded.pem'
+            self.assertEqual(fetch_key_transition(trusted, downloaded, open_url=open_url), signed)
+            self.assertEqual(downloaded.read_bytes(), successor.read_bytes())
+            downloads['wake-successor.pem'] = unrelated.read_bytes()
+            refused = root / 'refused.pem'
+            with self.assertRaisesRegex(ValueError, 'transition signature'):
+                fetch_key_transition(trusted, refused, open_url=open_url)
+            self.assertFalse(refused.exists())
 
     def test_withdrawal_is_bound_to_exact_version_and_pinned_key(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
