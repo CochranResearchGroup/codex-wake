@@ -72,3 +72,13 @@ against locally signed metadata before the publisher makes the metadata
 available. The check needs no local copies of the packages. Local
 validation uses injected transport and rejects a wrong digest even in the
 last advertised platform. The actual publication path remains unqualified.
+
+Built a local candidate wheel from source archive `9fd8fc39` using
+Python 3.12 and `pip wheel --no-deps`. Installed the wheel with its
+`release` extra in a fresh temporary virtual environment. The installed
+`codex-wake release-set --help` and all four release-set tests passed
+without the source tree on the import path. Development wheel
+`codex_wake-0.22.0.dev44-py3-none-any.whl` SHA-256
+`f41f63e3f84cede2550bbce19891ac72859944826dbd3863c3959dc4200cb291`.
+This build proves the Python distribution path. A standalone platform
+bundle and a qualified matching native Codex package are still needed.
