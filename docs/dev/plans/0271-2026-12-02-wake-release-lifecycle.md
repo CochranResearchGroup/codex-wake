@@ -202,3 +202,10 @@ directory. The native Windows service behavior remains unverified.
 The paired Linux package qualification is set to run against the
 finished archive only after Cargo Signal reports a successful build,
 using a disposable signing key and a network-disabled container.
+
+Ran the five existing `test_wake_network*.py` cases against disposable
+PostgreSQL 17 on a dynamically assigned loopback port. Image digest
+`sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9`.
+All passed, including scoped discovery, one-use management, TLS message
+custody and replay, and backup reconciliation. The test container was
+stopped by its cleanup trap.
