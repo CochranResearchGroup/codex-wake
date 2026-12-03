@@ -164,7 +164,7 @@ class ReleaseSetTests(unittest.TestCase):
     def test_withdrawal_is_bound_to_exact_version_and_pinned_key(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
-        from codex_wake.release_set import sign_withdrawal, verify_withdrawal
+        from codex_wake.release_set import fetch_withdrawal, sign_withdrawal, verify_withdrawal
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -179,7 +179,19 @@ class ReleaseSetTests(unittest.TestCase):
             self.assertEqual(verify_withdrawal('v1.0.0', trust, signature), {'version': 'v1.0.0'})
             with self.assertRaisesRegex(ValueError, 'withdrawal signature'):
                 verify_withdrawal('v1.0.1', trust, signature)
+            cached = root / 'cached.sig'
+
+            def open_url(url, *, timeout):
+                self.assertEqual(url, 'https://github.com/CochranResearchGroup/codex-wake/releases/download/'
+                                      'withdrawal-v1.0.0/wake-withdrawal.sig')
+                return io.BytesIO(signature.read_bytes())
+
+            self.assertEqual(fetch_withdrawal('v1.0.0', trust, cached, open_url=open_url), {'version': 'v1.0.0'})
+            self.assertEqual(verify_withdrawal('v1.0.0', trust, cached), {'version': 'v1.0.0'})
             unrelated = Ed25519PrivateKey.generate()
             trust.write_bytes(unrelated.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
             with self.assertRaisesRegex(ValueError, 'withdrawal signature'):
                 verify_withdrawal('v1.0.0', trust, signature)
+            with self.assertRaisesRegex(ValueError, 'withdrawal signature'):
+                fetch_withdrawal('v1.0.0', trust, root / 'rejected.sig', open_url=open_url)
+            self.assertFalse((root / 'rejected.sig').exists())

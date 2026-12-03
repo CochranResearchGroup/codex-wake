@@ -237,6 +237,20 @@ def verify_withdrawal(version: str, trusted_key: Path, signature_file: Path):
     return {'version': version}
 
 
+def fetch_withdrawal(version: str, trusted_key: Path, signature_file: Path, *, open_url=None):
+    payload = _withdrawal_payload(version)
+    pinned = _public_key(_metadata(trusted_key, 4096))
+    open_url = open_url or build_opener(ReleaseRedirect()).open
+    tag = quote('withdrawal-' + version, safe='')
+    with open_url(_RELEASE_BASE + tag + '/wake-withdrawal.sig', timeout=30) as source:
+        signature = source.read(65)
+    if len(signature) != 64:
+        raise ValueError('invalid Wake withdrawal signature size')
+    _verify_signature(pinned, signature, payload, 'withdrawal')
+    _write_new_metadata(signature_file.parent, signature_file.name, signature)
+    return {'version': version}
+
+
 def verify_published_assets(version: str, root: Path, trusted_key: Path, *, open_url=None):
     """Read every published package back before uploading release metadata."""
     manifest = read_manifest(root, trusted_key)
@@ -335,7 +349,8 @@ def main(argv=None):
     verify_transition.add_argument('--output-key', required=True, type=Path)
     sign_hold = commands.add_parser('sign-withdrawal', help='authorize withdrawal of an exact release')
     verify_hold = commands.add_parser('verify-withdrawal', help='verify withdrawal of an exact release')
-    for withdrawal in (sign_hold, verify_hold):
+    fetch_hold = commands.add_parser('fetch-withdrawal', help='fetch and verify a signed GitHub withdrawal')
+    for withdrawal in (sign_hold, verify_hold, fetch_hold):
         withdrawal.add_argument('--version', required=True)
         withdrawal.add_argument('--trusted-key', required=True, type=Path)
         withdrawal.add_argument('--signature', required=True, type=Path)
@@ -360,6 +375,8 @@ def main(argv=None):
             result = sign_withdrawal(args.version, args.trusted_key, args.signing_key, args.signature)
         elif args.command == 'verify-withdrawal':
             result = verify_withdrawal(args.version, args.trusted_key, args.signature)
+        elif args.command == 'fetch-withdrawal':
+            result = fetch_withdrawal(args.version, args.trusted_key, args.signature)
         elif args.command == 'verify-published-assets':
             result = verify_published_assets(args.version, args.directory, args.trusted_key)
         else:
@@ -376,6 +393,7 @@ def main(argv=None):
         'sign-transition': 'signed',
         'sign-withdrawal': 'signed',
         'verify-withdrawal': 'withdrawn',
+        'fetch-withdrawal': 'withdrawn',
     }.get(args.command, 'verified')
     print(json.dumps({'status': status, **result}))
     return 0

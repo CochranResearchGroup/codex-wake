@@ -218,3 +218,12 @@ place. Simulated transport confirmed online-to-offline verification,
 no package requests after a rejected signature, and no destination
 after a failed artifact check. Production exact-tag bootstrap remains
 pending publication.
+
+For an immutable release, publish the signed withdrawal as
+`wake-withdrawal.sig` under its companion `withdrawal-<exact-tag>` tag.
+`release-set fetch-withdrawal` verifies the signature with the local pin
+and saves it for offline readback. The focused test covers the exact
+download path, offline verification of the retrieved signature, and
+refusal under the wrong pin without writing a receipt. No production
+withdrawal has been published. Update selection still needs to consume
+this command's result.
