@@ -247,3 +247,11 @@ release-set tests on this exact archive. Paired verification is queued
 against this candidate and the original pinned native build job. The
 prior verifier was stopped before it could run. The native compile
 continued under the same job ID.
+
+GitHub settings readback at API version `2026-03-10` reports
+`enabled=false` and `enforced_by_owner=false` for repository release
+immutability. The organization reports `enforced_repositories=none`.
+The permission to enable repository-level immutability was requested
+separately. Before publishing, verify the setting is enabled. After
+publication, verify the exact release's `immutable` property and asset
+digests in addition to anonymous package readback.
