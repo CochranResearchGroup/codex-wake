@@ -185,3 +185,11 @@ The refreshed Linux archive digest is
 The same offline Ubuntu container passed both role command checks and all
 four release-set tests with the new archive. The native Windows assembly
 from the same wheel was still running in process session `24356`.
+
+Exercised both GitHub read paths with the existing public `v0.20.0`
+`SHA256SUMS` asset. Authenticated asset API byte retrieval returned the
+same SHA-256 as GitHub's declared digest and the anonymous exact-tag
+download through Wake's redirect handler
+(`bda89c8acf4a7cbf304514bb9cc1837368f2442a9a6bd0f86911b4841b09fe25`).
+This confirms both transport paths against this repository. Draft
+readback of the new release and its publication remain pending.
