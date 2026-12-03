@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
+import tempfile
+from urllib.parse import quote, urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 
 
 MANIFEST = 'wake-release.json'
@@ -16,6 +20,16 @@ _ASSET_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}')
 _VERSION = re.compile(r'[A-Za-z0-9][A-Za-z0-9.+-]{0,63}')
 _TARGET = re.compile(r'(linux|windows)-(x86_64|aarch64)')
 _COMPONENTS = {'wake', 'codex-modded'}
+_RELEASE_BASE = 'https://github.com/CochranResearchGroup/codex-wake/releases/download/'
+_RELEASE_HOSTS = {'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'}
+
+
+class ReleaseRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        url = urlsplit(newurl)
+        if url.scheme != 'https' or url.netloc not in _RELEASE_HOSTS:
+            raise ValueError('untrusted Wake release redirect')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def _metadata(path, limit):
@@ -97,6 +111,49 @@ def verify_release_set(root: Path, trusted_key: Path, *, target: str | None = No
     return {'version': manifest['version'], 'artifacts': selected}
 
 
+def fetch_release_set(version: str, destination: Path, trusted_key: Path, *, target: str, open_url=None):
+    if not _VERSION.fullmatch(version) or not _TARGET.fullmatch(target):
+        raise ValueError('an exact release version and supported target are required')
+    open_url = open_url or build_opener(ReleaseRedirect()).open
+    base = _RELEASE_BASE + quote(version, safe='') + '/'
+    destination = Path(os.path.abspath(destination))
+    lock = destination.with_name('.' + destination.name + '.release-lock')
+    with lock.open('x'):
+        pass
+    try:
+        if os.path.lexists(destination):
+            raise ValueError('release destination already exists')
+        with tempfile.TemporaryDirectory(prefix='.wake-release-', dir=destination.parent) as temporary:
+            staging = Path(temporary) / 'verified'
+            staging.mkdir(mode=0o700)
+
+            def download(name, limit):
+                remaining = limit
+                with open_url(base + quote(name, safe=''), timeout=30) as source:
+                    with (staging / name).open('xb') as output:
+                        while chunk := source.read(min(1024 * 1024, remaining + 1)):
+                            if len(chunk) > remaining:
+                                raise ValueError(f'release download exceeds its declared size: {name}')
+                            output.write(chunk)
+                            remaining -= len(chunk)
+
+            download(MANIFEST, _METADATA_LIMIT)
+            download(SIGNATURE, 64)
+            manifest = read_manifest(staging, trusted_key)
+            if manifest['version'] != version:
+                raise ValueError('signed release version does not match the requested tag')
+            for item in manifest['artifacts']:
+                if item['target'] == target:
+                    download(item['name'], item['size'])
+            result = verify_release_set(staging, trusted_key, target=target)
+            if os.path.lexists(destination):
+                raise ValueError('release destination already exists')
+            staging.rename(destination)
+            return result
+    finally:
+        lock.unlink()
+
+
 def main(argv=None):
     import argparse
 
@@ -106,9 +163,17 @@ def main(argv=None):
     verify.add_argument('--directory', required=True, type=Path)
     verify.add_argument('--trusted-key', required=True, type=Path)
     verify.add_argument('--target')
+    fetch = commands.add_parser('fetch', help='download a pinned GitHub release set')
+    fetch.add_argument('--version', required=True)
+    fetch.add_argument('--directory', required=True, type=Path)
+    fetch.add_argument('--trusted-key', required=True, type=Path)
+    fetch.add_argument('--target', required=True)
     args = parser.parse_args(argv)
     try:
-        result = verify_release_set(args.directory, args.trusted_key, target=args.target)
+        if args.command == 'fetch':
+            result = fetch_release_set(args.version, args.directory, args.trusted_key, target=args.target)
+        else:
+            result = verify_release_set(args.directory, args.trusted_key, target=args.target)
     except (OSError, ValueError) as error:
         print(json.dumps({'status': 'refused', 'reason': str(error)}))
         return 2

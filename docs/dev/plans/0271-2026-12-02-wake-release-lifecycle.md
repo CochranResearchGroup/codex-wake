@@ -32,6 +32,9 @@ one two-axis review and one TDD remediation pass are recorded.
 The initial release-set command verifies an Ed25519 signature against
 independently provided trust, then validates the paired platform artifacts
 and their exact sizes and SHA-256 digests. The focused entrypoint test
-accepted a signed set and refused a changed manifest or artifact. GitHub
-retrieval, publisher, pinned runtime assets, trust transition, and signed
-withdrawal remain open.
+accepted a signed set and refused a changed manifest or artifact. The fetch
+command retrieves the exact GitHub tag and verifies its signed manifest before
+requesting the selected platform's two assets. Local tests exercise the download
+path with an injected transport and verify that rejected downloads leave no
+destination. Production publication and retrieval, pinned runtime assets, trust
+transition, and signed withdrawal remain open.

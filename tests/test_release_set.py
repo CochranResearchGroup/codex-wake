@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -44,3 +45,52 @@ class ReleaseSetTests(unittest.TestCase):
             manifest.write_bytes(payload)
             (root / files[0]['name']).write_bytes(b'fake')
             self.assertIn('digest', invoke(2)['reason'])
+
+    def test_fetch_verifies_metadata_before_pulling_selected_artifacts(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        from codex_wake.release_set import fetch_release_set
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = Ed25519PrivateKey.generate()
+            trust = root / 'trusted.pem'
+            trust.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+            downloads = {}
+            assets = []
+            for target in ('linux-x86_64', 'windows-x86_64'):
+                for component in ('wake', 'codex-modded'):
+                    name = f'{target}-{component}.zip'
+                    data = name.encode()
+                    downloads[name] = data
+                    assets.append(dict(target=target, component=component, name=name, size=len(data),
+                                       sha256=hashlib.sha256(data).hexdigest(), revision='b' * 40))
+            payload = json.dumps(dict(schema_version=1, version='v1.0.0', artifacts=assets)).encode()
+            downloads.update({'wake-release.json': payload, 'wake-release.sig': key.sign(payload)})
+            requested = []
+
+            def open_url(url, *, timeout):
+                self.assertTrue(url.startswith('https://github.com/CochranResearchGroup/codex-wake/releases/download/v1.0.0/'))
+                name = url.rsplit('/', 1)[-1]
+                requested.append(name)
+                return io.BytesIO(downloads[name])
+
+            destination = root / 'release'
+            downloads['wake-release.json'] = payload + b' '
+            with self.assertRaisesRegex(ValueError, 'signature'):
+                fetch_release_set('v1.0.0', destination, trust, target='linux-x86_64', open_url=open_url)
+            self.assertEqual(requested, ['wake-release.json', 'wake-release.sig'])
+            self.assertFalse(destination.exists())
+
+            downloads['wake-release.json'] = payload
+            downloads[assets[1]['name']] += b'!'
+            with self.assertRaisesRegex(ValueError, 'declared size'):
+                fetch_release_set('v1.0.0', destination, trust, target='linux-x86_64', open_url=open_url)
+            self.assertFalse(destination.exists())
+
+            requested.clear()
+            downloads[assets[1]['name']] = assets[1]['name'].encode()
+            result = fetch_release_set('v1.0.0', destination, trust, target='linux-x86_64', open_url=open_url)
+            self.assertEqual(result['version'], 'v1.0.0')
+            self.assertEqual(requested, ['wake-release.json', 'wake-release.sig', *(item['name'] for item in assets[:2])])
+            self.assertEqual(sorted(p.name for p in destination.iterdir()), sorted(requested))
