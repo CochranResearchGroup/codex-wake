@@ -231,6 +231,28 @@ def verify_withdrawal(version: str, trusted_key: Path, signature_file: Path):
     return {'version': version}
 
 
+def verify_published_assets(version: str, root: Path, trusted_key: Path, *, open_url=None):
+    """Read every published package back before uploading release metadata."""
+    manifest = read_manifest(root, trusted_key)
+    if manifest['version'] != version:
+        raise ValueError('signed release version does not match the requested tag')
+    open_url = open_url or build_opener(ReleaseRedirect()).open
+    base = _RELEASE_BASE + quote(version, safe='') + '/'
+    for item in manifest['artifacts']:
+        name = item['name']
+        digest = hashlib.sha256()
+        remaining = item['size']
+        with open_url(base + quote(name, safe=''), timeout=30) as source:
+            while chunk := source.read(min(1024 * 1024, remaining + 1)):
+                remaining -= len(chunk)
+                if remaining < 0:
+                    raise ValueError(f'published release asset exceeds its declared size: {name}')
+                digest.update(chunk)
+        if remaining or digest.hexdigest() != item['sha256']:
+            raise ValueError(f'published release asset does not match its manifest: {name}')
+    return {'version': version, 'artifacts': manifest['artifacts']}
+
+
 def fetch_release_set(version: str, destination: Path, trusted_key: Path, *, target: str, open_url=None):
     if not _VERSION.fullmatch(version) or not _TARGET.fullmatch(target):
         raise ValueError('an exact release version and supported target are required')
@@ -312,6 +334,10 @@ def main(argv=None):
         withdrawal.add_argument('--trusted-key', required=True, type=Path)
         withdrawal.add_argument('--signature', required=True, type=Path)
     sign_hold.add_argument('--signing-key', required=True, type=Path)
+    readback = commands.add_parser('verify-published-assets', help='verify every package at the exact GitHub tag')
+    readback.add_argument('--version', required=True)
+    readback.add_argument('--directory', required=True, type=Path)
+    readback.add_argument('--trusted-key', required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == 'fetch':
@@ -328,6 +354,8 @@ def main(argv=None):
             result = sign_withdrawal(args.version, args.trusted_key, args.signing_key, args.signature)
         elif args.command == 'verify-withdrawal':
             result = verify_withdrawal(args.version, args.trusted_key, args.signature)
+        elif args.command == 'verify-published-assets':
+            result = verify_published_assets(args.version, args.directory, args.trusted_key)
         else:
             result = verify_release_set(args.directory, args.trusted_key, target=args.target)
     except (OSError, TypeError, ValueError) as error:

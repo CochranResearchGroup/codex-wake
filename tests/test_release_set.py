@@ -69,7 +69,7 @@ class ReleaseSetTests(unittest.TestCase):
     def test_fetch_verifies_metadata_before_pulling_selected_artifacts(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-        from codex_wake.release_set import fetch_release_set
+        from codex_wake.release_set import fetch_release_set, verify_published_assets
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -114,6 +114,19 @@ class ReleaseSetTests(unittest.TestCase):
             self.assertEqual(result['version'], 'v1.0.0')
             self.assertEqual(requested, ['wake-release.json', 'wake-release.sig', *(item['name'] for item in assets[:2])])
             self.assertEqual(sorted(p.name for p in destination.iterdir()), sorted(requested))
+
+            published_metadata = root / 'manifest'
+            published_metadata.mkdir()
+            (published_metadata / 'wake-release.json').write_bytes(payload)
+            (published_metadata / 'wake-release.sig').write_bytes(downloads['wake-release.sig'])
+            requested.clear()
+            result = verify_published_assets('v1.0.0', published_metadata, trust, open_url=open_url)
+            self.assertEqual(result['artifacts'], assets)
+            self.assertEqual(requested, [item['name'] for item in assets])
+            last = assets[-1]['name']
+            downloads[last] = b'!' * assets[-1]['size']
+            with self.assertRaisesRegex(ValueError, 'does not match its manifest'):
+                verify_published_assets('v1.0.0', published_metadata, trust, open_url=open_url)
 
     def test_key_transition_requires_the_current_pin_and_exact_successor(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey

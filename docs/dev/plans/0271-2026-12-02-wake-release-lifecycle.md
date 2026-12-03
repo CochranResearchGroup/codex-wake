@@ -65,3 +65,10 @@ exact release version. `release-set verify-withdrawal` verifies it with
 the pinned key and reports a withdrawn result. The local test rejects
 the same signature for a different version and under a different pin.
 Publication and enforcement during update selection remain open.
+
+`release-set verify-published-assets --version TAG --directory DIR
+--trusted-key PUBLIC_KEY` checks every remotely retrievable artifact
+against locally signed metadata before the publisher makes the metadata
+available. The check needs no local copies of the packages. Local
+validation uses injected transport and rejects a wrong digest even in the
+last advertised platform. The actual publication path remains unqualified.
