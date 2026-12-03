@@ -262,3 +262,11 @@ anonymous fetch path for every advertised target, and compares the
 retrieved signed metadata to the publisher's approved copy. The
 simulated readback accepted the immutable record and refused a mutable
 one. Run it against the first published signed set before closing #805.
+
+Native Windows Codex build preflight found Visual Studio 18.4 with the
+AMD64 MSVC linker and Git. Installed Rust 1.99.1 under temporary
+`RUSTUP_HOME` and `CARGO_HOME` using a digest-checked Rustup 1.29.1
+installer with PATH changes disabled. The exact
+`x86_64-pc-windows-msvc` toolchain compiled, linked, and ran a minimal
+native binary. Windows modified Codex package assembly and qualification
+remain open.
