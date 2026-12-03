@@ -45,3 +45,10 @@ It checks every asset and matches the signer to pinned trust before
 creating the detached signature. The command refuses an existing
 signature. Focused local tests cover signing, tampered inputs, offline
 verification, and the injected GitHub download path.
+
+The publisher can generate the manifest with `codex-wake release-set
+prepare --directory DIR --version TAG` and one `--artifact TARGET COMPONENT
+FILENAME REVISION` per package. The command validates package pairs and
+names, then records sizes and SHA-256 digests from the staged files.
+The focused entrypoint test exercises prepare, sign, and offline verify
+as a single flow.

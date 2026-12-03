@@ -28,8 +28,15 @@ class ReleaseSetTests(unittest.TestCase):
                 files.append(dict(target='linux-x86_64', component=part, name=name,
                                   size=len(data), sha256=hashlib.sha256(data).hexdigest(), revision='a' * 40))
             manifest = root / 'wake-release.json'
-            payload = json.dumps(dict(schema_version=1, version='v1.0.0', artifacts=files)).encode()
-            manifest.write_bytes(payload)
+            prepare = [sys.executable, '-m', 'codex_wake.entrypoint', 'release-set', 'prepare',
+                       '--directory', directory, '--version', 'v1.0.0']
+            for item in files:
+                prepare.extend(['--artifact', item['target'], item['component'], item['name'], item['revision']])
+            result = subprocess.run(prepare, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = manifest.read_bytes()
+            self.assertCountEqual(json.loads(payload)['artifacts'], files)
+            self.assertEqual(subprocess.run(prepare, capture_output=True).returncode, 2)
             private = root / 'signing.pem'
             private.write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
             sign_command = [sys.executable, '-m', 'codex_wake.entrypoint', 'release-set', 'sign',

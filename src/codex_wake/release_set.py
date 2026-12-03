@@ -17,6 +17,7 @@ MANIFEST = 'wake-release.json'
 SIGNATURE = 'wake-release.sig'
 _METADATA_LIMIT = 64 * 1024
 _ASSET_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}')
+_WINDOWS_DEVICE = re.compile(r'(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])', re.IGNORECASE)
 _VERSION = re.compile(r'[A-Za-z0-9][A-Za-z0-9.+-]{0,63}')
 _TARGET = re.compile(r'(linux|windows)-(x86_64|aarch64)')
 _COMPONENTS = {'wake', 'codex-modded'}
@@ -83,6 +84,8 @@ def _parse_manifest(payload):
                 or not _TARGET.fullmatch(item['target'])
                 or item['component'] not in _COMPONENTS
                 or not _ASSET_NAME.fullmatch(item['name'])
+                or item['name'].endswith('.')
+                or _WINDOWS_DEVICE.fullmatch(item['name'].split('.')[0])
                 or item['name'].lower() in filenames | {MANIFEST, SIGNATURE}
                 or type(item['size']) is not int or item['size'] < 1
                 or not re.fullmatch(r'[0-9a-f]{64}', item['sha256'])
@@ -118,6 +121,35 @@ def _verify_artifacts(root, manifest, target):
     return {'version': manifest['version'], 'artifacts': selected}
 
 
+def _write_new_metadata(root, name, payload):
+    with tempfile.TemporaryDirectory(prefix='.wake-metadata-', dir=root) as temporary:
+        staged = Path(temporary) / name
+        staged.write_bytes(payload)
+        os.link(staged, root / name)
+
+
+def prepare_release_set(root: Path, version: str, inventory):
+    artifacts = [
+        dict(target=target, component=component, name=name, revision=revision,
+             size=1, sha256='0' * 64)
+        for target, component, name, revision in sorted(inventory)
+    ]
+    manifest = dict(schema_version=1, version=version, artifacts=artifacts)
+    # Validate inventory paths and package pairing before opening any files.
+    _parse_manifest(json.dumps(manifest))
+    for item in artifacts:
+        path = root / item['name']
+        details = path.lstat()
+        if not stat.S_ISREG(details.st_mode) or details.st_size < 1:
+            raise ValueError(f"release artifact must be a nonempty regular file: {item['name']}")
+        with path.open('rb') as stream:
+            item['sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
+        item['size'] = details.st_size
+    payload = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
+    _write_new_metadata(root, MANIFEST, payload)
+    return {'version': version, 'artifacts': artifacts}
+
+
 def sign_release_set(root: Path, signing_key: Path, trusted_key: Path):
     """Sign existing manifest bytes after checking all packages and signer identity."""
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -132,10 +164,7 @@ def sign_release_set(root: Path, signing_key: Path, trusted_key: Path):
     if signer.public_key() != pinned:
         raise ValueError('signing key does not match the pinned release key')
     signature = signer.sign(payload)
-    with tempfile.TemporaryDirectory(prefix='.wake-sign-', dir=root) as temporary:
-        staged = Path(temporary) / SIGNATURE
-        staged.write_bytes(signature)
-        os.link(staged, root / SIGNATURE)
+    _write_new_metadata(root, SIGNATURE, signature)
     return result
 
 
@@ -200,12 +229,19 @@ def main(argv=None):
     sign.add_argument('--directory', required=True, type=Path)
     sign.add_argument('--trusted-key', required=True, type=Path)
     sign.add_argument('--signing-key', required=True, type=Path)
+    prepare = commands.add_parser('prepare', help='build a manifest from staged packages')
+    prepare.add_argument('--directory', required=True, type=Path)
+    prepare.add_argument('--version', required=True)
+    prepare.add_argument('--artifact', required=True, action='append', nargs=4,
+                         metavar=('TARGET', 'COMPONENT', 'FILENAME', 'REVISION'))
     args = parser.parse_args(argv)
     try:
         if args.command == 'fetch':
             result = fetch_release_set(args.version, args.directory, args.trusted_key, target=args.target)
         elif args.command == 'sign':
             result = sign_release_set(args.directory, args.signing_key, args.trusted_key)
+        elif args.command == 'prepare':
+            result = prepare_release_set(args.directory, args.version, args.artifact)
         else:
             result = verify_release_set(args.directory, args.trusted_key, target=args.target)
     except (OSError, TypeError, ValueError) as error:
@@ -214,5 +250,6 @@ def main(argv=None):
     except ImportError:
         print(json.dumps({'status': 'refused', 'reason': 'Wake release verification dependencies unavailable'}))
         return 2
-    print(json.dumps({'status': 'signed' if args.command == 'sign' else 'verified', **result}))
+    status = {'prepare': 'prepared', 'sign': 'signed'}.get(args.command, 'verified')
+    print(json.dumps({'status': status, **result}))
     return 0
