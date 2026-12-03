@@ -193,3 +193,12 @@ download through Wake's redirect handler
 (`bda89c8acf4a7cbf304514bb9cc1837368f2442a9a6bd0f86911b4841b09fe25`).
 This confirms both transport paths against this repository. Draft
 readback of the new release and its publication remain pending.
+
+The rebuilt Windows AMD64 archive from `f16c9ba1` has SHA-256
+`eaedc05a8cf98b297dcc8d04cf555be21d86621292276d33e7fc3261f49c1129`.
+The unmodified archive passed native Windows `pip check`, the spoke CLI
+help check, and all four release-set tests after extraction to a new
+directory. The native Windows service behavior remains unverified.
+The paired Linux package qualification is set to run against the
+finished archive only after Cargo Signal reports a successful build,
+using a disposable signing key and a network-disabled container.
