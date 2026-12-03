@@ -243,6 +243,7 @@ and key-transition commands. The wheel digest is
 and the Linux archive digest is
 `303010f4ce164c8007fa888fd0cf07ef407af7d93dc27c23e1855d5e28bfa4aa`.
 Offline Ubuntu verification passed both role command checks and all four
-release-set tests on this exact archive. The queued paired smoke still
-uses the prior pinned archive. Repeat paired verification with this
-candidate before publication.
+release-set tests on this exact archive. Paired verification is queued
+against this candidate and the original pinned native build job. The
+prior verifier was stopped before it could run. The native compile
+continued under the same job ID.
