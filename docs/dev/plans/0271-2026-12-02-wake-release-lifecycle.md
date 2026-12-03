@@ -209,3 +209,12 @@ PostgreSQL 17 on a dynamically assigned loopback port. Image digest
 All passed, including scoped discovery, one-use management, TLS message
 custody and replay, and backup reconciliation. The test container was
 stopped by its cleanup trap.
+
+The Linux bootstrap verifier accepts `--fetch` for a first install
+without system Python. It requests the exact tag's manifest and
+signature over HTTPS, validates the pinned signature, retrieves only
+the two host packages, and moves the verified staging directory into
+place. Simulated transport confirmed online-to-offline verification,
+no package requests after a rejected signature, and no destination
+after a failed artifact check. Production exact-tag bootstrap remains
+pending publication.
