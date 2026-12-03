@@ -82,3 +82,12 @@ without the source tree on the import path. Development wheel
 `f41f63e3f84cede2550bbce19891ac72859944826dbd3863c3959dc4200cb291`.
 This build proves the Python distribution path. A standalone platform
 bundle and a qualified matching native Codex package are still needed.
+
+For Linux x86_64, assembled a 15-wheel dependency bundle from the same
+candidate with `pip download --only-binary=:all:`, including the
+`release` and `postgres` extras. Installed in a fresh Python 3.12
+environment using only that wheelhouse with `--no-index --only-binary=:all:
+--find-links`. `pip check` and all four installed release-set tests passed.
+This proves dependency closure for the tested Python and host. Standalone
+acceptance still requires bundling the runtime and service definitions, plus
+the paired modified Codex artifact.
