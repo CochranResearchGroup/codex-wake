@@ -130,3 +130,11 @@ a locked dependency resolution, the release profile, two build jobs,
 and a private target directory. The installed managed mod reports the
 older revision `691605707c`. The new build is running and still requires
 package inventory verification and disposable runtime qualification.
+
+The Linux bootstrap verifier authenticates a local exact-tag manifest
+using the independently pinned public key, then checks the selected
+platform pair using Bash, OpenSSL, jq, and coreutils before running any
+bundled code. Tested against the real Wake archive paired with synthetic
+Codex bytes under a disposable key. It accepted the correct signed set
+and refused a different requested tag and altered artifact. Native build
+verification and first production publication still need real Codex bytes.
