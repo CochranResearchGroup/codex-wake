@@ -287,3 +287,11 @@ The extracted archive passed native Windows `pip check`, the spoke
 command check, and all four release-set tests. This includes withdrawal
 and key-transition retrieval through the test transport. Pairing with
 the native Windows Codex artifact remains pending.
+
+Windows paired verification is queued against the current Wake archive
+and the native Windows Codex build job. It checks the lockfile digest
+after successful compilation, verifies the exact package pair with a
+disposable key and the bundled Windows Wake verifier, inventories the
+packaged executables and resources, then initializes the packaged app
+server over stdio and lists threads in an isolated empty home. The
+qualification is pending and submits no model turn.
