@@ -314,3 +314,18 @@ code-mode host binaries had completed. Resumed from the same target
 directory under `job-20261203T064026Z-6443b3c654bd` with the pinned inputs
 and a time limit within the allocation. Paired verification is queued
 for the resumed job. The Windows build continues independently.
+
+## Allocation checkpoint
+
+Both remaining build attempts reached their limits without emitting
+a modified Codex archive. The Linux resume was still compiling and
+reused a portion of the prior target. The Windows short-path retry
+cleared the V8 checkout and reached the code-mode host build. On
+Windows, WSL timeout left the isolated native compiler tree alive.
+Verified the exact temporary build owner, stopped that tree, and
+confirmed there were no remaining owned processes or drive mappings.
+Both verification runners exited without starting package acceptance.
+The signed release ticket remains open and the remaining tickets are
+still dependency-blocked. Preserve both build caches and resume only
+after the next allocation. Publication still needs the approved signer,
+authorization to publish, and a decision on repository immutability.
