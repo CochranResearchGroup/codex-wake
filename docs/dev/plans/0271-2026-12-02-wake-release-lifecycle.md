@@ -279,3 +279,11 @@ environment, Rust 1.99.1, a locked metadata preflight, and the maintained
 release-profile assembler with two jobs. Recheck the source lockfile
 digest after compilation. Cargo Signal confirmed dependency resolution
 was active. The original Linux job continues independently.
+
+Rebuilt the Windows AMD64 archive from the same `3772decf` wheel as the
+current Linux candidate. Archive digest
+`de72732af47f14caf7652cd42d92e2b370ea3c050828e2ccc6c0a69a762ea261`.
+The extracted archive passed native Windows `pip check`, the spoke
+command check, and all four release-set tests. This includes withdrawal
+and key-transition retrieval through the test transport. Pairing with
+the native Windows Codex artifact remains pending.
