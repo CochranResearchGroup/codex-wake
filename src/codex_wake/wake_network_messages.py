@@ -7,7 +7,7 @@ import json
 from uuid import UUID
 
 from .controller_auth import AuthError
-from .managed_inventory import InventoryError
+from .errors import InventoryError
 from .message_delivery import Message, PostgresMessages
 from .unified_connectors import check_action
 from .wake_network import _ID, _check

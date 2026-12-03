@@ -169,3 +169,11 @@ Using Windows rename for exclusive metadata creation passed all four
 release-set tests on that share with the patched module. Rebuild the
 archive to incorporate that fix. Starting the Windows spoke CLI still
 fails on the existing POSIX-only `fcntl` import in managed inventory.
+
+The Windows spoke CLI now loads from the extracted package with the
+source fix applied. Shared exceptions moved to a portable module so the
+spoke does not import the POSIX-only inventory store for its exception
+type. The ten Linux managed-inventory tests passed. The network test
+selection passed its one available test and skipped four PostgreSQL
+integration cases. A rebuilt Windows archive and native service
+registration and delivery still need verification.
