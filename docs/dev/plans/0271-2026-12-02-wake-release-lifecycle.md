@@ -177,3 +177,11 @@ type. The ten Linux managed-inventory tests passed. The network test
 selection passed its one available test and skipped four PostgreSQL
 integration cases. A rebuilt Windows archive and native service
 registration and delivery still need verification.
+
+Rebuilt the shared Wake wheel from `f16c9ba12e485bda6fcdfab19b8cff83524f5b28`
+with SHA-256 `4389277a86282e89c9794ea26d8cd0da4284fc28d787d939ccc33a2551b832da`.
+The refreshed Linux archive digest is
+`8395c97a1e8443e2f9505aea957d404d14f706c7433956620210d18edf543e47`.
+The same offline Ubuntu container passed both role command checks and all
+four release-set tests with the new archive. The native Windows assembly
+from the same wheel was still running in process session `24356`.
