@@ -148,3 +148,12 @@ does not let a publisher add assets to an immutable release after it
 goes live. The readback helper verified a simulated draft using the
 installed Wake archive, rejected changed remote bytes, and rejected an
 early metadata attachment. No production draft was created.
+
+Rebuilt the Wake Linux x86_64 candidate from
+`0b1a4e1192c713105251a41b3cdf8b0577395778`. Archive SHA-256 is
+`06b9a5d70fe36d36ee99cdcce443f7aa952319aa1e9f98b5bb46bc86bbadb901`.
+A disposable, network-disabled Ubuntu 24.04 container on image digest
+`sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2`
+confirmed that system Python was absent. Both role commands returned
+help and all four release-set tests passed on the extracted bundle's
+Python. This verifies the portable archive without host Python setup.
