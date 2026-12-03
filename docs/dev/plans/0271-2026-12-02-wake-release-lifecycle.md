@@ -121,3 +121,12 @@ test prefix. Both role commands returned help, the external connector
 imported with its MCP dependencies, the binary PostgreSQL driver loaded,
 and all four release-set tests passed. No service was registered or
 started by this qualification.
+
+Started Linux x86_64 modified Codex build
+`job-20261203T044027Z-31d0c83b2ab1` through the Cargo Signal CLI.
+The build uses the maintained assembler, pinned Codex revision
+`ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664`, Rust 1.99.1,
+a locked dependency resolution, the release profile, two build jobs,
+and a private target directory. The installed managed mod reports the
+older revision `691605707c`. The new build is running and still requires
+package inventory verification and disposable runtime qualification.
