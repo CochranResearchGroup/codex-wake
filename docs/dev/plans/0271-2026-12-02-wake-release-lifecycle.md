@@ -111,3 +111,13 @@ After extraction into a different directory, all three launchers returned
 help and all four release-set tests passed with no source tree on the
 import path. Native service definitions and the paired Codex artifact
 still need integration.
+
+The Linux archive now includes hub and spoke user systemd units and the
+MCP and PostgreSQL dependencies those roles use. The units expect binaries
+under the per-user `.local/share/codex-wake/current` release alias and
+separate private role configuration under `.config/codex-wake`. The
+archive passed `systemd-analyze verify` after substituting the extracted
+test prefix. Both role commands returned help, the external connector
+imported with its MCP dependencies, the binary PostgreSQL driver loaded,
+and all four release-set tests passed. No service was registered or
+started by this qualification.

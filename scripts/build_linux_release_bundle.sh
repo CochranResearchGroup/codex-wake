@@ -7,6 +7,7 @@ if [[ $# != 5 ]]; then
     exit 2
 fi
 
+source_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 runtime=$(realpath -- "$1")
 runtime_sha=$2
 wheelhouse=$(realpath -- "$3")
@@ -31,10 +32,11 @@ tar --extract --gzip --file "$runtime" --directory "$bundle" --no-same-owner
 
 python="$bundle/python/bin/python3"
 "$python" -I -m pip --isolated install --disable-pip-version-check --no-index \
-    --only-binary=:all: --find-links "$wheelhouse" "codex-wake[release,postgres]==$version"
+    --only-binary=:all: --find-links "$wheelhouse" "codex-wake[mcp,postgres,release]==$version"
 "$python" -I -m pip --isolated check
 
-mkdir -- "$bundle/bin"
+mkdir -p -- "$bundle/bin" "$bundle/share/systemd/user"
+install -m 644 -- "$source_root"/packaging/linux/*.service "$bundle/share/systemd/user/"
 for entry in codex-wake:entrypoint codex-waked:daemon codex-wake-mcp:mcp_server; do
     name=${entry%:*}
     module=${entry#*:}
