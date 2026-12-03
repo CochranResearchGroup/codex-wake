@@ -305,3 +305,12 @@ orphan or temporary mapping. PowerShell-mediated retry
 `job-20261203T054027Z-637d66e87772` uses a temporary short drive mapping
 and process-local Git long paths with the original source and lock.
 The retry is running and paired qualification is queued for this job.
+
+Linux build `job-20261203T044027Z-31d0c83b2ab1` reached its two-hour
+process limit while the final CLI and exec-server binaries were still
+compiling. Cargo Signal recorded a timeout, the original compiler
+processes were gone, and no package archive existed. The bwrap and
+code-mode host binaries had completed. Resumed from the same target
+directory under `job-20261203T064026Z-6443b3c654bd` with the pinned inputs
+and a time limit within the allocation. Paired verification is queued
+for the resumed job. The Windows build continues independently.
