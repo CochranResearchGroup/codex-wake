@@ -270,3 +270,12 @@ installer with PATH changes disabled. The exact
 `x86_64-pc-windows-msvc` toolchain compiled, linked, and ran a minimal
 native binary. Windows modified Codex package assembly and qualification
 remain open.
+
+Started native Windows AMD64 modified Codex build
+`job-20261203T053358Z-94f72ecd96cd` on the same
+`ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664` revision. It uses the source
+archive in a private NTFS directory, Visual Studio's AMD64 developer
+environment, Rust 1.99.1, a locked metadata preflight, and the maintained
+release-profile assembler with two jobs. Recheck the source lockfile
+digest after compilation. Cargo Signal confirmed dependency resolution
+was active. The original Linux job continues independently.
