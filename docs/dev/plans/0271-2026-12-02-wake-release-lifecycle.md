@@ -138,3 +138,13 @@ bundled code. Tested against the real Wake archive paired with synthetic
 Codex bytes under a disposable key. It accepted the correct signed set
 and refused a different requested tag and altered artifact. Native build
 verification and first production publication still need real Codex bytes.
+
+For immutable GitHub releases, stage package assets in a draft, run
+`scripts/verify_github_draft_release_assets.sh RELEASE_ID DIR PUBLIC_KEY
+CODEX_WAKE_EXECUTABLE` from an authenticated independent reader, and
+attach signed metadata only after the readback succeeds. Publish the
+complete draft, then verify anonymous retrieval at the exact tag. GitHub
+does not let a publisher add assets to an immutable release after it
+goes live. The readback helper verified a simulated draft using the
+installed Wake archive, rejected changed remote bytes, and rejected an
+early metadata attachment. No production draft was created.
