@@ -91,3 +91,13 @@ environment using only that wheelhouse with `--no-index --only-binary=:all:
 This proves dependency closure for the tested Python and host. Standalone
 acceptance still requires bundling the runtime and service definitions, plus
 the paired modified Codex artifact.
+
+Relocation check used Astral's CPython 3.12.16 Linux x86_64
+`install_only_stripped` archive from release `20261201`, with SHA-256
+`9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617`
+verified against upstream GitHub asset metadata. Installed the candidate
+from the offline wheelhouse into the supplied runtime, moved the tree,
+and ran Wake through the relocated Python using `-I`. The relocated
+runtime passed `pip check`, the CLI help check, and all four release-set
+tests with a clean environment. Service registration, the final
+distributable archive and native Codex qualification remain open.
