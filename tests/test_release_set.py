@@ -13,7 +13,7 @@ import unittest
 class ReleaseSetTests(unittest.TestCase):
     def test_signed_release_and_tampering_through_installed_entrypoint(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -30,7 +30,20 @@ class ReleaseSetTests(unittest.TestCase):
             manifest = root / 'wake-release.json'
             payload = json.dumps(dict(schema_version=1, version='v1.0.0', artifacts=files)).encode()
             manifest.write_bytes(payload)
-            (root / 'wake-release.sig').write_bytes(key.sign(payload))
+            private = root / 'signing.pem'
+            private.write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+            sign_command = [sys.executable, '-m', 'codex_wake.entrypoint', 'release-set', 'sign',
+                            '--directory', directory, '--trusted-key', str(trust), '--signing-key', str(private)]
+            artifact = root / files[0]['name']
+            artifact.write_bytes(b'fake')
+            result = subprocess.run(sign_command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertFalse((root / 'wake-release.sig').exists())
+            artifact.write_bytes(b'wake')
+            result = subprocess.run(sign_command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['status'], 'signed')
+            self.assertEqual(subprocess.run(sign_command, capture_output=True).returncode, 2)
             command = [sys.executable, '-m', 'codex_wake.entrypoint', 'release-set', 'verify',
                        '--directory', directory, '--trusted-key', str(trust), '--target', 'linux-x86_64']
 

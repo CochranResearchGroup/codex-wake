@@ -63,6 +63,10 @@ def read_manifest(root: Path, trusted_key: Path):
         key.verify(signature, payload)
     except InvalidSignature:
         raise ValueError('invalid Wake release signature') from None
+    return _parse_manifest(payload)
+
+
+def _parse_manifest(payload):
     manifest = json.loads(payload, object_pairs_hook=_object)
     if (not isinstance(manifest, dict)
             or set(manifest) != {'schema_version', 'version', 'artifacts'}
@@ -95,7 +99,10 @@ def read_manifest(root: Path, trusted_key: Path):
 
 
 def verify_release_set(root: Path, trusted_key: Path, *, target: str | None = None):
-    manifest = read_manifest(root, trusted_key)
+    return _verify_artifacts(root, read_manifest(root, trusted_key), target)
+
+
+def _verify_artifacts(root, manifest, target):
     selected = [item for item in manifest['artifacts'] if target is None or item['target'] == target]
     if not selected:
         raise ValueError('release does not contain the requested target')
@@ -109,6 +116,27 @@ def verify_release_set(root: Path, trusted_key: Path, *, target: str | None = No
         if digest != item['sha256']:
             raise ValueError(f"release artifact digest mismatch: {item['name']}")
     return {'version': manifest['version'], 'artifacts': selected}
+
+
+def sign_release_set(root: Path, signing_key: Path, trusted_key: Path):
+    """Sign existing manifest bytes after checking all packages and signer identity."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import load_pem_private_key, load_pem_public_key
+
+    payload = _metadata(root / MANIFEST, _METADATA_LIMIT)
+    result = _verify_artifacts(root, _parse_manifest(payload), None)
+    signer = load_pem_private_key(_metadata(signing_key, 4096), password=None)
+    if not isinstance(signer, Ed25519PrivateKey):
+        raise ValueError('Wake release signing requires an Ed25519 private key')
+    pinned = load_pem_public_key(_metadata(trusted_key, 4096))
+    if signer.public_key() != pinned:
+        raise ValueError('signing key does not match the pinned release key')
+    signature = signer.sign(payload)
+    with tempfile.TemporaryDirectory(prefix='.wake-sign-', dir=root) as temporary:
+        staged = Path(temporary) / SIGNATURE
+        staged.write_bytes(signature)
+        os.link(staged, root / SIGNATURE)
+    return result
 
 
 def fetch_release_set(version: str, destination: Path, trusted_key: Path, *, target: str, open_url=None):
@@ -168,17 +196,23 @@ def main(argv=None):
     fetch.add_argument('--directory', required=True, type=Path)
     fetch.add_argument('--trusted-key', required=True, type=Path)
     fetch.add_argument('--target', required=True)
+    sign = commands.add_parser('sign', help='sign a verified local release set')
+    sign.add_argument('--directory', required=True, type=Path)
+    sign.add_argument('--trusted-key', required=True, type=Path)
+    sign.add_argument('--signing-key', required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == 'fetch':
             result = fetch_release_set(args.version, args.directory, args.trusted_key, target=args.target)
+        elif args.command == 'sign':
+            result = sign_release_set(args.directory, args.signing_key, args.trusted_key)
         else:
             result = verify_release_set(args.directory, args.trusted_key, target=args.target)
-    except (OSError, ValueError) as error:
+    except (OSError, TypeError, ValueError) as error:
         print(json.dumps({'status': 'refused', 'reason': str(error)}))
         return 2
     except ImportError:
         print(json.dumps({'status': 'refused', 'reason': 'Wake release verification dependencies unavailable'}))
         return 2
-    print(json.dumps({'status': 'verified', **result}))
+    print(json.dumps({'status': 'signed' if args.command == 'sign' else 'verified', **result}))
     return 0

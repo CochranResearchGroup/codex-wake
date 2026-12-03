@@ -38,3 +38,10 @@ requesting the selected platform's two assets. Local tests exercise the download
 path with an injected transport and verify that rejected downloads leave no
 destination. Production publication and retrieval, pinned runtime assets, trust
 transition, and signed withdrawal remain open.
+
+The publisher can run `codex-wake release-set sign --directory DIR
+--signing-key KEY --trusted-key PUBLIC_KEY` on staged manifest and assets.
+It checks every asset and matches the signer to pinned trust before
+creating the detached signature. The command refuses an existing
+signature. Focused local tests cover signing, tampered inputs, offline
+verification, and the injected GitHub download path.
