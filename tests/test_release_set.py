@@ -147,3 +147,26 @@ class ReleaseSetTests(unittest.TestCase):
             self.assertEqual(output.read_bytes(), successor.read_bytes())
             with self.assertRaises(FileExistsError):
                 verify_key_transition(trusted, successor, signature, output)
+
+    def test_withdrawal_is_bound_to_exact_version_and_pinned_key(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
+        from codex_wake.release_set import sign_withdrawal, verify_withdrawal
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = Ed25519PrivateKey.generate()
+            private = root / 'signing.pem'
+            private.write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+            trust = root / 'trusted.pem'
+            trust.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+            signature = root / 'withdrawal.sig'
+
+            sign_withdrawal('v1.0.0', trust, private, signature)
+            self.assertEqual(verify_withdrawal('v1.0.0', trust, signature), {'version': 'v1.0.0'})
+            with self.assertRaisesRegex(ValueError, 'withdrawal signature'):
+                verify_withdrawal('v1.0.1', trust, signature)
+            unrelated = Ed25519PrivateKey.generate()
+            trust.write_bytes(unrelated.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+            with self.assertRaisesRegex(ValueError, 'withdrawal signature'):
+                verify_withdrawal('v1.0.0', trust, signature)

@@ -210,6 +210,27 @@ def verify_key_transition(trusted_key, successor_key, signature_file, output_key
     return {'successor_sha256': fingerprint}
 
 
+def _withdrawal_payload(version):
+    if not _VERSION.fullmatch(version):
+        raise ValueError('an exact version is required for release withdrawal')
+    return b'Codex Wake release withdrawal v1\x00' + version.encode('ascii')
+
+
+def sign_withdrawal(version: str, trusted_key: Path, signing_key: Path, signature_file: Path):
+    payload = _withdrawal_payload(version)
+    pinned = _public_key(_metadata(trusted_key, 4096))
+    signature = _signer(signing_key, pinned).sign(payload)
+    _write_new_metadata(signature_file.parent, signature_file.name, signature)
+    return {'version': version}
+
+
+def verify_withdrawal(version: str, trusted_key: Path, signature_file: Path):
+    payload = _withdrawal_payload(version)
+    pinned = _public_key(_metadata(trusted_key, 4096))
+    _verify_signature(pinned, _metadata(signature_file, 64), payload, 'withdrawal')
+    return {'version': version}
+
+
 def fetch_release_set(version: str, destination: Path, trusted_key: Path, *, target: str, open_url=None):
     if not _VERSION.fullmatch(version) or not _TARGET.fullmatch(target):
         raise ValueError('an exact release version and supported target are required')
@@ -284,6 +305,13 @@ def main(argv=None):
         transition.add_argument('--signature', required=True, type=Path)
     sign_transition.add_argument('--signing-key', required=True, type=Path)
     verify_transition.add_argument('--output-key', required=True, type=Path)
+    sign_hold = commands.add_parser('sign-withdrawal', help='authorize withdrawal of an exact release')
+    verify_hold = commands.add_parser('verify-withdrawal', help='verify withdrawal of an exact release')
+    for withdrawal in (sign_hold, verify_hold):
+        withdrawal.add_argument('--version', required=True)
+        withdrawal.add_argument('--trusted-key', required=True, type=Path)
+        withdrawal.add_argument('--signature', required=True, type=Path)
+    sign_hold.add_argument('--signing-key', required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == 'fetch':
@@ -296,6 +324,10 @@ def main(argv=None):
             result = sign_key_transition(args.trusted_key, args.successor_key, args.signature, args.signing_key)
         elif args.command == 'verify-transition':
             result = verify_key_transition(args.trusted_key, args.successor_key, args.signature, args.output_key)
+        elif args.command == 'sign-withdrawal':
+            result = sign_withdrawal(args.version, args.trusted_key, args.signing_key, args.signature)
+        elif args.command == 'verify-withdrawal':
+            result = verify_withdrawal(args.version, args.trusted_key, args.signature)
         else:
             result = verify_release_set(args.directory, args.trusted_key, target=args.target)
     except (OSError, TypeError, ValueError) as error:
@@ -304,6 +336,12 @@ def main(argv=None):
     except ImportError:
         print(json.dumps({'status': 'refused', 'reason': 'Wake release verification dependencies unavailable'}))
         return 2
-    status = {'prepare': 'prepared', 'sign': 'signed', 'sign-transition': 'signed'}.get(args.command, 'verified')
+    status = {
+        'prepare': 'prepared',
+        'sign': 'signed',
+        'sign-transition': 'signed',
+        'sign-withdrawal': 'signed',
+        'verify-withdrawal': 'withdrawn',
+    }.get(args.command, 'verified')
     print(json.dumps({'status': status, **result}))
     return 0

@@ -59,3 +59,9 @@ Ed25519 public key. The verifier exports the verified successor to a new
 PEM path. A focused test rejects a substituted successor, an unrelated
 current pin, and an existing export destination. Production transition
 publication and lifecycle activation still require qualification.
+
+`release-set sign-withdrawal` issues a detached signature bound to the
+exact release version. `release-set verify-withdrawal` verifies it with
+the pinned key and reports a withdrawn result. The local test rejects
+the same signature for a different version and under a different pin.
+Publication and enforcement during update selection remain open.
