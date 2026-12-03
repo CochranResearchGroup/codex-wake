@@ -295,3 +295,13 @@ disposable key and the bundled Windows Wake verifier, inventories the
 packaged executables and resources, then initializes the packaged app
 server over stdio and lists threads in an isolated empty home. The
 qualification is pending and submits no model turn.
+
+The first Windows Codex build failed before compilation because the
+pinned V8 checkout exceeded the Windows path length while updating
+`third_party/libc++/src`. Direct WSL-to-cmd retry
+`job-20261203T053934Z-d2af302b0f96` failed at the interop socket before
+starting a Windows build. Native process and drive readback found no
+orphan or temporary mapping. PowerShell-mediated retry
+`job-20261203T054027Z-637d66e87772` uses a temporary short drive mapping
+and process-local Git long paths with the original source and lock.
+The retry is running and paired qualification is queued for this job.
