@@ -235,3 +235,14 @@ signature from that tag, verifies the transition against the original
 pin, and exports a new PEM path. The focused test verified the download
 path and rejected a substituted successor before export. Production key
 provisioning and publication remain pending.
+
+The Linux development candidate from
+`3772decf8d42bf940e12fe223de3f111f8edbf34` includes the online withdrawal
+and key-transition commands. The wheel digest is
+`aedc2f855fb5c6c0c69273f532b84abd291ff50f12327eb5156e851bbfc60175`
+and the Linux archive digest is
+`303010f4ce164c8007fa888fd0cf07ef407af7d93dc27c23e1855d5e28bfa4aa`.
+Offline Ubuntu verification passed both role command checks and all four
+release-set tests on this exact archive. The queued paired smoke still
+uses the prior pinned archive. Repeat paired verification with this
+candidate before publication.
