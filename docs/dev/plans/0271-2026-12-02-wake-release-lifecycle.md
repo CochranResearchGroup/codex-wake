@@ -255,3 +255,10 @@ The permission to enable repository-level immutability was requested
 separately. Before publishing, verify the setting is enabled. After
 publication, verify the exact release's `immutable` property and asset
 digests in addition to anonymous package readback.
+
+`scripts/verify_github_published_release_set.sh DIR PUBLIC_KEY CODEX_WAKE_EXECUTABLE`
+checks that the exact tag is published and immutable, exercises the
+anonymous fetch path for every advertised target, and compares the
+retrieved signed metadata to the publisher's approved copy. The
+simulated readback accepted the immutable record and refused a mutable
+one. Run it against the first published signed set before closing #805.
