@@ -101,3 +101,13 @@ and ran Wake through the relocated Python using `-I`. The relocated
 runtime passed `pip check`, the CLI help check, and all four release-set
 tests with a clean environment. Service registration, the final
 distributable archive and native Codex qualification remain open.
+
+`scripts/build_linux_release_bundle.sh` now assembles an offline install
+of the Wake package into a digest-checked Linux Python runtime, adds
+relocatable CLI, daemon, and MCP launchers, and writes a new archive.
+The Linux x86_64 development archive had SHA-256
+`aa11dd85c30f00619feb6ff802b2eb6876109df4ba1d6eb3db9c64eaf2603328`.
+After extraction into a different directory, all three launchers returned
+help and all four release-set tests passed with no source tree on the
+import path. Native service definitions and the paired Codex artifact
+still need integration.
