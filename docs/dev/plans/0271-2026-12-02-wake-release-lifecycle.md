@@ -157,3 +157,15 @@ A disposable, network-disabled Ubuntu 24.04 container on image digest
 confirmed that system Python was absent. Both role commands returned
 help and all four release-set tests passed on the extracted bundle's
 Python. This verifies the portable archive without host Python setup.
+
+The Windows assembler built a native AMD64 Wake package offline using
+Astral CPython 3.12.16 from release `20261201`, digest
+`952f83b16f7e8023bac5e1c48dba9e4c1b9a14d63341eb5433c05869093acb97`.
+Native pip found the Windows-only `pywin32` dependency missing from the
+cross-resolved wheelhouse. After adding it, the archive built and
+`pip check` and the relocated launcher passed. Native tests on the
+extracted package exposed that WSL UNC shares cannot create hard links.
+Using Windows rename for exclusive metadata creation passed all four
+release-set tests on that share with the patched module. Rebuild the
+archive to incorporate that fix. Starting the Windows spoke CLI still
+fails on the existing POSIX-only `fcntl` import in managed inventory.

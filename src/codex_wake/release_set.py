@@ -135,7 +135,13 @@ def _write_new_metadata(root, name, payload):
     with tempfile.TemporaryDirectory(prefix='.wake-metadata-', dir=root) as temporary:
         staged = Path(temporary) / name
         staged.write_bytes(payload)
-        os.link(staged, root / name)
+        destination = root / name
+        if os.name == 'nt':
+            # Windows rename refuses existing destinations and works on shares
+            # that do not support hard links, including WSL's UNC view.
+            staged.rename(destination)
+        else:
+            os.link(staged, destination)
 
 
 def prepare_release_set(root: Path, version: str, inventory):
