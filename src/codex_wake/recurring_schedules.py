@@ -423,6 +423,17 @@ def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool 
                         and observation.get('reason') in ('recipient_ownership_unknown', 'mode_route_not_selected')
                         and all(route.endswith(':unsupported') for route in outcome.get('routes', ()))
                     )
+                    routes = outcome.get('routes', ())
+                    # Keep the original delivery window when the supported background
+                    # route is blocked only by an unavailable runtime observation.
+                    transient_route = transient_route or (
+                        reason == 'wake_route_unavailable'
+                        and observation.get('reason') == 'runtime_observation_unavailable'
+                        and 'background:runtime_observation_unavailable' in routes
+                        and all(route in ('existing_tab:unsupported', 'background:runtime_observation_unavailable')
+                                for route in routes)
+                        and observation.get('capabilities', {}).get('wake.background', {}).get('state') == 'supported'
+                    )
                     if (reason and not transient_route
                             and reason not in ('conversation_check_in_progress', 'recipient_busy', 'mode_route_not_selected')
                             and observation.get('state') in ('unavailable', 'unsupported')):
