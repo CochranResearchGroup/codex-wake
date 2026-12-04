@@ -290,13 +290,27 @@ class RecurringAttention(unittest.TestCase):
                 self.assertEqual(occurrence['state'], 'pending')
                 self.assertNotIn('attention_id', occurrence)
 
+    def test_background_observation_outage_leaves_recurrence_enabled(self):
+        routes = ['existing_tab:unsupported', 'background:runtime_observation_unavailable']
+        observed = self.poll_after_route_hold(
+            'runtime_observation_unavailable', routes=routes, background_supported=True)
+        self.assertEqual(observed['state'], 'enabled')
+        occurrence, = observed['occurrences']
+        self.assertEqual(occurrence['state'], 'pending')
+        self.assertNotIn('attention_id', occurrence)
+
+        observed = self.poll_after_route_hold(
+            'runtime_observation_unavailable',
+            routes=['existing_tab:permission_deny', routes[1]], background_supported=True)
+        self.assertEqual(observed['state'], 'attention')
+
     def test_permission_denial_preserves_attention_on_mixed_route_hold(self):
         observed = self.poll_after_route_hold(
             'mode_route_not_selected', routes=['existing_tab:permission_deny', 'background:unsupported'])
         self.assertEqual(observed['state'], 'attention')
         self.assertIn('attention_id', observed['occurrences'][0])
 
-    def poll_after_route_hold(self, reason, *, routes=None):
+    def poll_after_route_hold(self, reason, *, routes=None, background_supported=False):
         from codex_wake.recurring_schedules import ScheduleStore, poll_schedules
         from codex_wake.records import replace_record
         from codex_wake.session_permissions import PermissionStore, Principal
@@ -315,6 +329,8 @@ class RecurringAttention(unittest.TestCase):
             replace_record(root, wake, dict(wake.record,
                 policy_outcome={'state': 'held', 'reason': 'wake_route_unavailable',
                                 'routes': routes or ['existing_tab:unsupported', 'background:unsupported']},
-                runtime_observation={'state': 'unavailable', 'reason': reason}))
+                runtime_observation={'state': 'unavailable', 'reason': reason,
+                                     'capabilities': {'wake.background': {
+                                         'state': 'supported' if background_supported else 'unsupported'}}}))
             self.assertEqual(poll_schedules(root, clock, include_receipts=False), [])
             return store.read(registered['id'])
