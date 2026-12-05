@@ -573,6 +573,7 @@ def main(argv=None):
             result=dict(status='unavailable',reason='workspace_disappeared')
         else:
             scoped=ControllerTabs(args.probe,workspaces={args.workspace:owner.workspaces[args.workspace]},host=owner.host,environment=owner.environment)
+            scoped.observation_cache.direct_ssh_observe = True
             result=dict(status='completed',result=scoped.execute('tabs.list',{}))
         raw=json.dumps(result)
         if len(raw.encode())>MAX_STATE:return 2

@@ -8,6 +8,9 @@ def main(argv=None):
     if args and args[0] == 'wake-network-spoke':
         from .wake_network_spoke import main as run
         return run(args[1:])
+    if args[:2] == ['ssh-views', 'destination']:
+        from .direct_ssh_receiver import main as run
+        return run(args[2:])
     if args and args[0] == 'ssh-views':
         from .ssh_views import main as run
         return run(args[1:])
