@@ -28,3 +28,20 @@ The private diagnostic used 46 valid local native bindings and four OpenSSH view
 - The faster independent process watcher identified 13 transient monitor-sized children before the launcher change. Eleven executed finite tmux formatting batches, one executed a capture batch and one started a retained control client. An executable-path experiment eliminated 17 unsuccessful `execve` calls from the child. The watcher still found full-size pre-exec images, so that experiment was discarded.
 - With the finite-command launcher, the watcher found zero direct monitor-to-tmux launches for recurring formatting and capture. The only direct tmux children were the two retained control clients at startup. The launcher's 3,604,480-byte resident size and its finite children were included in the aggregate. The short change phase peaked at 63,791,104 bytes, compared with 90,628,096 before. The diagnostic also sampled an SSH child sharing the monitor image during initial binding. All sampled fixture processes exited.
 - The installed launcher's regressions exercise NUL-delimited arguments larger than a pipe, Unicode, shell metacharacters, concurrent requests, isolated descriptors, output/error separation, source-directory changes, expired deadlines, termination of a SIGTERM-ignoring child and clearing ephemeral captured output. Each finite command has its own PID. The launcher owns no tmux server and its lifetime is bounded by the monitor.
+
+## 29de4091
+
+The launcher build `29de40916431453fe90aca9a561bb20ebb19b09a` passed all six paired memory checks and both request-lifecycle checks. Pair 1 exceeded idle CPU and pair 2 exceeded change-burst CPU. Each enabled idle interval made two shared inventory requests and zero per-tab reads. The original D/E/E/D arm order completed without retries and each arm returned zero sampled fixture processes.
+
+| Pair | Phase | CPU disabled / enabled (%) | Upper added CPU (pp) | Tree RSS disabled / enabled (bytes) | Added RSS (bytes) | Writes disabled / enabled (bytes) | SSH starts disabled / enabled |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | idle | 1.968 / 2.377 | +0.429 | 59,731,968 / 63,225,856 | +3,493,888 | 5,136,384 / 3,432,448 | 0 / 2 |
+| 1 | changes | 2.136 / 2.719 | +0.605 | 55,373,824 / 63,242,240 | +7,868,416 | 6,725,632 / 8,896,512 | 0 / 2 |
+| 1 | outage | 2.342 / 3.455 | +1.136 | 60,403,712 / 60,956,672 | +552,960 | 10,698,752 / 12,099,584 | 0 / 2 |
+| 2 | idle | 2.367 / 1.490 | -0.854 | 55,758,848 / 61,128,704 | +5,369,856 | 5,046,272 / 3,469,312 | 0 / 2 |
+| 2 | changes | 3.658 / 5.781 | +2.159 | 56,901,632 / 61,652,992 | +4,751,360 | 7,667,712 / 10,199,040 | 0 / 2 |
+| 2 | outage | 3.798 / 2.703 | -1.057 | 58,068,992 / 59,822,080 | +1,753,088 | 10,219,520 / 9,592,832 | 0 / 2 |
+
+Lightweight process reads near the boundaries of the second pair recorded 75 enabled versus 49 disabled finite tmux calls during changes. The enabled Bash process used 1.03 seconds of its own CPU and 0.53 seconds in reaped children. Its disabled counterpart used 0.49 and 0.31 seconds, respectively. The enabled idle interval used 0.03 seconds of Bash CPU and 0.06 seconds of reaped Bash-child CPU. The second enabled idle arm used 0.97 seconds measured by the frozen whole-tree sampler, compared with 1.55 seconds for the first enabled idle arm. Both had 92 local native thread reads, two remote destination censuses and seven monitor publications.
+
+Replay with `python scripts/tracking_overhead_report.py --verify docs/dev/evidence/plan0270/tracking-mixed-29de4091.json`. The expected exit status is 1, listing `pair_1_idle_cpu` and `pair_2_changes_cpu`.
