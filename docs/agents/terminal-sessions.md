@@ -45,6 +45,16 @@ session. Use `codex-wake restore --json` for pane and conversation details.
 From an SSH shell outside Byobu, the default session follows the helper's
 shared-session setting. Inside Byobu, it follows the containing session.
 
+For example, preview saved tabs 1 through 25 and 29 through 40, or restore
+three entries in another terminal session. A number always denotes its saved
+position. A repeated command reports verified clients already attached.
+
+```sh
+codex-wake restore --dry-run '1-25,29-40'
+codex-wake restore --session workers '1,2,7'
+codex-wake restore --all
+```
+
 The existing tab monitor records changes as it observes them. Check it with
 `codex-wake tabs monitor-status`. On a new installation,
 `codex-wake tabs monitor-start` starts tracking, and

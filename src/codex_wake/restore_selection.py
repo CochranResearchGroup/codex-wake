@@ -21,7 +21,13 @@ def selected_server(sessions, session):
 
 
 def select(sessions, args, default_session):
-    tokens = [(token, False) for token in args.selectors] + [(title, True) for title in args.title]
+    tokens = []
+    for token in args.selectors:
+        if ',' in token and re.fullmatch(r'[0-9, -]+', token):
+            tokens.extend((part.strip(), False) for part in token.split(','))
+        else:
+            tokens.append((token, False))
+    tokens.extend((title, True) for title in args.title)
     if args.all and tokens:
         raise ValueError('--all cannot be combined with individual windows')
     scope = args.session or (None if args.all else default_session)

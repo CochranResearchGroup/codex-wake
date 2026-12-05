@@ -20,6 +20,10 @@ class SavedSelectionTests(unittest.TestCase):
         self.assertEqual([4, 5], [r['index'] for r in self.resolve('5', '4-5', '--title', '1')])
         self.assertEqual('Roadmap', self.resolve('1')[0]['title'])
         self.assertTrue(self.parser.parse_args(['--dry-run']).preview)
+        self.assertEqual([1, 4, 5], [r['index'] for r in self.resolve('1,4-5')])
+        for invalid in ('1,5-2', '1,,4'):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.resolve(invalid)
 
     def test_explicit_session_wins_inside_or_outside(self):
         self.assertEqual('Other', self.resolve('1', default='inside')[0]['title'])
