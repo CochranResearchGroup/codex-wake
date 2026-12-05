@@ -12,8 +12,8 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 
 | Issue | Blocked by | Owner | State |
 | --- | --- | --- | --- |
-| #805 Signed release set | None | Primary | In progress |
-| #806 Linux installation | #805 | Pending assignment | Pending |
+| #805 Signed release set | None | Primary | Validated and closed |
+| #806 Linux installation | #805 | Primary | In progress |
 | #807 Windows spoke | #806 | Pending assignment | Pending |
 | #808 WSL spoke | #806 | Pending assignment | Pending |
 | #809 Standalone updater | #806 | Pending assignment | Pending |
@@ -329,3 +329,41 @@ The signed release ticket remains open and the remaining tickets are
 still dependency-blocked. Preserve both build caches and resume only
 after the next allocation. Publication still needs the approved signer,
 authorization to publish, and a decision on repository immutability.
+
+## Local release candidate verified
+
+Linux and Windows modified Codex archives from `ca0782cfc0` completed
+and passed local paired verification against Wake `3772decf`. Linux
+verified an owned Unix socket after resolving the app-server alias.
+Windows verified the archive signature and digests, unpacked the shipped
+executables, and initialized the app server over stdio with an empty
+isolated thread list. The first Windows verification attempt encountered
+a WSL interop timeout. A single native PowerShell invocation completed
+the same check. A combined four-asset manifest passed local signature
+and digest verification with a disposable key. The production staging
+directory remains unsigned. #805 still needs an approved signer,
+authorization to publish, and repository release immutability before
+remote readback and tracker closure.
+
+## Immutable prerelease published
+
+GitHub release `v0.22.0.dev44` (ID 470502067) is immutable. Independent draft readback verified all four archives before attachment of the signed metadata. Anonymous readback verified both platform pairs after publication, and Linux bootstrap passed online and offline checks. The published public key matched the independently recorded fingerprint on #805. All four focused release-set tests passed, including transition and withdrawal handling with controlled transport. GitHub #805 is closed. #806 is now ready.
+
+## Linux installation staging
+
+`scripts/install_linux_release_set.sh [--fetch] RELEASE_DIRECTORY PUBLIC_KEY TAG`
+stages signed Wake and modified Codex together in the service owner's
+versioned release directory. It uses the native Linux bootstrap, verifies
+the copied inputs again before extraction, and leaves the active version
+untouched. Tested the published Linux pair in a temporary home. The
+bundled Wake CLI and Codex 0.171.0 started, and duplicate staging was
+refused without selecting a version. Role configuration, prerequisites,
+service registration, and running identity and health checks remain open.
+
+The Linux role configurator selects an already staged release, validates
+the supplied role configuration using the bundled runtime, copies it into
+the owner's private configuration directory, and registers the shipped
+systemd user unit. It refuses replacing an existing role configuration
+or switching an existing installation to a different release. Syntax
+validation passed. Service registration and prerequisite and running
+health acceptance still need execution before #806 closure.
