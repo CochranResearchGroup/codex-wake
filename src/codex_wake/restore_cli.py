@@ -62,11 +62,8 @@ def command(args):
         except ValueError as error:
             emit(dict(status='invalid_selection', reason=str(error)), args)
             return 2
-        from .restore_local import LocalRecovery
-        recovery = LocalRecovery(root)
-        indices = {group['workspace']: [t['index'] for t in group['tabs']] for group in result['sessions']}
-        outcomes = [recovery.reconcile(tab, preview=args.preview, reserved_indices=indices[tab['workspace']])
-                    for tab in tabs]
+        from .restore_batch import reconcile_selection
+        outcomes = reconcile_selection(root, tabs, result['sessions'], preview=args.preview)
         result.pop('sessions')
         result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
                       status='partial' if any(o['status'] in ('held', 'uncertain') for o in outcomes)
