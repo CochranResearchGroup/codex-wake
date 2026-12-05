@@ -1,0 +1,76 @@
+{
+  "ticket": 807,
+  "status": "candidate_qualified",
+  "source_commits": [
+    "74bd2508",
+    "f70845ed"
+  ],
+  "bootstrap_sha256": "9638f49eebd80e4ca3b66996626711d036e56bcf9cccb35852efad1b7186e6ef",
+  "job_helper_sha256": "6c882d5405e8677436fab40ae858607d83133b0dc7b158c1f78b51b15caf1cdf",
+  "candidate": {
+    "version": "v0.22.0.dev44-candidate807b",
+    "signing_authority": "disposable local test key, not production",
+    "wake_archive": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake807-candidate-assets\\wake-windows-candidate2.tar.gz",
+    "wake_sha256": "7f5d3cf257c5658b5f8833d57e93501a6db735110a7d8f2c419a5ed90a59b9bc",
+    "wake_size": 52904749,
+    "base_package_revision": "3772decf8d42bf940e12fe223de3f111f8edbf34",
+    "spoke_overlay_commit": "74bd2508",
+    "spoke_overlay_sha256": "b30550eb23b0b2bf9b661b50b5cd6fe3fc424ba6615c6f13d8975391004b4aac",
+    "codex_revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+    "codex_archive_sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+    "codex_size": 212314785,
+    "codex_version": "0.171.0"
+  },
+  "checks": {
+    "native_powershell_parser": "passed",
+    "signed_offline_install": "passed",
+    "wake_and_codex_executables": "passed",
+    "tampered_manifest": "rejected",
+    "postgres_select_1": "passed",
+    "stable_time": "authenticated_utc, existing service referenced privately",
+    "task_logon_type": "S4U (2)",
+    "task_trigger": "MSFT_TaskBootTrigger, enabled",
+    "private_key_pinned": true,
+    "service_session_id": 0,
+    "final_running_pid": 86268,
+    "runtime_sha256": "79b4f7c55eb3ff8bb21279dc53406557ef9909f8cfb2618c867edc170dbc4d1d",
+    "health": {
+      "status": "ready",
+      "failures": {}
+    },
+    "health_binding": "selected release + current Python parent PID matches launcher invocation",
+    "restart": {
+      "before_pid": 51168,
+      "after_pid": 24984,
+      "status": "ready",
+      "session_id": 0
+    },
+    "elevated_new_journals": "current-owner validation passed",
+    "remote_linux_configuration": "actual native SCP/SSH to independent disposable systemd Linux container; hub unit enabled; PostgreSQL ready",
+    "focused_regression": "test_portable_spoke.py: 1 passed; blocks fcntl import and exercises public entrypoint error behavior"
+  },
+  "cleanup": {
+    "before_workers": 2,
+    "corrected_job_stop_orphans": 0,
+    "legacy_pre_job_worker_removed": 1,
+    "remaining_owned_workers": 0,
+    "task_remaining": 0,
+    "superseded_staging": "removed",
+    "remote_config_container": "removed",
+    "disposable_signing_private_key": "deleted",
+    "disposable_ssh_private_key": "deleted",
+    "final_installed_candidate": "retained for root qualification",
+    "shared_fixture_hub_and_postgres": "retained for wsl808; root owns eventual cleanup"
+  },
+  "remaining_gates": {
+    "811": [
+      "new coherent signed release from integrated source including final bootstrap/helper",
+      "physical Windows reboot qualification on disposable host"
+    ]
+  },
+  "provenance_limits": [
+    "Candidate is a repack of published runtime with the recorded spoke source overlay; manifest revision identifies its original base. Overlay identity is recorded above.",
+    "Final bootstrap and shared helper were exercised externally against the signed candidate runtime; candidate embedded bootstrap predates the final followup. Final coherent publication is separate.",
+    "No production Windows/Bastion install or host reboot performed."
+  ]
+}
