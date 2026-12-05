@@ -367,3 +367,9 @@ systemd user unit. It refuses replacing an existing role configuration
 or switching an existing installation to a different release. Syntax
 validation passed. Service registration and prerequisite and running
 health acceptance still need execution before #806 closure.
+
+Added a prerequisite command for a staged Linux hub or spoke. It connects
+to the role's configured PostgreSQL database using the bundled driver
+and checks the local Tailscale backend. Script syntax and the bundled
+PostgreSQL driver import passed. The command still requires acceptance
+against disposable role configuration and services.
