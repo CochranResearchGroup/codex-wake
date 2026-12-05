@@ -107,6 +107,7 @@ class CodexRuntimeAdapter:
         try:
             thread = self._read_thread(target)
             if (thread.get("id") == recipient.session_id
+                    and thread.get("canAcceptDirectInput") is not False
                     and thread.get("status", {}).get("type") == "notLoaded"
                     and target.get("resume_policy") == "same_thread"):
                 response = self._request(
@@ -119,6 +120,10 @@ class CodexRuntimeAdapter:
                 thread = self._read_thread(target)
             if thread.get("id") != recipient.session_id:
                 return RuntimeObservation("unavailable", "recipient_identity_changed", capabilities, resumed)
+            if thread.get("canAcceptDirectInput") is False:
+                for name in ("submit", "idle_submit", "busy_queue", "active_tab"):
+                    capabilities[name] = RuntimeCapability("unsupported", "direct_input_unsupported")
+                return RuntimeObservation("unavailable", "direct_input_unsupported", capabilities, resumed)
             status = thread.get("status", {})
             state = status.get("type")
             if state in ("idle", "active"):
