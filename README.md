@@ -208,7 +208,7 @@ selection such as `codex-wake restore --session default '1-5,9'`. Each outcome
 identifies the recovered conversation, its actual placement, or what held it.
 
 For monitor setup, interrupted recovery and app-created sessions, see the
-[terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment).
+[terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment-after-reboot).
 For destination registration and remote conversation discovery, see
 [direct SSH recovery](docs/agents/direct-ssh-restore.md).
 
