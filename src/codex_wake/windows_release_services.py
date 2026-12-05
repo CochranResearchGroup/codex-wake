@@ -95,6 +95,13 @@ $processes=@($all|Where-Object {$_.ProcessId -ne $v.updater_pid -and ($_.Process
         if state['state'] != 4 or len(workers) != 1 or not invocation:
             return {'status': 'busy', 'reason': 'service_state_unobserved'}
         expected = {workers[0]['pid'], invocation['wrapper_pid']}
+        # Task Scheduler's hidden console host is launcher infrastructure, not
+        # a harness turn. Admit only the observed system binary and direct parent.
+        console = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/conhost.exe'
+        consoles = [process for process in processes if process['parent'] == invocation['wrapper_pid']
+                    and process.get('executable') and Path(process['executable']).resolve() == console.resolve()]
+        if len(consoles) <= 1:
+            expected.update(process['pid'] for process in consoles)
         if {process['pid'] for process in processes} != expected or workers[0]['parent'] != invocation['wrapper_pid']:
             return {'status': 'busy', 'reason': 'owned_work_active_or_unobserved'}
         return {'status': 'quiescent', 'lease': lease}
