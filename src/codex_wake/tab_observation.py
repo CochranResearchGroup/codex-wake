@@ -92,19 +92,31 @@ class ObservationCache:
         except (OSError,ValueError,KeyError,TypeError):
             return False
 
+    def unchanged_processes(self, pid, deadline):
+        """Return read-only retained rows only while their complete live tree agrees."""
+        previous = self._processes.get(pid)
+        if not previous or self.monotonic() >= previous[1] or time.monotonic() >= deadline:
+            return None
+        root_birth = self._birth(pid)
+        if not root_birth or previous[0] != root_birth:
+            return None
+        rows, complete = previous[2]
+        if not complete:
+            return None
+        for row in rows:
+            identity = row['process']
+            live = root_birth if identity['pid'] == pid else self._birth(identity['pid'])
+            if time.monotonic() >= deadline or live != (identity['pid'], identity['boot_id'], str(identity['start_ticks'])):
+                return None
+        return rows if self._tree_matches(pid, rows, deadline) else None
+
     def processes(self, pid, deadline):
         from .tab_traits import _processes
+        rows = self.unchanged_processes(pid, deadline)
+        if rows is not None:
+            return deepcopy(rows), True
         birth = self._birth(pid)
         now = self.monotonic()
-        previous = self._processes.get(pid)
-        if birth is not None and previous and previous[0] == birth and now < previous[1]:
-            # Validate all retained descendants, not just the pane's shell.
-            rows, complete = previous[2]
-            valid = all(time.monotonic()<deadline and (birth if row['process']['pid']==pid else self._birth(row['process']['pid'])) ==
-                        (row['process']['pid'],row['process']['boot_id'],str(row['process']['start_ticks']))
-                        for row in rows)
-            if valid and self._tree_matches(pid,rows,deadline):
-                return deepcopy((rows, complete))
         result = (self.process_probe or _processes)(pid, deadline)
         if birth is not None and result[1]:
             self._put(self._processes, pid, (birth, now+self.process_ttl, deepcopy(result)))
