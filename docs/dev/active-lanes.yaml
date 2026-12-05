@@ -9,11 +9,11 @@ lanes:
     branch: feat/issue809-windows-updater
     target: feat/spec804-wake-release-lifecycle
     plan_state: IN_PROGRESS
-    custody_state: LOCAL_WORKTREE
+    custody_state: REMOTE_PRESERVED
     dependencies: [WAKE-LIFECYCLE-0271]
     overlaps: [WAKE-LIFECYCLE-0271]
     updated_at: 2026-12-05
-    disposition: Disjoint Windows adapter and scripts; shared core frozen except the approved constructor routing branch.
+    disposition: Worker source integrated; primary owns remaining native activation acceptance. Worker checkout pending clean/custody removal.
   - id: WAKE-LIFECYCLE-0271
     owner: primary / ecochran76
     objective: Standalone signed Wake installation and release lifecycle

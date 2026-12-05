@@ -555,3 +555,38 @@ and continues Linux native acceptance. The worker budget is45 minutes inside
 the unchanged three-hour allocation; no nested agents, production effects or
 host/VM reboot. S4U/Limited own-task control must be qualified in its actual
 context, without changing global WMI or task policy.
+
+## Linux updater accepted component
+
+Native Linux candidate source ad483859d2d6aa54b86eae0c9d4625fd7836810a
+passed full source-to-package comparison for389 Python modules. The complete
+Wake archive SHA2561839d6aac3b1e0a6dde06a927bb0bf37a0a745ec529d0054f9b25a5019d51b9a
+and reused Codex archive are recorded in
+docs/dev/evidence/plan0271/linux809-qualification.json. Upgrade, connected
+health, explicit rollback, failed local health, held rollback targets, explicit
+receipt-bound recovery, preflight refusal and genuine service-start failure
+rollback passed against native systemd services. After deliberately killing
+the updater during attempt e94af1aad8dc4d37a926cb481fd51b5e, restarting only
+the disposable container automatically restored base4, cleared the attempt,
+and exposed correct hub metadata before any service-user command. The startup
+unit's own journal contains recovery receipt2e05d70bf3a0436680831b28bc6c3f5a
+and connected ready verification. Its source check retained the discovered
+public tag and correctly rejected unmatched disposable trust. Policy is back
+to automatic_apply=false. No working host or Bastion reboot occurred.
+
+Six obsolete expanded test releases were removed only after independent signed
+restore-set verification and a saved original lifecycle state. Active rollback
+ancestry, all receipts, archives, PostgreSQL/journals and build caches remain.
+The selected copies accounted for4.0GiB; final filesystem readback had15.5GiB
+available and99.55percent usage. Net filesystem change includes concurrent
+activity; it is not all attributed to this cleanup. User-scoped recovery
+receipt: ~/.local/state/disk-space-recovery/wake809-vrwiuvtx/.
+
+Windows809 worker code is integrated from b6e783c4 as bac1178b. It proved
+limited-context observation and isolated the persistent wrapper conhost that
+caused a safe pre-effect hold. The corrected adapter permits only that exact
+system child; other managed work still holds. The bounded worker stopped
+without activation and left zero809 tasks/processes. Primary staged corrected
+D, configured C and re-proved limited verification, then began one bounded
+C-to-D/manual and D-to-C acceptance attempt. #809 remains IN_PROGRESS until
+that evidence resolves; no broad review or final remediation has run.
