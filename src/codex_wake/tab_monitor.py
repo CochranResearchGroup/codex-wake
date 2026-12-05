@@ -505,6 +505,7 @@ class TabMonitor:
             from .tab_observer import TabObserver
             settings=self._settings()
             observer=TabObserver(self.root,settings=settings,fallback_probe=self._probe)
+            self.roster_siblings.feeds = getattr(observer, 'tmux', {})
             try:
                 while not stop.is_set():
                     started=time.monotonic()

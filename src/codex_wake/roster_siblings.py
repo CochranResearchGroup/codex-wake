@@ -22,6 +22,7 @@ class RosterSiblings:
     def __init__(self, root):
         self.root = root
         self.cache = {}
+        self.feeds = {}
 
     def observe(self, snapshot, resources):
         try:
@@ -43,11 +44,20 @@ class RosterSiblings:
         native_epochs = tuple((item.get('source_id'), item.get('epoch'), item.get('sequence'))
                               for item in (snapshot.get('observer') or {}).get('sources', [])
                               if item.get('source_kind') == 'native')
+        # The monitor's retained, read-only control channel already lists all
+        # panes on every configured socket. Its verified session IDs suffice
+        # to rule out siblings without another child process or per-pane scan.
+        known = defaultdict(set)
+        for feed in self.feeds.values():
+            if getattr(feed, 'state', None) == 'available' and getattr(feed, 'observed_sessions', None):
+                known[feed.socket].update(feed.observed_sessions)
         result = []
         retained = {}
         for path, configured_ids in list(sockets.items())[:16]:
             if time.monotonic() >= deadline:
                 break
+            if path in known and known[path] <= configured_ids:
+                continue
             try:
                 transport = TmuxAttachmentTransport(path, '$0')
                 fields = ('session_id', 'session_name', 'window_id', 'window_index', 'window_name',

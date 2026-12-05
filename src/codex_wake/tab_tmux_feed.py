@@ -44,6 +44,7 @@ class TmuxMetadataFeed:
         self.dirty = False
         self.snapshot = None
         self.identity = None
+        self.observed_sessions = frozenset()
         self.state, self.reason = 'disconnected', None
         self.retry_at = 0.
         self.closed = False
@@ -138,6 +139,7 @@ class TmuxMetadataFeed:
                 item['app_owner'] = owner
             item['panes'].append(dict(pane_id=pane, pid=pid, pane_title=title,
                                       pane_current_path=path, pane_tty=tty,pane_current_command=command))
+        self.observed_sessions = frozenset(row[1] for row in rows)
         return dict(server=selected[0][0], session_id=self.session, session_name=selected[0][12],
                     socket_identity=self.identity,
                     windows=sorted(windows.values(), key=lambda w: w['index']))

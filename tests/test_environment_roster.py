@@ -19,6 +19,31 @@ def resource(session, number, title, conversation):
 
 
 class RosterTest(unittest.TestCase):
+    def test_control_census_avoids_repeat_probe_only_when_all_sessions_are_configured(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from codex_wake.roster_siblings import RosterSiblings
+        from codex_wake.shortcut_store import write
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = str(root/'socket')
+            write(root/'controller-tabs.json', dict(schema_version=1, workspaces=dict(
+                fixture=dict(kind='tmux', socket_path=path, session_id='$0'))))
+            siblings = RosterSiblings(root)
+            feed = SimpleNamespace(socket=path, state='available', observed_sessions={'$0'})
+            siblings.feeds = {'fixture':feed}
+            with patch('codex_wake.roster_siblings.TmuxAttachmentTransport', side_effect=OSError) as probe:
+                siblings.observe({}, [])
+                probe.assert_not_called()
+                feed.observed_sessions = {'$0','$1'}
+                siblings.observe({}, [])
+                probe.assert_called_once()
+                probe.reset_mock()
+                feed.state = 'disconnected'
+                feed.observed_sessions = {'$0'}
+                siblings.observe({}, [])
+                probe.assert_called_once()
+
     def test_monitor_retains_changed_layout_and_unchanged_tabs_after_loss(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
