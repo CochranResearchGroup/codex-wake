@@ -39,7 +39,11 @@ def sample_tree(owner, identities=None):
         seen.add(pid)
         proc = Path('/proc', str(pid))
         try:
-            fields = (proc / 'stat').read_text().rsplit(')', 1)[1].split()
+            # Linux supplies comm, birth, CPU and RSS in one record. Reading
+            # comm again after exec or exit can mislabel that measured image.
+            header, counters = (proc / 'stat').read_text().rsplit(')', 1)
+            name = header.split('(', 1)[1]
+            fields = counters.split()
             try:
                 io = dict(line.split(': ') for line in (proc / 'io').read_text().splitlines())
             except PermissionError:
@@ -47,17 +51,13 @@ def sample_tree(owner, identities=None):
                 io = {'write_bytes': '0'}
             sub = [int(p) for thread in (proc / 'task').iterdir()
                    for p in (thread / 'children').read_text().split()]
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):
             continue
         if identities is not None:
             identities[pid] = fields[19]
         pending.extend(sub)
         cpu += sum(int(fields[i]) for i in (11, 12, 13, 14))
         resident = int(fields[21]) * os.sysconf('SC_PAGE_SIZE')
-        try:
-            name = (proc / 'comm').read_text().strip()
-        except FileNotFoundError:
-            name = 'exited'
         processes[name] = processes.get(name, 0) + resident
         rss += int(fields[21])
         writes += int(io['write_bytes'])
