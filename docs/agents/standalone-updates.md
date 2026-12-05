@@ -58,6 +58,11 @@ A different newer eligible version does not inherit that hold. Peer
 verification remains pending until connected checks succeed; local success
 alone does not establish full network health.
 
+A rollback target that is itself held cannot activate automatically. The
+attempt stays pending; explicit `reconcile --retry-receipt FAILURE_ID` can
+authorize that target. Successful verified retries clear its activation hold
+while preserving the original failure receipt.
+
 Other native service managers can implement the `commands` adapter with
 argument vectors for `preflight`, `quiesce`, `stop`, `start`, `verify`, and
 `resume`. Preflight receives the candidate version and returns JSON booleans

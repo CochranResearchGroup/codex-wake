@@ -15,6 +15,9 @@ if [[ -f $state ]] && jq -e '.attempt != null' "$state" >/dev/null; then
     [[ $previous =~ ^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$ ]]
     recovery="$prefix/releases/$previous/bin/codex-wake"
     [[ -x $recovery ]]
+    if [[ $1 == reconcile ]]; then
+        exec "$recovery" lifecycle --config "$config" "$@"
+    fi
     if recovered=$("$recovery" lifecycle --config "$config" reconcile); then
         if [[ $1 == reconcile && $# == 1 ]]; then printf '%s\n' "$recovered"; exit 0; fi
         printf '%s\n' "$recovered" >&2

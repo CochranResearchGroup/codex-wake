@@ -97,6 +97,7 @@ class ReleaseLifecycleTests(unittest.TestCase):
             restarted.adapter.healthy_candidate = True
             applied = restarted.apply('v1.1.0', retry_receipt=recovered['id'])
             self.assertEqual(applied['status'], 'applied')
+            self.assertNotIn('v1.1.0', restarted.status()['failed'])
             restarted.adapter.healthy_candidate = False
             restarted.adapter.failed_version = 'v1.2.0'
             self.assertEqual(restarted.apply('v1.2.0')['status'], 'rolled_back')
@@ -104,6 +105,17 @@ class ReleaseLifecycleTests(unittest.TestCase):
             restarted.adapter.failed_version = 'v1.1.0'
             self.assertEqual(restarted.verify()['status'], 'rolled_back')
             self.assertEqual(restarted.status()['current'], str(service.prefix / 'releases/v1.0.0'))
+            restarted.adapter.healthy_candidate = True
+            restarted.apply('v1.1.0', retry_receipt=restarted.status()['failed']['v1.1.0'])
+            restarted.apply('v1.0.0', manual=True)
+            restarted.adapter.healthy_candidate = False
+            restarted.adapter.failed_version = 'v1.0.0'
+            self.assertEqual(restarted.verify()['status'], 'rolled_back')
+            held_baseline = restarted.status()['failed']['v1.0.0']
+            restarted.adapter.failed_version = 'v1.1.0'
+            self.assertEqual(restarted.verify()['reason'], 'rollback_target_failed_release_held')
+            self.assertIsNotNone(restarted.status()['attempt'])
+            self.assertEqual(restarted.reconcile(retry_receipt=held_baseline)['status'], 'rolled_back')
 
     def test_daily_checks_default_on_and_preserve_current_during_outage(self):
         from codex_wake.release_lifecycle import Lifecycle

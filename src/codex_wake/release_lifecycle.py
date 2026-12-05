@@ -352,10 +352,14 @@ class Lifecycle:
             raise ValueError('candidate_local_verification_failed')
         return result
 
-    def _restore(self, state, reason):
+    def _restore(self, state, reason, *, retry_receipt=None):
         attempt = state['attempt']
         if _inventory(self._version(attempt['previous'])) != state['staged'].get(attempt['previous']):
             raise ValueError('rollback baseline changed; reconciliation required')
+        failure = state['failed'].get(attempt['previous'])
+        if failure and failure != retry_receipt:
+            return self._held(attempt['version'], 'rollback_target_failed_release_held',
+                              rollback_version=attempt['previous'], failure_receipt=failure, attempt=attempt['id'])
         self.adapter.stop()
         self._select(attempt['previous'])
         self.adapter.start()
@@ -363,6 +367,7 @@ class Lifecycle:
         receipt = self._receipt('rolled_back', attempt['version'], reason=reason,
                                 previous=attempt['previous'], attempt=attempt['id'], health=health)
         state['failed'][attempt['version']] = receipt['id']
+        state['failed'].pop(attempt['previous'], None)
         state['active'] = attempt.get('previous_active')
         attempt['terminal_receipt'] = receipt['id']
         self._persist(state)
@@ -436,6 +441,7 @@ class Lifecycle:
                 return self._restore(state, type(error).__name__ + ': ' + str(error))
             receipt = self._receipt('applied' if health['peer'] == 'ready' else 'remote_verification_pending',
                                     version, previous=previous.name, health=health, attempt=attempt['id'])
+            state['failed'].pop(version, None)
             state['active'] = {'version': version, 'previous': previous.name, 'receipt': receipt['id'],
                                'previous_active': attempt.get('previous_active')}
             attempt['terminal_receipt'] = receipt['id']
@@ -483,7 +489,7 @@ class Lifecycle:
                     return self._held(version, 'session_or_custody_busy')
                 return self._restore(state, 'running_local_verification_failed')
 
-    def reconcile(self):
+    def reconcile(self, *, retry_receipt=None):
         with self._locked():
             state = self._state()
             attempt = state['attempt']
@@ -495,7 +501,7 @@ class Lifecycle:
                 state['attempt'] = None
                 self._persist(state)
                 return receipt
-            return self._restore(state, 'interrupted_activation')
+            return self._restore(state, 'interrupted_activation', retry_receipt=retry_receipt)
 
 
 def main(argv=None):
@@ -518,7 +524,8 @@ def main(argv=None):
     tick.add_argument('--startup', action='store_true')
     commands.add_parser('status')
     commands.add_parser('verify')
-    commands.add_parser('reconcile')
+    reconcile = commands.add_parser('reconcile')
+    reconcile.add_argument('--retry-receipt')
     args = parser.parse_args(argv)
     try:
         config = json.loads(args.config.read_text())
@@ -528,7 +535,7 @@ def main(argv=None):
         elif args.command == 'apply': result = lifecycle.apply(args.version, manual=args.manual, retry_receipt=args.retry_receipt)
         elif args.command == 'rollback': result = lifecycle.apply(args.version, manual=True)
         elif args.command == 'tick': result = lifecycle.tick(startup=args.startup)
-        elif args.command == 'reconcile': result = lifecycle.reconcile()
+        elif args.command == 'reconcile': result = lifecycle.reconcile(retry_receipt=args.retry_receipt)
         elif args.command == 'verify': result = lifecycle.verify()
         else: result = lifecycle.status()
         print(json.dumps(result, sort_keys=True))
