@@ -35,11 +35,18 @@ try {
     [void][IO.Directory]::CreateDirectory($bin)
     $entrypoints = @{ 'codex-wake' = 'entrypoint'; 'codex-wake-mcp' = 'mcp_server' }
     foreach ($entry in $entrypoints.GetEnumerator()) {
-        $launcher = '@"%~dp0..\python\python.exe" -I -m codex_wake.{0} %*' -f $entry.Value
+        $launcher = '@"%~dp0..\python\python.exe" -I -B -m codex_wake.{0} %*' -f $entry.Value
         Set-Content -LiteralPath (Join-Path $bin ($entry.Key + '.cmd')) -Encoding ASCII -Value $launcher
     }
-    & $python -I -m codex_wake.entrypoint release-set --help | Out-Null
+    & $python -I -B -m codex_wake.entrypoint release-set --help | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Wake entrypoint failed.' }
+
+    $share = Join-Path $bundle 'share'
+    $lifecycle = Join-Path $share 'lifecycle'
+    [void][IO.Directory]::CreateDirectory($lifecycle)
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'wake_windows_lifecycle.ps1') -Destination $lifecycle
+    $compatibility = @{ state_schema = 1; peer_protocol = 1; rollback_readable = @(1) } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText((Join-Path $share 'wake-lifecycle.json'), $compatibility, (New-Object Text.UTF8Encoding($false)))
 
     $archive = Join-Path $staging 'result.tar.gz'
     & tar.exe -czf $archive -C $bundle .
