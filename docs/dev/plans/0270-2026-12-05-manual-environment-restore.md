@@ -9,11 +9,11 @@ One review after ticket closure, then one TDD remediation pass. Both pending.
 |---|---|---|
 | 814 | none | validated and closed, coordinator, 2c5cc7d3 |
 | 815 | 814 | validated and closed, /root/issue815, worker 4e3bd806 integrated 813f19f1, dispatch c2b88f99 |
-| 816 | 815 | validated, /root/issue816, installed acceptance and d8f2d4a9 compatibility tests |
-| 817 | 815 | running, /root/issue817, feat/issue-817-direct-ssh from c2b88f99 |
-| 818 | 817 | pending |
+| 816 | 815 | validated and closed, /root/issue816, installed acceptance and d8f2d4a9 compatibility tests |
+| 817 | 815 | validated, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
+| 818 | 817 | running, /root/issue818 from 626e7e63 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
-| 820 | 814,817 | pending |
+| 820 | 814,817 | running, /root/issue820 from 626e7e63 |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
 
@@ -34,3 +34,7 @@ The worker qualified stock and modded clients in its installed prefix. The coord
 ## #816 validation
 
 After two isolated Byobu restarts the installed client retained the original 40-window selection, preserved two new windows and skipped one deliberately closed conversation. Explicit restore recovered that conversation. Six real native conversations had exactly one client each. A separate deterministic test exercised 40 distinct conversation bindings. Twelve integration tests passed, including read-only pre-upgrade state resolution. See docs/dev/evidence/plan0270/history.json.
+
+## #817 validation
+
+The coordinator repeated installed native acceptance with two distinct loopback SSH terminals, exact conversation reuse after a move, and selective recovery during a listener outage. The latest observation retained the prior evidence and shared a retry schedule. Twenty integrated focused checks passed. Worker receipts include controlled unloaded-history recovery at docs/dev/evidence/issue817/direct-ssh.json.
