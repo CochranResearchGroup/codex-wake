@@ -44,6 +44,32 @@ class RosterTest(unittest.TestCase):
                 siblings.observe({}, [])
                 probe.assert_called_once()
 
+    def test_daemon_reuses_unchanged_projection_and_rechecks_changed_stores(self):
+        from unittest.mock import patch
+        from codex_wake import environment_roster, former_tabs
+        with TemporaryDirectory() as tmp:
+            monitor = TabMonitor(Path(tmp), clock=lambda: 100.)
+            rows = [resource('main', i, str(i), str(i)) for i in range(2)]
+            for i, row in enumerate(rows):
+                row['projection_revision'] = 'row-'+str(i)
+            frame = dict(origin='daemon', projection_revision='initial', observed_at=100.,
+                         observation_scope={'host':'fixture','environment':'posix'}, workspaces=['main'])
+            with patch.object(environment_roster, '_saved_row', wraps=environment_roster._saved_row) as project,                  patch.object(former_tabs, '_binding', wraps=former_tabs._binding) as binding:
+                self.assertTrue(monitor._remember_former_tabs(frame, rows))
+                self.assertTrue(monitor._remember_former_tabs(dict(frame, observed_at=110.), rows))
+                self.assertEqual((project.call_count,binding.call_count),(2,2))
+                rows[0]['window']['name'] = 'changed'
+                rows[0]['projection_revision'] = 'renamed'
+                frame['projection_revision'] = 'new-frame'
+                self.assertTrue(monitor._remember_former_tabs(frame, rows))
+                self.assertEqual((project.call_count,binding.call_count),(3,3))
+                head = Path(tmp)/'environment-roster'/'latest.json'
+                head.unlink()
+                self.assertTrue(monitor._remember_former_tabs(frame, rows))
+                self.assertTrue(head.exists())
+                self.assertTrue(monitor._remember_former_tabs(dict(frame, origin='manual'), rows))
+                self.assertEqual((project.call_count,binding.call_count),(5,5))
+
     def test_monitor_retains_changed_layout_and_unchanged_tabs_after_loss(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

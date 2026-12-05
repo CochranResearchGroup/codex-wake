@@ -1,4 +1,5 @@
 """Private recovery layouts derived from the shared monitor's observations."""
+from copy import deepcopy
 from pathlib import Path
 import socket
 
@@ -71,6 +72,7 @@ def _bindings(row):
 class EnvironmentRoster:
     def __init__(self, root):
         self.directory = Path(root) / 'environment-roster'
+        self._projection_rows = {}
 
     def _head(self):
         try:
@@ -78,18 +80,27 @@ class EnvironmentRoster:
         except FileNotFoundError:
             return None
 
-    def observe(self, snapshot, resources):
+    def observe(self, snapshot, resources, *, trusted_revisions=False):
         """Share immutable tab records across states; publish the complete head last."""
-        rows = [row for resource in resources if (row := _saved_row(resource))]
-        if not rows:
-            return
         unavailable = {u.get('workspace') for u in snapshot.get('unavailable', [])}
-        grouped = {}
-        objects = {}
-        for row in rows:
-            key = _digest(row)
+        grouped, objects, retained = {}, {}, {}
+        for resource in resources:
+            revision = resource.get('projection_revision') if trusted_revisions else None
+            cached = self._projection_rows.get(revision) if revision else None
+            if cached is None:
+                row = _saved_row(resource)
+                if row is None:
+                    continue
+                cached = _digest(row), deepcopy(row) if revision else row
+            key, row = cached
+            if revision:
+                retained[revision] = cached
             objects[key] = row
             grouped.setdefault(row['workspace'], []).append(key)
+        self._projection_rows = retained
+        rows = objects.values()
+        if not objects:
+            return
         with locked(self.directory):
             prior = self._head() or {}
             sessions = dict(prior.get('sessions', {}))

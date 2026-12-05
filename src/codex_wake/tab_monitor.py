@@ -157,6 +157,8 @@ class TabMonitor:
         self.monotonic=monotonic
         from .roster_siblings import RosterSiblings
         self.roster_siblings = RosterSiblings(self.root)
+        self._recovery_stores = None
+        self._recovery_frame = None
         self._published_revision=None
         self._published_at=-float('inf')
 
@@ -412,6 +414,18 @@ class TabMonitor:
             raise InventoryError('observation_unavailable','Routing requires observed resource rows.')
         return TerminalRouting(self.root,tabs=owner).tick(snapshot,deadline=deadline)
 
+    @staticmethod
+    def _store_versions(paths):
+        versions = []
+        for path in paths:
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                versions.append(None)
+            else:
+                versions.append((info.st_dev, info.st_ino, info.st_ctime_ns))
+        return tuple(versions)
+
     def _remember_former_tabs(self, snapshot, resources):
         from .former_tabs import FormerTabs
         from .environment_roster import EnvironmentRoster
@@ -420,8 +434,19 @@ class TabMonitor:
         try:
             from .environment_roster import _saved_row, _digest
             siblings = self.roster_siblings.observe(snapshot, resources)
-            roster = EnvironmentRoster(self.root)
-            roster.observe(snapshot, [*resources, *siblings])
+            if self._recovery_stores is None:
+                self._recovery_stores = EnvironmentRoster(self.root), FormerTabs(self.root)
+            roster, former = self._recovery_stores
+            revision = snapshot.get('projection_revision') if snapshot.get('origin') == 'daemon' else None
+            qualified = isinstance(revision, str) and 0 < len(revision) <= 128
+            scope = snapshot.get('observation_scope') or {}
+            frame = (revision, scope.get('host'), scope.get('environment'),
+                     os.environ.get('CODEX_WAKE_FORMER_TAB_RETENTION_LIMIT'))
+            paths = (roster.directory/'latest.json', former.path)
+            if qualified and not siblings and self._recovery_frame == (frame, self._store_versions(paths)):
+                return True
+            self._recovery_frame = None
+            roster.observe(snapshot, [*resources, *siblings], trusted_revisions=qualified)
             # Keep sibling identities in the local operator store. The monitor
             # snapshot exposes only a revision that a local listing can join.
             local_view = sorted(_digest(row) for item in siblings if (row := _saved_row(item)))
@@ -432,7 +457,9 @@ class TabMonitor:
                 if not path.exists():
                     write(path, local_view)
                 snapshot['roster_sibling_revision'] = key
-            FormerTabs(self.root).observe(snapshot, resources)
+            former.observe(snapshot, resources, trusted_revisions=qualified)
+            if qualified and not siblings:
+                self._recovery_frame = frame, self._store_versions(paths)
         except (OSError, ValueError, sqlite3.Error):
             return False
         return True
