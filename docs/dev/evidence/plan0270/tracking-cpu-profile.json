@@ -1,0 +1,2030 @@
+{
+  "issue": 820,
+  "profiling_scope": "Diagnostic only; the four-arm gate uses the uninstrumented installed serve entry point.",
+  "monitor_methods": {
+    "source": "d4b1673d34b684663e7754c48dc5fcaf2877c507",
+    "method": "Each real installed monitor method records invocation count, thread_time seconds and changes in waited-child CPU. Nested call times overlap. SIGUSR1 snapshots mark phase boundaries. Parent and live child stat counters are also read by the driver.",
+    "disabled": {
+      "idle": {
+        "codex_wake.tab_monitor._stable_time_observation": [
+          66,
+          0.26736038600000056,
+          2.498001805406602e-16
+        ],
+        "codex_wake.direct_ssh.discover": [
+          48,
+          0.00046469799999904193,
+          2.220446049250313e-16
+        ],
+        "TabObserver._inventory": [
+          12,
+          0.5313277430000003,
+          0.02000000000000006
+        ],
+        "TabObserver._prepare_revisions": [
+          12,
+          0.1473909660000008,
+          5.551115123125783e-17
+        ],
+        "TabObserver._cache_resource_encodings": [
+          12,
+          0.04805665999999986,
+          5.551115123125783e-17
+        ],
+        "TabObserver.tick": [
+          65,
+          0.8322119150000001,
+          0.02000000000000024
+        ],
+        "TabMonitor._remember_former_tabs": [
+          12,
+          5.421200000021997e-05,
+          5.551115123125783e-17
+        ],
+        "TabMonitor.publish_observation": [
+          65,
+          0.03257488900000072,
+          2.3592239273284576e-16
+        ],
+        "codex_wake.tab_format_monitor.refresh_formatting": [
+          65,
+          0.14845062099999995,
+          0.050000000000000294
+        ],
+        "TabMonitor._policy_tick": [
+          65,
+          0.004969840999999975,
+          2.636779683484747e-16
+        ],
+        "TabMonitor._routing_tick": [
+          65,
+          0.005421934000000017,
+          2.636779683484747e-16
+        ]
+      },
+      "changes": {
+        "codex_wake.tab_monitor._stable_time_observation": [
+          64,
+          0.31911887599999916,
+          0.0
+        ],
+        "codex_wake.direct_ssh.discover": [
+          68,
+          0.0004761199999974153,
+          0.0
+        ],
+        "TabObserver._inventory": [
+          17,
+          0.9098096349999993,
+          0.06999999999999998
+        ],
+        "TabObserver._prepare_revisions": [
+          17,
+          0.21878846100000038,
+          0.0
+        ],
+        "TabObserver._cache_resource_encodings": [
+          17,
+          0.06725505399999987,
+          0.0
+        ],
+        "TabObserver.tick": [
+          65,
+          1.3029324819999988,
+          0.06999999999999995
+        ],
+        "TabMonitor._remember_former_tabs": [
+          17,
+          0.00010255500000155848,
+          0.0
+        ],
+        "TabMonitor.publish_observation": [
+          65,
+          0.04595474600000271,
+          -2.7755575615628914e-17
+        ],
+        "codex_wake.tab_format_monitor.refresh_formatting": [
+          65,
+          0.36488558199999677,
+          0.05000000000000002
+        ],
+        "TabMonitor._policy_tick": [
+          65,
+          0.0058767780000001935,
+          0.0
+        ],
+        "TabMonitor._routing_tick": [
+          65,
+          0.003278835000001923,
+          0.0
+        ]
+      }
+    },
+    "enabled": {
+      "idle": {
+        "codex_wake.tab_monitor._stable_time_observation": [
+          65,
+          0.2596810660000012,
+          -2.7755575615628914e-16
+        ],
+        "codex_wake.direct_ssh.route": [
+          12,
+          0.013362424999999789,
+          -2.7755575615628914e-17
+        ],
+        "codex_wake.direct_ssh_observation.scope_key": [
+          45,
+          0.001577165999999801,
+          -1.1102230246251565e-16
+        ],
+        "MonitorObservations.get": [
+          44,
+          0.0033177880000003768,
+          -1.1102230246251565e-16
+        ],
+        "codex_wake.direct_ssh.match": [
+          44,
+          0.00222556599999979,
+          -1.1102230246251565e-16
+        ],
+        "codex_wake.direct_ssh.discover": [
+          44,
+          0.02012309300000059,
+          -1.1102230246251565e-16
+        ],
+        "TabObserver._inventory": [
+          11,
+          0.5444040429999998,
+          0.03999999999999998
+        ],
+        "TabObserver._prepare_revisions": [
+          11,
+          0.15013790800000015,
+          -2.7755575615628914e-17
+        ],
+        "TabObserver._cache_resource_encodings": [
+          11,
+          0.04814657999999972,
+          -2.7755575615628914e-17
+        ],
+        "TabObserver.tick": [
+          65,
+          0.8508001810000003,
+          0.03999999999999976
+        ],
+        "RosterSiblings.observe": [
+          11,
+          0.0036220049999995396,
+          -2.7755575615628914e-17
+        ],
+        "codex_wake.environment_roster._saved_row": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster._digest": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster.read": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster.write": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.direct_ssh.query": [
+          1,
+          0.004796984000000001,
+          0.13
+        ],
+        "codex_wake.direct_ssh_observation.persist_observation": [
+          1,
+          0.0014770140000000005,
+          -2.7755575615628914e-17
+        ],
+        "codex_wake.direct_ssh_observation.observe": [
+          1,
+          0.012193062,
+          0.13
+        ],
+        "codex_wake.environment_roster._bindings": [
+          0,
+          0.0,
+          0.0
+        ],
+        "EnvironmentRoster.observe": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.former_tabs._binding": [
+          0,
+          0.0,
+          0.0
+        ],
+        "FormerTabs.observe": [
+          0,
+          0.0,
+          0.0
+        ],
+        "TabMonitor._remember_former_tabs": [
+          11,
+          0.004885877999999622,
+          -2.7755575615628914e-17
+        ],
+        "TabMonitor.publish_observation": [
+          65,
+          0.051939192999999495,
+          -2.498001805406602e-16
+        ],
+        "codex_wake.tab_format_monitor.refresh_formatting": [
+          65,
+          0.1278695620000001,
+          0.019999999999999768
+        ],
+        "TabMonitor._policy_tick": [
+          65,
+          0.0062208749999999036,
+          -2.220446049250313e-16
+        ],
+        "TabMonitor._routing_tick": [
+          65,
+          0.0025942619999983485,
+          -2.220446049250313e-16
+        ]
+      },
+      "changes": {
+        "codex_wake.tab_monitor._stable_time_observation": [
+          66,
+          0.2732839109999983,
+          5.828670879282072e-16
+        ],
+        "codex_wake.direct_ssh.route": [
+          20,
+          0.021863692999999892,
+          2.220446049250313e-16
+        ],
+        "codex_wake.direct_ssh_observation.scope_key": [
+          71,
+          0.0021746300000020802,
+          8.049116928532385e-16
+        ],
+        "MonitorObservations.get": [
+          68,
+          0.00639540599999977,
+          7.771561172376096e-16
+        ],
+        "codex_wake.direct_ssh.match": [
+          68,
+          0.0031729999999994263,
+          7.771561172376096e-16
+        ],
+        "codex_wake.direct_ssh.discover": [
+          68,
+          0.031456037999999076,
+          7.771561172376096e-16
+        ],
+        "TabObserver._inventory": [
+          17,
+          0.8106192650000006,
+          0.06000000000000022
+        ],
+        "TabObserver._prepare_revisions": [
+          17,
+          0.2009746029999988,
+          1.942890293094024e-16
+        ],
+        "TabObserver._cache_resource_encodings": [
+          17,
+          0.06160271899999881,
+          1.942890293094024e-16
+        ],
+        "TabObserver.tick": [
+          66,
+          1.1608731619999995,
+          0.060000000000000636
+        ],
+        "RosterSiblings.observe": [
+          17,
+          0.005302796999999693,
+          1.942890293094024e-16
+        ],
+        "codex_wake.environment_roster._saved_row": [
+          700,
+          0.010664005999999837,
+          8.326672684688674e-15
+        ],
+        "codex_wake.environment_roster._digest": [
+          770,
+          0.01565402300000729,
+          9.159339953157541e-15
+        ],
+        "codex_wake.environment_roster.read": [
+          79,
+          0.016967462000001543,
+          8.604228440844963e-16
+        ],
+        "codex_wake.environment_roster.write": [
+          93,
+          0.07716712200000009,
+          1.0269562977782698e-15
+        ],
+        "codex_wake.direct_ssh.query": [
+          3,
+          0.011550811000000001,
+          0.2700000000000001
+        ],
+        "codex_wake.direct_ssh_observation.persist_observation": [
+          3,
+          0.003656666000000003,
+          8.326672684688674e-17
+        ],
+        "codex_wake.direct_ssh_observation.observe": [
+          3,
+          0.033117901000000005,
+          0.2700000000000001
+        ],
+        "codex_wake.environment_roster._bindings": [
+          765,
+          0.006285189000010405,
+          9.020562075079397e-15
+        ],
+        "EnvironmentRoster.observe": [
+          14,
+          0.17382780700000078,
+          1.6653345369377348e-16
+        ],
+        "codex_wake.former_tabs._binding": [
+          700,
+          0.023583739999989195,
+          8.326672684688674e-15
+        ],
+        "FormerTabs.observe": [
+          14,
+          0.06897956999999844,
+          1.6653345369377348e-16
+        ],
+        "TabMonitor._remember_former_tabs": [
+          17,
+          0.25142642299999896,
+          1.942890293094024e-16
+        ],
+        "TabMonitor.publish_observation": [
+          66,
+          0.29244643999999953,
+          6.106226635438361e-16
+        ],
+        "codex_wake.tab_format_monitor.refresh_formatting": [
+          66,
+          0.35061332299999926,
+          0.050000000000000544
+        ],
+        "TabMonitor._policy_tick": [
+          66,
+          0.0052146009999978205,
+          5.551115123125783e-16
+        ],
+        "TabMonitor._routing_tick": [
+          66,
+          0.002875897000000016,
+          5.551115123125783e-16
+        ]
+      }
+    },
+    "confirmed_mixed_inventory": {
+      "idle": {
+        "codex_wake.tab_monitor._stable_time_observation": [
+          68,
+          0.2431761090000004,
+          -4.996003610813204e-16
+        ],
+        "codex_wake.direct_ssh.route": [
+          15,
+          0.013513387000000075,
+          -6.938893903907228e-17
+        ],
+        "codex_wake.direct_ssh_observation.scope_key": [
+          54,
+          0.001752944999999939,
+          -2.7755575615628914e-16
+        ],
+        "MonitorObservations.get": [
+          52,
+          0.004966742999999552,
+          -2.7755575615628914e-16
+        ],
+        "codex_wake.direct_ssh.match": [
+          52,
+          0.0024954080000004764,
+          -2.7755575615628914e-16
+        ],
+        "codex_wake.direct_ssh.discover": [
+          52,
+          0.021319149000000204,
+          -2.7755575615628914e-16
+        ],
+        "TabObserver._inventory": [
+          2,
+          0.09888517600000013,
+          0.020000000000000018
+        ],
+        "TabObserver._prepare_revisions": [
+          2,
+          0.023313075999999877,
+          0.0
+        ],
+        "TabObserver._cache_resource_encodings": [
+          2,
+          0.006068388999999952,
+          0.0
+        ],
+        "TabObserver.tick": [
+          68,
+          0.352019264,
+          0.019999999999999518
+        ],
+        "RosterSiblings.observe": [
+          7,
+          0.0016934789999998312,
+          -4.163336342344337e-17
+        ],
+        "codex_wake.environment_roster._saved_row": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster._digest": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster.read": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster.write": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.environment_roster._bindings": [
+          0,
+          0.0,
+          0.0
+        ],
+        "EnvironmentRoster.observe": [
+          0,
+          0.0,
+          0.0
+        ],
+        "codex_wake.former_tabs._binding": [
+          0,
+          0.0,
+          0.0
+        ],
+        "FormerTabs.observe": [
+          0,
+          0.0,
+          0.0
+        ],
+        "TabMonitor._remember_former_tabs": [
+          7,
+          0.002354482999999963,
+          -4.163336342344337e-17
+        ],
+        "TabMonitor.publish_observation": [
+          68,
+          0.023439390999999143,
+          -4.996003610813204e-16
+        ],
+        "codex_wake.direct_ssh.query": [
+          1,
+          0.003469621,
+          0.09999999999999999
+        ],
+        "codex_wake.direct_ssh_observation.persist_observation": [
+          1,
+          0.000914100000000001,
+          -1.3877787807814457e-17
+        ],
+        "codex_wake.direct_ssh_observation.observe": [
+          1,
+          0.008924375,
+          0.09999999999999999
+        ],
+        "codex_wake.tab_format_monitor.refresh_formatting": [
+          68,
+          0.136750739,
+          0.020000000000000018
+        ],
+        "TabMonitor._policy_tick": [
+          68,
+          0.005162165999999968,
+          -4.718447854656915e-16
+        ],
+        "TabMonitor._routing_tick": [
+          68,
+          0.0024723950000001826,
+          -4.718447854656915e-16
+        ],
+        "TabObserver._confirm_direct_ssh": [
+          11,
+          0.1258022510000003,
+          -6.938893903907228e-17
+        ]
+      }
+    },
+    "ssh_client_samples_user_system_elapsed_peak_kib": [
+      [
+        0.07,
+        0.0,
+        0.88,
+        8292
+      ],
+      [
+        0.1,
+        0.02,
+        0.89,
+        8052
+      ],
+      [
+        0.07,
+        0.01,
+        0.56,
+        7788
+      ],
+      [
+        0.07,
+        0.0,
+        0.5,
+        7820
+      ],
+      [
+        0.07,
+        0.01,
+        0.58,
+        8312
+      ]
+    ],
+    "ssh_client_method": "The private inventory wrapper executed /usr/bin/time around the ordinary /usr/bin/ssh invocation. These instrumented samples are excluded from acceptance."
+  },
+  "process_launch": {
+    "method": "An independent watcher in the disposable driver polled task children every 0.3 ms while the installed monitor served the real 46-local/4-SSH workspace. A Python Popen wrapper recorded launch category, call stack, PID and wall-time duration until Popen returned. The watcher matched child stat comm and RSS above 22 MiB with the child PID. Exact fork coverage depends on scheduling. The watcher observes the direct children of the monitor. The ordinary aggregate sampler includes the entire tree, including the launcher and its children.",
+    "path_resolution_experiment": {
+      "path_entries": 68,
+      "tmux_first_executable_position": 18,
+      "default_execve_attempts": 18,
+      "syscall": "Default subprocess.run uses vfork; absolute executable selection reduces child searches to one. The alternative glibc posix_spawn path still uses CLONE_VM|CLONE_VFORK. No close_fds=False change was used in the product."
+    },
+    "before": {
+      "launches": [
+        [
+          3468222,
+          0,
+          1.55091
+        ],
+        [
+          3468281,
+          1,
+          1.04976
+        ],
+        [
+          3468286,
+          1,
+          0.77605
+        ],
+        [
+          3468289,
+          1,
+          0.74077
+        ],
+        [
+          3468292,
+          1,
+          0.67711
+        ],
+        [
+          3468313,
+          2,
+          3.77584
+        ],
+        [
+          3468625,
+          3,
+          0.83208
+        ],
+        [
+          3468661,
+          4,
+          3.43633
+        ],
+        [
+          3468664,
+          4,
+          0.98634
+        ],
+        [
+          3468704,
+          4,
+          1.33348
+        ],
+        [
+          3468706,
+          4,
+          3.44205
+        ],
+        [
+          3468739,
+          4,
+          1.83582
+        ],
+        [
+          3468749,
+          4,
+          5.23782
+        ],
+        [
+          3468757,
+          4,
+          2.20442
+        ],
+        [
+          3468760,
+          4,
+          1.5173
+        ],
+        [
+          3468768,
+          4,
+          2.67363
+        ],
+        [
+          3468772,
+          4,
+          1.30534
+        ],
+        [
+          3468773,
+          4,
+          1.6613
+        ],
+        [
+          3468775,
+          4,
+          1.72448
+        ],
+        [
+          3468783,
+          4,
+          1.21737
+        ],
+        [
+          3468785,
+          5,
+          0.80466
+        ],
+        [
+          3470329,
+          5,
+          0.97775
+        ],
+        [
+          3470815,
+          5,
+          0.71383
+        ],
+        [
+          3474157,
+          6,
+          0.91934
+        ],
+        [
+          3477872,
+          6,
+          0.67663
+        ],
+        [
+          3481302,
+          2,
+          1.02568
+        ],
+        [
+          3481303,
+          6,
+          0.80633
+        ],
+        [
+          3481506,
+          1,
+          0.88239
+        ],
+        [
+          3483631,
+          1,
+          1.08933
+        ],
+        [
+          3483783,
+          5,
+          3.3381
+        ],
+        [
+          3485023,
+          5,
+          0.78154
+        ],
+        [
+          3487057,
+          1,
+          0.72742
+        ],
+        [
+          3487088,
+          5,
+          0.77319
+        ],
+        [
+          3488575,
+          5,
+          0.60344
+        ],
+        [
+          3489854,
+          1,
+          0.79465
+        ],
+        [
+          3489855,
+          1,
+          1.07861
+        ],
+        [
+          3489868,
+          1,
+          5.32556
+        ],
+        [
+          3489869,
+          1,
+          0.92149
+        ],
+        [
+          3489880,
+          5,
+          0.95677
+        ],
+        [
+          3492193,
+          1,
+          1.31607
+        ],
+        [
+          3492196,
+          2,
+          6.99186
+        ],
+        [
+          3493410,
+          6,
+          0.6299
+        ],
+        [
+          3493980,
+          1,
+          0.62227
+        ]
+      ],
+      "large_direct_children": [
+        {
+          "child_pid": 3468281,
+          "comm": "python",
+          "rss_bytes": 34181120,
+          "executable": "tmux",
+          "verbs": [
+            "capture-pane",
+            "display-message"
+          ]
+        },
+        {
+          "child_pid": 3468625,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "attach-session"
+          ]
+        },
+        {
+          "child_pid": 3468661,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3468664,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3468706,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3468739,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3468760,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3468768,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3468772,
+          "comm": "python",
+          "rss_bytes": 39116800,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3470329,
+          "comm": "python",
+          "rss_bytes": 39804928,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3474157,
+          "comm": "python",
+          "rss_bytes": 40034304,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3481303,
+          "comm": "python",
+          "rss_bytes": 40034304,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3487088,
+          "comm": "python",
+          "rss_bytes": 40546304,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        }
+      ],
+      "same_server_fixture": true,
+      "phase_metrics": {
+        "idle": {
+          "elapsed_seconds": [
+            30.020024477611937,
+            30.32173346733669
+          ],
+          "cpu_percent_one_core": 1.1991995551785029,
+          "peak_tree_rss_bytes": 49569792,
+          "peak_rss_by_process_name": {
+            "python": 40034304,
+            "tmux: client": 9535488
+          },
+          "inventories": 0,
+          "samples": 1496
+        },
+        "changes": {
+          "elapsed_seconds": [
+            30.012621194029848,
+            30.314255778894477
+          ],
+          "cpu_percent_one_core": 3.1986543054458854,
+          "peak_tree_rss_bytes": 90628096,
+          "peak_rss_by_process_name": {
+            "python": 81092608,
+            "tmux: client": 9535488
+          },
+          "inventories": 1,
+          "samples": 1371
+        },
+        "outage": {
+          "elapsed_seconds": [
+            15.076387363184077,
+            15.227909045226133
+          ],
+          "cpu_percent_one_core": 1.5255644104876915,
+          "peak_tree_rss_bytes": 55701504,
+          "peak_rss_by_process_name": {
+            "python": 41234432,
+            "tmux: client": 14467072
+          },
+          "inventories": 1,
+          "samples": 670
+        }
+      },
+      "remaining_fixture_processes": {},
+      "direct_tmux_launches": 40,
+      "median_direct_tmux_popen_ms": 0.9820450000000001
+    },
+    "parent_path_experiment": {
+      "launches": [
+        [
+          3519077,
+          7,
+          0.56529
+        ],
+        [
+          3519120,
+          8,
+          0.47565
+        ],
+        [
+          3519122,
+          8,
+          0.47851
+        ],
+        [
+          3519124,
+          8,
+          0.36454
+        ],
+        [
+          3519129,
+          8,
+          0.40627
+        ],
+        [
+          3519145,
+          2,
+          0.48614
+        ],
+        [
+          3519291,
+          9,
+          0.45729
+        ],
+        [
+          3519306,
+          10,
+          0.98729
+        ],
+        [
+          3519307,
+          10,
+          0.80156
+        ],
+        [
+          3519312,
+          10,
+          1.0829
+        ],
+        [
+          3519318,
+          10,
+          0.80156
+        ],
+        [
+          3519320,
+          10,
+          0.64754
+        ],
+        [
+          3519321,
+          10,
+          0.68212
+        ],
+        [
+          3519322,
+          10,
+          0.70119
+        ],
+        [
+          3519323,
+          10,
+          0.67806
+        ],
+        [
+          3519324,
+          10,
+          0.83876
+        ],
+        [
+          3519325,
+          10,
+          0.66423
+        ],
+        [
+          3519326,
+          10,
+          0.54336
+        ],
+        [
+          3519331,
+          10,
+          0.81229
+        ],
+        [
+          3519332,
+          10,
+          0.46968
+        ],
+        [
+          3519333,
+          11,
+          0.47231
+        ],
+        [
+          3521110,
+          11,
+          0.37432
+        ],
+        [
+          3524129,
+          12,
+          0.76199
+        ],
+        [
+          3526648,
+          12,
+          1.64151
+        ],
+        [
+          3528457,
+          2,
+          26.12066
+        ],
+        [
+          3530292,
+          10,
+          0.96178
+        ],
+        [
+          3530298,
+          10,
+          0.81825
+        ],
+        [
+          3530299,
+          10,
+          1.06454
+        ],
+        [
+          3530302,
+          10,
+          1.20997
+        ],
+        [
+          3530305,
+          10,
+          3.36194
+        ],
+        [
+          3530307,
+          10,
+          1.14489
+        ],
+        [
+          3530309,
+          10,
+          0.95296
+        ],
+        [
+          3530313,
+          10,
+          0.97871
+        ],
+        [
+          3530314,
+          10,
+          0.9048
+        ],
+        [
+          3530315,
+          10,
+          0.81205
+        ],
+        [
+          3530317,
+          10,
+          4.79126
+        ],
+        [
+          3530320,
+          10,
+          0.6001
+        ],
+        [
+          3530329,
+          10,
+          0.72885
+        ],
+        [
+          3530331,
+          11,
+          0.65207
+        ],
+        [
+          3530812,
+          8,
+          3.95679
+        ],
+        [
+          3530839,
+          10,
+          1.48249
+        ],
+        [
+          3530840,
+          10,
+          1.30272
+        ],
+        [
+          3530842,
+          10,
+          0.93627
+        ],
+        [
+          3530848,
+          10,
+          0.84257
+        ],
+        [
+          3530851,
+          10,
+          0.74506
+        ],
+        [
+          3530853,
+          10,
+          0.95272
+        ],
+        [
+          3530854,
+          10,
+          1.00756
+        ],
+        [
+          3530855,
+          10,
+          0.92435
+        ],
+        [
+          3530856,
+          10,
+          0.81944
+        ],
+        [
+          3530863,
+          10,
+          0.90885
+        ],
+        [
+          3530864,
+          10,
+          1.19638
+        ],
+        [
+          3530865,
+          10,
+          0.88739
+        ],
+        [
+          3530866,
+          10,
+          0.84305
+        ],
+        [
+          3532093,
+          11,
+          2.55203
+        ],
+        [
+          3533740,
+          8,
+          0.64564
+        ],
+        [
+          3533858,
+          11,
+          0.67401
+        ],
+        [
+          3536974,
+          8,
+          0.79799
+        ],
+        [
+          3537039,
+          11,
+          0.3686
+        ],
+        [
+          3538117,
+          8,
+          0.87261
+        ],
+        [
+          3538120,
+          8,
+          2.17938
+        ],
+        [
+          3538125,
+          8,
+          1.13082
+        ],
+        [
+          3538130,
+          2,
+          2.01797
+        ],
+        [
+          3539941,
+          8,
+          0.66996
+        ],
+        [
+          3541347,
+          12,
+          0.77128
+        ],
+        [
+          3541909,
+          8,
+          0.92196
+        ],
+        [
+          3543263,
+          8,
+          0.54455
+        ]
+      ],
+      "large_direct_children": [
+        {
+          "child_pid": 3519291,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "attach-session"
+          ]
+        },
+        {
+          "child_pid": 3519307,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3519312,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3519318,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3519320,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3519321,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3519322,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3519332,
+          "comm": "python",
+          "rss_bytes": 40456192,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3521110,
+          "comm": "python",
+          "rss_bytes": 40914944,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3528457,
+          "comm": "python",
+          "rss_bytes": 40914944,
+          "executable": "inventory-ssh",
+          "verbs": []
+        },
+        {
+          "child_pid": 3530298,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530299,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530305,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530313,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530315,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530317,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530320,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530331,
+          "comm": "python",
+          "rss_bytes": 41144320,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530840,
+          "comm": "python",
+          "rss_bytes": 41373696,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530855,
+          "comm": "python",
+          "rss_bytes": 41373696,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3530866,
+          "comm": "python",
+          "rss_bytes": 41373696,
+          "executable": "tmux",
+          "verbs": [
+            "display-message",
+            "set-option",
+            "show-options"
+          ]
+        },
+        {
+          "child_pid": 3538117,
+          "comm": "python",
+          "rss_bytes": 41660416,
+          "executable": "tmux",
+          "verbs": [
+            "capture-pane",
+            "display-message"
+          ]
+        },
+        {
+          "child_pid": 3538120,
+          "comm": "python",
+          "rss_bytes": 41660416,
+          "executable": "tmux",
+          "verbs": [
+            "capture-pane",
+            "display-message"
+          ]
+        },
+        {
+          "child_pid": 3539941,
+          "comm": "python",
+          "rss_bytes": 41660416,
+          "executable": "tmux",
+          "verbs": [
+            "capture-pane",
+            "display-message"
+          ]
+        },
+        {
+          "child_pid": 3541909,
+          "comm": "python",
+          "rss_bytes": 41660416,
+          "executable": "tmux",
+          "verbs": [
+            "capture-pane",
+            "display-message"
+          ]
+        }
+      ],
+      "same_server_fixture": true,
+      "phase_metrics": {
+        "idle": {
+          "elapsed_seconds": [
+            30.015430845771142,
+            30.317093668341712
+          ],
+          "cpu_percent_one_core": 1.4992288543590915,
+          "peak_tree_rss_bytes": 58621952,
+          "peak_rss_by_process_name": {
+            "python": 40914944,
+            "ssh": 7987200,
+            "tmux: client": 9719808
+          },
+          "inventories": 1,
+          "samples": 1514
+        },
+        "changes": {
+          "elapsed_seconds": [
+            30.01066179104477,
+            30.31227668341709
+          ],
+          "cpu_percent_one_core": 4.0985434062204975,
+          "peak_tree_rss_bytes": 59650048,
+          "peak_rss_by_process_name": {
+            "python": 41660416,
+            "ssh": 8269824,
+            "tmux: client": 9719808
+          },
+          "inventories": 1,
+          "samples": 1364
+        },
+        "outage": {
+          "elapsed_seconds": [
+            15.083991940298505,
+            15.235590050251258
+          ],
+          "cpu_percent_one_core": 1.789977090074319,
+          "peak_tree_rss_bytes": 56406016,
+          "peak_rss_by_process_name": {
+            "python": 41660416,
+            "tmux: client": 14745600
+          },
+          "inventories": 0,
+          "samples": 649
+        }
+      },
+      "remaining_fixture_processes": {},
+      "direct_tmux_launches": 63,
+      "median_direct_tmux_popen_ms": 0.81825
+    },
+    "small_launcher": {
+      "launches": [
+        [
+          3642795,
+          0,
+          0.71836
+        ],
+        [
+          3642841,
+          13,
+          0.5815
+        ],
+        [
+          3642857,
+          2,
+          1.93143
+        ],
+        [
+          3643005,
+          3,
+          0.73981
+        ],
+        [
+          3653913,
+          2,
+          0.98586
+        ],
+        [
+          3665582,
+          2,
+          0.84758
+        ]
+      ],
+      "large_direct_children": [
+        {
+          "child_pid": 3642857,
+          "comm": "python",
+          "rss_bytes": 38428672,
+          "executable": "inventory-ssh",
+          "verbs": []
+        },
+        {
+          "child_pid": 3643005,
+          "comm": "python",
+          "rss_bytes": 42328064,
+          "executable": "tmux",
+          "verbs": [
+            "attach-session"
+          ]
+        }
+      ],
+      "same_server_fixture": true,
+      "phase_metrics": {
+        "idle": {
+          "elapsed_seconds": [
+            30.022603681592035,
+            30.32433859296483
+          ],
+          "cpu_percent_one_core": 0.9659388741750261,
+          "peak_tree_rss_bytes": 55812096,
+          "peak_rss_by_process_name": {
+            "python": 42557440,
+            "tmux: client": 9650176,
+            "bash": 3604480
+          },
+          "inventories": 0,
+          "samples": 1487
+        },
+        "changes": {
+          "elapsed_seconds": [
+            30.020780099502485,
+            30.32249668341709
+          ],
+          "cpu_percent_one_core": 3.2644055109555286,
+          "peak_tree_rss_bytes": 63791104,
+          "peak_rss_by_process_name": {
+            "python": 42557440,
+            "ssh": 7979008,
+            "tmux: client": 9650176,
+            "bash": 3604480
+          },
+          "inventories": 1,
+          "samples": 1359
+        },
+        "outage": {
+          "elapsed_seconds": [
+            15.087051442786068,
+            15.23868030150754
+          ],
+          "cpu_percent_one_core": 1.3919220783224195,
+          "peak_tree_rss_bytes": 61272064,
+          "peak_rss_by_process_name": {
+            "python": 43200512,
+            "tmux: client": 9650176,
+            "bash": 3604480,
+            "tmux": 4816896
+          },
+          "inventories": 1,
+          "samples": 642
+        }
+      },
+      "remaining_fixture_processes": {},
+      "direct_tmux_launches": 2,
+      "median_direct_tmux_popen_ms": 0.729085
+    },
+    "builds": {
+      "before": "a2445731a2dc17c98b5b4675d00a4f493f8fdfb9",
+      "parent_path_experiment": "uncommitted diagnostic candidate, discarded",
+      "small_launcher": "development version preceding the final timeout, raw-output truncation and diagnostics refinements in 71b3def729376327383047431adc56b80e9c180c"
+    },
+    "launch_columns": [
+      "pid",
+      "launch_kind_index",
+      "popen_ms"
+    ],
+    "launch_kinds": [
+      {
+        "executable": "tmux",
+        "verbs": [
+          "attach-session"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "tick",
+          "poll",
+          "_connect"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "capture-pane",
+          "display-message"
+        ],
+        "stack": [
+          "serve",
+          "tick",
+          "_inventory",
+          "execute",
+          "observe",
+          "observe_window",
+          "_pane",
+          "run",
+          "<lambda>",
+          "_error",
+          "visible_screen",
+          "_command_batch",
+          "command",
+          "command"
+        ]
+      },
+      {
+        "executable": "inventory-ssh",
+        "verbs": [],
+        "stack": [
+          "probe",
+          "observe",
+          "probe",
+          "query",
+          "_capture"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "attach-session"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "refresh",
+          "apply",
+          "session_plan",
+          "formatting",
+          "tmux_formatting",
+          "_command_batch",
+          "read",
+          "_connect"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "display-message",
+          "set-option",
+          "show-options"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "refresh",
+          "apply",
+          "batch",
+          "formatting_batch",
+          "tmux_formatting_batch",
+          "_command_batch",
+          "command"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "display-message",
+          "set-option",
+          "show-options"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "refresh",
+          "apply",
+          "commit_session",
+          "formatting",
+          "tmux_formatting",
+          "_command_batch",
+          "command"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "display-message",
+          "set-option",
+          "show-options"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "renew_unchanged",
+          "renew_session",
+          "commit_session",
+          "formatting",
+          "tmux_formatting",
+          "_command_batch",
+          "command"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "attach-session"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "tick",
+          "poll",
+          "_connect",
+          "launch_tmux"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "capture-pane",
+          "display-message"
+        ],
+        "stack": [
+          "tick",
+          "_inventory",
+          "execute",
+          "observe",
+          "observe_window",
+          "_pane",
+          "run",
+          "<lambda>",
+          "_error",
+          "visible_screen",
+          "_command_batch",
+          "command",
+          "command",
+          "launch_tmux"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "attach-session"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "refresh",
+          "apply",
+          "session_plan",
+          "formatting",
+          "tmux_formatting",
+          "_command_batch",
+          "read",
+          "_connect",
+          "launch_tmux"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "display-message",
+          "set-option",
+          "show-options"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "refresh",
+          "apply",
+          "batch",
+          "formatting_batch",
+          "tmux_formatting_batch",
+          "_command_batch",
+          "command",
+          "launch_tmux"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "display-message",
+          "set-option",
+          "show-options"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "refresh",
+          "apply",
+          "commit_session",
+          "formatting",
+          "tmux_formatting",
+          "_command_batch",
+          "command",
+          "launch_tmux"
+        ]
+      },
+      {
+        "executable": "tmux",
+        "verbs": [
+          "display-message",
+          "set-option",
+          "show-options"
+        ],
+        "stack": [
+          "main",
+          "serve",
+          "refresh_formatting",
+          "renew_unchanged",
+          "renew_session",
+          "commit_session",
+          "formatting",
+          "tmux_formatting",
+          "_command_batch",
+          "command",
+          "launch_tmux"
+        ]
+      },
+      {
+        "executable": "bash",
+        "verbs": [],
+        "stack": [
+          "tick",
+          "_inventory",
+          "execute",
+          "observe",
+          "observe_window",
+          "_pane",
+          "run",
+          "<lambda>",
+          "_error",
+          "visible_screen",
+          "_command_batch",
+          "command",
+          "command",
+          "run",
+          "_start"
+        ]
+      }
+    ]
+  }
+}
