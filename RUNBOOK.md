@@ -10956,3 +10956,16 @@ records closed tickets #795–#798, one broad review, two test-first fixes,
 113 passing focused checks, and the exact isolated wheel and rollback evidence.
 The published integration branch retains both worker commits. Working-host
 activation and main integration were outside this turn.
+
+## Turn P271 | 2026-12-05 | Standalone lifecycle implementation checkpoint
+
+Plan0271 records closed Linux installer806 and native Windows installer807.
+Linux809 native upgrade, rollback, receipt-bound recovery and automatic
+container-boot reconciliation passed, with an exact source/package audit.
+Windows809 implementation is integrated; its real limited-context activation
+held safely on in-flight work, so809 remains open. WSL808 passed actual distro
+loss/recovery and still needs full Windows reboot proof.810/811 remain blocked.
+Owned809 Windows tasks are disabled with zero remaining processes; worker
+checkouts are removed and source custody verified. Final broad review and
+remediation are reserved until ticket completion. See the plan and structured
+qualification receipts for exact commits, hashes, states and remaining gates.

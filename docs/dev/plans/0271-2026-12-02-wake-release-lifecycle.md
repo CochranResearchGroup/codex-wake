@@ -590,3 +590,30 @@ without activation and left zero809 tasks/processes. Primary staged corrected
 D, configured C and re-proved limited verification, then began one bounded
 C-to-D/manual and D-to-C acceptance attempt. #809 remains IN_PROGRESS until
 that evidence resolves; no broad review or final remediation has run.
+
+## Allocation checkpoint | 2026-12-05
+
+Primary C-to-D native Windows attempt returned receipt
+1cb137af79ee439b8f7efb85b4bcbfe1, held/request_or_delivery_in_flight. Current
+C stayed selected, attempt remained null, and no service switch occurred.
+This is a genuine admission-barrier hold, distinct from the corrected conhost
+classification. #809 stays open: native activation/rollback is unqualified.
+Recommended next slice: a bounded, qualified-time admission-drain wait, then
+repeat native activation and rollback without force-idle behavior. Native
+periodic Task result2/Errno13 also needs precise attribution; do not label
+it a clock or permission-provider outage without evidence.
+
+The four owned809 tasks were exported, stopped and disabled. Fresh native
+census is zero owned processes; C/D artifacts, config and task definitions
+remain for resumption. Shared hub/PostgreSQL and the808 canary were preserved.
+Source receipt: docs/dev/evidence/plan0271/windows809-root-checkpoint.json.
+All three worker checkouts were removed after exact remote custody and clean
+state checks. Primary integration checkout remains owned by this goal for
+unfinished809 acceptance/drain implementation; review retention on resumption.
+
+#805 remains closed from earlier publication; this allocation closed806 and807.
+#808 awaits an authorized disposable Windows reboot; regularizer-test ownership
+question is unanswered. #810 and811 remain blocked by the validated dependency
+graph. Broad code-review and final TDD remediation counts remain zero; run each
+once after the tickets are validated/closed as requested. No paid hosted CI,
+working-host deployment, Bastion reboot or VM entry occurred.

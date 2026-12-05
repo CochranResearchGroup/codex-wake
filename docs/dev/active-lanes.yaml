@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0271-2026-12-02-wake-release-lifecycle.md
     branch: feat/issue809-windows-updater
     target: feat/spec804-wake-release-lifecycle
-    plan_state: IN_PROGRESS
+    plan_state: CLOSED
     custody_state: REMOTE_PRESERVED
     dependencies: [WAKE-LIFECYCLE-0271]
     overlaps: [WAKE-LIFECYCLE-0271]
     updated_at: 2026-12-05
-    disposition: Worker source integrated; primary owns remaining native activation acceptance. Worker checkout pending clean/custody removal.
+    disposition: Worker source integrated and checkout removed after clean/remote custody verification; primary owns remaining809 acceptance.
   - id: WAKE-LIFECYCLE-0271
     owner: primary / ecochran76
     objective: Standalone signed Wake installation and release lifecycle
