@@ -9,5 +9,12 @@ def reconcile_tab(local, tab, *, preview, reserved_indices):
 def reconcile_selection(root, tabs, sessions, *, preview):
     local = LocalRecovery(root)
     indices = {session['workspace']: [tab['index'] for tab in session['tabs']] for session in sessions}
-    return [reconcile_tab(local, tab, preview=preview, reserved_indices=indices[tab['workspace']])
-            for tab in tabs]
+    from .restore_app_owner import reconcile_owner
+    outcomes = []
+    for tab in tabs:
+        if tab.get('app_owner'):
+            outcome = reconcile_owner(local, tab, preview=preview)
+        else:
+            outcome = reconcile_tab(local, tab, preview=preview, reserved_indices=indices[tab['workspace']])
+        outcomes.append(outcome)
+    return outcomes

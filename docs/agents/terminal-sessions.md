@@ -137,3 +137,29 @@ The #534 receipt records the exact wheel, private Linux/Windows prefixes, transp
 calls and cleanup. It does not install or activate this version in production.
 Existing long-lived clients need a deliberate reload only after a future approved
 deployment; no reload is required merely because source tests passed.
+
+## Manual recovery of application-owned sessions
+
+Manual restore recognizes codex-bots through its session ownership marker and
+per-window bot and thread markers. Detached terminal placement, the selected
+owner thread, the owner's recovery state and its live native command-catalog
+capability must agree for a verified outcome. The live pane must also carry a
+Codex process resuming the exact saved thread. The command catalog is read-only.
+A surviving owned layout without the corresponding application evidence stays
+held with `application_recovery=layout_only`.
+
+To enable owner readback and incident-scoped recovery, create a user-owned
+mode-0600 file named `restore-app-owners.json` in the selected Wake root. Map
+the exact local tmux socket path to the loopback port of the owning codex-bots
+instance. For example,
+
+```json
+{"/absolute/path/to/tmux/socket": {"codex-bots-port": 4781}}
+```
+
+`restore --all --preview` reads the owner and shows whether it accepts a retry
+for the saved thread and missing-controller incident. An explicit restore uses
+that owner's recovery API and its stable request identity. The owner's background
+supervisor controls ordinary retries. An offline owner, unqualified executable,
+changed thread, missing ownership markers or ambiguous placement can leave
+recovery held. A retry whose result cannot be verified is reported as uncertain.
