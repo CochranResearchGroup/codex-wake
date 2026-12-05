@@ -90,13 +90,13 @@ class EnvironmentRoster:
                     old = read(self.directory / 'tabs' / (sessions[workspace][0] + '.json'))
                     if (old.get('server'), old['session']) in observed:
                         del sessions[workspace]
-            if sessions == prior.get('sessions', {}):
+            if sessions == prior.get('sessions', {}) and 'candidates' in prior:
                 return
             for key, row in objects.items():
                 path = self.directory / 'tabs' / (key + '.json')
                 if not path.exists():
                     write(path, row)
-            candidates = dict(prior.get('candidates', {}))
+            candidates = self._candidates(prior)
             live_bindings = {binding for row in rows for binding in _bindings(row)}
             histories = {}
             generations = dict(prior.get('generations', {}))
@@ -128,18 +128,63 @@ class EnvironmentRoster:
                         history = RecoveryHistory(self.directory, server)
                         histories[server] = (history, history.read())
                     history, progress = histories[server]
-                    if history.closed(progress, prior['id'], old):
+                    if history.closed(progress, old):
                         continue
                     if not candidates.get(server) or candidates[server] == progress['dismissed']:
                         candidates[server] = prior['id']
                     break
             state = dict(id=_digest(sessions), sessions=sessions, observed_at=snapshot['observed_at'],
                          time_basis=snapshot.get('observed_at_time_basis', 'unqualified_display'))
-            write(self.directory / 'states' / (state['id'] + '.json'), state)
+            path = self.directory / 'states' / (state['id'] + '.json')
+            if not path.exists():
+                write(path, state)
             write(self.directory / 'latest.json', dict(state, candidates=candidates, generations=generations))
 
+    def _candidates(self, head):
+        if 'candidates' in head or not head:
+            return dict(head.get('candidates', {}))
+        # Old monitors saved complete layouts without server generations or
+        # predecessor links. Recover a known layout only if its bindings fit
+        # the shell slots and it is unambiguously the most complete candidate.
+        # Guest display timestamps cannot establish which conversation won a tie.
+        records = {}
+
+        def layouts(state):
+            servers = {}
+            for keys in state.get('sessions', {}).values():
+                for key in keys:
+                    if key not in records:
+                        records[key] = read(self.directory / 'tabs' / (key + '.json'))
+                    tab = records[key]
+                    slot = (tab['session'], tab['index'], tab['title'], tuple(p.get('cwd') for p in tab['panes']))
+                    servers.setdefault(tab.get('server'), {})[slot] = frozenset(_bindings(tab))
+            return servers
+
+        current = layouts(head)
+        if all(bound for slots in current.values() for bound in slots.values()):
+            return {}
+        choices = {}
+        for path in (self.directory / 'states').glob('*.json'):
+            if path.stem == head['id']:
+                continue
+            for server, previous in layouts(self.state(path.stem)).items():
+                live = current.get(server, {})
+                if not previous.keys() <= live.keys():
+                    continue
+                if any(live[slot] and live[slot] != bound for slot, bound in previous.items()):
+                    continue
+                missing = frozenset((slot, bound) for slot, bound in previous.items() if bound and not live[slot])
+                if missing:
+                    choices.setdefault(server, {})[path.stem] = missing
+        result = {}
+        for server, matches in choices.items():
+            largest = max(matches, key=lambda identifier: len(matches[identifier]))
+            if all(other < matches[largest] for identifier, other in matches.items() if identifier != largest):
+                result[server] = largest
+        return result
+
     def candidate(self, server):
-        return (self._head() or {}).get('candidates', {}).get(server)
+        return self._candidates(self._head() or {}).get(server)
 
     def state(self, identifier):
         if not valid_id(identifier):

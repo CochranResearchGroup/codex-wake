@@ -61,7 +61,7 @@ class RecoveryHistory:
                 record['active'] = state
             write(self.path, record)
 
-    def closed(self, record, state, tab):
+    def closed(self, record, tab):
         original = location(tab.get('server_generation'), tab.get('window_id'))
         # A verified reopening supersedes the original placement.
         current = record.get('placements', {}).get(tab_key(tab)) or original
@@ -85,8 +85,12 @@ class RecoveryHistory:
                 entry = progress.setdefault(key, {})
                 entry['status'] = outcome['status']
                 seen = location(actual.get('server_generation'), actual.get('window_id'))
-                if seen:
-                    record.setdefault('placements', {})[key] = seen
+                if seen and outcome['status'] in SETTLED:
+                    placements = record.setdefault('placements', {})
+                    if seen == location(tab.get('server_generation'), tab.get('window_id')):
+                        placements.pop(key, None)
+                    else:
+                        placements[key] = seen
             # Completion requires a current reconciliation of every tab on this
             # server. Old successes cannot certify survival after a second reboot.
             complete = len(tabs) == len(all_tabs) and all(
