@@ -87,13 +87,26 @@ function Verify-Release([string]$Directory) {
 $InstallationRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($InstallationRoot)
 if ($Operation -eq 'remote-config') {
     if (!$RemoteHost -or !$RemoteScriptsPath -or !$RemoteConfigPath -or !$Config -or !$Version) { throw 'RemoteHost, RemoteScriptsPath, RemoteConfigPath, Config and Version are required.' }
-    # Pass private JSON through stdin, never command arguments. Remote paths are constrained above.
-    $OutputEncoding = New-Object Text.UTF8Encoding($false)
-    $sshArguments = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-p', [string]$RemotePort)
+    # Transfer private configuration as a file; never include its contents in
+    # arguments. The target directory must already be private to the SSH user.
+    $sshArguments = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes')
     if ($SSHIdentityFile) { $sshArguments += @('-i', (Resolve-Path -LiteralPath $SSHIdentityFile).ProviderPath) }
     if ($SSHKnownHostsFile) { $sshArguments += @('-o', ('UserKnownHostsFile=' + (Resolve-Path -LiteralPath $SSHKnownHostsFile).ProviderPath)) }
-    Get-Content -LiteralPath $Config -Raw | & ssh.exe @sshArguments $RemoteHost "umask 077; set -e; test ! -e '$RemoteConfigPath'; cat > '$RemoteConfigPath'; '$RemoteScriptsPath/configure_linux_release.sh' '$Version' hub '$RemoteConfigPath'; '$RemoteScriptsPath/check_linux_release.sh' '$Version' hub"
-    Assert-Exit 'Remote Linux hub configuration failed.'
+    $scpArguments = $sshArguments + @('-P', [string]$RemotePort)
+    $sshArguments += @('-p', [string]$RemotePort, '-n')
+    $parent = $RemoteConfigPath.Substring(0, $RemoteConfigPath.LastIndexOf('/'))
+    $upload = $parent + '/.wake-upload-' + [Guid]::NewGuid()
+    $preflight = 'set -e; test -d ''{0}''; test ! -e ''{1}''; test "$(stat -c %a ''{0}'')" = 700; test "$(stat -c %u ''{0}'')" = "$(id -u)"' -f $parent, $RemoteConfigPath
+    & ssh.exe @sshArguments $RemoteHost $preflight
+    Assert-Exit 'Remote configuration requires a new destination in a private directory owned by the SSH user.'
+    try {
+        & scp.exe @scpArguments (Resolve-Path -LiteralPath $Config).ProviderPath ($RemoteHost + ':' + $upload)
+        Assert-Exit 'Private configuration transfer failed.'
+        & ssh.exe @sshArguments $RemoteHost "set -e; umask 077; chmod 600 '$upload'; mv -n '$upload' '$RemoteConfigPath'; test ! -e '$upload'; '$RemoteScriptsPath/configure_linux_release.sh' '$Version' hub '$RemoteConfigPath'; '$RemoteScriptsPath/check_linux_release.sh' '$Version' hub"
+        Assert-Exit 'Remote Linux hub configuration failed.'
+    } finally {
+        & ssh.exe @sshArguments $RemoteHost "rm -f -- '$upload'" | Out-Null
+    }
     return
 }
 if ($Operation -in @('verify-release','install')) {
@@ -151,6 +164,8 @@ $configPath = Join-Path $configDirectory 'spoke.json'
 $currentPath = Join-Path $InstallationRoot 'current.json'
 if ($Operation -eq 'configure') {
     if (!$Config) { throw 'A private spoke Config file is required.' }
+    $jobHelper = Join-Path $PSScriptRoot 'windows_process_job.ps1'
+    if (!(Test-Path -LiteralPath $jobHelper)) { throw 'Keep windows_process_job.ps1 beside the lifecycle bootstrap.' }
     if ($ServiceCredential) {
         $account = New-Object Security.Principal.NTAccount($ServiceCredential.UserName)
         if ($account.Translate([Security.Principal.SecurityIdentifier]) -ne [Security.Principal.WindowsIdentity]::GetCurrent().User) { throw 'Run configuration as the service identity; ServiceCredential must name that same account.' }
@@ -188,11 +203,13 @@ PeerHTTPS(v['origin'],v['peer_id'],v['credential_file'],ca_file=v.get('ca_file')
     if ($StableTimeConfig) {
         Write-UTF8 (Join-Path $configDirectory 'runtime-environment.json') (@{stable_time_config=$clockPath} | ConvertTo-Json -Compress)
     }
+    Copy-Item -LiteralPath $jobHelper -Destination (Join-Path $configDirectory 'windows_process_job.ps1')
     Set-PrivateDirectory (Join-Path $InstallationRoot 'logs')
     $runner = Join-Path $configDirectory 'run-spoke.ps1'
     Write-UTF8 $runner @'
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
+$env:CODEX_WAKE_INSTALL_ROOT=$root
 $current=Get-Content -LiteralPath (Join-Path $root 'current.json') -Raw | ConvertFrom-Json
 $python=Join-Path $current.release 'python\python.exe'
 $environment=Join-Path $PSScriptRoot 'runtime-environment.json'
@@ -200,8 +217,27 @@ if (Test-Path -LiteralPath $environment) {
     $settings=Get-Content -LiteralPath $environment -Raw | ConvertFrom-Json
     $env:CODEX_WAKE_STABLE_TIME_CONFIG=$settings.stable_time_config
 }
-& $python -I -B -m codex_wake.entrypoint wake-network-spoke --config (Join-Path $PSScriptRoot 'spoke.json') run *>> (Join-Path $root 'logs\spoke.log')
-exit $LASTEXITCODE
+. (Join-Path $PSScriptRoot 'windows_process_job.ps1')
+$log=Join-Path $root 'logs\spoke.log'
+$errorLog=Join-Path $root 'logs\spoke-errors.log'
+$job=[WakeProcessJob]::Create()
+$child=$null
+try {
+    $arguments='-I -B -m codex_wake.entrypoint wake-network-spoke --config "' + (Join-Path $PSScriptRoot 'spoke.json') + '" run'
+    $child=Start-Process -FilePath $python -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError $errorLog
+    if (![WakeProcessJob]::AssignProcessToJobObject($job,$child.Handle)) {
+        $failure=[Runtime.InteropServices.Marshal]::GetLastWin32Error()
+        $child.Kill()
+        throw "Unable to bind worker lifetime to native task: $failure"
+    }
+    @{kind='service_start';wrapper_pid=$PID;version=$current.version;release=$current.release} | ConvertTo-Json -Compress | Out-File -LiteralPath (Join-Path $root 'logs\invocation.json') -Encoding utf8
+    $child.WaitForExit()
+    $result=$child.ExitCode
+} finally {
+    [void][WakeProcessJob]::CloseHandle($job)
+    if ($child) {$child.Dispose()}
+}
+exit $result
 '@
     $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$runner`""
     $trigger = New-ScheduledTaskTrigger -AtStartup
@@ -228,6 +264,7 @@ if (Test-Path -LiteralPath $environmentPath) {
     $settings = Get-Content -LiteralPath $environmentPath -Raw | ConvertFrom-Json
     $env:CODEX_WAKE_STABLE_TIME_CONFIG = $settings.stable_time_config
 }
+$env:CODEX_WAKE_INSTALL_ROOT = $InstallationRoot
 $current = Get-Content -LiteralPath $currentPath -Raw | ConvertFrom-Json
 if ($current.version -cne $Version -or $current.release -ine $release) { throw 'Selected release differs from requested identity.' }
 if ($Operation -eq 'check') {
@@ -264,10 +301,16 @@ if ($Operation -eq 'verify') {
     }
     $processes = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.ExecutablePath -ieq $python -and $_.CommandLine -like '*codex_wake.entrypoint wake-network-spoke*' -and $_.CommandLine.Contains($configPath) })
     if ($processes.Count -ne 1) { throw 'Expected exactly one spoke process from the selected runtime/configuration.' }
-    Write-Receipt @{status='running';task=$TaskName;pid=$processes[0].ProcessId;release=$release;runtime_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $python).Hash.ToLowerInvariant()}
-    $raw = & $python -I -B -m codex_wake.entrypoint wake-network-spoke --config $configPath tick
-    Assert-Exit 'Connected spoke verification failed.'
-    $health = $raw | ConvertFrom-Json
-    Write-Output $raw
+    Write-Receipt @{status='running';task=$TaskName;pid=$processes[0].ProcessId;session_id=$processes[0].SessionId;release=$release;runtime_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $python).Hash.ToLowerInvariant()}
+    $log = Join-Path $InstallationRoot 'logs\spoke.log'
+    $invocation = Get-Content -LiteralPath (Join-Path $InstallationRoot 'logs\invocation.json') -Raw | ConvertFrom-Json
+    $health = $null
+    foreach ($line in Get-Content -LiteralPath $log -Encoding UTF8) {
+        try { $record = $line | ConvertFrom-Json } catch { continue }
+        if ($record.PSObject.Properties.Name -contains 'status') { $health = $record }
+    }
+    if (!$invocation -or $invocation.wrapper_pid -ne $processes[0].ParentProcessId -or $invocation.version -cne $Version -or $invocation.release -ine $release) { throw 'Role health log does not belong to the current service invocation.' }
+    if (!$health) { throw 'Current service invocation has not reported role health yet.' }
+    Write-Receipt $health
     if ($health.status -ne 'ready' -or @($health.failures.PSObject.Properties).Count -ne 0) { throw 'Spoke process runs but connected role health is not ready.' }
 }
