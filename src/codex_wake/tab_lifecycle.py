@@ -12,6 +12,7 @@ import uuid
 
 from .managed_inventory import InventoryError
 from .process import process_identity
+from .restore_history import RecoveryHistory, server_generation
 from .tab_organization import TabOrganization, digest
 from .tab_identity import stable_snapshot, stable_panes
 
@@ -252,6 +253,7 @@ class TabLifecycle:
             identity = process_identity(pid)
             if identity is None:
                 raise InventoryError('stale_target', 'terminal server identity unavailable')
+            generation = server_generation(before['snapshot'])
             self._guarded_tab_effect(transport, window, appearances, current, operation, deadline)
             try:
                 remaining = self._appearances(transport, window['window_id'], deadline)
@@ -261,6 +263,8 @@ class TabLifecycle:
                 remaining = []
             if remaining:
                 raise InventoryError('effect_uncertain', 'destroyed tab is still linked')
+            RecoveryHistory(self.root / 'environment-roster', transport.socket).close(
+                generation, window['window_id'], operation)
         return dict(status='applied', action=operation, remaining_sessions=remaining, **impact)
 
     def _placement(self, snapshot, args, *, moving=None):
@@ -404,6 +408,7 @@ class TabLifecycle:
         if placement is not None and window['index'] == placement['index']:
             return dict(status='noop', action=operation, target=before['target'], window=window,
                         conversation='preserved', protection=reasons, affected_work=affected)
+        generation = server_generation(snapshot) if operation == 'tabs.close' else None
         closing_server=None
         if operation=='tabs.close' and len(snapshot['windows'])==1:
             server_pid=int(transport.command(deadline,'display-message','-p','#{pid}').strip())
@@ -495,6 +500,8 @@ class TabLifecycle:
                 receipt['placement'] = dict(index=index, order=[w['window_id'] for w in actual])
             receipt.update(status='applied', after=after['target'], observed_window=observed, workspace_state=workspace_state)
             self.records.save(receipt_id, receipt)
+            if operation == 'tabs.close' and generation:
+                RecoveryHistory(self.root / 'environment-roster', transport.socket).close(generation, wid, receipt_id)
             return dict(status='applied', action=operation, target=after['target'], window=observed,
                         receipt_id=receipt_id, forced=bool(args.get('force')), affected_work=affected, protection=reasons,
                         conversation='preserved', workspace_state=workspace_state)

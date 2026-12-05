@@ -5,7 +5,7 @@ import subprocess
 
 from .cli_output import _text, emit
 from .environment_roster import EnvironmentRoster
-from .shortcut_store import default_root
+from .shortcut_store import default_root, locked
 
 
 def terminal_context():
@@ -45,45 +45,143 @@ def command(args):
     if (root / 'tab-monitor' / 'snapshot.json').is_file():
         from .tab_monitor import TabMonitor
         snapshot = TabMonitor(root).status()['snapshot']
-    result = EnvironmentRoster(root).inventory(snapshot)
+    roster = EnvironmentRoster(root)
     server, session, attached = terminal_context()
-    from .restore_selection import select, selected_server
+    from .restore_selection import selected_server
+    from .restore_history import RecoveryHistory, tab_key
     try:
+        latest = roster.inventory(snapshot)
+        requested = args.state if args.state != 'latest' else latest['selected_state']
+        result = roster.inventory(snapshot, state=requested) if requested else latest
         server = server or selected_server(result['sessions'], args.session or session)
+        history = RecoveryHistory(roster.directory, server)
+        progress = history.read()
+        candidate = roster.candidate(server)
+        if candidate == progress['dismissed']:
+            candidate = None
+        selected = requested or progress['active'] or candidate
+        if selected and selected != result['selected_state']:
+            result = roster.inventory(snapshot, state=selected)
+        result = dict(result)
+        if server:
+            result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
+        result.update(default_session=session, current_session=session if attached else None, server=server,
+                      latest_state=latest['selected_state'], pinned_state=progress['active'])
+        if args.history:
+            if args.selectors or args.title or args.all or args.preview or args.abandon:
+                raise ValueError('--history lists saved states and cannot dispatch a selection.')
+            emit(dict(status='history', states=roster.history(server), server=server,
+                      selected_state=result['selected_state'], pinned_state=progress['active']), args)
+            return 0
+        if args.abandon:
+            if args.selectors or args.title or args.all or args.preview:
+                raise ValueError('--abandon releases a recovery and cannot dispatch a selection.')
+            state = result['selected_state']
+            if not state or (state not in progress['states'] and state != candidate):
+                raise ValueError('No unfinished recovery for this state.')
+            with locked(history.directory / 'dispatch'):
+                history.abandon(state, candidate)
+            emit(dict(status='abandoned', selected_state=state, server=server), args)
+            return 0
+        if args.selectors or args.title or args.all or args.preview:
+            _recover(root, args, result, history, candidate)
+            return 0
     except ValueError as error:
         emit(dict(status='invalid_selection', reason=str(error)), args)
         return 2
-    if server:
-        result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
-    result.update(default_session=session, current_session=session if attached else None, server=server)
-    if args.selectors or args.title or args.session or args.all or args.preview:
-        try:
-            tabs = select(result['sessions'], args, session)
-        except ValueError as error:
-            emit(dict(status='invalid_selection', reason=str(error)), args)
+    if result['selected_state'] != latest['selected_state']:
+        result['latest_sessions'] = [s for s in latest['sessions'] if not server or s['server'] == server]
+    if args.session:
+        for key in ('sessions', 'latest_sessions'):
+            if key in result:
+                result[key] = [item for item in result[key] if item['name'] == args.session]
+        if not result['sessions']:
+            emit(dict(status='invalid_selection', reason='No saved session matches this selection'), args)
             return 2
-        from .restore_batch import reconcile_selection
-        outcomes = reconcile_selection(root, tabs, result['sessions'], preview=args.preview)
-        result.pop('sessions')
-        result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
-                      status='partial' if any(o['status'] in ('held', 'uncertain') for o in outcomes)
-                      else 'completed')
-        emit(result, args)
-        return 0
+    for item in result['sessions']:
+        for tab in item['tabs']:
+            last = progress['states'].get(result['selected_state'], {}).get(tab_key(tab), {})
+            closed = history.closed(progress, result['selected_state'], tab)
+            if last:
+                tab['last_recovery'] = last['status']
+            if closed:
+                tab['deliberately_closed'] = True
     if args.as_json:
         emit(result, args)
     else:
         print(f"Host {_text(result['host'])}   Server {_text(server)}   Saved state {_text(result['selected_state'])}"
               f"   Default session {_text(session)}")
-        for item in result['sessions']:
-            marker = ' (current)' if attached and item['name'] == session else ''
-            print(f"{_text(item['name'])}{marker}   {_text(item['observation'])}")
-            for tab in item['tabs']:
-                labels = []
-                for pane in tab['panes']:
-                    binding = pane.get('binding') or {}
-                    labels.append(' '.join(str(v) for v in (pane.get('harness') or 'unknown',
-                                                            binding.get('conversation_id')) if v))
-                print(f"  {_text(tab['index'])}  {_text(tab['title'])}  {_text(', '.join(labels))}"
-                      f"  {_text(tab['observation'])}")
+        _print_sessions(result['sessions'], session if attached else None)
+        if 'latest_sessions' in result:
+            print(f"Latest observed layout {_text(result['latest_state'])}")
+            _print_sessions(result['latest_sessions'], session if attached else None)
     return 0
+
+
+def _print_sessions(sessions, current):
+    for item in sessions:
+        marker = ' (current)' if item['name'] == current else ''
+        print(f"{_text(item['name'])}{marker}   {_text(item['observation'])}")
+        for tab in item['tabs']:
+            labels = []
+            for pane in tab['panes']:
+                binding = pane.get('binding') or {}
+                labels.append(' '.join(str(v) for v in (pane.get('harness') or 'unknown',
+                                                        binding.get('conversation_id')) if v))
+            status = ('deliberately closed' if tab.get('deliberately_closed') else
+                      'last restore: ' + tab['last_recovery'] if tab.get('last_recovery') else '')
+            print(f"  {_text(tab['index'])}  {_text(tab['title'])}  {_text(', '.join(labels))}"
+                  f"  {_text(tab['observation'])}  {_text(status)}".rstrip())
+
+
+def _recover(root, args, result, history, candidate):
+    from contextlib import nullcontext
+    from .restore_batch import reconcile_selection
+    from .restore_history import SETTLED, tab_key
+    from .restore_selection import select
+
+    sessions = result['sessions']
+    tabs = select(sessions, args, result['default_session'])
+    state = result['selected_state']
+    all_tabs = [tab for group in sessions for tab in group['tabs']]
+    explicit = bool(args.selectors or args.title)
+    with nullcontext() if args.preview else locked(history.directory / 'dispatch'):
+        if not args.preview:
+            history.start(state)
+        progress = history.read()
+
+        def reconcile(rows, preview, allow_closed):
+            selected = []
+            skipped = {}
+            for tab in rows:
+                closed = history.closed(progress, state, tab)
+                if closed and not allow_closed:
+                    skipped[tab_key(tab)] = dict(session=tab['session'], index=tab['index'], title=tab['title'],
+                        status='skipped_closed', reason='verified_deliberate_close', close_receipt=closed)
+                else:
+                    selected.append(tab)
+            observed = reconcile_selection(root, selected, sessions, preview=preview) if selected else []
+            results = {tab_key(tab): outcome for tab, outcome in zip(selected, observed, strict=True)}
+            results.update(skipped)
+            return [results[tab_key(tab)] for tab in rows]
+
+        outcomes = reconcile(tabs, args.preview, explicit)
+        if not args.preview:
+            selected = {tab_key(tab) for tab in tabs}
+            others = [tab for tab in all_tabs if tab_key(tab) not in selected]
+            previous = progress['states'][state]
+            verified_tabs = list(tabs)
+            verified = list(outcomes)
+            if others and all(outcome['status'] in SETTLED or outcome['status'] == 'skipped_closed'
+                              for outcome in outcomes) and all(
+                    previous.get(tab_key(tab), {}).get('status') in SETTLED or history.closed(progress, state, tab)
+                    for tab in others):
+                verified += reconcile(others, True, False)
+                verified_tabs += others
+            complete = history.update(state, verified_tabs, verified, all_tabs, candidate=candidate)
+            result.update(recovery_complete=complete, pinned_state=history.read()['active'])
+    result.pop('sessions')
+    result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
+                  status='partial' if any(o['status'] in ('held', 'uncertain') for o in outcomes)
+                  else 'completed')
+    emit(result, args)

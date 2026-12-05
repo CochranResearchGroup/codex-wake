@@ -1,15 +1,9 @@
 """Private recovery layouts derived from the shared monitor's observations."""
-from hashlib import sha256
-import json
 from pathlib import Path
 import socket
 
+from .restore_history import RecoveryHistory, digest as _digest, valid_id
 from .shortcut_store import locked, read, write
-
-
-def _digest(value):
-    raw = json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
-    return sha256(raw.encode()).hexdigest()
 
 
 def _pane(pane, evidence):
@@ -48,6 +42,18 @@ def project(resource):
                                                           for p in window.get('panes', [])])
 
 
+def _saved_row(resource):
+    row = project(resource)
+    if row and resource.get('server_generation'):
+        row['server_generation'] = resource['server_generation']
+    return row
+
+
+def _bindings(row):
+    return {(binding.get('runtime'), binding.get('namespace'), binding['conversation_id'])
+            for pane in row['panes'] if (binding := pane.get('binding')) and binding.get('conversation_id')}
+
+
 class EnvironmentRoster:
     def __init__(self, root):
         self.directory = Path(root) / 'environment-roster'
@@ -60,7 +66,7 @@ class EnvironmentRoster:
 
     def observe(self, snapshot, resources):
         """Share immutable tab records across states; publish the complete head last."""
-        rows = [row for resource in resources if (row := project(resource))]
+        rows = [row for resource in resources if (row := _saved_row(resource))]
         if not rows:
             return
         unavailable = {u.get('workspace') for u in snapshot.get('unavailable', [])}
@@ -82,15 +88,77 @@ class EnvironmentRoster:
                 path = self.directory / 'tabs' / (key + '.json')
                 if not path.exists():
                     write(path, row)
+            candidates = dict(prior.get('candidates', {}))
+            live_bindings = {binding for row in rows for binding in _bindings(row)}
+            histories = {}
+            generations = dict(prior.get('generations', {}))
+            for row in rows:
+                server, generation = row.get('server'), row.get('server_generation')
+                if not server or not generation or row['workspace'] in unavailable or None in unavailable:
+                    continue
+                if server in generations and generations[server] != generation:
+                    history = RecoveryHistory(self.directory, server)
+                    progress = history.read()
+                    histories[server] = (history, progress)
+                    if not candidates.get(server) or candidates[server] == progress['dismissed']:
+                        candidates[server] = prior['id']
+                generations[server] = generation
+            for workspace in grouped:
+                if sessions.get(workspace) == prior.get('sessions', {}).get(workspace):
+                    continue
+                new_generations = {objects[key].get('server_generation') for key in grouped[workspace]}
+                for key in set(prior.get('sessions', {}).get(workspace, [])) - set(sessions.get(workspace, [])):
+                    old = read(self.directory / 'tabs' / (key + '.json'))
+                    server = old.get('server')
+                    if not server:
+                        continue
+                    changed_server = (old.get('server_generation') and None not in new_generations
+                                      and old['server_generation'] not in new_generations)
+                    if not changed_server and not (_bindings(old) - live_bindings):
+                        continue
+                    if server not in histories:
+                        history = RecoveryHistory(self.directory, server)
+                        histories[server] = (history, history.read())
+                    history, progress = histories[server]
+                    if history.closed(progress, prior['id'], old):
+                        continue
+                    if not candidates.get(server) or candidates[server] == progress['dismissed']:
+                        candidates[server] = prior['id']
+                    break
             state = dict(id=_digest(sessions), sessions=sessions, observed_at=snapshot['observed_at'],
                          time_basis=snapshot.get('observed_at_time_basis', 'unqualified_display'))
             write(self.directory / 'states' / (state['id'] + '.json'), state)
-            write(self.directory / 'latest.json', state)
+            write(self.directory / 'latest.json', dict(state, candidates=candidates, generations=generations))
 
-    def inventory(self, snapshot=None):
-        head = self._head() or {}
+    def candidate(self, server):
+        return (self._head() or {}).get('candidates', {}).get(server)
+
+    def state(self, identifier):
+        if not valid_id(identifier):
+            raise ValueError('Select a complete saved state ID from --history.')
+        try:
+            return read(self.directory / 'states' / (identifier + '.json'))
+        except FileNotFoundError:
+            raise ValueError('Saved state does not exist.') from None
+
+    def history(self, server=None):
+        states = []
+        for path in (self.directory / 'states').glob('*.json'):
+            state = self.state(path.stem)
+            sessions = state['sessions']
+            if server:
+                sessions = {name: keys for name, keys in sessions.items() if keys and
+                            read(self.directory / 'tabs' / (keys[0] + '.json')).get('server') == server}
+            if sessions:
+                states.append(dict(id=state['id'], observed_at=state['observed_at'],
+                                   time_basis=state.get('time_basis'), sessions=len(sessions),
+                                   tabs=sum(len(keys) for keys in sessions.values())))
+        return sorted(states, key=lambda s: (s['observed_at'], s['id']), reverse=True)
+
+    def inventory(self, snapshot=None, *, state=None):
+        head = self.state(state) if state else self._head() or {}
         snapshot = snapshot or {}
-        rows = [project(resource) for resource in snapshot.get('resources', [])]
+        rows = [_saved_row(resource) for resource in snapshot.get('resources', [])]
         live = {_digest(row) for row in rows if row}
         revision = snapshot.get('roster_sibling_revision')
         if isinstance(revision, str) and len(revision) == 64 and all(c in '0123456789abcdef' for c in revision):

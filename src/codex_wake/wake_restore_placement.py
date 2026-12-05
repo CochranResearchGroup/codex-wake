@@ -88,7 +88,7 @@ def _idle_shell(row):
         return False
 
 
-def _candidate(rows, saved, cwd):
+def _candidate(rows, saved, cwd, *, require_title=False):
     windows = {}
     for row in rows:
         windows.setdefault(row['window_id'], []).append(row)
@@ -97,7 +97,7 @@ def _candidate(rows, saved, cwd):
         row = panes[0]
         title_match = row['window_name'] == saved['title']
         index_match = int(row['window_index']) == saved['index']
-        if (len(panes) == 1 and row['pane_current_path'] == cwd and (title_match or index_match)
+        if (len(panes) == 1 and row['pane_current_path'] == cwd and (title_match or (index_match and not require_title))
                 and _idle_shell(row)):
             ranked.append((title_match + index_match, row))
     ranked.sort(key=lambda candidate: candidate[0], reverse=True)
@@ -119,8 +119,8 @@ def _title(rows, desired):
         index += 1
 
 
-def plan_placement(rows, saved, cwd, reserved_indices=()):
-    candidate = _candidate(rows, saved, cwd)
+def plan_placement(rows, saved, cwd, reserved_indices=(), *, require_title=False):
+    candidate = _candidate(rows, saved, cwd, require_title=require_title)
     name = _title(rows, saved['title'])
     occupied = {int(row['window_index']) for row in rows}
     destination = max(occupied.union(reserved_indices)) + 1
@@ -129,12 +129,12 @@ def plan_placement(rows, saved, cwd, reserved_indices=()):
     return candidate, name, destination
 
 
-def launch_placed(terminal, runtime, saved, cwd, launch, *, reserved_indices=()):
+def launch_placed(terminal, runtime, saved, cwd, launch, *, reserved_indices=(), require_title=False):
     from .process import process_identity
 
     rows = _panes(terminal, runtime, '=' + saved['session'])
     session = rows[0]['session_id']
-    candidate, name, destination = plan_placement(rows, saved, cwd, reserved_indices)
+    candidate, name, destination = plan_placement(rows, saved, cwd, reserved_indices, require_title=require_title)
     generation = process_identity(int(candidate['pane_pid'])) if candidate else None
     target = session + ':' + str(destination)
     result = launch(name, target)

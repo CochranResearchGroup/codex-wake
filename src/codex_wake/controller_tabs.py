@@ -162,6 +162,8 @@ class ControllerTabs:
                     windows = [w for w in windows if selector in (w['window_id'], w['name'])]
                     if len(windows) != 1:
                         raise InventoryError('ambiguous_target' if windows else 'target_not_found', 'friendly selector must identify one attachment')
+                from .restore_history import server_generation
+                generation = server_generation(snapshot) if config['kind'] in ('tmux', 'byobu') else None
                 for w in windows:
                     observed, rows = observation
                     evidence = observed[w['window_id']]
@@ -169,6 +171,7 @@ class ControllerTabs:
                                           window=w,input_custody=custody,
                                           traits=evidence,runtime_identity='unverified',fallback='explicit_only',
                                           terminal_session=snapshot.get('session_name'), terminal_session_id=snapshot.get('session_id'),
+                                          server_generation=generation,
                                           terminal_server=config.get('socket_path') or snapshot.get('server'),
                                           observation_holds=rows['holds'],workspace_label=config.get('label',name)))
                 continue
