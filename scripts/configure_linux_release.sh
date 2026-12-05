@@ -38,9 +38,16 @@ if role == 'hub':
     load_config(filename)
 else:
     value = json.loads(Path(filename).read_text())
-    required = {'origin', 'peer_id', 'credential_file', 'owner_dsn_file', 'directory'}
-    if not isinstance(value, dict) or not required <= value.keys():
+    required = {'root', 'bindings', 'origin', 'peer_id', 'credential_file', 'owner_dsn_file', 'directory'}
+    if not isinstance(value, dict) or not required <= value.keys() <= required | {'ca_file'}:
         raise ValueError('spoke configuration lacks required fields')
+    from codex_wake.message_owner import _private
+    from codex_wake.wake_network_spoke import PeerHTTPS
+    _private(filename)
+    _private(value['root'], directory=True)
+    if not isinstance(value['bindings'], dict):
+        raise ValueError('spoke bindings must be an object')
+    PeerHTTPS(value['origin'], value['peer_id'], value['credential_file'], ca_file=value.get('ca_file'))
     for name in ('credential_file', 'owner_dsn_file', 'directory'):
         if not Path(value[name]).is_absolute() or not Path(value[name]).is_file():
             raise ValueError('spoke configuration requires existing absolute file references')

@@ -396,3 +396,9 @@ PostgreSQL and the lingered user manager were active, and the service
 process ran as UID 1106 from the selected release. The running identity
 verifier then passed again. This is container boot recovery evidence;
 spoke and Tailscale acceptance remain open.
+
+Aligned spoke registration validation with the installed worker's required
+root and bindings fields and allowed CA reference. Registration checks
+the private configuration and journal root, the binding object shape,
+and the existing HTTPS transport constructor before writing the unit.
+Syntax validation passed. End-to-end spoke startup remains pending.
