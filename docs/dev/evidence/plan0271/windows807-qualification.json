@@ -30,7 +30,7 @@
     "stable_time": "authenticated_utc, existing service referenced privately",
     "task_logon_type": "S4U (2)",
     "task_trigger": "MSFT_TaskBootTrigger, enabled",
-    "private_key_pinned": true,
+    "trusted_public_key_pinned": true,
     "service_session_id": 0,
     "final_running_pid": 86268,
     "runtime_sha256": "79b4f7c55eb3ff8bb21279dc53406557ef9909f8cfb2618c867edc170dbc4d1d",
