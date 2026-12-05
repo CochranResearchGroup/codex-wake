@@ -97,6 +97,8 @@ def _candidate(rows, saved, cwd, *, require_title=False):
         row = panes[0]
         title_match = row['window_name'] == saved['title']
         index_match = int(row['window_index']) == saved['index']
+        if not index_match and not saved.get('unique_saved_title', True):
+            continue
         if (len(panes) == 1 and row['pane_current_path'] == cwd and (title_match or (index_match and not require_title))
                 and _idle_shell(row)):
             ranked.append((title_match + index_match, row))

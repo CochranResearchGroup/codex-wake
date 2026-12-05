@@ -165,7 +165,7 @@ class LocalRecovery:
             matches = [window for window in rows if window['name'] == tab['title'] and
                        [p['pane_current_path'] for p in window['panes']] == [p['cwd'] for p in tab['panes']]]
             exact = [window for window in matches if window['index'] == tab['index']]
-            candidates = exact or matches
+            candidates = exact or (matches if tab.get('unique_saved_title', True) else [])
             if len(candidates) == 1:
                 window = candidates[0]
                 return dict(status='layout_present', reason='layout_only', actual=dict(session=tab['session'],
@@ -224,7 +224,8 @@ class LocalRecovery:
         if other:
             return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
         terminal = runtime.terminal
-        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'])
+        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'],
+                         unique_saved_title=tab.get('unique_saved_title', True))
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])
         candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True)
