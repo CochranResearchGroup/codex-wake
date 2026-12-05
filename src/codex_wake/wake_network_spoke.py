@@ -390,6 +390,7 @@ def main(argv=None):
     parser.add_argument('--config', type=Path, required=True)
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('tick')
+    commands.add_parser('validate', help='validate candidate settings without creating runtime state')
     runner = commands.add_parser('run')
     runner.add_argument('--interval', type=float, default=3)
     send = commands.add_parser('send')
@@ -408,6 +409,8 @@ def main(argv=None):
         root = _private(config['root'], directory=True)
         clock = snapshot
         bindings, recipient_keys = {}, {}
+        if not isinstance(config['bindings'], dict):
+            raise ValueError('spoke bindings must be an object')
         for identity, value in config['bindings'].items():
             if not re.fullmatch(_IDENTIFIER, identity):
                 raise ValueError('invalid pinned conversation identity')
@@ -424,9 +427,14 @@ def main(argv=None):
         dsn = _private(config['owner_dsn_file']).read_text().strip()
         if not dsn or len(dsn) > 16384:
             raise ValueError('invalid local owner database configuration')
+        directory = _private(config['directory'])
+        if args.command == 'validate':
+            exchange._authorization()
+            _object(directory)
+            print(json.dumps({'status': 'configured', 'role': 'spoke'}))
+            return 0
         worker = NetworkSpoke(root, config['peer_id'], PostgresMessages(dsn), exchange, bindings,
                               hub=exchange.origin, recipient_keys=recipient_keys, clock=clock)
-        directory = _private(config['directory'])
         if args.command == 'tick':
             result = worker.tick(_object(directory))
         elif args.command == 'send':

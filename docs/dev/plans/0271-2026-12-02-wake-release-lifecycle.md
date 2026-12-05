@@ -14,8 +14,8 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | --- | --- | --- | --- |
 | #805 Signed release set | None | Primary | Validated and closed |
 | #806 Linux installation | #805 | Primary | Validated and closed |
-| #807 Windows spoke | #806 | windows807 | Candidate validated; closure pending |
-| #808 WSL spoke | #806 | wsl808 | Runtime recovery in progress; reboot unverified |
+| #807 Windows spoke | #806 | windows807 | Validated and closed |
+| #808 WSL spoke | #806 | wsl808 | Distro recovery validated; Windows reboot pending |
 | #809 Standalone updater | #806 | Primary | In progress |
 | #810 Pilot adoption | #806, #808 | Pending assignment | Pending |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
@@ -515,3 +515,34 @@ pending integration. Production coherent-package publication remains #811.
 WSL direct service and connected tick now pass after a targeted disposable
 wsl-test restart; native S4U startup exposes a user-profile/distro discovery
 gate. No physical Windows reboot or changes to working distributions occurred.
+
+## Integrated qualification checkpoint
+
+#807 closed with acceptance comment7443849307; source and native receipt
+are integrated. Worker checkout removed after clean-state and exact remote
+bf21871d96066a9ad1d528dade4db69577f12f75 custody checks. #808's corrected
+S4U runner passes real distro loss/recovery with new service PID373, invocation
+53734c9e361d4ea294804993cb3a6289 and connected ready. Source receipt
+docs/dev/evidence/plan0271/wsl808-qualification.json is integrated. The quoted
+WSL argument failure reproduced without S4U or Job assignment; corrected safe
+unquoted tokens resolved it. No missing-profile limitation is asserted. Worker
+checkout removed after clean-state and exact remoteed654d2c custody checks.
+The native WSL fixture remains ready for its remaining full Windows reboot
+gate. Existing regularizer-test VM availability was asked; ownership is unknown
+and no guest entry or VM mutation is authorized from silence.
+
+#809's native timer and startup units run the stable external entrypoint.
+Initial policy enables checks and disables application. A concurrent manual
+stage correctly refused while the timer owned the lifecycle lock; it succeeded
+after the check ended. The real signed-source check rejected the intentionally
+unmatched public signing key without activation. Auto-check error receipts now
+retain the discovered tag (focused red/green proof). Real three-database HTTPS
+message custody/reply/idempotency regression passed with no skipped test.
+
+Approved successful retries clear the failed-version hold; rollback ancestry
+survives failed newer candidates. A held rollback target requires explicit
+reconcile --retry-receipt and remains pending otherwise. Focused red/green
+covers both cases. Candidate spoke preflight now invokes the candidate's own
+non-mutating validate command rather than assuming its settings contract. The
+public entrypoint test proves validation creates no journals and connects to no
+database. Final native qualification is underway; no broad review has run.

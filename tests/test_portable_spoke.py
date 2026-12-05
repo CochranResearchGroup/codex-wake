@@ -4,9 +4,32 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+import tempfile
+import json
 
 
 class PortableSpokeTests(unittest.TestCase):
+    def test_candidate_configuration_validation_creates_no_journal(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            journal = root / 'journal'
+            journal.mkdir(mode=0o700)
+            for name, text in [('credential', 'a' * 32), ('dsn', 'dbname=not_running'),
+                               ('directory', '{"revision":1,"recipients":[]}')]:
+                (root / name).write_text(text)
+                (root / name).chmod(0o600)
+            config = root / 'spoke.json'
+            config.write_text(json.dumps({'root':str(journal), 'peer_id':'candidate',
+                'origin':'https://localhost', 'credential_file':str(root / 'credential'),
+                'owner_dsn_file':str(root / 'dsn'), 'bindings':{}, 'directory':str(root / 'directory')}))
+            config.chmod(0o600)
+            result = subprocess.run([sys.executable, '-m', 'codex_wake.entrypoint',
+                'wake-network-spoke', '--config', str(config), 'validate'],
+                capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)['status'], 'configured')
+            self.assertEqual(list(journal.iterdir()), [])
+
     def test_invalid_configuration_without_fcntl(self):
         script = '''
 import builtins

@@ -41,13 +41,12 @@ class LinuxServices:
                     and 1 in before['rollback_readable'] and 1 in after['rollback_readable'])
             # Candidate configuration parsing performs no migrations or service effects.
             for role in self.roles:
-                script = ('from codex_wake.external_connector import load_config;load_config(__import__("sys").argv[1])'
-                          if role == 'hub' else
-                          'import json,sys;from codex_wake.wake_network_spoke import PeerHTTPS;'
-                          'v=json.load(open(sys.argv[1]));PeerHTTPS(v["origin"],v["peer_id"],v["credential_file"],ca_file=v.get("ca_file"));'
-                          'assert isinstance(v["bindings"],dict)')
-                subprocess.run([str(candidate / 'python/bin/python3'), '-I', '-B', '-c', script,
-                                str(self.configuration / (role + '.json'))], check=True,
+                path = str(self.configuration / (role + '.json'))
+                command = ([str(candidate / 'python/bin/python3'), '-I', '-B', '-c',
+                            'from codex_wake.external_connector import load_config;load_config(__import__("sys").argv[1])', path]
+                           if role == 'hub' else [str(candidate / 'bin/codex-wake'),
+                               'wake-network-spoke', '--config', path, 'validate'])
+                subprocess.run(command, check=True,
                                capture_output=True, timeout=30)
             return {'compatible': compatible, 'rollback_safe': safe, 'settings_complete': True}
         except (ValueError, OSError, subprocess.SubprocessError):
