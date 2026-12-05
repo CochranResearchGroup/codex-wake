@@ -418,13 +418,13 @@ class TabMonitor:
         import sqlite3
 
         try:
-            from .environment_roster import project, _digest
+            from .environment_roster import _saved_row, _digest
             siblings = self.roster_siblings.observe(snapshot, resources)
             roster = EnvironmentRoster(self.root)
             roster.observe(snapshot, [*resources, *siblings])
             # Keep sibling identities in the local operator store. The monitor
             # snapshot exposes only a revision that a local listing can join.
-            local_view = sorted(_digest(row) for item in siblings if (row := project(item)))
+            local_view = sorted(_digest(row) for item in siblings if (row := _saved_row(item)))
             if local_view:
                 from .shortcut_store import write
                 key = _digest(local_view)
