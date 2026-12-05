@@ -82,12 +82,15 @@ class ObservationCache:
             for row in rows:
                 if time.monotonic()>=deadline:
                     return False
-                current=row['process']['pid'];base=Path('/proc')/str(current)
-                if os.readlink(base/'exe')!=row['executable'] or os.readlink(base/'cwd')!=row['cwd']:
+                current = row['process']['pid']
+                base = f'/proc/{current}'
+                if os.readlink(base + '/exe') != row['executable'] or os.readlink(base + '/cwd') != row['cwd']:
                     return False
-                if (base/'cmdline').read_bytes()[:16384].decode(errors='replace').split('\0')!=row['argv']:
-                    return False
-                children.update(int(value) for value in (base/'task'/str(current)/'children').read_text().split())
+                with open(base + '/cmdline', 'rb') as stream:
+                    if stream.read(16384).decode(errors='replace').split('\0') != row['argv']:
+                        return False
+                with open(f'{base}/task/{current}/children', 'rb') as stream:
+                    children.update(map(int, stream.read().split()))
             return children=={row['process']['pid'] for row in rows}-{pid}
         except (OSError,ValueError,KeyError,TypeError):
             return False

@@ -15,23 +15,23 @@ import time
 # Binary argv framing avoids shell evaluation, including for multi-line option
 # values. The native command receives only stdin, stdout and stderr.
 _LOOP = r'''
-out=$1 err=$2 program=$3 child=
+(( BASH_VERSINFO[0]>4 || (BASH_VERSINFO[0]==4 && BASH_VERSINFO[1]>=4) )) || exit 125
+input=$1 out=$2 err=$3 program=$4 child=
+printf R
 trap 'if [[ -n "$child" ]]; then kill -KILL "$child" 2>/dev/null; wait "$child" 2>/dev/null; fi; exit 143' TERM
-while IFS= read -r -d '' count; do
-    args=()
-    for ((i=0; i<count; i++)); do
-        IFS= read -r -d '' word || exit 125
-        args+=("$word")
-    done
+while IFS= read -r count; do
+    mapfile -d '' -t args <&"$input" || exit 125
+    [[ "$count" == "$((${#args[@]}-1))" && -z "${args[-1]}" ]] || exit 125
+    unset 'args[-1]'
     (
         ulimit -f 8192
-        exec "$program" "${args[@]}" </dev/null >&"$out" 2>&"$err" {out}>&- {err}>&-
+        exec "$program" "${args[@]}" </dev/null >&"$out" 2>&"$err" {input}>&- {out}>&- {err}>&-
     ) &
     child=$!
     wait "$child"
     code=$?
     child=
-    unset args word
+    unset args
     printf '%s\n' "$code"
 done
 '''
@@ -83,19 +83,23 @@ class TmuxCommandLauncher:
         self.files.close()
         self.context = None
 
-    def _start(self, executable, context):
+    def _start(self, executable, context, deadline):
         self._stop()
         try:
-            self.output, self.errors = (
+            self.arguments, self.output, self.errors = (
                 self.files.enter_context(tempfile.TemporaryFile(dir='/dev/shm', buffering=0))
-                for _ in range(2))
-            fds = (self.output.fileno(), self.errors.fileno())
+                for _ in range(3))
+            fds = (self.arguments.fileno(), self.output.fileno(), self.errors.fileno())
             self.process = subprocess.Popen(
                 ['/bin/bash', '--noprofile', '--norc', '-p', '-c', _LOOP, 'wake-tmux',
                  *map(str, fds), executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, bufsize=0, pass_fds=fds, start_new_session=True)
             os.set_blocking(self.process.stdin.fileno(), False)
             os.set_blocking(self.process.stdout.fileno(), False)
+            remaining = deadline - time.monotonic()
+            if (remaining <= 0 or not select.select([self.process.stdout], [], [], remaining)[0]
+                    or os.read(self.process.stdout.fileno(), 1) != b'R'):
+                raise OSError('tmux launcher unavailable before submission')
             self.context = context
             self.starts += 1
         except BaseException:
@@ -109,7 +113,7 @@ class TmuxCommandLauncher:
         words = [os.fsencode(arg) for arg in args]
         if any(b'\0' in word for word in words):
             raise ValueError('embedded null byte')
-        frame = b'\0'.join([str(len(words)).encode(), *words, b''])
+        frame = b'\0'.join([*words, b'', b''])
         if len(frame) > 1048576 or len(words) > 16384:
             return None
         timeout = max(0., deadline - time.monotonic())
@@ -128,20 +132,29 @@ class TmuxCommandLauncher:
                 return None
             if self.context != context or self.process.poll() is not None:
                 try:
-                    self._start(executable, context)
+                    self._start(executable, context, deadline)
                 except OSError:
                     return None
             proc = self.process
-            for file in (self.output, self.errors):
+            for file in (self.arguments, self.output, self.errors):
                 file.seek(0)
                 file.truncate()
             try:
+                # Bash can buffer a seekable file. Its delimiter reader on a
+                # pipe otherwise performs a syscall for nearly every byte.
                 data = memoryview(frame)
                 while data:
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0 or not select.select([], [proc.stdin], [], remaining)[1]:
-                        raise subprocess.TimeoutExpired(['tmux', *args], timeout)
-                    data = data[os.write(proc.stdin.fileno(), data):]
+                    written = self.arguments.write(data)
+                    if not written:
+                        raise OSError('incomplete tmux argument frame')
+                    data = data[written:]
+                self.arguments.seek(0)
+                header = str(len(words)).encode() + b'\n'
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not select.select([], [proc.stdin], [], remaining)[1]:
+                    raise subprocess.TimeoutExpired(['tmux', *args], timeout)
+                if os.write(proc.stdin.fileno(), header) != len(header):
+                    raise OSError('incomplete tmux command notification')
                 reply = b''
                 while b'\n' not in reply:
                     remaining = deadline - time.monotonic()
@@ -169,6 +182,7 @@ class TmuxCommandLauncher:
                 result = subprocess.CompletedProcess(['tmux', *args], code, text(self.output), text(self.errors))
             finally:
                 # Captured pane contents must not survive a finite command.
+                self.arguments.truncate(0)
                 self.output.truncate(0)
                 self.errors.truncate(0)
             self.completed += 1

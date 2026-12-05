@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from codex_wake.tab_tmux_launcher import TmuxCommandLauncher
 
@@ -49,6 +49,7 @@ print(json.dumps([os.getpid(), os.getppid(), sys.argv[1:], fds]))
             outputs = list(pool.map(self.run_args, [args, ['next'], ['another']]))
         pid = self.launcher.process.pid
         self.assertEqual(self.launcher.status(), dict(owned_pid=pid, starts=1, completed=3))
+        self.assertEqual(os.fstat(self.launcher.arguments.fileno()).st_size, 0)
         self.assertEqual(os.fstat(self.launcher.output.fileno()).st_size, 0)
         self.assertEqual(os.fstat(self.launcher.errors.fileno()).st_size, 0)
         self.assertEqual(len({row[0] for row in outputs}), 3)
@@ -73,6 +74,24 @@ print(json.dumps([os.getpid(), os.getppid(), sys.argv[1:], fds]))
         with self.assertRaises(subprocess.TimeoutExpired):
             self.launcher.run(['wait', str(marker)], time.monotonic() - 1)
         self.assertFalse(marker.exists())
+
+    def test_partial_frame_is_never_submitted(self):
+        self.run_args(['warm'])
+        backing = self.launcher.arguments
+        broken = Mock(wraps=backing)
+        chunks = []
+        def partial(data):
+            if chunks:
+                raise OSError('staged frame interrupted')
+            chunks.append(1)
+            return backing.write(data[:1])
+        broken.write.side_effect = partial
+        self.launcher.arguments = broken
+        marker = self.root / 'should-never-run'
+        with self.assertRaisesRegex(OSError, 'staged frame interrupted'):
+            self.launcher.run(['wait', str(marker)], time.monotonic() + 2)
+        self.assertFalse(marker.exists())
+        self.assertEqual(self.run_args(['recovered'])[2], ['recovered'])
 
     def test_environment_change_and_relative_path_use_current_cwd(self):
         marker = self.root / 'shell-started'
