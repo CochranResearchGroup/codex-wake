@@ -1,0 +1,20 @@
+# Mixed SSH inventory and tracking qualification
+
+## a2445731
+
+The uninstrumented installed source was `a2445731a2dc17c98b5b4675d00a4f493f8fdfb9`. Both CPU pairs passed. The first change-burst peak exceeded the 8,388,608-byte incremental tree RSS limit. The first idle interval also failed the original per-phase comparison of SSH starts and destination census completions. The complete machine-readable result is `tracking-mixed-a2445731.json`. Earlier receipts and frozen limits remain in this directory.
+
+| Pair | Phase | CPU disabled / enabled (%) | Upper added CPU (pp) | Tree RSS disabled / enabled (bytes) | Added RSS (bytes) | Writes disabled / enabled (bytes) | SSH starts disabled / enabled |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | idle | 1.937 / 1.599 | -0.319 | 55,832,576 / 57,094,144 | +1,261,568 | 4,780,032 / 3,457,024 | 0 / 2 |
+| 1 | changes | 2.690 / 3.578 | +0.915 | 55,775,232 / 89,468,928 | +33,693,696 | 6,914,048 / 9,142,272 | 0 / 2 |
+| 1 | outage | 2.470 / 2.087 | -0.359 | 56,098,816 / 50,950,144 | -5,148,672 | 10,018,816 / 9,977,856 | 0 / 2 |
+| 2 | idle | 1.766 / 1.659 | -0.089 | 52,457,472 / 60,538,880 | +8,081,408 | 5,046,272 / 3,469,312 | 0 / 2 |
+| 2 | changes | 3.444 / 3.181 | -0.229 | 86,900,736 / 57,077,760 | -29,822,976 | 7,467,008 / 8,388,608 | 0 / 1 |
+| 2 | outage | 2.039 / 2.080 | +0.061 | 53,379,072 / 51,572,736 | -1,806,336 | 9,748,480 / 10,641,408 | 0 / 2 |
+
+At the first enabled change peak, processes named Python accounted for 79,790,080 bytes and tmux clients for 9,678,848 bytes. The second disabled change peak also showed a transient Python image. All four arms reported zero remaining sampled processes. Both enabled arms made zero per-tab `thread/read` calls across all phases. In the first enabled arm, two SSH commands started and one destination `thread/loaded/list` completed during idle. Two more commands started and three censuses completed during changes. The strict original checker counts these phase totals independently.
+
+The first attempt at the second enabled arm exited during outage when a child disappeared between its `stat` and `comm` reads. The original traceback is `tracking-mixed-a2445731-interrupted.txt`. ExitStack cleaned up the private fixture. A fresh process census found only the restarted arm. The last two arms ran again in their original relative order with the same unmodified driver. The completed first pair was retained.
+
+Replay from the checkout with `python scripts/tracking_overhead_report.py --verify docs/dev/evidence/plan0270/tracking-mixed-a2445731.json`. The expected exit status is 1, listing `pair_1_idle_remote_probes` and `pair_1_changes_memory`.
