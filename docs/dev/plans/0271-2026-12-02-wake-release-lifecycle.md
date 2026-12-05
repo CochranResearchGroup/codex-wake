@@ -402,3 +402,10 @@ root and bindings fields and allowed CA reference. Registration checks
 the private configuration and journal root, the binding object shape,
 and the existing HTTPS transport constructor before writing the unit.
 Syntax validation passed. End-to-end spoke startup remains pending.
+
+Installed and registered the spoke with a separate PostgreSQL owner
+database and private journal. Systemd started the shipped worker as
+UID 1106 and the running identity check passed. With the intentionally
+unavailable test peer endpoint, the worker remained running and reported
+network_attention with network_unavailable rather than claiming ready.
+A connected peer and Tailscale acceptance remain required for #806.
