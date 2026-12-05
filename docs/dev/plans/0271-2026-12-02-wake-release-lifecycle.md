@@ -417,3 +417,12 @@ trusted_time_unavailable. The disposable container shares the WSL kernel,
 so native Linux clock qualification needs investigation before declaring
 connected service health. The worker remains running with explicit
 network_attention.
+
+Registered the disposable StableTime transport relay as a container
+system service and restarted the container. Both shipped Wake user
+services started with new PIDs and passed runtime identity verification.
+The new spoke PID reported ready after startup. A subsequent poll also
+reported a transient network_request_refused, so sustained connected
+health and Tailscale prerequisite acceptance remain open. Container
+journals share the host boot ID; acceptance must identify new PIDs or
+service invocation IDs rather than relying on journalctl -b alone.
