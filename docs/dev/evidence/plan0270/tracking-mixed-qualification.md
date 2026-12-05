@@ -45,3 +45,18 @@ The launcher build `29de40916431453fe90aca9a561bb20ebb19b09a` passed all six pai
 Lightweight process reads near the boundaries of the second pair recorded 75 enabled versus 49 disabled finite tmux calls during changes. The enabled Bash process used 1.03 seconds of its own CPU and 0.53 seconds in reaped children. Its disabled counterpart used 0.49 and 0.31 seconds, respectively. The enabled idle interval used 0.03 seconds of Bash CPU and 0.06 seconds of reaped Bash-child CPU. The second enabled idle arm used 0.97 seconds measured by the frozen whole-tree sampler, compared with 1.55 seconds for the first enabled idle arm. Both had 92 local native thread reads, two remote destination censuses and seven monitor publications.
 
 Replay with `python scripts/tracking_overhead_report.py --verify docs/dev/evidence/plan0270/tracking-mixed-29de4091.json`. The expected exit status is 1, listing `pair_1_idle_cpu` and `pair_2_changes_cpu`.
+
+## d9d7b9a5
+
+Failed frozen checks were pair_1_changes_cpu. All four arms used the same build, with 46 local and four OpenSSH views in the disabled/enabled/enabled/disabled order. The report includes the SSH request lifecycle and original measurement intervals.
+
+| Pair | Phase | CPU disabled / enabled (%) | Upper added CPU (pp) | Tree RSS disabled / enabled (bytes) | Added RSS (bytes) | Writes disabled / enabled (bytes) | SSH starts disabled / enabled |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | idle | 2.520 / 1.538 | -0.957 | 59,260,928 / 61,677,568 | +2,416,640 | 4,882,432 / 3,182,592 | 0 / 2 |
+| 1 | changes | 2.859 / 4.363 | +1.533 | 56,004,608 / 62,595,072 | +6,590,464 | 8,241,152 / 9,789,440 | 0 / 2 |
+| 1 | outage | 1.703 / 2.167 | +0.482 | 54,849,536 / 56,913,920 | +2,064,384 | 10,043,392 / 9,420,800 | 0 / 2 |
+| 2 | idle | 1.754 / 1.461 | -0.275 | 56,078,336 / 60,215,296 | +4,136,960 | 4,988,928 / 3,461,120 | 0 / 2 |
+| 2 | changes | 2.536 / 3.045 | +0.535 | 53,628,928 / 61,902,848 | +8,273,920 | 7,012,352 / 8,396,800 | 0 / 2 |
+| 2 | outage | 1.935 / 2.278 | +0.362 | 57,847,808 / 58,601,472 | +753,664 | 10,223,616 / 9,625,600 | 0 / 2 |
+
+Replay with `python scripts/tracking_overhead_report.py --verify docs/dev/evidence/plan0270/tracking-mixed-d9d7b9a5.json`. The expected exit status is 1.
