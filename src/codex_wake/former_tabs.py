@@ -139,6 +139,14 @@ class FormerTabs:
             for binding_id, payload in db.execute('''SELECT binding_id, payload FROM bindings
                     WHERE present=1 AND host=? AND environment=?''', (host, environment)):
                 row = json.loads(payload)
+                current = bindings.get(binding_id)
+                if current is not None:
+                    # Heartbeats advance the monitor clock even when the
+                    # binding and its last verified location are unchanged.
+                    meaningful = current.keys() - {'last_observed_at', 'observed_at_time_basis'}
+                    if all(row.get(key) == current[key] for key in meaningful):
+                        del bindings[binding_id]
+                    continue
                 appearance = (row['workspace'], row['window_id'], row['name'], row['position'])
                 if (row['workspace'] in complete and binding_id not in bindings
                         and (appearance not in visible or appearance in verified)):

@@ -84,7 +84,13 @@ readable_accounts=["alice","bob"]
         frame = dict(observed_at=1000., workspaces=['main'], unavailable=[], resources=[resource],
                      observation_scope=dict(host='local', environment='test'))
         monitor.publish_observation(frame, {})
-        monitor.publish_observation(dict(frame, observed_at=1010.), {})
+        # A later monitor heartbeat must not write a fresh SQLite page or
+        # advance the binding sequence when only the clock changed.
+        database = root / 'former-tabs' / 'bindings.sqlite'
+        before = database.stat().st_mtime_ns, database.read_bytes()
+        monitor.publish_observation(dict(frame, observed_at=1010.,
+            resources=[dict(resource, monitor_observed_at=1010.)]), {})
+        self.assertEqual((database.stat().st_mtime_ns, database.read_bytes()), before)
         monitor.publish_observation(dict(frame, resources=[], observation_scope=dict(host='remote', environment='test')), {})
         stale = dict(resource, monitor_unavailable=True)
         stale['window'] = dict(resource['window'], panes=[dict(pane, pane_current_path='/stale')])
