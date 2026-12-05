@@ -13,7 +13,7 @@ One review after ticket closure, then one TDD remediation pass. Both pending.
 | 814 | none | validated and closed, coordinator, 2c5cc7d3 |
 | 815 | 814 | validated and closed, /root/issue815, worker 4e3bd806 integrated 813f19f1, dispatch c2b88f99 |
 | 816 | 815 | validated and closed, /root/issue816, installed acceptance and d8f2d4a9 compatibility tests |
-| 817 | 815 | validated, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
+| 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
 | 818 | 817 | running, /root/issue818 from 626e7e63 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
 | 820 | 814,817 | running, /root/issue820 from 626e7e63 |
@@ -41,3 +41,21 @@ After two isolated Byobu restarts the installed client retained the original 40-
 ## #817 validation
 
 The coordinator repeated installed native acceptance with two distinct loopback SSH terminals, exact conversation reuse after a move, and selective recovery during a listener outage. The latest observation retained the prior evidence and shared a retry schedule. Twenty integrated focused checks passed. Worker receipts include controlled unloaded-history recovery at docs/dev/evidence/issue817/direct-ssh.json.
+
+## Integration diagnostics
+
+An early Python 3.11 full discovery run completed 2,999 tests with 31 failures,
+16 errors and 13 skips. The run began while integration was still in progress.
+Replaying the failing cases used a private temporary home, the installed venv
+on PATH, the underlying Rust toolchain, the optional PostgreSQL Python driver,
+and the WSL StableTime configuration. The planning audit caught a missing
+plan state and section, both corrected in e33e183c. The corrected active-plan
+audit passes.
+
+The repeated 29-test selection on the integration and base checkouts had the
+same 19 assertion failures (schema read versions and permission convergence).
+The integration checkout additionally encountered a PowerShell/WSL bridge
+timeout. A single-test repeat reported Windows-to-WSL vsock accept error 110.
+Full diagnostic log and parity results are retained under
+/tmp/spec813-ci311-wsl/tests.log and /tmp/r813-{head,base}-env/tests.log.
+These diagnostics leave the repository-wide suite red on this host.
