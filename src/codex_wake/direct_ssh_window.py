@@ -81,8 +81,9 @@ def present(directory, layout, window):
     socket, session = identity['socket'], identity['session_id']
     # Pin the control connection to the existing server. Read and write no
     # session-wide focus, size, hooks, pane pipes, or underlying process state.
-    command = ['tmux', '-S', socket, '-C', 'attach-session', '-f', 'ignore-size', '-t', session]
-    control = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    command = ['tmux', '-S', socket, '-C', 'attach-session', '-E', '-f', 'ignore-size', '-t', session]
+    env = {key: value for key, value in os.environ.items() if key not in ('TMUX', 'TMUX_PANE')}
+    control = subprocess.Popen(command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     record = receipt(directory, control.pid)
     terminal = termios.tcgetattr(0)
     changes, notify = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
