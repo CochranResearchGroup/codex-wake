@@ -27,8 +27,13 @@ def main():
         mux = str(socket_dir / 'default')
         env = dict(PATH=os.environ['PATH'], HOME=directory, TMUX_TMPDIR=directory,
                    BYOBU_RESTORE_SESSION='shared', TERM='xterm')
+        from codex_wake.native_clock import configuration
+        if clock_config := configuration():
+            env['CODEX_WAKE_STABLE_TIME_CONFIG'] = str(clock_config)
         def run(*argv):
-            return subprocess.check_output(argv, env=env, cwd=root, timeout=30, text=True).strip()
+            result = subprocess.run(argv, env=env, cwd=root, timeout=30, text=True, stdout=subprocess.PIPE)
+            assert result.returncode == 0, (argv, result.stdout)
+            return result.stdout.strip()
         def tmux(*argv):
             return run('tmux', '-S', mux, *argv)
         def command(*argv):
@@ -94,6 +99,15 @@ def main():
                 assert confirmed['reason'] == 'owner_retry_verified' and confirmed['request_id'] == unknown['request_id']
                 retries = json.loads((root/'owner-late/state.json').read_text())['recovery']['sample']['manualRetries']
                 assert list(retries) == [confirmed['request_id']]
+            # Close via the public lifecycle API after the owner recreated its session.
+            tmux('new-window', '-d', '-t', 'codex-bots:', '-n', 'keep-open')
+            resources = command('tabs', 'list')['resources']
+            assert any(r['window']['window_id'] == confirmed['actual']['window_id'] for r in resources)
+            close = command('tabs', 'close', '--workspace', 'codex-bots', '--window',
+                            confirmed['actual']['window_id'], '--force')['result']['operation']['result']
+            assert close['status'] == 'applied', close
+            bulk = app(command('restore', '--state', listing['selected_state'], '--all', '--preview'))
+            assert bulk['status'] == 'skipped_closed' and bulk['close_receipt'] == close['receipt_id'], bulk
             assert focus() == before
             print(json.dumps(dict(verified_existing=live, missing_owner_retry=recovered, focus_preserved=True)))
         finally:

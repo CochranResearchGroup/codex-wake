@@ -55,7 +55,8 @@ def _layout(local, tab, owner):
         raise
     if not runtime.session_id:
         return None, False
-    windows = runtime.context(tab['workspace'])['windows']
+    context = runtime.context(tab['workspace'])
+    windows = context['windows']
     matches = [w for w in windows if w.get('app_owner') == owner]
     conflict = any((w.get('app_owner') or {}).get('application') != owner['application']
                    for w in windows)
@@ -64,7 +65,7 @@ def _layout(local, tab, owner):
     if len(matches) == 1 and len(overlapping) == 1:
         window = matches[0]
         actual = dict(session=tab['session'], index=window['index'], title=window['name'],
-                      window_id=window['window_id'])
+                      window_id=window['window_id'], server_generation=context.get('server_generation'))
         if len(window['panes']) == 1:
             pane = window['panes'][0]
             actual.update(pane_id=pane['pane_id'], pid=pane['pid'],
