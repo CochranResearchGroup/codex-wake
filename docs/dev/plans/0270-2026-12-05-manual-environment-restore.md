@@ -16,7 +16,7 @@ One post-ticket review and one TDD remediation pass completed. The final install
 | 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
 | 818 | 817 | validated and closed, /root/issue818, 396cd09c integrated 4443df02 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
-| 820 | 814,817 | validated and closed, /root/issue820, e97a47a3 measured and affb1cf2 archived |
+| 820 | 814,817 | reopened after review, /root/issue820, passing e97a47a3 superseded by failing 1a9260b6 |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
 
@@ -69,3 +69,5 @@ The integrated installed CLI reused one manually reconnected SSH view and opened
 ## #820 validation
 
 The two 50-tab enabled/disabled pairs at e97a47a3 passed all 36 checks. Worst upper bounds were +0.0984 CPU percentage points at idle and +0.9505 during changes. Maximum added RSS was 8,101,888 bytes. Both enabled arms had zero idle per-tab writes or probes, with one retry schedule per destination scope. See tracking-overhead.json and tracking-overhead.md under docs/dev/evidence/plan0270.
+
+The first post-remediation comparison at 1a9260b6 exceeded the idle budget (2.168% enabled versus 1.400% disabled, +0.768 percentage points). #820 has been reopened. Preserve this run and require the same four-arm measurement for any repair. Parent #813 remains open pending that result.
