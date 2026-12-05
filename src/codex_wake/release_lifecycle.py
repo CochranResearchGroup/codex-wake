@@ -362,7 +362,7 @@ class Lifecycle:
         receipt = self._receipt('rolled_back', attempt['version'], reason=reason,
                                 previous=attempt['previous'], attempt=attempt['id'], health=health)
         state['failed'][attempt['version']] = receipt['id']
-        state['active'] = None
+        state['active'] = attempt.get('previous_active')
         attempt['terminal_receipt'] = receipt['id']
         self._persist(state)
         self.adapter.resume(attempt['lease'])
@@ -398,7 +398,8 @@ class Lifecycle:
                     for name in ('compatible', 'rollback_safe', 'settings_complete')):
                 return self._held(version, 'candidate_preflight_failed', preflight=preflight)
             identifier = uuid4().hex
-            attempt = dict(id=identifier, version=version, previous=previous.name, lease=identifier, phase='quiescing')
+            attempt = dict(id=identifier, version=version, previous=previous.name, lease=identifier,
+                           phase='quiescing', previous_active=state.get('active'))
             state['attempt'] = attempt
             self._persist(state)
             try:
@@ -434,7 +435,8 @@ class Lifecycle:
                 return self._restore(state, type(error).__name__ + ': ' + str(error))
             receipt = self._receipt('applied' if health['peer'] == 'ready' else 'remote_verification_pending',
                                     version, previous=previous.name, health=health, attempt=attempt['id'])
-            state['active'] = {'version': version, 'previous': previous.name, 'receipt': receipt['id']}
+            state['active'] = {'version': version, 'previous': previous.name, 'receipt': receipt['id'],
+                               'previous_active': attempt.get('previous_active')}
             attempt['terminal_receipt'] = receipt['id']
             self._persist(state)
             self.adapter.resume(lease['lease'])
@@ -462,7 +464,8 @@ class Lifecycle:
                     raise ValueError('local verification failed without a qualified rollback predecessor') from error
                 identifier = uuid4().hex
                 state['attempt'] = dict(id=identifier, version=version, previous=active['previous'],
-                                        lease=identifier, phase='health_recovery')
+                                        lease=identifier, phase='health_recovery',
+                                        previous_active=active.get('previous_active'))
                 self._persist(state)
                 try:
                     with admission(self.prefix, drain=True):

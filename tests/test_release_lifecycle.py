@@ -47,6 +47,7 @@ class ReleaseLifecycleTests(unittest.TestCase):
             class Services:
                 crash = False
                 healthy_candidate = False
+                failed_version = 'v1.1.0'
                 def preflight(self, version): return {'compatible': True, 'rollback_safe': True, 'settings_complete': True}
                 def quiesce(self, lease): return {'status': 'quiescent', 'lease': lease}
                 def stop(self): pass
@@ -56,9 +57,9 @@ class ReleaseLifecycleTests(unittest.TestCase):
                         raise KeyboardInterrupt('updater interrupted')
                 def resume(self, lease): pass
                 def verify(self, version):
-                    return {'local': version == 'v1.0.0' or self.healthy_candidate, 'peer': 'ready', 'state_compatible': True}
+                    return {'local': version != self.failed_version or self.healthy_candidate, 'peer': 'ready', 'state_compatible': True}
             service = Lifecycle(config, clock=lambda: (1000, 1001), adapter=Services())
-            for version in ('v1.0.0', 'v1.1.0'):
+            for version in ('v1.0.0', 'v1.1.0', 'v1.2.0'):
                 source = root / version
                 source.mkdir()
                 inventory = []
@@ -97,6 +98,10 @@ class ReleaseLifecycleTests(unittest.TestCase):
             applied = restarted.apply('v1.1.0', retry_receipt=recovered['id'])
             self.assertEqual(applied['status'], 'applied')
             restarted.adapter.healthy_candidate = False
+            restarted.adapter.failed_version = 'v1.2.0'
+            self.assertEqual(restarted.apply('v1.2.0')['status'], 'rolled_back')
+            self.assertEqual(restarted.status()['active']['previous'], 'v1.0.0')
+            restarted.adapter.failed_version = 'v1.1.0'
             self.assertEqual(restarted.verify()['status'], 'rolled_back')
             self.assertEqual(restarted.status()['current'], str(service.prefix / 'releases/v1.0.0'))
 

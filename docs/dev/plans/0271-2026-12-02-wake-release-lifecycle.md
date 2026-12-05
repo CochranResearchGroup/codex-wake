@@ -14,8 +14,8 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | --- | --- | --- | --- |
 | #805 Signed release set | None | Primary | Validated and closed |
 | #806 Linux installation | #805 | Primary | Validated and closed |
-| #807 Windows spoke | #806 | windows807 | Running |
-| #808 WSL spoke | #806 | wsl808 | Implemented; runtime blocked |
+| #807 Windows spoke | #806 | windows807 | Candidate validated; closure pending |
+| #808 WSL spoke | #806 | wsl808 | Runtime recovery in progress; reboot unverified |
 | #809 Standalone updater | #806 | Primary | In progress |
 | #810 Pilot adoption | #806, #808 | Pending assignment | Pending |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
@@ -482,3 +482,36 @@ connector tests pass with admission middleware. Four release-set tests pass.
 Undefined-name checks and shell syntax pass. Native installed updater
 qualification remains required before #809 closure. These are implementation
 checks, not the final broad review or its single remediation pass.
+
+## Native updater and installer runtime evidence
+
+Linux controlled package source2a2d1b736f8ba92f3f9b786839e5f60e3a824bee
+produced Wake archive SHA256ce8d315fbcd51aa1ddf54af689e1c727f9cd0db366909ac041062f35c88a44d2,
+paired with the existing Codex archive e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e.
+Synthetic local tags v809.base1/candidate1/failed1 use a disposable signing
+key, never production publication. Installer/updater comparison exposed
+six group-write mode differences in Codex builder output; bootstrap now
+normalizes them consistently with tar's data filter. A first test-key
+copy lacked read permission; corrected only the public fixture files.
+
+The installed native systemd adapter upgraded base1 to candidate1 and
+connected verification returned verified/peer ready, receipt
+eefba7f5fe1c48dabe92a5eda2f40e56. Deliberately broken failed1 returned
+rolled_back to candidate1, receipt ff58728d1a644c43ab9d179deb5b3081.
+Retry without that receipt returned failed_release_held. A deliberate
+SIGKILL of updater unit wake809-interrupt during switching left attempt
+d7974b73e8d5410b938a52b102762eeb durable. The stable external runner
+reconciled through the retained preceding package and restored candidate1,
+receipt385267bdc4f449bfa4ea2b3e8bcb362c. Stable startup/maintenance
+entrypoints now live outside current selection; scheduled check registration
+and final coherent-package rerun remain before #809 closure. Four focused
+lifecycle tests pass, including Fleet/windows and preserved rollback ancestry.
+
+Windows807 native candidate-qualified install/start/health/restart, signature
+rejection and remote Linux configuration passed. Its final native process
+census is zero task-owned workers and no scoped task. Source fixes and
+Job Object ownership are integrated at30272f08. Its evidence receipt is
+pending integration. Production coherent-package publication remains #811.
+WSL direct service and connected tick now pass after a targeted disposable
+wsl-test restart; native S4U startup exposes a user-profile/distro discovery
+gate. No physical Windows reboot or changes to working distributions occurred.
