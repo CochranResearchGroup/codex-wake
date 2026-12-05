@@ -14,6 +14,7 @@ import time
 from .controller_tab_adapters import TmuxAttachmentTransport
 from .controller_tabs import ControllerTabs
 from .records import WakeError
+from .restore_app_owner import OWNER_FIELDS
 from .shortcut_store import read
 
 
@@ -50,7 +51,7 @@ class RosterSiblings:
             try:
                 transport = TmuxAttachmentTransport(path, '$0')
                 fields = ('session_id', 'session_name', 'window_id', 'window_index', 'window_name',
-                          'pane_id', 'pane_pid', 'pane_current_command', 'pane_current_path', 'pane_title')
+                          'pane_id', 'pane_pid', 'pane_current_command', 'pane_current_path', 'pane_title', *OWNER_FIELDS)
                 layout = transport.command(deadline, 'list-panes', '-a', '-F',
                                            '\t'.join('#{' + key + '}' for key in fields))
                 sessions = defaultdict(list)
