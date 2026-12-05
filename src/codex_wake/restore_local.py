@@ -190,6 +190,10 @@ class LocalRecovery:
     def _reconcile(self, tab, saved, runtime, preview, reserved_indices):
         workspace = tab['workspace']
         context = runtime.context(workspace)
+        if any(window.get('app_owner') for window in context.get('windows', [])):
+            # Historical rows may predate ownership capture. A newly owned
+            # destination cannot receive a generic exact-resume launch.
+            return dict(status='held', reason='saved_owner_binding_unavailable')
         if runtime.identity(saved, context) != saved['identity']:
             return dict(status='held', reason='native_identity_changed')
         binding = runtime.binding(saved, context)

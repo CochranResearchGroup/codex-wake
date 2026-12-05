@@ -42,7 +42,9 @@ def project(resource):
                 server=resource.get('terminal_server'), host=target.get('host'),
                 environment=target.get('environment'), presentation=target.get('presentation'),
                 title=window.get('name'), index=window.get('index'), window_id=window['window_id'],
-                logical_id=window.get('logical_id'), panes=[_pane(p, evidence.get(p.get('pane_id'), {}))
+                logical_id=window.get('logical_id'),
+                **({'app_owner': window['app_owner']} if window.get('app_owner') else {}),
+                panes=[_pane(p, evidence.get(p.get('pane_id'), {}))
                                                           for p in window.get('panes', [])])
 
 
