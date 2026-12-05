@@ -108,6 +108,32 @@ def _ssh_processes():
         yield process
 
 
+def _named_loaded_threads(reader, loaded):
+    """One paginated destination census shared by all anonymous foreground clients."""
+    found = {}
+    cursor = None
+    for _ in range(20):
+        page = reader.request('thread/list', dict(cursor=cursor, limit=100, archived=False))
+        for thread in page['data']:
+            if thread['id'] in loaded:
+                found[thread['id']] = thread
+        if found.keys() == loaded:
+            break
+        cursor = page.get('nextCursor')
+        if not cursor:
+            break
+    # A missing loaded thread may have the same title as a visible thread.
+    if found.keys() != loaded:
+        return []
+    options = []
+    for identifier in sorted(found):
+        thread = found[identifier]
+        if thread.get('name'):
+            namespace, thread_id, cwd = codex_identity(thread, reader.server_metadata)
+            options.append(dict(name=thread['name'], conversation=dict(namespace=namespace, thread_id=thread_id, cwd=cwd)))
+    return options
+
+
 def inventory(config, seen=()):
     profile = config.get('harness')
     owner = scope(config)
@@ -146,6 +172,7 @@ def inventory(config, seen=()):
                 if not cursor:
                     break
             metadata = {}
+            anonymous_options = None
             for row in candidates:
                 candidate = row.pop('candidate')
                 process = row['process']
@@ -156,7 +183,13 @@ def inventory(config, seen=()):
                 else:
                     # Anonymous native launches require an independent title/cwd
                     # match at the source terminal; a lone thread is insufficient.
-                    ids = sorted(loaded) if len(loaded) <= 256 else []
+                    if anonymous_options is None:
+                        anonymous_options = _named_loaded_threads(reader, loaded) if 0 < len(loaded) <= 256 else []
+                    options = [opt for opt in anonymous_options if opt['conversation']['cwd'] == candidate['cwd']]
+                    if options:
+                        signature = hashlib.sha256(json.dumps([owner, row, candidate, options], sort_keys=True).encode()).hexdigest()
+                        row.update(signature=signature, candidates=options)
+                    continue
                 if not ids:
                     continue
                 # An unchanged client needs only the destination-wide membership
@@ -179,8 +212,6 @@ def inventory(config, seen=()):
                 if candidate['id'] and len(options) == 1:
                     row.update(signature=digest, conversation=options[0]['conversation'],
                                native_title=options[0]['name'])
-                elif options:
-                    row.update(signature=digest, candidates=[v for v in options if v['name']])
     result = dict(scope=owner, clients=rows)
     if mux_processes is not None:
         from .direct_ssh_mux import discover

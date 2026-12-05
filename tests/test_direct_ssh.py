@@ -113,6 +113,33 @@ class DirectSSHTests(unittest.TestCase):
             self.assertEqual((reader.batches, reader.reads), (2, 50))
             self.assertTrue(all(r.get('previously_observed') for r in again['clients']))
 
+    def test_duplicate_name_after_rename_with_unchanged_membership_is_ambiguous(self):
+        from unittest.mock import MagicMock
+        config = dict(harness=dict(endpoint='fixture', codex_home='/home/alice'))
+        names = {'one': 'first', 'two': 'second'}
+        def thread(identifier):
+            return dict(id=identifier, name=names[identifier], modelProvider='fixture', cwd='/work')
+        reader = MagicMock()
+        reader.__enter__.return_value = reader
+        reader.server_metadata = dict(codexHome='/home/alice')
+        reader.request.side_effect = lambda method, params: dict(
+            data=list(names) if method == 'thread/loaded/list' else [thread(identifier) for identifier in names], nextCursor=None)
+        reader.read_thread.side_effect = thread
+        def client(*unused):
+            return dict(process=dict(pid=42, birth='A'), candidate=dict(id=None, cwd='/work'),
+                        connection=self.source['connection'], tty='/dev/pts/3')
+        with patch.object(destination, 'scope', return_value=self.scope), \
+             patch.object(destination, '_ssh_processes', return_value=[42]), \
+             patch.object(destination, 'client', side_effect=client), \
+             patch.object(destination, 'process_identity', return_value='A'), \
+             patch.object(destination, 'SharedAppServerReader', return_value=reader):
+            first = destination.inventory(config)['clients'][0]
+            self.assertEqual('one', direct_ssh.conversation(first, 'first')['thread_id'])
+            names['two'] = 'first'
+            second = destination.inventory(config, [first['signature']])['clients'][0]
+            self.assertNotIn('previously_observed', second)
+            self.assertIsNone(direct_ssh.conversation(second, 'first'))
+
     def test_daemon_limits_simultaneous_scopes_and_holds_one_lease_per_scope(self):
         from threading import Event
         from codex_wake.direct_ssh_observation import _lease

@@ -125,7 +125,8 @@ def run(cli, root, *, native_binary=None, catalog=None):
             elif method == 'thread/loaded/list':
                 value = dict(data=ids, nextCursor=None)
             elif method == 'thread/list':
-                value = dict(data=[dict(id=i, cwd=str(work), modelProvider='fixture') for i in ids], nextCursor=None)
+                value = dict(data=[dict(id=i, cwd=str(work), modelProvider='fixture',
+                                        name='manual fixture' if i == ids[0] else None) for i in ids], nextCursor=None)
             elif method == 'thread/read':
                 identifier = message['params']['threadId']
                 assert identifier in ids and message['params']['includeTurns'] is False
