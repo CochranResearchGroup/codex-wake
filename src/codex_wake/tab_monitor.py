@@ -497,7 +497,8 @@ class TabMonitor:
         stop=threading.Event()
         signal.signal(signal.SIGTERM,lambda signum,frame:stop.set())
         signal.signal(signal.SIGINT,lambda signum,frame:stop.set())
-        with _lock(self.directory/'owner.lock'):
+        from .direct_ssh_observation import observations
+        with _lock(self.directory/'owner.lock'), observations.background():
             record=dict(schema_version=1,state='running',generation=uuid4().hex,process=_identity(os.getpid()),started_at=self.clock(),
                         capabilities=['tab-formatting-v1','tab-routing-v1','tab-observer-events-v1'])
             _save(self.directory/'owner.json',record)

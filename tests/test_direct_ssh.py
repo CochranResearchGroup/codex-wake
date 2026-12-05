@@ -113,6 +113,30 @@ class DirectSSHTests(unittest.TestCase):
             self.assertEqual((reader.batches, reader.reads), (2, 50))
             self.assertTrue(all(r.get('previously_observed') for r in again['clients']))
 
+    def test_daemon_limits_simultaneous_scopes_and_holds_one_lease_per_scope(self):
+        from threading import Event
+        from codex_wake.direct_ssh_observation import _lease
+        scheduler = MonitorObservations()
+        release = Event()
+        started = [Event(), Event(), Event()]
+        def block(root, alias, account, key, lease):
+            started[int(alias)].set()
+            release.wait(3)
+        with tempfile.TemporaryDirectory() as tmp, scheduler.background(), patch(
+                'codex_wake.direct_ssh_observation.observe', side_effect=block):
+            root = Path(tmp)
+            configs = [dict(account='alice', host=str(i)) for i in range(3)]
+            try:
+                for i, config in enumerate(configs):
+                    scheduler.get(root, str(i), config, schedule=True)
+                for signal in started[:2]:
+                    self.assertTrue(signal.wait(1))
+                self.assertFalse(started[2].is_set())
+                lease = root/'direct-ssh'/'observations'/scope_key(configs[0])/'observe.lock'
+                self.assertIsNone(_lease(lease))
+            finally:
+                release.set()
+
     def test_readonly_tab_listing_creates_no_monitor_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
