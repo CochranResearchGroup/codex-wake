@@ -228,15 +228,20 @@ raise SystemExit(2)
         tm('move-window', '-d', '-s', 'direct:view0', '-t', 'direct:6')
         moved = restore('--title', 'view0')['outcomes'][0]
         assert moved['status'] == 'already_attached' and moved['actual']['index'] == 6, moved
+        saved_index = tm('display-message', '-p', '-t', 'direct:view1', '#{window_index}')
         tm('kill-window','-t','direct:view1')
+        occupied = tm('new-window', '-d', '-P', '-F', '#{window_id}', '-t', 'direct:' + saved_index,
+                      '-n', 'new-work', '-c', str(work), '/bin/bash')
         for _ in range(30):
             if not Path('/proc', str(views['view1']['destination_process']['pid'])).exists():
                 break
             time.sleep(.05)
         preview = restore('--dry-run','--title','view1')['outcomes'][0]
         assert preview['status'] == 'restoreable', preview
+        assert preview['expected']['index'] != int(saved_index), preview
         recovered = restore('--title','view1')['outcomes'][0]
         assert recovered['status'] == 'resumed' and recovered['conversation_id'] == ids[1], recovered
+        assert tm('display-message', '-p', '-t', 'direct:' + saved_index, '#{window_id}') == occupied
         again = restore('--title','view1')['outcomes'][0]
         assert again['status'] == 'already_attached' and again['actual'] == recovered['actual'], again
         assert tm('display-message','-p','-t','direct:','#{window_id}') == focus

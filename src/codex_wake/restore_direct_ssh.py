@@ -189,9 +189,10 @@ class DirectRecovery:
         if not runtime.session_id:
             raise ViewError('saved_session_unavailable')
         placement = {key:tab[key] for key in ('session', 'title', 'index')}
+        placement['unique_saved_title'] = tab.get('unique_saved_title', True)
         cwd = tab['panes'][0]['cwd']
         panes = _panes(runtime.terminal, None, runtime.session_id)
-        candidate, name, index = plan_placement(panes, placement, cwd, reserved)
+        candidate, name, index = plan_placement(panes, placement, cwd, reserved, require_title=True)
         if preview:
             return dict(status='restoreable', action=action, expected=dict(session=tab['session'], title=name,
                         index=int(candidate['window_index']) if candidate else index))
@@ -203,7 +204,7 @@ class DirectRecovery:
                                     '-t', target, '-n', name.replace('#', '##'), '-c', cwd.replace('#', '##'), shlex.join(argv))
         write(journal, dict(status='starting', placement=placement))
         try:
-            placed = launch_placed(runtime.terminal, None, placement, cwd, launch, reserved_indices=reserved)
+            placed = launch_placed(runtime.terminal, None, placement, cwd, launch, reserved_indices=reserved, require_title=True)
             from .tab_restore_marker import mark_restored
             mark_restored(runtime.terminal, None, placed)
             for _ in range(6):
