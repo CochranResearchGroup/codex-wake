@@ -525,13 +525,14 @@ class TabMonitor:
         signal.signal(signal.SIGTERM,lambda signum,frame:stop.set())
         signal.signal(signal.SIGINT,lambda signum,frame:stop.set())
         from .direct_ssh_observation import observations
-        with _lock(self.directory/'owner.lock'), observations.background():
+        from .tab_tmux_launcher import TmuxCommandLauncher
+        with _lock(self.directory/'owner.lock'), observations.background(), TmuxCommandLauncher() as launcher:
             record=dict(schema_version=1,state='running',generation=uuid4().hex,process=_identity(os.getpid()),started_at=self.clock(),
                         capabilities=['tab-formatting-v1','tab-routing-v1','tab-observer-events-v1'])
             _save(self.directory/'owner.json',record)
             from .tab_observer import TabObserver
             settings=self._settings()
-            observer=TabObserver(self.root,settings=settings,fallback_probe=self._probe)
+            observer=TabObserver(self.root,settings=settings,fallback_probe=self._probe,tmux_launcher=launcher)
             self.roster_siblings.feeds = getattr(observer, 'tmux', {})
             try:
                 while not stop.is_set():

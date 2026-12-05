@@ -1,0 +1,178 @@
+"""Keep finite tmux captures and formatting writes out of the monitor's large image."""
+from contextlib import ExitStack
+import locale
+import os
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+
+# Binary argv framing avoids shell evaluation, including for multi-line option
+# values. The native command receives only stdin, stdout and stderr.
+_LOOP = r'''
+out=$1 err=$2 program=$3 child=
+trap 'if [[ -n "$child" ]]; then kill -KILL "$child" 2>/dev/null; wait "$child" 2>/dev/null; fi; exit 143' TERM
+while IFS= read -r -d '' count; do
+    args=()
+    for ((i=0; i<count; i++)); do
+        IFS= read -r -d '' word || exit 125
+        args+=("$word")
+    done
+    (
+        ulimit -f 8192
+        exec "$program" "${args[@]}" </dev/null >&"$out" 2>&"$err" {out}>&- {err}>&-
+    ) &
+    child=$!
+    wait "$child"
+    code=$?
+    child=
+    unset args word
+    printf '%s\n' "$code"
+done
+'''
+
+
+class TmuxCommandLauncher:
+    """One lazy Linux child per monitor. Each submitted tmux command still exits."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.process = None
+        self.files = ExitStack()
+        self.context = None
+        self.closed = False
+        self.starts = self.completed = 0
+
+    def status(self):
+        proc = self.process
+        return dict(owned_pid=proc.pid if proc is not None and proc.poll() is None else None,
+                    starts=self.starts, completed=self.completed)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        with self.lock:
+            self.closed = True
+            self._stop()
+
+    def _stop(self):
+        proc, self.process = self.process, None
+        if proc is not None:
+            proc.stdin.close()
+            # A live or unreaped leader still pins our process-group ID.
+            if proc.returncode is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            try:
+                proc.wait(timeout=.3)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.wait()
+            proc.stdout.close()
+        self.files.close()
+        self.context = None
+
+    def _start(self, executable, context):
+        self._stop()
+        try:
+            self.output, self.errors = (
+                self.files.enter_context(tempfile.TemporaryFile(dir='/dev/shm', buffering=0))
+                for _ in range(2))
+            fds = (self.output.fileno(), self.errors.fileno())
+            self.process = subprocess.Popen(
+                ['/bin/bash', '--noprofile', '--norc', '-p', '-c', _LOOP, 'wake-tmux',
+                 *map(str, fds), executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, bufsize=0, pass_fds=fds, start_new_session=True)
+            os.set_blocking(self.process.stdin.fileno(), False)
+            os.set_blocking(self.process.stdout.fileno(), False)
+            self.context = context
+            self.starts += 1
+        except BaseException:
+            self._stop()
+            raise
+
+    def run(self, args, deadline):
+        """Return None only before submission when the ordinary spawn is needed."""
+        if not sys.platform.startswith('linux') or not os.access('/bin/bash', os.X_OK):
+            return None
+        words = [os.fsencode(arg) for arg in args]
+        if any(b'\0' in word for word in words):
+            raise ValueError('embedded null byte')
+        frame = b'\0'.join([str(len(words)).encode(), *words, b''])
+        if len(frame) > 1048576 or len(words) > 16384:
+            return None
+        timeout = max(0., deadline - time.monotonic())
+        if timeout == 0 or not self.lock.acquire(timeout=timeout):
+            raise subprocess.TimeoutExpired(['tmux', *args], timeout)
+        try:
+            if self.closed:
+                return None
+            found = shutil.which('tmux')
+            if not found:
+                return None
+            try:
+                executable = os.path.abspath(found)
+                context = (executable, os.getcwd(), dict(os.environ))
+            except OSError:
+                return None
+            if self.context != context or self.process.poll() is not None:
+                try:
+                    self._start(executable, context)
+                except OSError:
+                    return None
+            proc = self.process
+            for file in (self.output, self.errors):
+                file.seek(0)
+                file.truncate()
+            try:
+                data = memoryview(frame)
+                while data:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or not select.select([], [proc.stdin], [], remaining)[1]:
+                        raise subprocess.TimeoutExpired(['tmux', *args], timeout)
+                    data = data[os.write(proc.stdin.fileno(), data):]
+                reply = b''
+                while b'\n' not in reply:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or not select.select([proc.stdout], [], [], remaining)[0]:
+                        raise subprocess.TimeoutExpired(['tmux', *args], timeout)
+                    part = os.read(proc.stdout.fileno(), 16)
+                    if not part or len(reply) + len(part) > 4:
+                        raise OSError('tmux launcher lost its command reply')
+                    reply += part
+                code = int(reply)
+                if not 0 <= code <= 255:
+                    raise OSError('tmux launcher sent an invalid command reply')
+            except BaseException:
+                # A partial write or timeout has ambiguous effects. Kill the
+                # owned process group and never replay a submitted mutation.
+                self._stop()
+                raise
+            def text(file):
+                from .tab_organization import TabError
+                if os.fstat(file.fileno()).st_size > 4 * 1048576:
+                    raise TabError('workspace_unavailable', 'inventory exceeds bounded output')
+                raw = os.pread(file.fileno(), 4 * 1048576, 0)
+                return raw.decode(locale.getpreferredencoding(False)).replace('\r\n', '\n').replace('\r', '\n')
+            try:
+                result = subprocess.CompletedProcess(['tmux', *args], code, text(self.output), text(self.errors))
+            finally:
+                # Captured pane contents must not survive a finite command.
+                self.output.truncate(0)
+                self.errors.truncate(0)
+            self.completed += 1
+            result.check_returncode()
+            return result
+        finally:
+            self.lock.release()

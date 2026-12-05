@@ -82,7 +82,9 @@ class _TmuxSnapshotTransport(_SnapshotTransport, TmuxTransport):
             raise ValueError('A qualified tmux adapter is required.')
         super().__init__(original)
 
-    def command(self, deadline, *arguments):
+    def command(self, deadline, *arguments, launcher=None):
+        if launcher is not None:
+            return self.original.command(deadline, *arguments, launcher=launcher)
         return self.original.command(deadline, *arguments)
 
 
@@ -134,7 +136,7 @@ class TabObserver:
     """Public retained observation seam used by the existing TabMonitor owner."""
     def __init__(self, root, *, owner=None, settings=None, clock=time.time,
                  monotonic=time.monotonic, tmux_feed_factory=None,
-                 native_feed_factory=None, native_endpoints=(), fallback_probe=None):
+                 native_feed_factory=None, native_endpoints=(), fallback_probe=None, tmux_launcher=None):
         from .controller_tabs import controller_tabs_from_root
         self.root = Path(root)
         self.clock, self.monotonic = clock, monotonic
@@ -147,6 +149,7 @@ class TabObserver:
         self.tmux_factory, self.native_factory = tmux_feed_factory, native_feed_factory
         self.native_endpoints = tuple(native_endpoints)
         self.fallback_probe = fallback_probe
+        self.tmux_launcher = tmux_launcher
         self.tmux, self.native, self.native_state = {}, {}, {}
         self.format_reads = {}
         self.fallback_sources = {}
@@ -231,6 +234,8 @@ class TabObserver:
                     raise InventoryError('formatting_read_owner_conflict','A retained owner already holds the formatting reader.')
                 channel=FormattingReadChannel(original)
                 original._format_read_channel=channel
+                if self.tmux_launcher is not None:
+                    original._finite_tmux_launcher = self.tmux_launcher
                 self.format_reads[name]=(original,channel)
             wrapper = _TmuxSnapshotTransport if isinstance(config['transport'],TmuxTransport) else _SnapshotTransport
             config['transport'] = wrapper(config['transport'])
@@ -684,6 +689,7 @@ class TabObserver:
                                 for feed in [*self.tmux.values(), *self.native.values()]),
                     tiers={k:self.settings[k] for k in ('activity','health','errors','health_interval','error_interval')},
                     fallback_sources=len(self.fallback_sources),scheduler=self._scheduler_status(),
+                    **({'finite_tmux_commands': self.tmux_launcher.status()} if self.tmux_launcher is not None else {}),
                     checks=self.owner.observation_cache.checks.status(),
                     formatting_reads=[dict(workspace=name,**channel.status()) for name,(_,channel) in self.format_reads.items()],
                     unknown_reasons=sorted(set(self.source_errors.values()) | {v.get('reason',v.get('code','observation_unavailable'))
@@ -692,6 +698,8 @@ class TabObserver:
     def _close_feeds(self):
         for original,channel in self.format_reads.values():
             channel.close()
+            if self.tmux_launcher is not None and getattr(original, '_finite_tmux_launcher', None) is self.tmux_launcher:
+                del original._finite_tmux_launcher
             if getattr(original,'_format_read_channel',None) is channel:del original._format_read_channel
         self.format_reads.clear()
         for feed in [*self.tmux.values(), *self.native.values()]:

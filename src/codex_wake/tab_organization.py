@@ -39,15 +39,21 @@ class TmuxTransport:
         self.socket, self.session = str(path), session_id
         self.socket_identity = [info.st_dev, info.st_ino]
 
-    def command(self, deadline, *args):
+    def command(self, deadline, *args, launcher=None):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TabError('workspace_timeout', 'operation deadline exhausted')
         info = Path(self.socket).lstat()
         if [info.st_dev, info.st_ino] != self.socket_identity:
             raise TabError('workspace_changed', 'tmux socket generation changed')
-        result = subprocess.run(['tmux', '-S', self.socket, *args], capture_output=True,
-                                text=True, timeout=remaining, check=True)
+        argv = ['-S', self.socket, *args]
+        result = launcher.run(argv, deadline) if launcher is not None else None
+        if result is None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TabError('workspace_timeout', 'operation deadline exhausted')
+            result = subprocess.run(['tmux', *argv], capture_output=True,
+                                    text=True, timeout=remaining, check=True)
         if len(result.stdout) > 1048576:
             raise TabError('workspace_unavailable', 'inventory exceeds bounded output')
         return result.stdout
