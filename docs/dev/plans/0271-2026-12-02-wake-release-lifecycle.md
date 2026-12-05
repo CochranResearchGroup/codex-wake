@@ -389,3 +389,10 @@ HTTP 401 when requested with the configured Host header. The service
 identity verifier confirmed the selected packaged runtime after endpoint
 startup. Spoke startup, Tailscale prerequisite acceptance, and boot
 recovery remain pending.
+
+Restarted only the disposable systemd container. The hub metadata
+endpoint recovered before any subsequent user-context command.
+PostgreSQL and the lingered user manager were active, and the service
+process ran as UID 1106 from the selected release. The running identity
+verifier then passed again. This is container boot recovery evidence;
+spoke and Tailscale acceptance remain open.
