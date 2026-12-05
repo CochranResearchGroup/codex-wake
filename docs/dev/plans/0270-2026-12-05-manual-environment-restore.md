@@ -83,3 +83,9 @@ Replay of the checked-in tracking-review-c72e8ca0.json reproduced exactly pair_1
 ## Renewed lease
 
 The operator resumed #820 on 2026-12-05 through 17:00 America/Chicago (23:00 UTC). The coordinator retains integration ownership and /root/issue820 owns the bounded CPU diagnosis and repair. Preserve all frozen limits and failed receipts. Reserve final qualification and closeout before 22:45 UTC.
+
+## Renewed-lease measurement
+
+At a2445731 the counterbalanced installed run passed all four idle/change CPU comparisons. It failed first-pair change memory (+33,693,696 bytes) and the original phase-local remote-request check. Full receipts and the interrupted sampler traceback are preserved in tracking-mixed-qualification.md. Process attribution found large Python pre-exec children in ordinary tmux formatting batches in both tracking modes. Parent-side executable resolution alone did not eliminate that peak. The current bounded work is launch-path memory reduction followed by the same resource limits.
+
+The sampler now reads process name and memory from one stat record to tolerate processes exiting during sampling. The SSH verifier correlates each source request with its destination receiver and native peer across phase boundaries, requiring exactly one destination census and zero idle per-tab reads. Historical receipt verdicts remain reproducible. Both deterministic sampler and lifecycle regression tests passed independently. Stock partial-history, modded and direct-native installed acceptance at a2445731 passed, as did 33 focused recovery/observer tests.
