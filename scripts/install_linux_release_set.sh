@@ -53,9 +53,9 @@ cp -- "$manifest" "$source_dir/wake-release.sig" "$source_dir/$wake_name" "$sour
 "$verifier" "$temporary/input" "$key" "$version" >/dev/null
 
 staged="$temporary/release"
-tar -xzf "$temporary/input/$wake_name" --no-same-owner -C "$staged"
+tar -xzf "$temporary/input/$wake_name" --no-same-owner --same-permissions -C "$staged"
 mkdir -- "$staged/codex"
-tar -xzf "$temporary/input/$codex_name" --no-same-owner -C "$staged/codex"
+tar -xzf "$temporary/input/$codex_name" --no-same-owner --same-permissions -C "$staged/codex"
 for file in bin/codex-wake codex/bin/codex; do
     [[ -f "$staged/$file" && -x "$staged/$file" ]]
 done

@@ -1,8 +1,6 @@
-import json
 from pathlib import Path
 import tempfile
 import unittest
-import hashlib
 import io
 import tarfile
 

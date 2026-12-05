@@ -289,6 +289,7 @@ class Lifecycle:
                 metadata.mkdir()
                 for name in ('wake-release.json', 'wake-release.sig'):
                     shutil.copyfile(inputs / name, metadata / name)
+                    os.chmod(metadata / name, 0o600)
                 inventory = _inventory(package)
                 if destination.exists():
                     if _inventory(destination) != inventory:

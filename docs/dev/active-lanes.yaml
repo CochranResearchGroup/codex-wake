@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: WAKE-LIFECYCLE-0271
+    owner: primary / ecochran76
+    objective: Standalone signed Wake installation and release lifecycle
+    work_items: [https://github.com/CochranResearchGroup/codex-wake/issues/804]
+    plan: docs/dev/plans/0271-2026-12-02-wake-release-lifecycle.md
+    branch: feat/spec804-wake-release-lifecycle
+    target: origin/main
+    plan_state: IN_PROGRESS
+    custody_state: REMOTE_PRESERVED
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-05
+    disposition: Primary owns updater 809; Windows worker owns 807; WSL 808 implemented with runtime qualification blocked.
   - id: WAKE-NETWORK-0268
     owner: primary / ecochran76
     objective: Deliver the private Bastion HTTPS Wake hub and Cooper spoke
