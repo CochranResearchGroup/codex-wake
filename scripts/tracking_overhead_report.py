@@ -4,9 +4,7 @@ import json
 from pathlib import Path
 
 
-def compare(directory, baseline):
-    arms = {key: json.loads((directory / (key+'.json')).read_text())
-            for key in ('1-disabled','1-enabled','2-enabled','2-disabled')}
+def compare(arms, baseline):
     limits = baseline['budgets']
     pairs = []
     checks = {}
@@ -61,13 +59,26 @@ def compare(directory, baseline):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--directory',type=Path,required=True)
-    parser.add_argument('--output',type=Path,required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--directory',type=Path)
+    source.add_argument('--verify',type=Path,help='Recompute a checked-in report from its four embedded receipts.')
+    parser.add_argument('--output',type=Path)
     args = parser.parse_args()
+    if bool(args.directory) != bool(args.output):
+        parser.error('--output is required with --directory and only with --directory')
     repo = Path(__file__).resolve().parents[1]
-    result = compare(args.directory,json.loads((repo/'docs/dev/evidence/plan0270/roster-baseline.json').read_text()))
-    with args.output.open('x') as out:
-        json.dump(result,out,indent=2)
-        out.write('\n')
+    baseline = json.loads((repo/'docs/dev/evidence/plan0270/roster-baseline.json').read_text())
+    if args.verify:
+        recorded = json.loads(args.verify.read_text())
+        result = compare(recorded['arms'],baseline)
+        if result != recorded:
+            raise SystemExit('Archived summary disagrees with its receipts or the frozen budgets')
+    else:
+        arms = {key:json.loads((args.directory/(key+'.json')).read_text())
+                for key in ('1-disabled','1-enabled','2-enabled','2-disabled')}
+        result = compare(arms,baseline)
+        with args.output.open('x') as out:
+            json.dump(result,out,indent=2)
+            out.write('\n')
     print(json.dumps({'passed':result['passed'],'failed_checks':[key for key,ok in result['checks'].items() if not ok]}))
     raise SystemExit(0 if result['passed'] else 1)
