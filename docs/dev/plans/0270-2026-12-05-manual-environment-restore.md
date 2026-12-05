@@ -9,10 +9,10 @@ One review after ticket closure, then one TDD remediation pass. Both pending.
 |---|---|---|
 | 814 | none | validated and closed, coordinator, 2c5cc7d3 |
 | 815 | 814 | validated and closed, /root/issue815, worker 4e3bd806 integrated 813f19f1, dispatch c2b88f99 |
-| 816 | 815 | running, /root/issue816, feat/issue-816-history from c2b88f99 |
+| 816 | 815 | validated, /root/issue816, installed acceptance and d8f2d4a9 compatibility tests |
 | 817 | 815 | running, /root/issue817, feat/issue-817-direct-ssh from c2b88f99 |
 | 818 | 817 | pending |
-| 819 | 815 | validated, /root/issue819, 87333d56 integrated 98461378 |
+| 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
 | 820 | 814,817 | pending |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
@@ -30,3 +30,7 @@ The worker qualified stock and modded clients in its installed prefix. The coord
 ## #819 validation
 
 29 focused integration checks passed. An isolated installed Codex Bots service used a controlled native adapter to reuse the existing owner and recover the missing owner for the same thread. Focus remained unchanged. See docs/dev/evidence/plan0270/app-owner.json.
+
+## #816 validation
+
+After two isolated Byobu restarts the installed client retained the original 40-window selection, preserved two new windows and skipped one deliberately closed conversation. Explicit restore recovered that conversation. Six real native conversations had exactly one client each. A separate deterministic test exercised 40 distinct conversation bindings. Twelve integration tests passed, including read-only pre-upgrade state resolution. See docs/dev/evidence/plan0270/history.json.

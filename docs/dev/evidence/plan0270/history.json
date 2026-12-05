@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "source_commit": "6e804fb064a34e9e92283a28c6426c97356f1191",
+  "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+  "provider_turns": 0,
+  "elapsed_seconds": 125.453,
+  "history": {
+    "original_state": "13332d7189e24be0cda7bea15e454d96788704a48099fa1e0b04ca3f357505aa",
+    "restored_shell_state": "8500b40867880ee14dcbf8e363e8072729c152b43daf2c3a9508077b337ae849",
+    "second_shell_state": "1787fabfddfe1ec579c33daea0b41a61e205c8b0ca8a926df4f33cebfde40161",
+    "original_tabs": 40,
+    "native_conversations": 6,
+    "ordinary_shells": 34,
+    "first_restored": 5,
+    "newer_windows_preserved": 2,
+    "deliberate_close_receipt": "receipt_c1e5fb726ea24d20b25c72aacb6aa9d1",
+    "two_terminal_servers_stopped": [
+      {
+        "pid": 4031111,
+        "start_ticks": 45876230
+      },
+      {
+        "pid": 4039311,
+        "start_ticks": 45878490
+      }
+    ],
+    "bulk_outcomes": {
+      "resumed": 5,
+      "skipped_closed": 1,
+      "layout_present": 34
+    },
+    "explicit_closed_restored": 1,
+    "final_exact_client_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "read_only_store_unchanged": true,
+    "focus_and_draft_preserved": true
+  },
+  "owned_environment_processes_remaining": []
+}
