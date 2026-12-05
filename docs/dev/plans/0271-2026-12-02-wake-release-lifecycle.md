@@ -373,3 +373,10 @@ to the role's configured PostgreSQL database using the bundled driver
 and checks the local Tailscale backend. Script syntax and the bundled
 PostgreSQL driver import passed. The command still requires acceptance
 against disposable role configuration and services.
+
+Added a running identity verifier for the selected Linux role. It checks
+systemd active state, its main PID, the selected release alias, the
+process executable, role arguments, and runtime digest. Syntax validation
+passed. A running identity receipt is separate from PostgreSQL/Tailscale
+readiness and application delivery acceptance. Disposable service
+execution remains required for #806.
