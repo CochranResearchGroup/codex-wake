@@ -97,6 +97,9 @@ class NetworkSpoke:
                 pass
             else:
                 os.close(fd)
+                if os.name == 'nt':
+                    from .windows_scope import process_scope, set_created_owner
+                    set_created_owner(file, process_scope())
             _private(file)
         with self._db() as db, db:
             db.execute('''CREATE TABLE IF NOT EXISTS owner (singleton integer PRIMARY KEY CHECK(singleton=1),
@@ -387,7 +390,7 @@ def main(argv=None):
     status.add_argument('id')
     status.add_argument('--inbound', action='store_true')
     args = parser.parse_args(argv)
-    from .managed_inventory import InventoryError
+    from .errors import InventoryError
 
     try:
         config = _object(_private(args.config))
