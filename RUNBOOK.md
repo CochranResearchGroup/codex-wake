@@ -10956,3 +10956,12 @@ records closed tickets #795–#798, one broad review, two test-first fixes,
 113 passing focused checks, and the exact isolated wheel and rollback evidence.
 The published integration branch retains both worker commits. Working-host
 activation and main integration were outside this turn.
+
+## Turn P270 | 2026-12-05 | Manual recovery implementation
+
+The [execution ledger](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
+records ticket validation and branch custody. The initial installed CLI journey
+covered two private terminal sessions, terminal loss and three native Codex
+conversations. A separate run of Cooper's Byobu helper on a private tmux
+server confirmed the shared recovery target before attachment and the containing
+session after attachment.

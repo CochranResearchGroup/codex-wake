@@ -1945,3 +1945,10 @@ by explicit outcome disposition are listed in P255 evidence; historical parent-
 open language below describes earlier workflow boundaries. P221 catalog status
 now matches its CLOSED plan. No current enablement, qualification or service
 readiness is inferred from a historical deployment paragraph.
+
+### P270 | Manual terminal environment recovery
+
+[Plan 0270](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
+tracks spec #813. Deliver a durable roster and local selection first. Historical
+recovery, SSH and app-owned sessions follow the selected restore interface.
+Qualification measures idle, change and outage overhead on fifty tabs.
