@@ -46,7 +46,7 @@ def main():
     report['installed_files'] = {}
     modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement']
     if args.partial_history:
-        modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle'])
+        modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle', 'tab_workspace_discovery'])
     for name in modules:
         filename = name + '.py'
         source = subprocess.check_output(['git', 'show', commit+':src/codex_wake/'+filename], cwd=repository)

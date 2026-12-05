@@ -102,6 +102,54 @@ class HistoryTests(unittest.TestCase):
             self.cli('--abandon')
             self.assertIsNone(self.cli()['pinned_state'])
 
+    def test_bulk_restores_thirty_nine_distinct_bindings_after_second_reboot(self):
+        original = list(range(1, 41))
+        state = self.observe('first', original)
+        self.observe('second', original, bound=False)
+        generation = 'second'
+        live = set()
+        launches = []
+
+        def reconcile(root, tabs, sessions, *, preview):
+            outcomes = []
+            for tab in tabs:
+                binding = tab['panes'][0]['binding']['conversation_id']
+                if binding in live:
+                    status = 'already_attached'
+                elif preview:
+                    status = 'restoreable'
+                else:
+                    status = 'resumed'
+                    launches.append((generation, binding))
+                    live.add(binding)
+                outcomes.append(dict(status=status, actual=dict(server_generation=generation,
+                                                                 window_id=tab['window_id'])))
+            return outcomes
+
+        with patch('codex_wake.restore_batch.reconcile_selection', side_effect=reconcile):
+            first = self.cli('1-5')
+            self.assertEqual(['resumed'] * 5, [o['status'] for o in first['outcomes']])
+            self.observe('second', original + [41, 42], bound=False)
+            RecoveryHistory(self.roster.directory, '/fixture/server').close('second', '@2', 'deliberate-close')
+            live.clear()
+            live.update(('new-work-A', 'new-work-B'))
+            generation = 'third'
+            self.observe('third', [i for i in original if i != 2] + [41, 42], bound=False)
+            bulk = self.cli('--all')
+            self.assertEqual(state, bulk['selected_state'])
+            self.assertEqual(39, sum(o['status'] == 'resumed' for o in bulk['outcomes']))
+            self.assertEqual(['thread-' + str(i) for i in original if i != 2],
+                             [binding for epoch, binding in launches if epoch == 'third'])
+            self.assertEqual(41, len(live))
+            self.assertTrue({'new-work-A', 'new-work-B'} <= live)
+            self.assertTrue(bulk['recovery_complete'])
+            again = self.cli('--state', state, '--all')
+            self.assertEqual(39, sum(o['status'] == 'already_attached' for o in again['outcomes']))
+            self.assertEqual('skipped_closed', again['outcomes'][1]['status'])
+            self.assertEqual(44, len(launches))
+            self.cli('--state', state, '2')
+            self.assertEqual(('third', 'thread-2'), launches[-1])
+
     def test_failed_or_unknown_rows_retain_recovery_and_are_reconciled_on_retry(self):
         state = self.observe('first', [1, 2])
         for status in ('uncertain', 'held', 'unsupported_new_status'):

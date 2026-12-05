@@ -82,6 +82,16 @@ class EnvironmentRoster:
             for workspace, keys in grouped.items():
                 if workspace not in unavailable and None not in unavailable:
                     sessions[workspace] = sorted(keys)
+            # Discovery keys contain tmux session IDs. A rebuilt session can
+            # acquire a different ID on the same socket. Keep its previous
+            # workspace in history and remove the duplicate from the live head.
+            if snapshot.get('status') == 'complete' and not unavailable:
+                observed = {(row.get('server'), row['session']) for row in rows}
+                missing = set(sessions) - set(snapshot.get('workspaces', grouped))
+                for workspace in missing:
+                    old = read(self.directory / 'tabs' / (sessions[workspace][0] + '.json'))
+                    if (old.get('server'), old['session']) in observed:
+                        del sessions[workspace]
             if sessions == prior.get('sessions', {}):
                 return
             for key, row in objects.items():

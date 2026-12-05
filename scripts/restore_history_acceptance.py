@@ -26,10 +26,9 @@ def history_case(root, env, prefix, base_wake, workspace, endpoint, seed_native)
                      BYOBU_RESTORE_SESSION=session)
     Path(env['HOME']).mkdir(exist_ok=True)
     (wake / 'controller-accounts.toml').write_bytes((base_wake / 'controller-accounts.toml').read_bytes())
-    config = wake / 'controller-tabs.json'
-    config.write_text(json.dumps(dict(schema_version=1, workspaces={session: dict(
-        kind='byobu', socket_path=str(mux), session_id='$0')})))
-    config.chmod(0o600)
+    monitor = wake / 'tab-monitor'
+    monitor.mkdir(mode=0o700)
+    (monitor / 'settings.json').write_text(json.dumps(dict(probe_timeout=5, cycle_timeout=10)))
 
     def run(*cmd, timeout=100):
         proc = subprocess.run(cmd, env=env, cwd=workspace, text=True, capture_output=True, timeout=timeout)
@@ -60,13 +59,16 @@ def history_case(root, env, prefix, base_wake, workspace, endpoint, seed_native)
             time.sleep(.05)
         run('byobu-session-state', 'restore', '--no-restart-processes', name, session)
         tm('set-option', '-g', 'automatic-rename', 'off')
+        session_id = tm('display-message', '-p', '-t', session + ':', '#{session_id}')
         cli('tabs', 'monitor-refresh')
+        frame = json.loads((monitor / 'snapshot.json').read_text())
+        assert frame['status'] == 'complete', (frame['unavailable'], session_id)
         return dict(pid=pid, start_ticks=birth['start_time_ticks'])
 
     ids = []
     try:
         for i in range(40):
-            name = 'native-' + str(i) if i < 6 else 'shell-' + str(i)
+            name = 'history-native-' + str(i) if i < 6 else 'shell-' + str(i)
             command = 'exec bash --noprofile --norc'
             if i < 6:
                 identifier, command = seed_native(name)
@@ -92,7 +94,7 @@ def history_case(root, env, prefix, base_wake, workspace, endpoint, seed_native)
         state = original['selected_state']
         first_drop = restart('original')
         listing = restore('--session', session)
-        assert listing['selected_state'] == state and listing['latest_state'] != state, listing
+        assert listing['selected_state'] == state and listing['latest_state'] != state, (state, listing['latest_state'], listing['selected_state'])
         first_new = listing['latest_state']
         before = snapshot()
         assert len(restore('--history')['states']) >= 2
@@ -106,13 +108,13 @@ def history_case(root, env, prefix, base_wake, workspace, endpoint, seed_native)
         for name in ('new-work-a', 'new-work-b'):
             tm('new-window', '-d', '-t', session + ':', '-n', name, '-c', str(workspace))
         closed = initial['outcomes'][4]['actual']['window_id']
-        close = cli('tabs', 'close', '--workspace', session, '--window', closed, '--force')
+        close = cli('tabs', 'close', '--session', session, '--window', closed, '--force')
         close_result = close['result']['operation']['result']
         assert close_result['status'] == 'applied', close_result
         second_drop = restart('partial')
         again = restore()
         assert again['pinned_state'] == again['selected_state'] == state, again
-        assert {'new-work-a', 'new-work-b'} <= {tab['title'] for tab in again['latest_sessions'][0]['tabs']}
+        assert {'new-work-a', 'new-work-b'} <= {tab['title'] for group in again['latest_sessions'] for tab in group['tabs']}
         fmt = '#{window_id} #{window_index} #{pane_id} #{pane_pid}'
         newer = {name: tm('display-message', '-p', '-t', session + ':' + name, fmt) for name in ('new-work-a', 'new-work-b')}
         tm('select-window', '-t', session + ':new-work-a')
