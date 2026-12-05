@@ -380,3 +380,12 @@ process executable, role arguments, and runtime digest. Syntax validation
 passed. A running identity receipt is separate from PostgreSQL/Tailscale
 readiness and application delivery acceptance. Disposable service
 execution remains required for #806.
+
+Disposable systemd acceptance now starts the installed hub under UID
+1106 with its own PostgreSQL database. Corrected the fixture host and
+environment to the controller owner's native identity. The hub returned
+the configured OAuth resource metadata and denied anonymous MCP with
+HTTP 401 when requested with the configured Host header. The service
+identity verifier confirmed the selected packaged runtime after endpoint
+startup. Spoke startup, Tailscale prerequisite acceptance, and boot
+recovery remain pending.
