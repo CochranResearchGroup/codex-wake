@@ -44,9 +44,13 @@ def run(cli, root):
                      '-n', channel, builds[channel]['executable'], '300')
             workspaces[session] = dict(kind='tmux', socket_path=str(sock), session_id=sid)
         config = root / 'controller-tabs.json'
-        config.write_text(json.dumps(dict(schema_version=1, workspaces=workspaces)))
+        # Only one session is a configured control target. Recovery inventory
+        # must still discover the sibling without widening controller scope.
+        config.write_text(json.dumps(dict(schema_version=1, workspaces={'default': workspaces['default']})))
         config.chmod(0o600)
         wake('tabs', 'monitor-refresh')
+        controlled = wake('tabs', 'list')
+        assert {row['target']['workspace'] for row in controlled['resources']} == {'default'}, controlled
         first = wake('restore')
         assert {s['name'] for s in first['sessions']} == {'default', 'bots'}, first
         tabs = [t for s in first['sessions'] for t in s['tabs']]

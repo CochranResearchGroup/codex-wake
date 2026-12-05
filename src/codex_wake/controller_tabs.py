@@ -168,7 +168,7 @@ class ControllerTabs:
                     resources.append(dict(target=target,lifecycle_target=lifecycle_target,
                                           window=w,input_custody=custody,
                                           traits=evidence,runtime_identity='unverified',fallback='explicit_only',
-                                          terminal_session=snapshot.get('session_name'),
+                                          terminal_session=snapshot.get('session_name'), terminal_session_id=snapshot.get('session_id'),
                                           terminal_server=config.get('socket_path') or snapshot.get('server'),
                                           observation_holds=rows['holds'],workspace_label=config.get('label',name)))
                 continue

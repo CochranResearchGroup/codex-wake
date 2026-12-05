@@ -155,6 +155,8 @@ class TabMonitor:
         self.clock_provider=(clock_provider if clock_provider is not None else
                              _stable_time_observation if clock is None else None)
         self.monotonic=monotonic
+        from .roster_siblings import RosterSiblings
+        self.roster_siblings = RosterSiblings(self.root)
         self._published_revision=None
         self._published_at=-float('inf')
 
@@ -376,8 +378,8 @@ class TabMonitor:
                           unavailable=unavailable,workspaces=names,cursor=(cursor+attempted)%len(names) if names else 0,
                           discovery=known.get('discovery'),observation_scope=known.get('observation_scope'),
                           status='partial' if unavailable else 'complete' if names else 'not_found')
-            _save(self.directory/'snapshot.json',snapshot)
             self._remember_former_tabs(snapshot, resources)
+            _save(self.directory/'snapshot.json',snapshot)
         return self.status()
 
     def _policy_tick(self,record):
@@ -416,7 +418,20 @@ class TabMonitor:
         import sqlite3
 
         try:
-            EnvironmentRoster(self.root).observe(snapshot, resources)
+            from .environment_roster import project, _digest
+            siblings = self.roster_siblings.observe(snapshot, resources)
+            roster = EnvironmentRoster(self.root)
+            roster.observe(snapshot, [*resources, *siblings])
+            # Keep sibling identities in the local operator store. The monitor
+            # snapshot exposes only a revision that a local listing can join.
+            local_view = sorted(_digest(row) for item in siblings if (row := project(item)))
+            if local_view:
+                from .shortcut_store import write
+                key = _digest(local_view)
+                path = roster.directory / 'live' / (key + '.json')
+                if not path.exists():
+                    write(path, local_view)
+                snapshot['roster_sibling_revision'] = key
             FormerTabs(self.root).observe(snapshot, resources)
         except (OSError, ValueError, sqlite3.Error):
             return False
@@ -456,6 +471,12 @@ class TabMonitor:
         now=self.monotonic()
         publish=(not qualified or revision!=self._published_revision or now-self._published_at>=heartbeat)
         if publish:
+            if resources_loader is not None and resources_serializer is None:
+                resources_loader()
+            historic_rows = history_resources() if history_resources is not None else snapshot.get('resources')
+            if historic_rows is not None:
+                record['former_tab_history'] = ('ready' if self._remember_former_tabs(snapshot, historic_rows)
+                                                else 'unavailable')
             if resources_serializer is not None:
                 metadata={key:value for key,value in snapshot.items() if key!='resources'}
                 encoded=json.dumps(metadata,allow_nan=False,separators=(',',':'))
@@ -464,14 +485,9 @@ class TabMonitor:
                 _save_bytes(self.directory/'snapshot.json',
                     (encoded[:-1]+separator+'"resources":'+rows+'}').encode())
             else:
-                if resources_loader is not None:resources_loader()
                 if not isinstance(snapshot.get('resources'),list):
                     raise InventoryError('observation_unavailable','Metadata-only frames cannot be persisted as inventory.')
                 _save(self.directory/'snapshot.json',snapshot)
-            historic_rows = history_resources() if history_resources is not None else snapshot.get('resources')
-            if historic_rows is not None:
-                record['former_tab_history'] = ('ready' if self._remember_former_tabs(snapshot, historic_rows)
-                                                else 'unavailable')
             self._published_revision=revision if qualified else None
             self._published_at=now
         record['last_snapshot_published_at']=self.clock() if publish else record.get('last_snapshot_published_at')

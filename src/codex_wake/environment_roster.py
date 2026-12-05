@@ -90,6 +90,12 @@ class EnvironmentRoster:
         snapshot = snapshot or {}
         rows = [project(resource) for resource in snapshot.get('resources', [])]
         live = {_digest(row) for row in rows if row}
+        revision = snapshot.get('roster_sibling_revision')
+        if isinstance(revision, str) and len(revision) == 64 and all(c in '0123456789abcdef' for c in revision):
+            try:
+                live.update(read(self.directory / 'live' / (revision + '.json')))
+            except FileNotFoundError:
+                pass
         sessions = []
         for workspace, keys in head.get('sessions', {}).items():
             tabs = []
@@ -100,7 +106,7 @@ class EnvironmentRoster:
             tabs.sort(key=lambda row: (row['index'], row['window_id']))
             known = snapshot.get('workspaces', [])
             absent = (snapshot.get('freshness') == 'fresh' and not snapshot.get('unavailable')
-                      and workspace not in known)
+                      and workspace not in known and not live.intersection(keys))
             observation = ('missing' if absent else 'observed' if any(
                 tab['observation'] == 'observed' for tab in tabs) else 'last-known')
             sessions.append(dict(workspace=workspace, name=tabs[0]['session'], server=tabs[0]['server'],
