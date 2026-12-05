@@ -122,6 +122,8 @@ def build_parser() -> argparse.ArgumentParser:
     add_time_parser(subparsers)
     from .sessions_cli import add_sessions_parser
     add_sessions_parser(subparsers)
+    restore = subparsers.add_parser("restore", help="Inspect the saved terminal environment")
+    restore.add_argument("--json", dest="as_json", action="store_true")
     from .controller_commands import register_parser as register_controller
     register_controller(subparsers)
     from .account_commands import register_parser as register_accounts
@@ -2974,6 +2976,9 @@ def run(argv: list[str] | None = None, *, permission_principal=None, registratio
     if args.command == 'attention':
         from .attention_commands import run as attention_command
         return attention_command(args, root)
+    if args.command == 'restore':
+        from .restore_cli import command as restore_command
+        return restore_command(args)
     if args.command == 'tabs':
         from .tab_organization_commands import run as tabs_command
         return tabs_command(args, root)

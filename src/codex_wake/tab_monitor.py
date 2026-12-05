@@ -412,9 +412,11 @@ class TabMonitor:
 
     def _remember_former_tabs(self, snapshot, resources):
         from .former_tabs import FormerTabs
+        from .environment_roster import EnvironmentRoster
         import sqlite3
 
         try:
+            EnvironmentRoster(self.root).observe(snapshot, resources)
             FormerTabs(self.root).observe(snapshot, resources)
         except (OSError, ValueError, sqlite3.Error):
             return False

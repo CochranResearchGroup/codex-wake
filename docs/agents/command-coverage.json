@@ -729,6 +729,7 @@
     "resources.release",
     "resources.show",
     "resources.transfer",
+    "restore",
     "schedules.bind-restoration",
     "schedules.cancel",
     "schedules.list",
