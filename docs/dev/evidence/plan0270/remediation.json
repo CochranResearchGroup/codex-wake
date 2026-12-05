@@ -1,0 +1,115 @@
+{
+  "review_base": "d855d52ddc509abc1c259b5f3d1a8bbec9870303",
+  "review_head": "affb1cf29ccd09441d288d208ee4cfdff0cc4ac9",
+  "tested_implementation": "1a9260b6bea8ab46ddcf3f76b29ddfde07d3e54d",
+  "review_runs": 1,
+  "tdd_runs": 1,
+  "regressions": [
+    {
+      "case": "duplicate",
+      "red_command": "PYTHONPATH=src:tests python -m unittest test_manual_restore_placement",
+      "green_command": "PYTHONPATH=src:tests python -m unittest test_manual_restore_placement",
+      "red": "Both saved slots reported layout_present for one live window.",
+      "green": "Held the missing slot and verified the survivor at index 1."
+    },
+    {
+      "case": "ssh-slot",
+      "red_command": "python scripts/direct_ssh_acceptance.py --cli $CLI",
+      "green_command": "python scripts/direct_ssh_acceptance.py --cli $CLI",
+      "red": "Preview proposed the occupied saved index.",
+      "green": "Preview and restore placed the SSH view elsewhere; the newer shell kept its window ID and index."
+    },
+    {
+      "case": "owner",
+      "red_command": "python scripts/restore_app_owner_acceptance.py --cli $CLI --bots-service $BOTS_SERVICE",
+      "green_command": "python scripts/restore_app_owner_acceptance.py --cli $CLI --bots-service $BOTS_SERVICE",
+      "red": "Bulk preview held the missing owner despite a verified deliberate close.",
+      "green": "Bulk preview skipped the replacement window and returned the actual close receipt."
+    },
+    {
+      "case": "rename",
+      "red_command": "PYTHONPATH=src:tests python -m unittest test_direct_ssh.DirectSSHTests.test_duplicate_name_after_rename_with_unchanged_membership_is_ambiguous",
+      "green_command": "PYTHONPATH=src:tests python -m unittest test_direct_ssh.DirectSSHTests.test_duplicate_name_after_rename_with_unchanged_membership_is_ambiguous",
+      "red": "The destination reused the original anonymous thread name after another thread acquired it.",
+      "green": "Fresh shared metadata exposes the ambiguity."
+    },
+    {
+      "case": "shell",
+      "red_command": "python scripts/direct_ssh_acceptance.py --cli $CLI",
+      "green_command": "python scripts/direct_ssh_acceptance.py --cli $CLI",
+      "red": "Two ordinary remote shells returned unknown with no terminal identities.",
+      "green": "Two distinct shell TTYs remained held for launch alongside two uniquely identified native views."
+    }
+  ],
+  "stock": {
+    "status": "PASS",
+    "source_commit": "1a9260b6bea8ab46ddcf3f76b29ddfde07d3e54d",
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "checks": [
+      "forty-windows-five-restored-two-new-one-closed-second-reboot",
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "modded": {
+    "status": "PASS",
+    "source_commit": "1a9260b6bea8ab46ddcf3f76b29ddfde07d3e54d",
+    "native_sha256": "56a10d48e6ab8a40e5a623456b3b041387ef02af0a863cd2707ca70b6d15b92c",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "direct_native": {
+    "status": "PASS",
+    "after_outage": [
+      "layout_present",
+      "held",
+      "held",
+      "held",
+      "held"
+    ],
+    "stale_binding_retained": true,
+    "missing_view_action": "reconnect",
+    "provider_requests": [],
+    "harness": "native Codex"
+  },
+  "nested": {
+    "status": "PASS",
+    "surviving_physical_sessions": 1,
+    "additional_source_windows": 1,
+    "independent_input_output": true,
+    "surviving_owned_processes": 0,
+    "provider_requests": 0
+  },
+  "python311_changed_surface": {
+    "tests": 133,
+    "result": "PASS"
+  }
+}
