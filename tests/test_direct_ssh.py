@@ -171,7 +171,16 @@ class DirectSSHTests(unittest.TestCase):
                 direct_ssh.route(root, 'target', 'alice')
             fixed = ['codex-wake', 'ssh-views', 'destination', '--config', '/private/test']
             write(path, dict(config, receiver_argv=fixed))
-            ready = direct_ssh.route(root, 'target', 'alice')
+            import sqlite3
+            connect = sqlite3.connect
+            connections = []
+            def track_connection(*args, **kwargs):
+                connections.append(connect(*args, **kwargs))
+                return connections[-1]
+            with patch.object(sqlite3, 'connect', side_effect=track_connection):
+                ready = direct_ssh.route(root, 'target', 'alice')
+            with self.assertRaises(sqlite3.ProgrammingError):
+                connections[0].execute('SELECT 1')
             self.assertEqual(direct_ssh.command(ready, 'inventory')[-1], ' '.join(fixed+['inventory']))
             write(path, dict(config, account='mallory', receiver_argv=fixed))
             with self.assertRaises(ViewError):

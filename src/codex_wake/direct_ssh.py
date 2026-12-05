@@ -1,4 +1,5 @@
 """Join a local OpenSSH connection to a destination-owned foreground terminal."""
+from contextlib import closing
 import base64
 import functools
 import hashlib
@@ -32,7 +33,7 @@ def route(root, alias, login=None):
     except FileNotFoundError:
         raise ViewError('direct_ssh_route_unregistered') from None
     owner = config['owner']
-    with sqlite3.connect(_private(Path(config['registry'])).as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(_private(Path(config['registry'])).as_uri() + '?mode=ro', uri=True)) as db:
         record = environment_record(db, owner['host'], owner['environment'])
     if (not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}', config['account'])
             or login and login != config['account'] or not record or record['target'] != owner
@@ -100,13 +101,14 @@ def connection(pid, start_ticks, boot_id):
     found = []
     for name in ('tcp', 'tcp6'):
         try:
-            rows = (proc / 'net' / name).read_text().splitlines()[1:]
+            with (proc / 'net' / name).open() as table:
+                next(table, None)
+                for line in table:
+                    fields = line.split()
+                    if fields[3] == '01' and fields[9] in inodes:
+                        found.append([*_endpoint(fields[1]), *_endpoint(fields[2])])
         except FileNotFoundError:
             continue
-        for line in rows:
-            fields = line.split()
-            if fields[3] == '01' and fields[9] in inodes:
-                found.append([*_endpoint(fields[1]), *_endpoint(fields[2])])
     if (len(found) != 1 or process_identity(pid) != dict(start_time_ticks=start_ticks, boot_id=boot_id)):
         raise ViewError('source_ssh_connection_unverified')
     return found[0]

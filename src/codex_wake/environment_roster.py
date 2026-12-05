@@ -111,7 +111,7 @@ class EnvironmentRoster:
             for key, row in objects.items():
                 path = self.directory / 'tabs' / (key + '.json')
                 if not path.exists():
-                    write(path, row)
+                    write(path, row, compact=True)
             candidates = self._candidates(prior)
             live_bindings = {binding for row in rows for binding in _bindings(row)}
             histories = {}
@@ -153,8 +153,8 @@ class EnvironmentRoster:
                          time_basis=snapshot.get('observed_at_time_basis', 'unqualified_display'))
             path = self.directory / 'states' / (state['id'] + '.json')
             if not path.exists():
-                write(path, state)
-            write(self.directory / 'latest.json', dict(state, candidates=candidates, generations=generations))
+                write(path, state, compact=True)
+            write(self.directory / 'latest.json', dict(state, candidates=candidates, generations=generations), compact=True)
 
     def _candidates(self, head):
         if 'candidates' in head or not head:

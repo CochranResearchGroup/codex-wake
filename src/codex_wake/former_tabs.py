@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import sqlite3
 import stat
@@ -12,11 +13,12 @@ from uuid import UUID
 from .shortcut_store import private_directory
 
 
+_CONTROL_CHARACTER = re.compile(r'[\x00-\x1f]')
 _RETENTION_SETTING = 'CODEX_WAKE_FORMER_TAB_RETENTION_LIMIT'
 
 
 def bounded_tab_text(value, limit=4096):
-    return isinstance(value, str) and 0 < len(value) <= limit and not any(ord(c) < 32 for c in value)
+    return isinstance(value, str) and 0 < len(value) <= limit and _CONTROL_CHARACTER.search(value) is None
 
 
 def _binding(resource, observed_at, basis):
@@ -143,8 +145,9 @@ class FormerTabs:
                 if current is not None:
                     # Heartbeats advance the monitor clock even when the
                     # binding and its last verified location are unchanged.
-                    meaningful = current.keys() - {'last_observed_at', 'observed_at_time_basis'}
-                    if all(row.get(key) == current[key] for key in meaningful):
+                    # The binding ID already covers the target, title, index,
+                    # home and process generation. Only cwd can change in place.
+                    if row['last_observed_cwd'] == current['last_observed_cwd']:
                         del bindings[binding_id]
                     continue
                 appearance = (row['workspace'], row['window_id'], row['name'], row['position'])
