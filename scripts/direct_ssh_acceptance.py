@@ -225,7 +225,7 @@ raise SystemExit(2)
         first = restore('--dry-run', '--all')['outcomes']
         assert [o['status'] for o in first].count('already_attached') == 2, first
         focus = tm('display-message', '-p', '-t', 'direct:', '#{window_id}')
-        tm('move-window', '-s', 'direct:view0', '-t', 'direct:6')
+        tm('move-window', '-d', '-s', 'direct:view0', '-t', 'direct:6')
         moved = restore('--title', 'view0')['outcomes'][0]
         assert moved['status'] == 'already_attached' and moved['actual']['index'] == 6, moved
         tm('kill-window','-t','direct:view1')
