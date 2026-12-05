@@ -86,6 +86,20 @@ class MonitorObservations:
 observations = MonitorObservations()
 
 
+def persist_observation(root, directory, observed):
+    from .restore_history import digest
+    for ref, layout in observed.get('payload', {}).get('nested_layouts', {}).items():
+        if digest(layout) != ref:
+            raise ValueError('destination_mux_layout_unverified')
+        path = root / 'direct-ssh' / 'layouts' / (ref + '.json')
+        if not path.exists():
+            write(path, layout)
+    payload = observed.get('payload')
+    if payload and 'nested_layouts' in payload:
+        observed = dict(observed, payload={k:v for k,v in payload.items() if k != 'nested_layouts'})
+    write(directory / 'state.json', observed)
+
+
 def main():
     from .direct_ssh import Observations, route
     parser = argparse.ArgumentParser()
@@ -107,7 +121,8 @@ def main():
     fcntl.flock(args.lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
     prior = _read(directory / 'state.json')
     if _due(prior):
-        write(directory / 'state.json', Observations.probe(config, prior))
+        observed = Observations.probe(config, prior)
+        persist_observation(args.root, directory, observed)
     return 0
 
 

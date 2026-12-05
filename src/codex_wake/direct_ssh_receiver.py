@@ -25,7 +25,9 @@ def scope(config):
     account = pwd.getpwuid(os.geteuid()).pw_name
     if account != config['account'] or config['hostname'] != os.uname().nodename:
         raise ViewError('destination_scope_changed')
-    profile = config['harness']
+    profile = config.get('harness')
+    if profile is None and config.get('managed_tmux'):
+        return dict(owner=config['owner'], account=account, harness='tmux')
     home = Path(profile['codex_home'])
     executable = Path(profile['codex'])
     if (not home.is_absolute() or home != home.resolve(strict=True) or not home.is_dir()
@@ -107,10 +109,15 @@ def _ssh_processes():
 
 
 def inventory(config, seen=()):
-    profile = config['harness']
+    profile = config.get('harness')
     owner = scope(config)
     rows = []
+    mux_processes = set() if config.get('managed_tmux') else None
     for process in _ssh_processes():
+        if mux_processes is not None:
+            mux_processes.add(int(process.name))
+        if profile is None:
+            continue
         try:
             row = client(process, profile)
         except (FileNotFoundError, ProcessLookupError):
@@ -174,7 +181,18 @@ def inventory(config, seen=()):
                                native_title=options[0]['name'])
                 elif options:
                     row.update(signature=digest, candidates=[v for v in options if v['name']])
-    return dict(scope=owner, clients=rows)
+    result = dict(scope=owner, clients=rows)
+    if mux_processes is not None:
+        from .direct_ssh_mux import discover
+        try:
+            layouts, attached = discover(config, mux_processes)
+        except (OSError, ValueError, TypeError, subprocess.SubprocessError) as error:
+            result['nested_capability'] = dict(status='unavailable', reason=str(error) if isinstance(error, ViewError)
+                                               else 'destination_mux_unavailable')
+        else:
+            result['nested_layouts'] = layouts
+            rows.extend(attached)
+    return result
 
 
 def _presentation_lock(directory, request):
@@ -199,6 +217,8 @@ def _presentation_lock(directory, request):
 
 
 def native(config, request, verb, directory):
+    if not config.get('harness'):
+        raise ViewError('destination_native_harness_unavailable')
     if request['scope'] != scope(config):
         raise ViewError('destination_scope_changed')
     exact = request['conversation']
@@ -228,11 +248,12 @@ def native(config, request, verb, directory):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='codex-wake ssh-views destination')
     parser.add_argument('--config', required=True, type=Path)
-    parser.add_argument('verb', choices=('inventory', 'check', 'present'))
+    parser.add_argument('verb', choices=('inventory', 'retain-layouts', 'check', 'present'))
     parser.add_argument('request', nargs='?')
     args = parser.parse_args(argv)
     try:
         config = read(args.config)
+        config['_directory'] = args.config.parent
         scope(config)
         if args.verb == 'inventory':
             seen = json.loads(base64.urlsafe_b64decode(args.request)) if args.request else []
@@ -243,7 +264,21 @@ def main(argv=None):
         else:
             if not args.request or len(args.request) > 16384:
                 raise ViewError('invalid_exact_conversation')
-            result = native(config, json.loads(base64.urlsafe_b64decode(args.request)), args.verb, args.config.parent)
+            request = json.loads(base64.urlsafe_b64decode(args.request))
+            if args.verb == 'retain-layouts':
+                from .direct_ssh_mux_restore import retain
+                result = retain(config, request)
+            elif 'nested' in request:
+                from .direct_ssh_mux_restore import recover
+                try:
+                    result = recover(config, request, args.verb, args.config.parent)
+                except ViewError as error:
+                    if args.verb != 'check':
+                        raise
+                    result = dict(owner=config['owner'], nested=request['nested'], state='held',
+                                  allowed=False, reason=str(error))
+            else:
+                result = native(config, request, args.verb, args.config.parent)
         encoded = json.dumps(result)
         if len(encoded) > 1024 * 1024:
             raise ViewError('destination_inventory_capacity')

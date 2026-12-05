@@ -57,6 +57,9 @@ def _bindings(row):
     for pane in row['panes']:
         remote = pane.get('direct_ssh') or {}
         conversation = remote.get('conversation') or {}
+        nested = remote.get('nested')
+        if nested:
+            bindings.add(('ssh-mux', _digest(remote['scope']), nested['session'], nested['window']))
         if conversation.get('thread_id'):
             bindings.add(('ssh', _digest(remote.get('scope') or {}), conversation['thread_id']))
     owner = row.get('app_owner') or {}
@@ -233,12 +236,23 @@ class EnvironmentRoster:
             except FileNotFoundError:
                 pass
         sessions = []
+        nested_layouts = {}
         for workspace, keys in head.get('sessions', {}).items():
             tabs = []
             for key in keys:
                 row = read(self.directory / 'tabs' / (key + '.json'))
                 status = ('observed' if key in live and snapshot.get('freshness') == 'fresh' else 'last-known')
                 tabs.append(dict(row, observation=status))
+                for pane in row['panes']:
+                    nested = (pane.get('direct_ssh') or {}).get('nested') or {}
+                    ref = nested.get('layout')
+                    if valid_id(ref) and ref not in nested_layouts:
+                        try:
+                            layout = read(self.directory.parent / 'direct-ssh' / 'layouts' / (ref + '.json'))
+                        except FileNotFoundError:
+                            continue
+                        if _digest(layout) == ref:
+                            nested_layouts[ref] = layout
             tabs.sort(key=lambda row: (row['index'], row['window_id']))
             known = snapshot.get('workspaces', [])
             absent = (snapshot.get('freshness') == 'fresh' and not snapshot.get('unavailable')
@@ -248,4 +262,5 @@ class EnvironmentRoster:
             sessions.append(dict(workspace=workspace, name=tabs[0]['session'], server=tabs[0]['server'],
                                  observation=observation, tabs=tabs))
         return dict(host=socket.gethostname(), selected_state=head.get('id'), sessions=sessions,
+                    **({'nested_layouts': nested_layouts} if nested_layouts else {}),
                     observed_at=snapshot.get('observed_at'), freshness=snapshot.get('freshness', 'unknown'))
