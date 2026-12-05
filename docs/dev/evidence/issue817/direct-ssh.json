@@ -1,0 +1,103 @@
+{
+  "issue": 817,
+  "source_commit": "6d53a1d84a9c6131b3a4ada0d8922b1c8c175df4",
+  "installed_prefix": "isolated .scratch/venv in issue worktree",
+  "installed_module_sha256": {
+    "direct_ssh.py": "6f8ec648c2cd35c4650e8ef2a118ac604cd53f4ce95215c54f12e589c976622e",
+    "direct_ssh_observation.py": "e3bdfc96dcee651ac823ef62b8efa083388ce0c496a842d48efd45fedd68ab1b",
+    "direct_ssh_receiver.py": "43f7be22cdd9a32300a2bca11cab919898e317cbf331e6fd900ae5bbf25f9055",
+    "entrypoint.py": "bbb13f5c3c49c9e643827b5fd23a2039249ad89a50905e29e2fb7ccf0b16e36a",
+    "environment_roster.py": "4635bc7007c8d3396a39807f086e0013be5687d5b008ac41cf67f84f5f33c1e7",
+    "restore_batch.py": "ce622e6184f8b03e83ead7786c170ec5cc31b82aa4d7179502e33ad26385a62a",
+    "restore_direct_ssh.py": "fca515de206445cabb18d556d58f3cea5561b00619e48bc9004e4b3e93aeb807",
+    "tab_monitor.py": "eee8bdf9579d4b16aac92ca4b2c53e0c9f353a0a7caa79c530dde1dd2f79c6da",
+    "tab_observation.py": "90e1337d9ac63c7620024fa22a3f979416ebf4026d3f1f941b3825a08458a788",
+    "tab_observer.py": "eaa9bdd839ac86a4001360684620de21ce1258ee77aaaabba7b004a6a78b51c7",
+    "tab_traits.py": "054a4ba4833d145dcc137f4255050281812e9e9768014bd33e039e116be3f09b"
+  },
+  "status": "PASS",
+  "runs": {
+    "controlled": {
+      "after_outage": [
+        "layout_present",
+        "held",
+        "held"
+      ],
+      "conversation_ids": [
+        "73829c7d-f476-4d4d-983c-81754b4c2ac2",
+        "330265d5-d5d9-446f-ba80-798a233c780e"
+      ],
+      "destination_ttys": [
+        "/dev/pts/66",
+        "/dev/pts/68"
+      ],
+      "fixture_native_sha256": "bcb209166475cdd43c9de365520b315149131d4787e6e7bbec10c08da2b62545",
+      "harness": "controlled executable and read-only native protocol",
+      "manually_moved_source_index": 6,
+      "missing_view_action": "resume_saved",
+      "native_methods": [
+        "initialize",
+        "thread/loaded/list",
+        "thread/read"
+      ],
+      "provider_requests": [],
+      "recovered": {
+        "destination_tty": "/dev/pts/68",
+        "index": 2,
+        "pane_id": "%3",
+        "session": "direct",
+        "title": "view1",
+        "window_id": "@3"
+      },
+      "shared_retry_seconds": 60,
+      "ssh": "isolated real OpenSSH",
+      "stale_binding_retained": true,
+      "status": "PASS"
+    },
+    "native": {
+      "after_outage": [
+        "layout_present",
+        "held",
+        "held"
+      ],
+      "conversation_ids": [
+        "980de629-f73c-462b-837d-9dc2709e00ca",
+        "9d302700-5860-43e3-8801-7444ca1edda0"
+      ],
+      "destination_ttys": [
+        "/dev/pts/76",
+        "/dev/pts/77"
+      ],
+      "fixture_native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+      "harness": "native Codex",
+      "manually_moved_source_index": 6,
+      "missing_view_action": "reconnect",
+      "native_methods": [],
+      "provider_requests": [],
+      "recovered": {
+        "destination_tty": "/dev/pts/77",
+        "index": 2,
+        "pane_id": "%3",
+        "session": "direct",
+        "title": "view1",
+        "window_id": "@3"
+      },
+      "shared_retry_seconds": 60,
+      "ssh": "isolated real OpenSSH",
+      "stale_binding_retained": true,
+      "status": "PASS"
+    }
+  },
+  "focused_tests": {
+    "passed": 58,
+    "failed": 0,
+    "command": "PYTHONPATH=src:tests <venv>/bin/python -m unittest test_direct_ssh test_environment_roster test_restore_selection test_tab_monitor test_tab_monitor_controls test_tab_monitor_policy test_tab_monitor_presentation test_tab_monitor_publication test_tab_observation test_tab_observation_checks test_tab_observer test_tab_observer_identity test_tab_traits test_tab_traits_cli test_tab_traits_default_error"
+  },
+  "lint": "<venv>/bin/ruff check --select F821,F822,F823 src scripts tests .codex/hooks",
+  "installed_acceptance_commands": [
+    "<venv>/bin/python scripts/direct_ssh_acceptance.py --cli <venv>/bin/codex-wake",
+    "<venv>/bin/python scripts/direct_ssh_acceptance.py --cli <venv>/bin/codex-wake --native <native-codex> --catalog <disposable-model-catalog>"
+  ],
+  "native_version": "0.174.0",
+  "environment": "Local Linux/WSL, private tmux socket and login, disposable OpenSSH listener and native account home; hosted CI was not used."
+}
