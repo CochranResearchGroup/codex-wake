@@ -546,3 +546,12 @@ covers both cases. Candidate spoke preflight now invokes the candidate's own
 non-mutating validate command rather than assuming its settings contract. The
 public entrypoint test proves validation creates no journals and connects to no
 database. Final native qualification is underway; no broad review has run.
+
+Native Windows updater work is delegated to worker windows807 under #809,
+branch feat/issue809-windows-updater from ad483859. It owns the new Windows
+adapter/runner/configuration and packaging entries, plus only the shared
+constructor routing branch. Primary freezes that shared file until integration
+and continues Linux native acceptance. The worker budget is45 minutes inside
+the unchanged three-hour allocation; no nested agents, production effects or
+host/VM reboot. S4U/Limited own-task control must be qualified in its actual
+context, without changing global WMI or task policy.

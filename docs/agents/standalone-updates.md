@@ -9,7 +9,9 @@ After installing a lifecycle-capable Linux pair, run the packaged
 as the installation owner. This enables startup and daily checks with
 installation jitter. Application stays disabled. The timer polls maintenance
 eligibility every fifteen minutes; downloads are reused after verification.
-The Linux package includes its runtime, adapter and systemd units.
+The Linux package includes its runtime, adapter and systemd units. For shell
+access, add `~/.local/share/codex-wake/current/bin` and
+`~/.local/share/codex-wake/bin` to PATH, or use their absolute paths.
 
 The policy lives at `~/.config/codex-wake/lifecycle.json`. Its initial values
 include the installation prefix, pinned public key, target, channel,
