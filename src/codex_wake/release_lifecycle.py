@@ -92,6 +92,9 @@ class Lifecycle:
         elif config.get('service_manager') == 'systemd-user':
             from .linux_release_services import LinuxServices
             self.adapter = LinuxServices(config)
+        elif config.get('service_manager') == 'windows-task':
+            from .windows_release_services import WindowsServices
+            self.adapter = WindowsServices(config)
         else:
             self.adapter = CommandAdapter(config.get('commands', {}))
         self.discover = discover or self._discover
