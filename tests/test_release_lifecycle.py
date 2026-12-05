@@ -117,5 +117,6 @@ class ReleaseLifecycleTests(unittest.TestCase):
             result = service.check()
             self.assertEqual(result['status'], 'check_pending')
             self.assertEqual(result['reason'], 'release_source_unavailable')
+            self.assertEqual(result['version'], 'v1.0.0')
             self.assertGreater(result['next_check_utc'], 87400)
             self.assertEqual(service.tick()['status'], 'not_due')

@@ -44,7 +44,7 @@ try {
     $share = Join-Path $bundle 'share'
     $lifecycle = Join-Path $share 'lifecycle'
     [void][IO.Directory]::CreateDirectory($lifecycle)
-    foreach ($script in @('wake_windows_lifecycle.ps1', 'windows_process_job.ps1')) {
+    foreach ($script in @('wake_windows_lifecycle.ps1', 'windows_process_job.ps1', 'register_wsl_release_startup.ps1', 'run_wsl_release.ps1')) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $script) -Destination $lifecycle
     }
     $compatibility = @{ state_schema = 1; peer_protocol = 1; rollback_readable = @(1) } | ConvertTo-Json -Compress

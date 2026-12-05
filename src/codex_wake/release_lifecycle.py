@@ -163,6 +163,7 @@ class Lifecycle:
             # Deterministic installation jitter avoids fleet-wide simultaneous checks.
             jitter = int(hashlib.sha256(str(self.prefix).encode()).hexdigest()[:8], 16) % 3600 + 1
             state['next_check_utc'] = upper + 86400 + jitter
+            selected = version
             try:
                 selected = version or self.discover(self.config.get('channel', 'stable'))
                 self._version(selected)
@@ -179,14 +180,14 @@ class Lifecycle:
                 receipt = self._receipt('available', selected, next_check_utc=state['next_check_utc'])
             except (OSError, URLError) as error:
                 state.pop('available', None)
-                receipt = self._receipt('check_pending', version, reason='release_source_unavailable',
+                receipt = self._receipt('check_pending', selected, reason='release_source_unavailable',
                                         detail=type(error).__name__, next_check_utc=state['next_check_utc'])
             except ValueError as error:
                 # Never leave an earlier candidate eligible after failed metadata verification.
                 state.pop('available', None)
-                if str(error) == 'release_withdrawn' and 'selected' in locals():
+                if str(error) == 'release_withdrawn' and selected is not None:
                     state.setdefault('withdrawn', {})[selected] = True
-                receipt = self._receipt('check_rejected', version, reason=str(error),
+                receipt = self._receipt('check_rejected', selected, reason=str(error),
                                         next_check_utc=state['next_check_utc'])
             self._persist(state)
             return receipt

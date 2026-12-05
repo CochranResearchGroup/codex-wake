@@ -40,7 +40,7 @@ install -m 644 -- "$source_root"/packaging/linux/*.service "$bundle/share/system
 install -m 644 -- "$source_root"/packaging/linux/*.timer "$bundle/share/systemd/user/"
 install -m 644 -- "$source_root/packaging/wake-lifecycle.json" "$bundle/share/wake-lifecycle.json"
 mkdir -- "$bundle/share/lifecycle"
-for script in verify_linux_release_set install_linux_release_set configure_linux_release check_linux_release verify_linux_service configure_linux_lifecycle run_linux_lifecycle; do
+for script in verify_linux_release_set install_linux_release_set configure_linux_release check_linux_release verify_linux_service configure_linux_lifecycle run_linux_lifecycle install_wsl_release start_wsl_release; do
     install -m 755 -- "$source_root/scripts/$script.sh" "$bundle/share/lifecycle/"
 done
 for entry in codex-wake:entrypoint codex-waked:daemon codex-wake-mcp:mcp_server; do
