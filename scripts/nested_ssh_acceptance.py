@@ -76,6 +76,7 @@ def run(cli, root):
         tm(src,'new-session','-d','-s','source','-n','anchor','-c',cwd,'/bin/sh')
         tm(src,'set-option','-g','automatic-rename','off')
     def restart_source():
+        census_tree(int(tm(src,'display-message','-p','#{pid}')))
         tm(src,'kill-server')
         eventually(lambda: explicit_terminal_absent(str(src)))
         start_source()
@@ -170,6 +171,20 @@ int main(int argc, char **argv) {
         for pid in pids:
             if birth := process_identity(int(pid)):
                 births[int(pid)] = birth
+    def census_tree(root_pid):
+        todo = [root_pid]
+        seen = set()
+        while todo:
+            pid = todo.pop()
+            if pid in seen:
+                continue
+            seen.add(pid)
+            census([pid])
+            try:
+                children = (Path('/proc')/str(pid)/'task'/str(pid)/'children').read_text()
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            todo.extend(int(item) for item in children.split())
     def live(pid, birth):
         try:
             return process_identity(pid)==birth and (Path('/proc')/str(pid)/'stat').read_text().rsplit(')',1)[1].split()[0]!='Z'
@@ -263,12 +278,14 @@ int main(int argc, char **argv) {
         focus = tm(src,'display-message','-p','-t','source:','#{window_id}')
         tm(src,'send-keys','-t','source:anchor','-l','unsent-anchor-draft')
         assert restore()['pinned_state']==state
+        tm(dst,'set-environment','-t','managed','SSH_AUTH_SOCK','fixture-existing-value')
         before = len(windows(src))
         restored, = restore('2')['outcomes']
         assert restored['status']=='resumed' and restored['action']=='reconnect_nested_window',restored
         assert len(windows(src))==before+1 and session_count()==1
         assert restored['actual']['remote_window']==bindings[1]['nested']['window']
         assert len(tmux_clients())==2
+        assert tm(dst,'show-environment','-t','managed','SSH_AUTH_SOCK')=='SSH_AUTH_SOCK=fixture-existing-value'
         original_clients = tmux_clients()
         survivor_counts = native_counts()
         assert list(survivor_counts.values())==[1,1],survivor_counts
@@ -342,6 +359,9 @@ int main(int argc, char **argv) {
         census(tm(dst,'list-panes','-s','-t','managed','-F','#{pane_pid}').splitlines())
         census([int(row.split()[0]) for row in tmux_clients()])
         census([tm(dst,'display-message','-p','#{pid}'),tm(src,'display-message','-p','#{pid}')])
+        for pid in (tm(dst,'display-message','-p','#{pid}'),tm(src,'display-message','-p','#{pid}'),
+                    (ssh_config.parent/'pid').read_text()):
+            census_tree(int(pid))
         report=dict(status='PASS',source_commit=sha,installed_cli=str(cli),installed_module_sha256=fingerprints,
                     native='controlled executable and read-only native metadata fixture',transport='real OpenSSH and tmux',
                     saved_state=state,saved_layout=ref,views=[b['nested'] for b in bindings],
@@ -349,7 +369,7 @@ int main(int argc, char **argv) {
                     original_physical_pane_processes=len(original_pids),
                     initial_grouped_sessions=2,surviving_physical_sessions=1,client_census=original_clients,
                     manual_index=reused['actual']['index'],additional_source_windows=1,pinned_through_restart=True,
-                    independent_input_output=True,resized_rendered_window=True,focus_and_draft_preserved=True,
+                    independent_input_output=True,resized_rendered_window=True,focus_and_draft_preserved=True,remote_environment_preserved=True,
                     rendered_source_closed_and_reopened=True,direct_fallback=[o['status'] for o in direct],
                     explicit_rebuild_windows=after,restored_pane_geometry=geometry(),rebuilt_beta_id=rebuilt_beta,
                     after_rebuild_physical_sessions=session_count(),
@@ -357,6 +377,7 @@ int main(int argc, char **argv) {
     eventually(lambda: all(not live(pid,birth) for pid,birth in births.items()))
     report['owned_process_generations_checked_after_teardown']=len(births)
     report['surviving_owned_processes']=0
+    report['zombie_generations_at_readback']=sum(process_identity(pid)==birth for pid,birth in births.items())
     return report
 
 
