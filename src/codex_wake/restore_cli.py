@@ -125,9 +125,21 @@ def _print_sessions(sessions, current):
         for tab in item['tabs']:
             labels = []
             for pane in tab['panes']:
-                binding = pane.get('binding') or {}
-                labels.append(' '.join(str(v) for v in (pane.get('harness') or 'unknown',
-                                                        binding.get('conversation_id')) if v))
+                remote = pane.get('direct_ssh')
+                if remote:
+                    scope = remote.get('scope') or {}
+                    conversation = remote.get('conversation') or {}
+                    destination = remote.get('alias') or pane.get('remote_host') or 'unknown'
+                    login = remote.get('login_account') or scope.get('account')
+                    fields = ['ssh', f'{login}@{destination}' if login else destination,
+                              remote.get('status'), remote.get('reason'), remote.get('tty'),
+                              scope.get('native_account'), conversation.get('thread_id')]
+                    if remote.get('verified_at') is not None:
+                        fields.extend(['verified', remote['verified_at'], remote.get('time_basis')])
+                else:
+                    binding = pane.get('binding') or {}
+                    fields = [pane.get('harness') or 'unknown', binding.get('conversation_id')]
+                labels.append(' '.join(str(v) for v in fields if v))
             status = ('deliberately closed' if tab.get('deliberately_closed') else
                       'last restore: ' + tab['last_recovery'] if tab.get('last_recovery') else '')
             print(f"  {_text(tab['index'])}  {_text(tab['title'])}  {_text(', '.join(labels))}"
