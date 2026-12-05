@@ -26,6 +26,8 @@ def _pane(pane, evidence):
                              if binding.get(k) is not None}
         native = binding.get('native_source') or {}
         result['binding'].update({k: native[k] for k in ('home', 'home_generation', 'endpoint', 'executable', 'build_sha256', 'model_provider') if native.get(k)})
+    if evidence.get('direct_ssh'):
+        result['direct_ssh'] = evidence['direct_ssh']
     return result
 
 

@@ -235,8 +235,10 @@ class TabTraits:
     """
     def __init__(self, root, *, sessions=(), health_probe=None, process_probe=None,
                  clock=time.time, freshness=30, check_scheduler=None, check_namespace=None,
-                 explicit_checks=False, dirty_panes=()):
+                 explicit_checks=False, dirty_panes=(), direct_ssh_observe=False):
         self.root = Path(root)
+        self.direct_ssh_observe = direct_ssh_observe
+        self.ssh_routes = {}
         self.sessions = list(sessions)[:1000]
         self.health_probe = health_probe
         self.process_probe = process_probe or _processes
@@ -318,6 +320,16 @@ class TabTraits:
                 host = _ssh_destination(row.get('argv', []))
                 traits['remote_host'] = _trait(host or 'unknown', source='ssh_destination_operand', observed_at=stamp,
                                                status='observed' if host else 'unknown')
+        ssh = [row for row in rows if Path(row['executable']).name.lower() in ('ssh', 'ssh.exe')]
+        direct = None
+        if ssh:
+            alias = traits['remote_host'].get('value')
+            if len(ssh) == 1 and complete and alias != 'unknown':
+                from .direct_ssh import discover
+                direct = discover(self.root, alias, ssh[0], pane.get('pane_title'),
+                                  schedule=self.direct_ssh_observe, routes=self.ssh_routes)
+            else:
+                direct = dict(status='unknown', reason='source_ssh_connection_unverified')
         if len(set(recognized)) > 1:
             traits['harness'] = _trait('mixed', source='process_descendants', observed_at=stamp, status='observed')
         if recognized:
@@ -375,6 +387,7 @@ class TabTraits:
                                     traits['activity'].get('value') in ('running','waiting-for-input'))
                          if self.check_scheduler else error())
         return dict(pane_id=pane.get('pane_id'), processes=identities, process_complete=complete, traits=traits,
+                    **({'direct_ssh':direct} if direct else {}),
                     binding=dict(sample) if qualified and traits['activity']['status'] == 'observed' else None)
 
     def _health(self,native,sample,deadline):

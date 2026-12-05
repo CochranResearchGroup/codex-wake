@@ -22,6 +22,7 @@ class ObservationCache:
         from .tab_observation_checks import TieredChecks
         self.checks=TieredChecks(monotonic=monotonic)
         self.activity_enabled=True
+        self.direct_ssh_observe = False
         self.health_probe=health_probe
         self.session_reader = session_reader
         self.process_probe = process_probe
@@ -166,7 +167,7 @@ class ObservationCache:
         traits = TabTraits(self.root,sessions=rows['sessions'],process_probe=lambda pid,limit: investigated.get(pid,([],False)),
                            health_probe=self.health_probe,check_scheduler=self.checks,
                            check_namespace=namespace,
-                           explicit_checks=explicit_checks,dirty_panes=dirty_panes)
+                           explicit_checks=explicit_checks,dirty_panes=dirty_panes,direct_ssh_observe=self.direct_ssh_observe)
         observed = {w['window_id']:traits.observe_window(w,transport=screen_transport,privacy=privacy,deadline=deadline)
                     for w in snapshot['windows']}
         if not self.activity_enabled:

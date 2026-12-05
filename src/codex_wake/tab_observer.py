@@ -212,6 +212,7 @@ class TabObserver:
     def _prepare_owner(self):
         from .tab_tmux_feed import TmuxMetadataFeed
         cache = self.owner.observation_cache
+        cache.direct_ssh_observe = True
         if hasattr(cache, 'configure_checks'):
             cache.configure_checks(**{k:self.settings[k] for k in
                 ('activity', 'health', 'errors', 'health_interval', 'error_interval')})

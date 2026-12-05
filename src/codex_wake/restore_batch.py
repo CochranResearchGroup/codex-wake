@@ -3,6 +3,11 @@ from .restore_local import LocalRecovery
 
 
 def reconcile_tab(local, tab, *, preview, reserved_indices):
+    if any(p.get('direct_ssh') or p.get('remote_host') for p in tab.get('panes', [])):
+        from .restore_direct_ssh import DirectRecovery
+        if not hasattr(local, 'direct_ssh'):
+            local.direct_ssh = DirectRecovery(local)
+        return local.direct_ssh.reconcile(tab, preview=preview, reserved_indices=reserved_indices)
     return local.reconcile(tab, preview=preview, reserved_indices=reserved_indices)
 
 
