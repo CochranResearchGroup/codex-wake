@@ -17,7 +17,7 @@ from .process import process_identity
 from .tab_organization import TmuxTransport
 
 
-_REVISION_FIELDS=frozenset(('projection_revision','evidence_revision','projection_valid_until'))
+_REVISION_FIELDS=frozenset(('projection_revision','evidence_revision','projection_valid_until','window_projection_revision'))
 _CLOCK_FIELDS=frozenset(('observed_at','monitor_observed_at','age_seconds'))
 
 
@@ -312,9 +312,20 @@ class TabObserver:
                           if name not in _REVISION_FIELDS and name!='monitor_observed_at'}
                 boundaries=[]
                 semantic=_semantic(evidence,now,boundaries)
-                previous=(_revision(semantic),_revision(evidence),min(boundaries) if boundaries else None)
+                # The authority target covers the entire workspace. A rename in
+                # another window must still change that token, but it cannot
+                # change this window's formatting options or recovery record.
+                generations = {}
+                for name in ('target', 'lifecycle_target'):
+                    target = semantic.get(name)
+                    if isinstance(target, dict) and 'generation' in target:
+                        generations[name] = target.pop('generation')
+                window_revision = _revision(semantic)
+                previous = (_revision((window_revision, generations)), _revision(evidence),
+                            min(boundaries) if boundaries else None, window_revision)
                 self._resource_revisions[key]=previous
-            resource['projection_revision'],resource['evidence_revision'],resource['projection_valid_until']=previous
+            (resource['projection_revision'], resource['evidence_revision'], resource['projection_valid_until'],
+             resource['window_projection_revision']) = previous
         self._resource_revisions={key:value for key,value in self._resource_revisions.items() if key in active}
         self._next_projection_boundary=min((value[2] for value in self._resource_revisions.values()
                                             if value[2] is not None),default=None)

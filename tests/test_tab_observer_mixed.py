@@ -99,3 +99,41 @@ class MixedObserverTests(unittest.TestCase):
                                           data=dict(snapshot=dict(windows=[changed])))]
             tick(53)
             assert observer._inventory.call_count == 8 and transport.available
+
+    def test_five_renames_keep_other_window_projections_and_fence_all_targets(self):
+        from codex_wake.tab_format_monitor import semantic_revision
+
+        with tempfile.TemporaryDirectory() as directory:
+            owner = SimpleNamespace(observation_cache=ObservationCache(directory), workspaces={})
+            observer = TabObserver(directory, owner=owner)
+            rows = [
+                dict(target=dict(workspace='w', generation='first'),
+                     lifecycle_target=dict(workspace='w', generation='first'),
+                     window=dict(window_id=f'@{i}', name=str(i), panes=[dict(pane_current_path='/initial')]),
+                     server_generation='server', presentation_source=dict(epoch='native', available=True))
+                for i in range(50)
+            ]
+            observer.resources = rows
+
+            def tick():
+                observer._projection_dirty = observer._all_revisions_dirty = True
+                # Reconcile the populated producer rows, without a native fixture.
+                observer.last_inventory = observer.monotonic()
+                observer.tick(materialize=False)
+                return ([row['projection_revision'] for row in rows],
+                        [semantic_revision(row, trusted=True) for row in rows])
+
+            initial, previous = tick()
+            for i, row in enumerate(rows):
+                row['target']['generation'] = row['lifecycle_target']['generation'] = 'next'
+                if i < 5:
+                    row['window']['name'] += '-changed'
+            changed, current = tick()
+            self.assertTrue(all(old != new for old, new in zip(initial, changed)))
+            self.assertEqual([i for i in range(50) if previous[i] != current[i]], list(range(5)))
+            rows[1]['window']['panes'][0]['pane_current_path'] = '/moved'
+            rows[2]['server_generation'] = 'new-server'
+            rows[3]['presentation_source']['epoch'] = 'new-epoch'
+            rows[4]['presentation_source']['available'] = False
+            _, fenced = tick()
+            self.assertEqual([i for i in range(50) if current[i] != fenced[i]], [1, 2, 3, 4])

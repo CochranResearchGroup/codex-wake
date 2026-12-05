@@ -126,7 +126,7 @@ class FormerTabs:
             captured_at = resource.get('monitor_observed_at', observed_at)
             if type(captured_at) not in (int, float) or not math.isfinite(captured_at):
                 continue
-            revision = resource.get('projection_revision') if trusted_revisions else None
+            revision = resource.get('window_projection_revision', resource.get('projection_revision')) if trusted_revisions else None
             if revision and revision in self._projection_bindings:
                 cached = self._projection_bindings[revision]
                 row = dict(cached, last_observed_at=captured_at, observed_at_time_basis=basis) if cached else None

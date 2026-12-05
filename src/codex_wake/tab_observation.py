@@ -132,10 +132,17 @@ class ObservationCache:
         deadline=deadline or time.monotonic()+2
         dirty_panes=set(dirty_panes)|self._pending_dirty(workspace)
         generation = digest(snapshot)
-        if self._generations.get(workspace) != generation:
-            self._processes.clear()
+        socket_identity = tuple(snapshot.get('socket_identity') or ())
+        source = (socket_path, socket_identity, snapshot.get('server'), snapshot.get('session_id'))
+        previous = self._generations.get(workspace)
+        if previous != (generation, source):
+            # An accepted same-epoch event may change every presentation row
+            # without changing the host process trees. Each reuse still checks
+            # birth, executable, cwd, argv and the complete live descendant set.
+            if previous != (None, source) or not all(source):
+                self._processes.clear()
             self._observations.pop(workspace, None)
-            self._put(self._generations,workspace,generation)
+            self._put(self._generations, workspace, (generation, source))
         panes = [p for w in snapshot['windows'] for p in w.get('panes', [])]
         # Controller inventory already captured these same-user pane births.
         # Reuse that host-owned evidence here; processes() independently checks
@@ -208,7 +215,12 @@ class ObservationCache:
 
     def invalidate(self, workspace=None, *, preserve_dirty=False):
         """Fence retained evidence when a feed disconnects or changes epoch."""
-        self._processes.clear()
+        previous = self._generations.get(workspace)
+        if preserve_dirty and previous and all(previous[1]) and self.process_probe is None:
+            self._generations[workspace] = (None, previous[1])
+        else:
+            self._processes.clear()
+            self._generations.pop(workspace, None)
         for key in list(self._dirty_panes):
             if not preserve_dirty and (workspace is None or key[0]==workspace):
                 self._dirty_panes.pop(key,None)
@@ -217,4 +229,3 @@ class ObservationCache:
             self._generations.clear()
         else:
             self._observations.pop(workspace,None)
-            self._generations.pop(workspace,None)

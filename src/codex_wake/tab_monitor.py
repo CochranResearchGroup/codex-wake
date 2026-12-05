@@ -222,13 +222,13 @@ class TabMonitor:
             snapshot['age_seconds']=max(0,age) if age is not None else None
             snapshot['freshness_basis']=('stable_time_counter' if age is not None else 'clock_continuity_unavailable') if self.clock_provider is not None else 'injected_clock'
             if not fresh:
-                for key in ('projection_revision','evidence_revision','projection_valid_until'):
+                for key in ('projection_revision','evidence_revision','projection_valid_until','window_projection_revision'):
                     snapshot.pop(key,None)
             for row in snapshot.get('resources',[]):
                 row_age=age if self.clock_provider is not None else now-row.get('monitor_observed_at',0)
                 row['monitor_freshness']='fresh' if fresh and row_age is not None and 0<=row_age<=settings['stale_after'] and not row.get('monitor_unavailable') else 'stale'
                 if row['monitor_freshness']=='stale':
-                    for key in ('projection_revision','evidence_revision','projection_valid_until'):
+                    for key in ('projection_revision','evidence_revision','projection_valid_until','window_projection_revision'):
                         snapshot.pop(key,None);row.pop(key,None)
                     def mark(value):
                         if isinstance(value,dict):

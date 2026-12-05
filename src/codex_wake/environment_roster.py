@@ -85,7 +85,7 @@ class EnvironmentRoster:
         unavailable = {u.get('workspace') for u in snapshot.get('unavailable', [])}
         grouped, objects, retained = {}, {}, {}
         for resource in resources:
-            revision = resource.get('projection_revision') if trusted_revisions else None
+            revision = resource.get('window_projection_revision', resource.get('projection_revision')) if trusted_revisions else None
             cached = self._projection_rows.get(revision) if revision else None
             if cached is None:
                 row = _saved_row(resource)

@@ -25,6 +25,8 @@ def _state_identity(root):
 def semantic_revision(value, *, trusted=False):
     """Accept only a bounded host-produced token whose display lease is valid."""
     token=value.get('projection_revision')
+    if token and 'window' in value:
+        token = value.get('window_projection_revision', token)
     if not trusted or not isinstance(token,str) or not 0<len(token)<=128:return None
     until=value.get('projection_valid_until')
     if until is not None and (type(until) not in (int,float) or not math.isfinite(until) or until<=time.time()):return None
@@ -90,6 +92,7 @@ def refresh_formatting(root,snapshot,*,tabs=None,deadline=None,resources_loader=
         for resource in snapshot.get('resources',[]):
             resource.pop('bot_family',None)
             resource.pop('projection_revision',None)
+            resource.pop('window_projection_revision',None)
         BotFamilies(root,tabs=tabs).annotate(snapshot.get('resources',[]))
     now=time.monotonic()
     if (resources_loader is not None and 'resources' not in snapshot

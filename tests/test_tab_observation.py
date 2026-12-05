@@ -67,6 +67,39 @@ class ObservationTests(unittest.TestCase):
         cache.processes(42,time.monotonic()+1)
         self.assertEqual(calls,[1,2,2])
 
+    def test_same_epoch_rename_rechecks_live_tree_and_replaces_presentation(self):
+        from unittest.mock import patch
+        from codex_wake import tab_traits
+        from codex_wake.tab_observation import ObservationCache
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as root, subprocess.Popen(['/bin/sleep', '30']) as child:
+            try:
+                cache = ObservationCache(root)
+                cache.set_process_ttl(30)
+                pane = dict(pane_id='%1', pid=child.pid)
+                window = dict(window_id='@1', name='initial', panes=[pane])
+                snapshot = dict(server='123', session_id='$1', socket_identity=[3, 4], windows=[window])
+                def observe():
+                    return cache.observe('work', snapshot, socket_path='/tmp/fixture.sock', deadline=time.monotonic()+2)
+                with patch.object(tab_traits, '_processes', wraps=tab_traits._processes) as full, \
+                        patch.object(cache, '_tree_matches', wraps=cache._tree_matches) as live:
+                    observe()
+                    window['name'] = 'renamed'
+                    cache.invalidate('work', preserve_dirty=True)
+                    observe()
+                    self.assertEqual(full.call_count, 1)
+                    self.assertEqual(live.call_count, 1)
+                    snapshot['socket_identity'] = [3, 5]
+                    cache.invalidate('work', preserve_dirty=True)
+                    observe()
+                    self.assertEqual(full.call_count, 2)
+                    cache.invalidate('work')
+                    observe()
+                    self.assertEqual(full.call_count, 3)
+            finally:
+                child.terminate()
+
     def test_native_metadata_enriches_the_same_investigated_pane_once(self):
         from codex_wake.tab_observation import ObservationCache
         birth=process_identity(os.getpid()); calls=[]; inventories=[]
