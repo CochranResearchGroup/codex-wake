@@ -4,7 +4,7 @@ State: OPEN
 Spec #813. Integration branch feat/spec813-manual-restore, base d855d52ddc509abc1c259b5f3d1a8bbec9870303.
 Lease 17:19:20–20:19:20 UTC on December 5. Stop new implementation by 20:09 UTC; checkpoint before expiry.
 Coordinator owns the integration checkout and #814. Use isolated owned terminal servers and local checks.
-One post-ticket review and one TDD remediation pass completed. The final installed and performance checks are in progress.
+One post-ticket review and one TDD remediation pass completed. The checkpoint below records the final resource measurement.
 
 ## Current State
 
@@ -16,7 +16,7 @@ One post-ticket review and one TDD remediation pass completed. The final install
 | 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
 | 818 | 817 | validated and closed, /root/issue818, 396cd09c integrated 4443df02 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
-| 820 | 814,817 | reopened after review, /root/issue820, passing e97a47a3 superseded by failing 1a9260b6 |
+| 820 | 814,817 | reopened after review, /root/issue820, final c72e8ca0 missed both CPU limits |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
 
@@ -73,3 +73,9 @@ The two 50-tab enabled/disabled pairs at e97a47a3 passed all 36 checks. Worst up
 The first post-remediation comparison at 1a9260b6 exceeded the idle budget (2.168% enabled versus 1.400% disabled, +0.768 percentage points). #820 has been reopened. Preserve this run and require the same four-arm measurement for any repair. Parent #813 remains open pending that result.
 
 The subsequent Python 3.12 full discovery ran 3,026 tests (22 failures, 9 errors, 14 skips). The errors came from release-build disk preconditions, with failures also in release workflow, goal supervision, schema and permission tests. None were in the manual recovery modules. The isolated final pre-cache-patch wheel passed all 133 focused Python 3.11 tests and the installed product smoke. The final-qualification wheel will be identified by source SHA alongside its measured report.
+
+## Lease checkpoint
+
+Six implementation tickets (#814–#819) closed. #820 and parent #813 remain open. The four-arm installed 50-tab benchmark at c72e8ca0 passed 34 of 36 checks. The conservative added CPU cost was 0.6173 percentage points at idle in pair one (limit 0.25), and 1.4439 points during changes in pair two (limit 1.0). All memory comparisons passed, with peak added RSS of 6,397,952 bytes against the 8 MiB limit. Idle per-tab probes, recurring roster writes, and destination backoff checks passed. The next performance investigation should profile the complete monitor process tree during idle publication and tab changes before repeating the same counterbalanced measurement. Current evidence does not isolate the CPU cost to one function.
+
+Replay of the checked-in tracking-review-c72e8ca0.json reproduced exactly pair_1_idle_cpu and pair_2_changes_cpu. Independent installed CLI acceptance retained stock and modded bindings through terminal loss with zero provider calls. All 26 final focused roster, history, placement and SSH tests passed. Re-running 12 release and goal tests with adequate temporary disk space passed all 12. Schema and permission assertions still prevent a clean repository-wide result. See docs/dev/evidence/plan0270/tracking-reviewed-source.md for the four measured arms.

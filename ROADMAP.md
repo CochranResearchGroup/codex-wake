@@ -1949,6 +1949,4 @@ readiness is inferred from a historical deployment paragraph.
 ### P270 | Manual terminal environment recovery
 
 [Plan 0270](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
-tracks spec #813. Deliver a durable roster and local selection first. Historical
-recovery, SSH and app-owned sessions follow the selected restore interface.
-Qualification measures idle, change and outage overhead on fifty tabs.
+tracks spec #813. Local, historical, SSH and app-owned recovery tickets #814–#819 closed on the feature branch. Ticket #820 remains open after the final fifty-tab comparison exceeded the idle and change CPU budgets.

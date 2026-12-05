@@ -10965,3 +10965,7 @@ covered two private terminal sessions, terminal loss and three native Codex
 conversations. A separate run of Cooper's Byobu helper on a private tmux
 server confirmed the shared recovery target before attachment and the containing
 session after attachment.
+
+## Turn P270 | 2026-12-05 | Manual restore checkpoint
+
+The published feature branch retains the six completed restore tickets and fixes for all five findings from the single review and TDD pass. At c72e8ca0 the final installed 50-tab benchmark passed 34 of 36 checks. CPU exceeded its idle and change limits. #820 and #813 remain open. Plan 0270 records the measured costs and performance investigation to resume.
