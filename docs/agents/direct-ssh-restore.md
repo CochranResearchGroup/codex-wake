@@ -50,6 +50,13 @@ On the source, create a mode-0600 file in the existing Wake root at `direct-ssh/
 
 Set `ssh_config` to a canonical private OpenSSH configuration file when needed. The registered transport can also name this exact receiver directly, in which case omit `receiver_argv`. Source observation never replays a saved command line. Local placement and remote execution retain separate ownership.
 
+The inventory distinguishes two idle remote login shells by their SSH connection
+and destination TTY. Shell-only rows retain this evidence and report a held
+restore because they have no verified conversation to resume. For a foreground
+Codex client launched without a thread ID, Wake refreshes native thread names
+across the destination before matching its terminal title and working directory.
+A duplicate name in that directory leaves the conversation unverified.
+
 ## Inspect and recover
 
 Use `codex-wake restore --json` to inspect saved views, `codex-wake restore --preview 3` to check placement, and `codex-wake restore 3` to recover a selected tab. In the JSON roster, `panes[].direct_ssh` records the observed connection, destination tty, exact conversation, account scope, verification time and time basis. An ordinary unregistered SSH pane carries its alias, explicit login when available, and the reason verification was unavailable.

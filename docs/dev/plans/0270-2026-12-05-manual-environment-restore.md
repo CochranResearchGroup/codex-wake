@@ -4,7 +4,7 @@ State: OPEN
 Spec #813. Integration branch feat/spec813-manual-restore, base d855d52ddc509abc1c259b5f3d1a8bbec9870303.
 Lease 17:19:20–20:19:20 UTC on December 5. Stop new implementation by 20:09 UTC; checkpoint before expiry.
 Coordinator owns the integration checkout and #814. Use isolated owned terminal servers and local checks.
-One review after ticket closure, then one TDD remediation pass. Both pending.
+One post-ticket review and one TDD remediation pass completed. The final installed and performance checks are in progress.
 
 ## Current State
 
@@ -16,7 +16,7 @@ One review after ticket closure, then one TDD remediation pass. Both pending.
 | 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
 | 818 | 817 | validated and closed, /root/issue818, 396cd09c integrated 4443df02 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
-| 820 | 814,817 | running, /root/issue820 from 626e7e63 |
+| 820 | 814,817 | validated and closed, /root/issue820, e97a47a3 measured and affb1cf2 archived |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
 
@@ -65,3 +65,7 @@ These diagnostics leave the repository-wide suite red on this host.
 The integrated installed CLI reused one manually reconnected SSH view and opened exactly one additional source window against the surviving physical tmux session. Independent input/output, resize, focus, draft, and subsequent close/reopen passed. Explicit remote rebuild recreated the saved layout. All owned processes exited and the provider count stayed zero. Twenty-six integrated tests passed. Windows psmux lacks the required SSH-to-terminal identity and pinned window stream. See docs/dev/evidence/plan0270/nested.json.
 
 #818 replay at 3b2d9c84 passed with the shared SSH worker and persisted nested layout. One physical remote session survived, no provider requests fired and zero owned processes remained. #820 retains its counterbalanced failure in tracking-before-census-reuse.json. The frozen ceilings still apply.
+
+## #820 validation
+
+The two 50-tab enabled/disabled pairs at e97a47a3 passed all 36 checks. Worst upper bounds were +0.0984 CPU percentage points at idle and +0.9505 during changes. Maximum added RSS was 8,101,888 bytes. Both enabled arms had zero idle per-tab writes or probes, with one retry schedule per destination scope. See tracking-overhead.json and tracking-overhead.md under docs/dev/evidence/plan0270.
