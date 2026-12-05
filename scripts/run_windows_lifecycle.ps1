@@ -19,21 +19,28 @@ if (Test-Path -LiteralPath $environment) {
     $settings=Get-Content -LiteralPath $environment -Raw|ConvertFrom-Json
     $env:CODEX_WAKE_STABLE_TIME_CONFIG=$settings.stable_time_config
 }
-. (Join-Path $PSScriptRoot 'windows_process_job.ps1')
+if (-not ('WakeProcessJob' -as [type])) { . (Join-Path $PSScriptRoot 'windows_process_job.ps1') }
 function Invoke-Lifecycle([string]$Selected,[string[]]$Arguments) {
     if ($Selected -cnotmatch '^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$') {throw 'Invalid retained release selection'}
     $python=Join-Path $InstallationRoot "releases\$Selected\python\python.exe"
     if (!(Test-Path -LiteralPath $python)) {throw 'Retained lifecycle runtime unavailable'}
     $values=@('-I','-B','-m','codex_wake.entrypoint','lifecycle','--config',$Policy)+$Arguments
     $quoted=foreach ($value in $values) {'"'+([regex]::Replace([regex]::Replace($value,'(\\*)"','$1$1\"'),'(\\+)$','$1$1'))+'"'}
+    $logs=Join-Path $InstallationRoot 'logs'
+    [void][IO.Directory]::CreateDirectory($logs)
+    $identifier=[Guid]::NewGuid().ToString('N')
+    $output=Join-Path $logs ('lifecycle-'+$identifier+'.jsonl')
+    $errors=Join-Path $logs ('lifecycle-'+$identifier+'.errors')
     $job=[WakeProcessJob]::Create()
     $child=$null
     try {
-        $child=Start-Process -FilePath $python -ArgumentList ($quoted -join ' ') -PassThru -NoNewWindow
+        $child=Start-Process -FilePath $python -ArgumentList ($quoted -join ' ') -PassThru -NoNewWindow -RedirectStandardOutput $output -RedirectStandardError $errors
         if (![WakeProcessJob]::AssignProcessToJobObject($job,$child.Handle)) {
             $child.Kill();throw 'Unable to bind updater process lifetime to its native task'
         }
         $child.WaitForExit()
+        if (Test-Path -LiteralPath $output) {[Console]::Out.Write((Get-Content -LiteralPath $output -Raw))}
+        if ((Test-Path -LiteralPath $errors) -and (Get-Item -LiteralPath $errors).Length) {[Console]::Error.Write((Get-Content -LiteralPath $errors -Raw))}
         return $child.ExitCode
     } finally {
         [void][WakeProcessJob]::CloseHandle($job)
