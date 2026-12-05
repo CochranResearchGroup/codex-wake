@@ -13,11 +13,16 @@ def terminal_context():
     if len(current) == 3 and current[0]:
         pane = os.environ.get('TMUX_PANE', '')
         if pane.startswith('%') and pane[1:].isdigit():
-            args = ['tmux', '-S', current[0], 'display-message', '-p', '-t', pane, '#{session_name}']
+            args = ['tmux', '-S', current[0], 'list-panes', '-a', '-f', '#{==:#{pane_id},' + pane + '}',
+                    '-F', '#{session_id}\t#{session_name}']
             try:
                 result = subprocess.run(args, capture_output=True, text=True, timeout=2)
-                if result.returncode == 0 and result.stdout.strip():
-                    return current[0], result.stdout.strip(), True
+                if result.returncode == 0:
+                    matches = dict(line.split('\t', 1) for line in result.stdout.splitlines() if '\t' in line)
+                    session = matches.get('$' + current[2])
+                    if session is None and len(matches) == 1:
+                        session = next(iter(matches.values()))
+                    return current[0], session, True
             except (OSError, subprocess.TimeoutExpired):
                 pass
         return current[0], None, True
@@ -42,13 +47,36 @@ def command(args):
         snapshot = TabMonitor(root).status()['snapshot']
     result = EnvironmentRoster(root).inventory(snapshot)
     server, session, attached = terminal_context()
+    from .restore_selection import select, selected_server
+    try:
+        server = server or selected_server(result['sessions'], args.session or session)
+    except ValueError as error:
+        emit(dict(status='invalid_selection', reason=str(error)), args)
+        return 2
     if server:
         result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
     result.update(default_session=session, current_session=session if attached else None, server=server)
+    if args.selectors or args.title or args.session or args.all or args.preview:
+        try:
+            tabs = select(result['sessions'], args, session)
+        except ValueError as error:
+            emit(dict(status='invalid_selection', reason=str(error)), args)
+            return 2
+        from .restore_local import LocalRecovery
+        recovery = LocalRecovery(root)
+        indices = {group['workspace']: [t['index'] for t in group['tabs']] for group in result['sessions']}
+        outcomes = [recovery.reconcile(tab, preview=args.preview, reserved_indices=indices[tab['workspace']])
+                    for tab in tabs]
+        result.pop('sessions')
+        result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
+                      status='partial' if any(o['status'] in ('held', 'uncertain') for o in outcomes)
+                      else 'completed')
+        emit(result, args)
+        return 0
     if args.as_json:
         emit(result, args)
     else:
-        print(f"Host {_text(result['host'])}   Saved state {_text(result['selected_state'])}"
+        print(f"Host {_text(result['host'])}   Server {_text(server)}   Saved state {_text(result['selected_state'])}"
               f"   Default session {_text(session)}")
         for item in result['sessions']:
             marker = ' (current)' if attached and item['name'] == session else ''

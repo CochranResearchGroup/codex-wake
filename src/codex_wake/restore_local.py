@@ -1,0 +1,262 @@
+"""Manual local recovery from a saved roster row using the exact-resume runtime."""
+import os
+import re
+import socket
+import subprocess
+import time
+from pathlib import Path
+
+from .agent_resume import fingerprint
+from .managed_inventory import InventoryError
+from .runtime_identity_key import codex_identity
+from .wake_restore_placement import _panes, launch_placed, plan_placement
+from .goal_supervision import _save
+from .shortcut_store import private_directory
+from .tab_monitor import _lock
+from .tab_organization import TmuxTransport
+from .tab_recovery import WorkspaceRecoveryRuntime, _load, pending_recovery
+
+
+def capture_record(tab):
+    if len(tab['panes']) != 1:
+        return None, 'multiple_or_unknown_panes'
+    pane = tab['panes'][0]
+    if pane.get('remote_host'):
+        return None, 'remote_binding_requires_destination'
+    binding = pane.get('binding') or {}
+    if pane.get('harness') != 'codex' or binding.get('runtime') != 'codex':
+        return None, 'no_exact_local_conversation'
+    fields = ('account', 'home', 'home_generation', 'endpoint', 'executable', 'build_sha256',
+              'model_provider', 'conversation_id', 'root')
+    if binding.get('source') != 'native_metadata' or not all(binding.get(key) for key in fields):
+        return None, 'native_identity_incomplete'
+    if (binding['account'] != Path(binding['home']).name or pane.get('account') != binding['account']
+            or not binding['endpoint'].startswith('unix:///')):
+        return None, 'account_scope_unqualified'
+    namespace, identifier, cwd = codex_identity(dict(id=binding['conversation_id'], cwd=binding['root'],
+                            modelProvider=binding['model_provider']), dict(codexHome=binding['home']))
+    identity = dict(runtime='codex', namespace=namespace, conversation_id=identifier, root=cwd)
+    native = {key: binding[key] for key in ('home', 'account', 'home_generation', 'build_sha256')}
+    return dict(kind='codex', logical_id=tab.get('logical_id') or fingerprint(identity),
+                identity=identity, native=native, name=tab['title'], index=tab['index'],
+                profile=dict(app_server=binding['endpoint'], codex_path=binding['executable'],
+                             codex_home=binding['home'], cwd=cwd, timeout=3)), None
+
+
+def _client_scope(process, profile, conversation_id):
+    # Only compare the process account and endpoint. Neither environment nor
+    # command-line contents belong in the result or recovery journal.
+    homes = {}
+    for entry in (process / 'environ').read_bytes().split(b'\0'):
+        key, _, value = entry.partition(b'=')
+        if key in (b'HOME', b'CODEX_HOME'):
+            homes[key] = os.fsdecode(value)
+    home = Path(homes.get(b'CODEX_HOME') or Path(homes.get(b'HOME', '')) / '.codex')
+    if not home.is_absolute() or home.resolve() != Path(profile['codex_home']).resolve():
+        return False
+    argv = [os.fsdecode(a) for a in (process / 'cmdline').read_bytes().split(b'\0') if a]
+    if 'resume' in argv:
+        identifiers = [a for a in argv[argv.index('resume')+1:] if re.fullmatch(
+            r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', a)]
+        if any(value != conversation_id for value in identifiers):
+            return False
+    endpoints = [a.split('=', 1)[1] for a in argv if a.startswith('--remote=')]
+    endpoints.extend(argv[i+1] for i, a in enumerate(argv[:-1]) if a == '--remote')
+    if not endpoints:
+        endpoints = ['unix://' + str(home / 'app-server-control/app-server-control.sock')]
+    expected = Path(profile['app_server'].removeprefix('unix://')).resolve(strict=True)
+    return len(endpoints) == 1 and endpoints[0].startswith('unix:///') and (
+        Path(endpoints[0].removeprefix('unix://')).resolve(strict=True) == expected)
+
+
+class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
+    def __init__(self, root, transport, session, session_id):
+        super().__init__(root)
+        self.transport = transport
+        self.session = session
+        self.session_id = session_id
+
+    def terminal(self, unused, *args):
+        return self.transport.command(time.monotonic()+3, *args).rstrip('\n')
+
+    def context(self, workspace):
+        context = dict(workspace=workspace, socket_path=self.transport.socket, session_id=self.session_id)
+        if not self.session_id:
+            return context
+        view = self.transport.snapshot(time.monotonic()+3)
+        if self.terminal(None, 'display-message', '-p', '-t', self.session_id+':', '#{session_name}') != self.session:
+            raise InventoryError('stale_target', 'Destination session changed')
+        generation = fingerprint({key: view[key] for key in ('server', 'session_id', 'socket_identity')})
+        return dict(context, identity=generation, windows=view['windows'])
+
+    def binding(self, record, context):
+        from .sessions import observe, revalidate_attachment
+
+        profile = record['profile']
+        identity = record['identity']
+        snapshot = observe(endpoint=profile['app_server'], socket_path=context['socket_path'], timeout=3,
+                           shell_metadata=True)
+        if not snapshot['complete']:
+            return dict(state='unknown', reason='native_inventory_partial')
+        matches = [r for r in snapshot['sessions'] if r['thread_id'] == identity['conversation_id']]
+        uncertain = [r for r in snapshot['sessions'] if not r['thread_id'] and
+                     any(a.get('client_pid') or a.get('pane_current_command') in ('codex', 'codex-cli')
+                         for a in r['attachments']) and
+                     (identity['conversation_id'] in r.get('candidates', []) or r['cwd'] == identity['root'])]
+        if uncertain or len(matches) > 1:
+            return dict(state='unknown', reason='ambiguous_native_binding')
+        attachments = matches[0]['attachments'] if matches else []
+        if not attachments:
+            # A changed pane title can make metadata point at a different loaded
+            # thread. An explicit native resume argv contradicts that absence.
+            for row in snapshot['sessions']:
+                for pane in row.get('attachments', []):
+                    pid = pane.get('client_pid')
+                    if not pid:
+                        continue
+                    argv = (Path('/proc') / str(pid) / 'cmdline').read_bytes().split(b'\0')
+                    if b'resume' in argv and os.fsencode(identity['conversation_id']) in argv:
+                        return dict(state='unknown', reason='conflicting_native_metadata')
+            return dict(state='absent')
+        if len(attachments) != 1 or matches[0]['binding_status'] != 'metadata_matched':
+            return dict(state='unknown', reason='ambiguous_native_binding')
+        pane = attachments[0]
+        process = Path('/proc') / str(pane.get('client_pid'))
+        if (pane.get('socket') != context['socket_path'] or pane.get('pane_current_path') != identity['root']
+                or process.stat().st_uid != os.geteuid()
+                or not (process / 'exe').samefile(profile['codex_path'])):
+            return dict(state='unknown', reason='native_attachment_scope_changed')
+        if not _client_scope(process, profile, identity['conversation_id']) or not revalidate_attachment(pane):
+            return dict(state='unknown', reason='native_attachment_scope_changed')
+        return dict(state='ready', evidence='native_metadata_and_client_generation',
+                    session=pane['session_name'], index=int(pane['window_index']), title=pane['window_name'],
+                    window_id=pane['window_id'], pane_id=pane['pane_id'])
+
+
+class LocalRecovery:
+    def __init__(self, root):
+        self.root = root
+        self.directory = root / 'tab-recovery'
+
+    def runtime(self, tab):
+        # tmux session ids are server-generation local. Re-resolve the exact saved
+        # name on its qualified socket after Byobu has rebuilt the layout.
+        if tab['host'] != socket.gethostname() or tab['presentation'] not in ('byobu', 'tmux'):
+            raise InventoryError('unsupported_target', 'Saved tab belongs to another host or presentation')
+        probe = TmuxTransport(tab['server'], '$0')
+        sessions = probe.command(time.monotonic()+2, 'list-sessions', '-F', '#{session_name}\t#{session_id}')
+        ids = [row.split('\t')[1] for row in sessions.splitlines()
+               if len(row.split('\t')) == 2 and row.split('\t')[0] == tab['session']]
+        if len(ids) > 1:
+            raise InventoryError('ambiguous_session', 'Saved session is ambiguous')
+        transport = TmuxTransport(tab['server'], ids[0]) if ids else probe
+        if probe.socket_identity != transport.socket_identity:
+            raise InventoryError('stale_target', 'Terminal socket changed')
+        return ManualRecoveryRuntime(self.root, transport, tab['session'], ids[0] if ids else None)
+
+    def _ordinary_layout(self, tab):
+        # The roster carries no executable replay authority for ordinary windows.
+        # Report their layout separately from a verified conversation attachment.
+        runtime = self.runtime(tab)
+        if runtime.session_id:
+            rows = runtime.context(tab['workspace'])['windows']
+            for window in rows:
+                if (window['index'] == tab['index'] and window['name'] == tab['title'] and
+                        [p['pane_current_path'] for p in window['panes']] == [p['cwd'] for p in tab['panes']]):
+                    return dict(status='layout_present', reason='layout_only', actual=dict(session=tab['session'],
+                                index=window['index'], title=window['name'], window_id=window['window_id']))
+        return dict(status='held', reason='no_exact_local_conversation')
+
+    def reconcile(self, tab, *, preview, reserved_indices=()):
+        result = dict(session=tab['session'], index=tab['index'], title=tab['title'])
+        try:
+            saved, reason = capture_record(tab)
+            if reason:
+                if reason == 'no_exact_local_conversation' and not any(
+                        p.get('harness') or p.get('binding') or p.get('remote_host') for p in tab['panes']):
+                    return dict(result, **self._ordinary_layout(tab))
+                return dict(result, status='held', reason=reason)
+            result.update(conversation_id=saved['identity']['conversation_id'], account=saved['native']['account'],
+                          harness='codex', cwd=saved['identity']['root'])
+            runtime = self.runtime(tab)
+            if preview:
+                return dict(result, **self._reconcile(tab, saved, runtime, True, reserved_indices))
+            private_directory(self.directory)
+            with _lock(self.directory / 'restore.lock'):
+                return dict(result, **self._reconcile(tab, saved, runtime, False, reserved_indices))
+        except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+            return dict(result, status='held', reason=getattr(error, 'code', 'local_evidence_unavailable'))
+
+    def _reconcile(self, tab, saved, runtime, preview, reserved_indices):
+        workspace = tab['workspace']
+        context = runtime.context(workspace)
+        if runtime.identity(saved, context) != saved['identity']:
+            return dict(status='held', reason='native_identity_changed')
+        binding = runtime.binding(saved, context)
+        identity = saved['identity']
+        intent = 'manual-' + fingerprint(identity)
+        receipt = self.directory / ('restore-' + fingerprint(intent) + '.json')
+        prior = _load(receipt) if receipt.exists() else None
+        pending = prior and prior['status'] != 'completed'
+        if binding['state'] == 'ready':
+            if not preview and pending:
+                _save(receipt, dict(prior, status='completed',
+                                    rows=[dict(prior['rows'][0], status='resumed', actual=binding)]))
+            return dict(status='already_attached', actual=binding)
+        if pending:
+            return dict(status='uncertain', reason='previous_launch_not_observed', intent=intent,
+                        previous_placement=prior['rows'][0].get('placement'))
+        if binding['state'] != 'absent':
+            return dict(status='held', reason=binding.get('reason', 'ambiguous_attachment'))
+        if not context['session_id']:
+            return dict(status='held', reason='saved_session_unavailable')
+        other = pending_recovery(self.directory, receipt, {(identity['namespace'], identity['conversation_id'])})
+        if other:
+            return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
+        terminal = runtime.terminal
+        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'])
+        cwd = saved['identity']['root']
+        panes = _panes(terminal, None, context['session_id'])
+        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices)
+        if preview:
+            return dict(status='restoreable', preserve_shell=bool(candidate),
+                        expected=dict(session=tab['session'], title=name,
+                                      index=int(candidate['window_index']) if candidate else destination))
+
+        def guard():
+            fresh = runtime.context(workspace)
+            if (fresh != context or runtime.identity(saved, fresh) != saved['identity']
+                    or runtime.binding(saved, fresh)['state'] != 'absent'):
+                raise InventoryError('stale_target', 'Terminal or exact conversation changed')
+
+        guard()
+        row = dict(logical_id=saved['logical_id'], namespace=identity['namespace'],
+                   conversation_id=identity['conversation_id'], status='starting', effects_attempted=1)
+        attempt = dict(schema_version=1, intent=intent, status='running',
+                       selection=dict(source='manual_environment', workspace=workspace),
+                       target=dict(workspace_identity=context['identity']), rows=[row])
+        _save(receipt, attempt)
+        try:
+            def launch(name, target):
+                if target.split(':')[0] != context['session_id']:
+                    raise InventoryError('stale_target', 'Byobu replaced the selected destination')
+                return runtime.saved.launch(saved['identity'], runtime._profile(saved, context), guard,
+                                            name, window_target=target)
+            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices)
+            row['placement'] = placement
+            _save(receipt, attempt)
+            from .tab_restore_marker import mark_restored
+            mark_restored(terminal, None, placement)
+            deadline = time.monotonic()+saved['profile']['timeout']
+            while time.monotonic() < deadline:
+                binding = runtime.binding(saved, runtime.context(workspace))
+                if binding['state'] == 'ready' and binding['pane_id'] == placement['pane_id']:
+                    row.update(status='resumed', actual=binding)
+                    _save(receipt, dict(attempt, status='completed'))
+                    return dict(status='resumed', actual=binding, preserved_shell=placement['placeholder'])
+                time.sleep(.1)
+        except (ValueError, OSError, KeyError, subprocess.SubprocessError):
+            pass
+        row.update(status='uncertain', reason='native_launch_not_verified')
+        _save(receipt, dict(attempt, status='partial'))
+        return dict(status='uncertain', reason=row['reason'], intent=intent, previous_placement=row.get('placement'))
