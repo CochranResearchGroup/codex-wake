@@ -1,0 +1,105 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import hashlib
+import io
+import tarfile
+
+
+class ReleaseLifecycleTests(unittest.TestCase):
+    def test_unattended_activation_requires_opt_in(self):
+        from codex_wake.release_lifecycle import Lifecycle
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = {'prefix': str(root), 'target': 'linux-x86_64',
+                      'trusted_key': str(root / 'trust.pem'), 'channel': 'prerelease'}
+            result = Lifecycle(config, clock=lambda: (1000, 1001)).apply('v1.0.0')
+            self.assertEqual(result['status'], 'held')
+            self.assertEqual(result['reason'], 'automatic_application_disabled')
+            self.assertFalse((root / 'current').exists())
+
+    def test_failed_candidate_rolls_back_and_holds_exact_version(self):
+        from codex_wake.release_lifecycle import Lifecycle
+        from codex_wake.release_set import prepare_release_set, sign_release_set
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, PublicFormat
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            key = Ed25519PrivateKey.generate()
+            trust, private = root / 'trust.pem', root / 'private.pem'
+            trust.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+            private.write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
+            config = {'prefix': str(root / 'installation'), 'target': 'linux-x86_64',
+                      'trusted_key': str(trust), 'channel': 'stable', 'automatic_apply': True,
+                      'maintenance_utc': [0, 24]}
+            class Services:
+                crash = False
+                healthy_candidate = False
+                def preflight(self, version): return {'compatible': True, 'rollback_safe': True, 'settings_complete': True}
+                def quiesce(self, lease): return {'status': 'quiescent', 'lease': lease}
+                def stop(self): pass
+                def start(self):
+                    if self.crash:
+                        self.crash = False
+                        raise KeyboardInterrupt('updater interrupted')
+                def resume(self, lease): pass
+                def verify(self, version):
+                    return {'local': version == 'v1.0.0' or self.healthy_candidate, 'peer': 'ready', 'state_compatible': True}
+            service = Lifecycle(config, clock=lambda: (1000, 1001), adapter=Services())
+            for version in ('v1.0.0', 'v1.1.0'):
+                source = root / version
+                source.mkdir()
+                inventory = []
+                for component, filename in [('wake', 'bin/codex-wake'), ('codex-modded', 'bin/codex')]:
+                    name = component + '.tar.gz'
+                    with tarfile.open(source / name, 'w:gz') as archive:
+                        member = tarfile.TarInfo(filename)
+                        member.size, member.mode = 4, 0o755
+                        archive.addfile(member, io.BytesIO(b'test'))
+                    inventory.append(('linux-x86_64', component, name, 'a' * 40))
+                prepare_release_set(source, version, inventory)
+                sign_release_set(source, private, trust)
+                service.stage(version, source)
+            # The explicit installation selection is the accepted baseline.
+            (service.prefix / 'current').symlink_to(service.prefix / 'releases/v1.0.0')
+            from codex_wake.release_admission import admission
+            with admission(service.prefix):
+                self.assertEqual(service.apply('v1.1.0')['reason'], 'request_or_delivery_in_flight')
+            result = service.apply('v1.1.0')
+            self.assertEqual(result['status'], 'rolled_back')
+            self.assertEqual((service.prefix / 'current').resolve().name, 'v1.0.0')
+            held = service.apply('v1.1.0')
+            self.assertEqual(held['reason'], 'failed_release_held')
+            self.assertEqual(held['failure_receipt'], result['id'])
+            service.adapter.crash = True
+            with self.assertRaises(KeyboardInterrupt):
+                service.apply('v1.1.0', retry_receipt=result['id'])
+            self.assertEqual(service.apply('v1.1.0')['reason'], 'reconciliation_required')
+            restarted = Lifecycle(config, clock=lambda: (1000, 1001), adapter=Services())
+            recovered = restarted.reconcile()
+            self.assertEqual(recovered['status'], 'rolled_back')
+            self.assertEqual(recovered['reason'], 'interrupted_activation')
+            self.assertEqual(restarted.status()['current'], str(service.prefix / 'releases/v1.0.0'))
+            self.assertIsNone(restarted.status()['attempt'])
+            restarted.adapter.healthy_candidate = True
+            applied = restarted.apply('v1.1.0', retry_receipt=recovered['id'])
+            self.assertEqual(applied['status'], 'applied')
+            restarted.adapter.healthy_candidate = False
+            self.assertEqual(restarted.verify()['status'], 'rolled_back')
+            self.assertEqual(restarted.status()['current'], str(service.prefix / 'releases/v1.0.0'))
+
+    def test_daily_checks_default_on_and_preserve_current_during_outage(self):
+        from codex_wake.release_lifecycle import Lifecycle
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = {'prefix': str(root), 'target': 'linux-x86_64',
+                      'trusted_key': str(root / 'trust.pem'), 'channel': 'stable'}
+            def unavailable(version, directory): raise OSError('offline')
+            service = Lifecycle(config, clock=lambda: (1000, 1001), discover=lambda channel: 'v1.0.0',
+                                retrieve=unavailable)
+            result = service.check()
+            self.assertEqual(result['status'], 'check_pending')
+            self.assertEqual(result['reason'], 'release_source_unavailable')
+            self.assertGreater(result['next_check_utc'], 87400)
+            self.assertEqual(service.tick()['status'], 'not_due')

@@ -37,6 +37,10 @@ python="$bundle/python/bin/python3"
 
 mkdir -p -- "$bundle/bin" "$bundle/share/systemd/user"
 install -m 644 -- "$source_root"/packaging/linux/*.service "$bundle/share/systemd/user/"
+install -m 644 -- "$source_root"/packaging/linux/*.timer "$bundle/share/systemd/user/"
+install -m 644 -- "$source_root/packaging/wake-lifecycle.json" "$bundle/share/wake-lifecycle.json"
+mkdir -- "$bundle/share/lifecycle"
+install -m 755 -- "$source_root"/scripts/*linux*release*.sh "$bundle/share/lifecycle/"
 for entry in codex-wake:entrypoint codex-waked:daemon codex-wake-mcp:mcp_server; do
     name=${entry%:*}
     module=${entry#*:}
@@ -44,7 +48,7 @@ for entry in codex-wake:entrypoint codex-waked:daemon codex-wake-mcp:mcp_server;
 #!/bin/sh
 set -eu
 root=\$(CDPATH= cd -- "\$(dirname -- "\$0")/.." && pwd)
-exec "\$root/python/bin/python3" -I -m codex_wake.$module "\$@"
+exec "\$root/python/bin/python3" -I -B -m codex_wake.$module "\$@"
 LAUNCHER
     chmod 755 "$bundle/bin/$name"
 done

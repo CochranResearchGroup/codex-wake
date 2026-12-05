@@ -4,8 +4,8 @@ State: IN_PROGRESS
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/804
 Integration branch: feat/spec804-wake-release-lifecycle
 Base: 5f70b32bb5c0ec67d368b8638b4e98e5c2d38f5a
-Allocation checkpoint: 2026-12-03 01:10 CST
-Allocation ends: 2026-12-03 01:20 CST
+Allocation reset: 2026-12-05T18:21:09+00:00
+Allocation ceiling: 3 hours from reset; checkpoint before expiry
 
 Wake owns standalone lifecycle operations. Fleet can invoke the same
 operations. ADR 0011 records the accepted packaging and update decisions.
@@ -13,10 +13,10 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | Issue | Blocked by | Owner | State |
 | --- | --- | --- | --- |
 | #805 Signed release set | None | Primary | Validated and closed |
-| #806 Linux installation | #805 | Primary | Validated; tracker closure pending |
-| #807 Windows spoke | #806 | Pending assignment | Pending |
-| #808 WSL spoke | #806 | Pending assignment | Pending |
-| #809 Standalone updater | #806 | Primary | Ready |
+| #806 Linux installation | #805 | Primary | Validated and closed |
+| #807 Windows spoke | #806 | windows807 | Running |
+| #808 WSL spoke | #806 | wsl808 | Implemented; runtime blocked |
+| #809 Standalone updater | #806 | Primary | In progress |
 | #810 Pilot adoption | #806, #808 | Pending assignment | Pending |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
 
@@ -460,3 +460,25 @@ role registration, linger and separate identity/application checks.
 Bash syntax and git diff --check passed. #806 is validated and unlocks
 #807, #808 and #809. Primary retains #809; Windows and WSL workers own
 disjoint scripts and validation. No broad review has run yet.
+
+## Parallel installer and updater checkpoint
+
+#806 closed with comment 7443279678. Windows worker windows807 owns
+feat/issue807-windows-install from77b2b3ab. WSL worker wsl808 pushed
+f35d29c803d21799cb876897e1ddea330eb1cd3b from77b2b3ab; integration pending.
+The WSL implementation parses natively, but disposable wsl-test times out
+with Wsl/Service/WSAETIMEDOUT and task CIM is unavailable. No host reboot
+or working distribution restart is authorized or attempted. #808 remains open.
+
+#809 now has a portable lifecycle command, signed staging, durable attempt
+reconciliation, complete-pair rollback and failed-version holds, maintenance
+and Fleet policy, manual/daily checks with jitter, native systemd adapter,
+and request/tick admission draining. Automatic application defaults off.
+Linux bundles now carry lifecycle tools, units/timer and compatibility
+metadata. Tests at the public lifecycle seam cover opt-in, in-flight hold,
+failed activation rollback, exact retry, restart reconciliation, and running
+local-health failure rollback. Three focused tests pass. Ten external OAuth
+connector tests pass with admission middleware. Four release-set tests pass.
+Undefined-name checks and shell syntax pass. Native installed updater
+qualification remains required before #809 closure. These are implementation
+checks, not the final broad review or its single remediation pass.

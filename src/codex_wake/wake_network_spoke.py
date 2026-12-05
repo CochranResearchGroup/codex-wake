@@ -327,6 +327,14 @@ class NetworkSpoke:
             raise refusal
 
     def tick(self, directory=None):
+        from .release_admission import admission, UpdateHeld
+        try:
+            with admission():
+                return self._tick(directory)
+        except UpdateHeld:
+            return {'status': 'update_held'}
+
+    def _tick(self, directory=None):
         from psycopg import Error
 
         with closing(sqlite3.connect(self.root / 'pump.sqlite', timeout=.5)) as lock:

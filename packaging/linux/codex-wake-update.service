@@ -1,0 +1,9 @@
+[Unit]
+Description=Check standalone Wake release policy and eligible updates
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/codex-wake/current/bin/codex-wake lifecycle --config %h/.config/codex-wake/lifecycle.json tick
+UMask=0077
+SuccessExitStatus=3

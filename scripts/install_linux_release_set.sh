@@ -31,7 +31,15 @@ for name in "$wake_name" "$codex_name"; do
     [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]
 done
 
-releases="$HOME/.local/share/codex-wake/releases"
+prefix="$HOME/.local/share/codex-wake"
+trust="$prefix/trust/release.pem"
+if [[ -e $trust ]]; then
+    cmp -s <(openssl pkey -pubin -in "$trust" -outform DER) <(openssl pkey -pubin -in "$key" -outform DER) || {
+        echo 'Release key differs from installed trust; use a verified key transition.' >&2
+        exit 2
+    }
+fi
+releases="$prefix/releases"
 destination="$releases/$version"
 mkdir -p -- "$releases"
 if [[ -e $destination || -L $destination ]]; then
@@ -60,6 +68,10 @@ mv -T --no-clobber -- "$staged" "$destination"
 if [[ -e $staged ]]; then
     echo "Release already staged: $destination" >&2
     exit 2
+fi
+mkdir -p -- "$prefix/trust"
+if [[ ! -e $trust ]]; then
+    install -m 600 -- "$key" "$trust"
 fi
 jq -cn --arg version "$version" --arg target "$target" --arg directory "$destination" \
     '{status:"staged",version:$version,target:$target,directory:$directory}'

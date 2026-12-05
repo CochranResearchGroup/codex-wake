@@ -1,0 +1,13 @@
+[Unit]
+Description=Check standalone Wake releases at service-owner startup
+After=network-online.target
+ConditionPathExists=%h/.config/codex-wake/lifecycle.json
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/codex-wake/current/bin/codex-wake lifecycle --config %h/.config/codex-wake/lifecycle.json tick --startup
+UMask=0077
+SuccessExitStatus=3
+
+[Install]
+WantedBy=default.target
