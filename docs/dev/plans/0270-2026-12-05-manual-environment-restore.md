@@ -8,11 +8,11 @@ One review after ticket closure, then one TDD remediation pass. Both pending.
 | Ticket | Blockers | State |
 |---|---|---|
 | 814 | none | validated and closed, coordinator, 2c5cc7d3 |
-| 815 | 814 | validated, /root/issue815, worker 4e3bd806 integrated 813f19f1, dispatch c2b88f99 |
+| 815 | 814 | validated and closed, /root/issue815, worker 4e3bd806 integrated 813f19f1, dispatch c2b88f99 |
 | 816 | 815 | running, /root/issue816, feat/issue-816-history from c2b88f99 |
 | 817 | 815 | running, /root/issue817, feat/issue-817-direct-ssh from c2b88f99 |
 | 818 | 817 | pending |
-| 819 | 815 | running, /root/issue819, feat/issue-819-app-owned from c2b88f99 |
+| 819 | 815 | validated, /root/issue819, 87333d56 integrated 98461378 |
 | 820 | 814,817 | pending |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
@@ -26,3 +26,7 @@ Follow-up installed native acceptance used three actual Codex 0.174.0 clients wi
 ## #815 validation
 
 The worker qualified stock and modded clients in its installed prefix. The coordinator independently repeated installed stock acceptance at both the integrated code commit and the per-row dispatch seam. Native shell, loopback SSH, attached Byobu, original shell PID, unsent draft, active focus, occupied slot fallback, moved live client and idempotent rerun all passed. Both home replacement and ambiguous selection held. 12 coordinator unit/contract checks passed. The concise installed evidence is in docs/dev/evidence/plan0270/selection.json.
+
+## #819 validation
+
+29 focused integration checks passed. An isolated installed Codex Bots service used a controlled native adapter to reuse the existing owner and recover the missing owner for the same thread. Focus remained unchanged. See docs/dev/evidence/plan0270/app-owner.json.
