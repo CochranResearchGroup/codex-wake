@@ -13,10 +13,10 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | Issue | Blocked by | Owner | State |
 | --- | --- | --- | --- |
 | #805 Signed release set | None | Primary | Validated and closed |
-| #806 Linux installation | #805 | Primary | In progress |
+| #806 Linux installation | #805 | Primary | Validated; tracker closure pending |
 | #807 Windows spoke | #806 | Pending assignment | Pending |
 | #808 WSL spoke | #806 | Pending assignment | Pending |
-| #809 Standalone updater | #806 | Pending assignment | Pending |
+| #809 Standalone updater | #806 | Primary | Ready |
 | #810 Pilot adoption | #806, #808 | Pending assignment | Pending |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
 
@@ -440,3 +440,23 @@ Both disposable roles passed real PostgreSQL connectivity checks without
 Tailscale selected. Selecting Tailscale on the container with no client
 correctly failed. The missing-client diagnostic now identifies the
 prerequisite directly. A positive Tailscale client check remains unrun.
+
+## Linux installation acceptance
+
+At a1e1c5e6 the exact published Linux pair installed without build tools
+in the disposable Ubuntu systemd container 2167aa2db027. Both enabled
+user services recovered without a user login after container restart.
+Final identity checks identify hub PID165 and spoke PID166, both runtime
+SHA256 4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d.
+Hub OAuth resource metadata matches its configured issuer; anonymous MCP
+returned 401. Final installed spoke tick returned ready and no failures.
+Both role PostgreSQL checks passed. Conditional Tailscale selection
+correctly fails with an explicit missing-client diagnostic in the container;
+the existing host client separately returned BackendState Running. No new
+Tailscale enrollment or live host changes were performed. Container boot
+shares the WSL kernel; native hardware reboot qualification belongs to #811.
+The operator guide documents prerequisites, offline/online installation,
+role registration, linger and separate identity/application checks.
+Bash syntax and git diff --check passed. #806 is validated and unlocks
+#807, #808 and #809. Primary retains #809; Windows and WSL workers own
+disjoint scripts and validation. No broad review has run yet.
