@@ -3,6 +3,9 @@ import re
 
 
 def register(parser):
+    parser.add_argument('--history', action='store_true', help='List complete saved layouts')
+    parser.add_argument('--state', help='Select a saved layout by full ID, or latest')
+    parser.add_argument('--abandon', action='store_true', help='Release the selected recovery without launching')
     parser.add_argument('selectors', nargs='*', metavar='TAB',
                         help='Saved window number, inclusive range, or exact title')
     parser.add_argument('--title', action='append', default=[], help='Exact title, including numeric titles')

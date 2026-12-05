@@ -86,8 +86,9 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
         view = self.transport.snapshot(time.monotonic()+3)
         if self.terminal(None, 'display-message', '-p', '-t', self.session_id+':', '#{session_name}') != self.session:
             raise InventoryError('stale_target', 'Destination session changed')
+        from .restore_history import server_generation
         generation = fingerprint({key: view[key] for key in ('server', 'session_id', 'socket_identity')})
-        return dict(context, identity=generation, windows=view['windows'])
+        return dict(context, identity=generation, windows=view['windows'], server_generation=server_generation(view))
 
     def binding(self, record, context):
         from .sessions import observe, revalidate_attachment
@@ -128,7 +129,7 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
             return dict(state='unknown', reason='native_attachment_scope_changed')
         if not _client_scope(process, profile, identity['conversation_id']) or not revalidate_attachment(pane):
             return dict(state='unknown', reason='native_attachment_scope_changed')
-        return dict(state='ready', evidence='native_metadata_and_client_generation',
+        return dict(state='ready', server_generation=context.get('server_generation'), evidence='native_metadata_and_client_generation',
                     session=pane['session_name'], index=int(pane['window_index']), title=pane['window_name'],
                     window_id=pane['window_id'], pane_id=pane['pane_id'])
 
@@ -159,12 +160,17 @@ class LocalRecovery:
         # Report their layout separately from a verified conversation attachment.
         runtime = self.runtime(tab)
         if runtime.session_id:
-            rows = runtime.context(tab['workspace'])['windows']
-            for window in rows:
-                if (window['index'] == tab['index'] and window['name'] == tab['title'] and
-                        [p['pane_current_path'] for p in window['panes']] == [p['cwd'] for p in tab['panes']]):
-                    return dict(status='layout_present', reason='layout_only', actual=dict(session=tab['session'],
-                                index=window['index'], title=window['name'], window_id=window['window_id']))
+            context = runtime.context(tab['workspace'])
+            rows = context['windows']
+            matches = [window for window in rows if window['name'] == tab['title'] and
+                       [p['pane_current_path'] for p in window['panes']] == [p['cwd'] for p in tab['panes']]]
+            exact = [window for window in matches if window['index'] == tab['index']]
+            candidates = exact or matches
+            if len(candidates) == 1:
+                window = candidates[0]
+                return dict(status='layout_present', reason='layout_only', actual=dict(session=tab['session'],
+                            server_generation=context.get('server_generation'), index=window['index'],
+                            title=window['name'], window_id=window['window_id']))
         return dict(status='held', reason='no_exact_local_conversation')
 
     def reconcile(self, tab, *, preview, reserved_indices=()):
@@ -217,7 +223,7 @@ class LocalRecovery:
         placement = dict(session=tab['session'], title=saved['name'], index=saved['index'])
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])
-        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices)
+        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True)
         if preview:
             return dict(status='restoreable', preserve_shell=bool(candidate),
                         expected=dict(session=tab['session'], title=name,
@@ -242,7 +248,7 @@ class LocalRecovery:
                     raise InventoryError('stale_target', 'Byobu replaced the selected destination')
                 return runtime.saved.launch(saved['identity'], runtime._profile(saved, context), guard,
                                             name, window_target=target)
-            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices)
+            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices, require_title=True)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored

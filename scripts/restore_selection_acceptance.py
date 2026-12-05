@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
     args = parser.parse_args()
     os.umask(0o077)
     import codex_wake
@@ -37,13 +38,16 @@ def main():
     report = dict(status='running', source_commit=args.source, prefix=str(prefix),
                   native_sha256=hashlib.sha256(args.binary.read_bytes()).hexdigest(),
                   checks=[], provider_turns=0,
-                  production_touched=False, tier='focused', budget_seconds=180)
+                  production_touched=False, tier='focused', budget_seconds=360 if args.partial_history else 180)
     repository = Path(__file__).resolve().parents[1]
     commit = subprocess.check_output(['git','rev-parse','--verify',args.source+'^{commit}'],
                                      text=True,cwd=repository).strip()
     report['source_commit'] = commit
     report['installed_files'] = {}
-    for name in ('cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement'):
+    modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement']
+    if args.partial_history:
+        modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle'])
+    for name in modules:
         filename = name + '.py'
         source = subprocess.check_output(['git', 'show', commit+':src/codex_wake/'+filename], cwd=repository)
         installed = (package / filename).read_bytes()
@@ -120,6 +124,25 @@ def main():
             (wake / 'controller-accounts.toml').write_text(
                 '[profiles]\nstate_root=' + json.dumps(str(home.parent)) + '\nknown_profiles=["test"]\nshared_links=[]\n'
                 '[accounts]\nenabled=["codex-test"]\n')
+            def seed_native(name):
+                identifier = str(uuid.uuid4())
+                # Deliberately synthetic fixed history time; not a trusted-time measurement.
+                stamp = '2026-11-20T00:00:00Z'
+                rollout = home / 'sessions/2026/11/20' / ('rollout-2026-11-20T00-00-00-' + identifier + '.jsonl')
+                rollout.parent.mkdir(parents=True, exist_ok=True)
+                meta = dict(id=identifier, session_id=identifier, timestamp=stamp, cwd=str(workspace),
+                            originator='codex_cli_rs', cli_version='0.169.0', source='cli',
+                            model_provider='placement_fixture', base_instructions={'text': 'Synthetic provider-free placement acceptance.'})
+                rollout.write_text(json.dumps(dict(timestamp=stamp, type='session_meta', payload=meta))+'\n')
+                rpc('thread/resume', dict(threadId=identifier))
+                rpc('thread/name/set', dict(threadId=identifier, name=name))
+                command = shlex.join([str(args.binary), '--remote', endpoint, 'resume', identifier, '--no-alt-screen'])
+                return identifier, command
+
+            if args.partial_history:
+                from restore_history_acceptance import history_case
+                report['history'] = history_case(root, env, prefix, wake, workspace, endpoint, seed_native)
+                report['checks'].append('forty-windows-five-restored-two-new-one-closed-second-reboot')
             config = wake / 'controller-tabs.json'
             config.write_text(json.dumps(dict(schema_version=1, workspaces=dict(fixture=dict(
                 kind='byobu', socket_path=mux, session_id='$0'), other=dict(
@@ -132,19 +155,8 @@ def main():
             ids = []
             windows = []
             for i in range(3):
-                identifier = str(uuid.uuid4())
+                identifier, command = seed_native('native-'+str(i))
                 ids.append(identifier)
-                # Deliberately synthetic fixed history time; not a trusted-time measurement.
-                stamp = '2026-11-20T00:00:00Z'
-                rollout = home / 'sessions/2026/11/20' / ('rollout-2026-11-20T00-00-00-' + identifier + '.jsonl')
-                rollout.parent.mkdir(parents=True, exist_ok=True)
-                meta = dict(id=identifier, session_id=identifier, timestamp=stamp, cwd=str(workspace),
-                            originator='codex_cli_rs', cli_version='0.169.0', source='cli',
-                            model_provider='placement_fixture', base_instructions={'text': 'Synthetic provider-free placement acceptance.'})
-                rollout.write_text(json.dumps(dict(timestamp=stamp, type='session_meta', payload=meta))+'\n')
-                rpc('thread/resume', dict(threadId=identifier))
-                rpc('thread/name/set', dict(threadId=identifier, name='native-'+str(i)))
-                command = shlex.join([str(args.binary), '--remote', endpoint, 'resume', identifier, '--no-alt-screen'])
                 windows.append(tmux('new-window', '-d', '-P', '-F', '#{window_id}', '-t', 'fixture:', '-n', 'native-'+str(i),
                                     '-c', str(workspace), command))
             tmux('select-window', '-t', windows[0])
