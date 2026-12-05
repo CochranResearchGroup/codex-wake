@@ -84,7 +84,7 @@ def command(args):
             emit(dict(status='abandoned', selected_state=state, server=server), args)
             return 0
         if args.selectors or args.title or args.all or args.preview:
-            _recover(root, args, result, history, candidate)
+            _recover(root, args, result, history, roster)
             return 0
     except ValueError as error:
         emit(dict(status='invalid_selection', reason=str(error)), args)
@@ -101,7 +101,7 @@ def command(args):
     for item in result['sessions']:
         for tab in item['tabs']:
             last = progress['states'].get(result['selected_state'], {}).get(tab_key(tab), {})
-            closed = history.closed(progress, result['selected_state'], tab)
+            closed = history.closed(progress, tab)
             if last:
                 tab['last_recovery'] = last['status']
             if closed:
@@ -134,7 +134,7 @@ def _print_sessions(sessions, current):
                   f"  {_text(tab['observation'])}  {_text(status)}".rstrip())
 
 
-def _recover(root, args, result, history, candidate):
+def _recover(root, args, result, history, roster):
     from contextlib import nullcontext
     from .restore_batch import reconcile_selection
     from .restore_history import SETTLED, tab_key
@@ -154,7 +154,7 @@ def _recover(root, args, result, history, candidate):
             selected = []
             skipped = {}
             for tab in rows:
-                closed = history.closed(progress, state, tab)
+                closed = history.closed(progress, tab)
                 if closed and not allow_closed:
                     skipped[tab_key(tab)] = dict(session=tab['session'], index=tab['index'], title=tab['title'],
                         status='skipped_closed', reason='verified_deliberate_close', close_receipt=closed)
@@ -174,14 +174,16 @@ def _recover(root, args, result, history, candidate):
             verified = list(outcomes)
             if others and all(outcome['status'] in SETTLED or outcome['status'] == 'skipped_closed'
                               for outcome in outcomes) and all(
-                    previous.get(tab_key(tab), {}).get('status') in SETTLED or history.closed(progress, state, tab)
+                    previous.get(tab_key(tab), {}).get('status') in SETTLED or history.closed(progress, tab)
                     for tab in others):
                 verified += reconcile(others, True, False)
                 verified_tabs += others
-            complete = history.update(state, verified_tabs, verified, all_tabs, candidate=candidate)
+            complete = history.update(state, verified_tabs, verified, all_tabs, candidate=roster.candidate(result['server']))
             result.update(recovery_complete=complete, pinned_state=history.read()['active'])
     result.pop('sessions')
+    expected = SETTLED | {'skipped_closed'}
+    if args.preview:
+        expected = expected | {'restoreable'}
     result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
-                  status='partial' if any(o['status'] in ('held', 'uncertain') for o in outcomes)
-                  else 'completed')
+                  status='completed' if all(o['status'] in expected for o in outcomes) else 'partial')
     emit(result, args)

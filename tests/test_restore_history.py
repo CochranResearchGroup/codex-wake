@@ -63,6 +63,39 @@ class HistoryTests(unittest.TestCase):
         self.cli('--state', '../latest', code=2)
         self.assertEqual(before, files())
 
+    def test_already_upgraded_from_legacy_shell_only_head_recovers_unique_complete_bound_layout(self):
+        from codex_wake.shortcut_store import read, write
+
+        partial = self.observe(None, [1])
+        original = self.observe(None, [1, 2])
+        shells = self.observe(None, [1, 2], bound=False)
+        # Reproduce the on-disk version deployed before recovery pins existed.
+        path = self.roster.directory / 'latest.json'
+        legacy = read(path)
+        legacy.pop('candidates')
+        legacy.pop('generations')
+        write(path, legacy)
+        self.assertEqual(original, self.cli()['selected_state'])
+        self.assertEqual(legacy, read(path))
+        self.assertEqual(shells, self.cli('--state', 'latest')['selected_state'])
+        self.assertEqual(partial, self.cli('--state', partial)['selected_state'])
+        self.observe('third', [1, 2, 3], bound=False)
+        self.assertEqual(original, self.cli()['selected_state'])
+
+    def test_legacy_conflicting_bindings_require_explicit_state(self):
+        from codex_wake.shortcut_store import read, write
+
+        self.observe(None, [1])
+        self.roster.observe(dict(observed_at=2), [resource('default', 1, 'tab-1', 'different-thread')])
+        shells = self.observe(None, [1], bound=False)
+        path = self.roster.directory / 'latest.json'
+        legacy = read(path)
+        legacy.pop('candidates')
+        legacy.pop('generations')
+        write(path, legacy)
+        self.assertEqual(shells, self.cli()['selected_state'])
+        self.assertEqual(3, len(self.cli('--history')['states']))
+
     def test_partial_recovery_never_treats_prior_success_or_reused_native_window_number_as_presence(self):
         old = self.observe('first', [1, 2, 3])
         self.observe('second', [1, 2, 3], bound=False)
@@ -157,6 +190,7 @@ class HistoryTests(unittest.TestCase):
                        return_value=[{'status': 'already_attached'}, {'status': status}]) as run:
                 response = self.cli('--all')
                 self.assertFalse(response['recovery_complete'])
+                self.assertEqual('partial', response['status'])
                 self.assertEqual(state, response['pinned_state'])
                 self.assertEqual(2, len(run.call_args.args[1]))
         self.cli('--abandon')
