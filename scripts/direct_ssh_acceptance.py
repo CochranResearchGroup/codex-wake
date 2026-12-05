@@ -151,7 +151,7 @@ def run(cli, root, *, native_binary=None, catalog=None):
         return api('restore', '--session', 'direct', *args)
     def observed():
         api('tabs', 'monitor-refresh')
-        inventory = api('restore')
+        inventory = api('restore', '--state', 'latest')
         return [t for group in inventory['sessions'] for t in group['tabs']]
     calls = []
     receiver = root / 'receiver'
