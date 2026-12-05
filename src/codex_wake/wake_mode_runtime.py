@@ -286,6 +286,8 @@ def registration_harness_readiness(root, record):
         thread = response.get('thread', {})
         if thread.get('id') != target['thread_id']:
             return dict(state='unavailable', reason='recipient_identity_unverified')
+        if thread.get('canAcceptDirectInput') is False:
+            return dict(state='unavailable', reason='direct_input_unsupported')
         if thread.get('status', {}).get('type') not in ('idle', 'active', 'notLoaded'):
             return dict(state='unavailable', reason='recipient_state_unverified')
         if target.get('session_mode') == 'reopen_live':

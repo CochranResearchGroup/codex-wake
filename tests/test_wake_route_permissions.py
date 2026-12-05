@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import subprocess
 import sys
 import tempfile
@@ -60,6 +61,30 @@ class WakeRoutePermissionTests(unittest.TestCase):
             poll_once(self.root,dispatch=False)
             found=next(x for x in all_records(self.root) if x.record['scheduling_intent']['idempotency_key']=='routes')
             return dispatch_firing_record(self.root,found,runtime_adapter=adapter)
+    def test_observed_direct_input_denial_is_retained_but_not_armed(self):
+        event = self.root / 'unmatched-event.json'
+        argv = ['--wake-root', str(self.root), 'native', 'file', '--json',
+                '--codex-path', sys.executable, '--bus-root', str(self.bus.root),
+                '--operator-capability', str(self.capability),
+                '--recipient-startup', 'background_saved', '--wake-route', 'background',
+                '--observation-policy', 'until_event_or_cancel', THREAD, str(event),
+                '--', 'Continue approved work']
+        thread = {'id': THREAD, 'status': {'type': 'idle'}, 'canAcceptDirectInput': False}
+        health = {'mode': 'loop', 'reader_capabilities': ['native_file_until_event_v1']}
+        output = io.StringIO()
+        with (patch('codex_wake.native_clock.snapshot', return_value=CLOCK),
+              patch('codex_wake.signal_records.probe_managed_reader_capability',
+                    return_value=SimpleNamespace(schema_versions={8, 9})),
+              patch('codex_wake.monitor.read_monitor_health', return_value=health),
+              patch('codex_wake.native_protocol.native_request', return_value={'thread': thread}),
+              contextlib.redirect_stdout(output)):
+            self.assertEqual(run(argv), 0)
+        result = json.loads(output.getvalue())
+        self.assertTrue(result['monitor']['ready'])
+        self.assertFalse(result['armed'])
+        self.assertEqual(result['harness']['reason'], 'direct_input_unsupported')
+        self.assertEqual(all_records(self.root)[0].record['attempts'], 0)
+
     def test_public_registration_freezes_order_and_provenance(self):
         original=self.register('--wake-route','existing_tab','--wake-route','background')
         self.assertEqual(original['wake_policy']['routes'],['existing_tab','background'])
