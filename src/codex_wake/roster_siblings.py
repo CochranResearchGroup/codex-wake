@@ -63,7 +63,7 @@ class RosterSiblings:
                     key = (path, sid)
                     signature = (tuple(transport.socket_identity), tuple(lines), native_epochs)
                     old = self.cache.get(key)
-                    if old and old[0] == signature:
+                    if old and old[0] == signature and time.monotonic() < old[2]:
                         retained[key] = old
                         result.extend(old[1])
                         continue
@@ -74,10 +74,15 @@ class RosterSiblings:
                                  transport=TmuxAttachmentTransport(path, sid))
                     owner = ControllerTabs(self.root, workspaces={name: entry}, host=socket.gethostname(),
                                            environment=os.environ.get('WSL_DISTRO_NAME') or os.name)
+                    owner.observation_cache.direct_ssh_observe = True
                     observed = owner.execute('tabs.list', {}, deadline=deadline)
                     if not observed.get('unavailable'):
                         rows = observed['resources']
-                        retained[key] = (signature, rows)
+                        # Re-read SSH evidence once the shared destination worker
+                        # has had time to publish its next observation.
+                        has_ssh = any('ssh' in line.split('\t')[7] for line in lines)
+                        expires = time.monotonic() + 10 if has_ssh else float('inf')
+                        retained[key] = (signature, rows, expires)
                         result.extend(rows)
             except (OSError, ValueError, WakeError, subprocess.SubprocessError):
                 continue
