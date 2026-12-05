@@ -16,6 +16,8 @@ release="$prefix/releases/$1"
 config="$HOME/.config/codex-wake/lifecycle.json"
 [[ ! -e $config ]] || { echo 'Lifecycle policy already exists; preserve and edit it explicitly.' >&2; exit 2; }
 mkdir -p -- "$(dirname -- "$config")" "$HOME/.config/systemd/user"
+mkdir -p -- "$prefix/bin"
+install -m 700 -- "$release/share/lifecycle/run_linux_lifecycle.sh" "$prefix/bin/codex-wake-lifecycle"
 jq -cn --arg prefix "$prefix" --arg key "$prefix/trust/release.pem" --arg channel "$channel" --arg roles "$2" \
     '{prefix:$prefix,target:"linux-x86_64",trusted_key:$key,channel:$channel,checks_enabled:true,automatic_apply:false,service_manager:"systemd-user",roles:($roles|split(","))}' > "$config"
 for unit in codex-wake-update.service codex-wake-update-startup.service codex-wake-update.timer; do

@@ -178,11 +178,14 @@ class Lifecycle:
                 state['available'] = {'version': selected, 'directory': str(directory)}
                 receipt = self._receipt('available', selected, next_check_utc=state['next_check_utc'])
             except (OSError, URLError) as error:
+                state.pop('available', None)
                 receipt = self._receipt('check_pending', version, reason='release_source_unavailable',
                                         detail=type(error).__name__, next_check_utc=state['next_check_utc'])
             except ValueError as error:
                 # Never leave an earlier candidate eligible after failed metadata verification.
                 state.pop('available', None)
+                if str(error) == 'release_withdrawn' and 'selected' in locals():
+                    state.setdefault('withdrawn', {})[selected] = True
                 receipt = self._receipt('check_rejected', version, reason=str(error),
                                         next_check_utc=state['next_check_utc'])
             self._persist(state)
@@ -376,6 +379,8 @@ class Lifecycle:
             reason = self._policy(version, manual)
             if reason:
                 return self._held(version, reason)
+            if not manual and state.get('withdrawn', {}).get(version):
+                return self._held(version, 'release_withdrawn')
             failure = state['failed'].get(version)
             if failure and failure != retry_receipt:
                 return self._held(version, 'failed_release_held', failure_receipt=failure)

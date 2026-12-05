@@ -72,6 +72,11 @@ a privileged directory symlink; its adapter qualification remains distinct.
 
 Receipts and interrupted-attempt state are installation-local under
 `PREFIX/lifecycle/`. Downloads and receipts persist across process exit.
+Linux configuration installs `PREFIX/bin/codex-wake-lifecycle` outside the
+candidate selection. Use that stable entrypoint for recovery. It reads the
+durable attempt and runs reconciliation with the preceding verified package
+before invoking the selected package. Scheduled startup and maintenance use
+the same entrypoint, including when the candidate launcher cannot start.
 GitHub outages preserve the running package. A signed withdrawal prevents
 selection during update checks, while immutable artifacts remain available
 for explicit qualified rollback.

@@ -17,6 +17,19 @@ class ReleaseLifecycleTests(unittest.TestCase):
             self.assertEqual(result['reason'], 'automatic_application_disabled')
             self.assertFalse((root / 'current').exists())
 
+    def test_fleet_pin_and_maintenance_window_hold_before_service_effects(self):
+        from codex_wake.release_lifecycle import Lifecycle
+        with tempfile.TemporaryDirectory() as temporary:
+            config = {'prefix': temporary, 'target': 'linux-x86_64',
+                      'trusted_key': str(Path(temporary) / 'trust.pem'),
+                      'automatic_apply': True, 'maintenance_utc': [2, 3],
+                      'fleet_pin': 'v1.0.0'}
+            service = Lifecycle(config, clock=lambda: (1000, 1001))
+            self.assertEqual(service.apply('v1.1.0')['reason'], 'fleet_version_pin')
+            self.assertEqual(service.apply('v1.0.0')['reason'], 'outside_maintenance_utc')
+            # Manual selection still honors the operator's configured Fleet pin.
+            self.assertEqual(service.apply('v1.1.0', manual=True)['reason'], 'fleet_version_pin')
+
     def test_failed_candidate_rolls_back_and_holds_exact_version(self):
         from codex_wake.release_lifecycle import Lifecycle
         from codex_wake.release_set import prepare_release_set, sign_release_set

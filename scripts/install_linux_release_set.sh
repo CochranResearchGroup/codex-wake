@@ -56,6 +56,9 @@ staged="$temporary/release"
 tar -xzf "$temporary/input/$wake_name" --no-same-owner --same-permissions -C "$staged"
 mkdir -- "$staged/codex"
 tar -xzf "$temporary/input/$codex_name" --no-same-owner --same-permissions -C "$staged/codex"
+# Match the updater's tar data-filter normalization for signed group-writable
+# builder outputs; both installation paths must produce the same inventory.
+chmod -R go-w -- "$staged"
 for file in bin/codex-wake codex/bin/codex; do
     [[ -f "$staged/$file" && -x "$staged/$file" ]]
 done
