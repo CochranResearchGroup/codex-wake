@@ -409,3 +409,11 @@ UID 1106 and the running identity check passed. With the intentionally
 unavailable test peer endpoint, the worker remained running and reported
 network_attention with network_unavailable rather than claiming ready.
 A connected peer and Tailscale acceptance remain required for #806.
+
+Connected the installed spoke to the installed hub through an isolated
+nginx TLS listener with a disposable CA and enrolled peer credential.
+Transport reached the hub, but directory publication reports
+trusted_time_unavailable. The disposable container shares the WSL kernel,
+so native Linux clock qualification needs investigation before declaring
+connected service health. The worker remains running with explicit
+network_attention.
