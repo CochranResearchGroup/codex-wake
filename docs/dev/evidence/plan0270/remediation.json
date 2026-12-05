@@ -111,5 +111,33 @@
   "python311_changed_surface": {
     "tests": 133,
     "result": "PASS"
+  },
+  "wheel": {
+    "sha256": "9c73a73c3f048a209f6abb542f73561a5ab1465b5c2b68f44606a4c3c587a0f9",
+    "installed_prefix": "/tmp/spec813-final-install",
+    "source_files_compared": 402,
+    "absent": 0,
+    "different": 0
+  },
+  "additional_checks": {
+    "undefined_names": "PASS",
+    "compileall": "PASS",
+    "artifact_provenance": "PASS",
+    "policy_wiring": "PASS",
+    "command_reference": "PASS",
+    "plugin_tests_passed": 12,
+    "product_smoke": "PASS",
+    "package_checks_passed": [
+      "source registry",
+      "session discovery",
+      "mailbox",
+      "MCP reply",
+      "resource qualification",
+      "recovery",
+      "backup",
+      "rollback",
+      "retention"
+    ],
+    "wake_control_qualification": "Failed expected firing-state assertion on integration and unchanged base; separate from manual restore."
   }
 }
