@@ -426,3 +426,10 @@ reported a transient network_request_refused, so sustained connected
 health and Tailscale prerequisite acceptance remain open. Container
 journals share the host boot ID; acceptance must identify new PIDs or
 service invocation IDs rather than relying on journalctl -b alone.
+
+Correlated the refused peer request with nginx upstream connection
+refusal while the hub was starting. Subsequent directory PUT and message
+pull requests repeatedly returned HTTP 200. An explicit installed spoke
+tick returned ready with no failures, and the original service PID
+remained active under the expected runtime. Connected recovery is
+verified; Tailscale prerequisite acceptance remains pending.
