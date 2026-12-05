@@ -14,7 +14,7 @@ One review after ticket closure, then one TDD remediation pass. Both pending.
 | 815 | 814 | validated and closed, /root/issue815, worker 4e3bd806 integrated 813f19f1, dispatch c2b88f99 |
 | 816 | 815 | validated and closed, /root/issue816, installed acceptance and d8f2d4a9 compatibility tests |
 | 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
-| 818 | 817 | validated, /root/issue818, 396cd09c integrated 4443df02 |
+| 818 | 817 | validated and closed, /root/issue818, 396cd09c integrated 4443df02 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
 | 820 | 814,817 | running, /root/issue820 from 626e7e63 |
 
@@ -63,3 +63,5 @@ These diagnostics leave the repository-wide suite red on this host.
 ## #818 validation
 
 The integrated installed CLI reused one manually reconnected SSH view and opened exactly one additional source window against the surviving physical tmux session. Independent input/output, resize, focus, draft, and subsequent close/reopen passed. Explicit remote rebuild recreated the saved layout. All owned processes exited and the provider count stayed zero. Twenty-six integrated tests passed. Windows psmux lacks the required SSH-to-terminal identity and pinned window stream. See docs/dev/evidence/plan0270/nested.json.
+
+#818 replay at 3b2d9c84 passed with the shared SSH worker and persisted nested layout. One physical remote session survived, no provider requests fired and zero owned processes remained. #820 retains its counterbalanced failure in tracking-before-census-reuse.json. The frozen ceilings still apply.
