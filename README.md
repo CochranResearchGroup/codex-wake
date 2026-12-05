@@ -199,6 +199,19 @@ Commands show readable tables and details by default. Add `--json` to the leaf
 command for scripts, for example `codex-wake accounts list --json`. See
 [CLI output](docs/agents/cli-output.md) for compatibility and protocol exceptions.
 
+## Resume conversations after a restart
+
+Start the tab monitor before a restart so Wake has a saved roster. After you
+restore your Byobu layout, run `codex-wake restore` to list the saved windows.
+Preview recovery with `codex-wake restore --all --preview`, or recover a
+selection such as `codex-wake restore --session default '1-5,9'`. Each outcome
+identifies the recovered conversation, its actual placement, or what held it.
+
+For monitor setup, interrupted recovery and app-created sessions, see the
+[terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment).
+For destination registration and remote conversation discovery, see
+[direct SSH recovery](docs/agents/direct-ssh-restore.md).
+
 ## Accounts and native daemons
 
 Use Wake to create isolated accounts, explain shared configuration, manage exact
