@@ -52,8 +52,17 @@ def _saved_row(resource):
 
 
 def _bindings(row):
-    return {(binding.get('runtime'), binding.get('namespace'), binding['conversation_id'])
-            for pane in row['panes'] if (binding := pane.get('binding')) and binding.get('conversation_id')}
+    bindings = {(binding.get('runtime'), binding.get('namespace'), binding['conversation_id'])
+                for pane in row['panes'] if (binding := pane.get('binding')) and binding.get('conversation_id')}
+    for pane in row['panes']:
+        remote = pane.get('direct_ssh') or {}
+        conversation = remote.get('conversation') or {}
+        if conversation.get('thread_id'):
+            bindings.add(('ssh', _digest(remote.get('scope') or {}), conversation['thread_id']))
+    owner = row.get('app_owner') or {}
+    if owner.get('thread_id'):
+        bindings.add((owner.get('application'), owner.get('bot_id'), owner['thread_id']))
+    return bindings
 
 
 class EnvironmentRoster:
@@ -89,7 +98,7 @@ class EnvironmentRoster:
             # workspace in history and remove the duplicate from the live head.
             if snapshot.get('status') == 'complete' and not unavailable:
                 observed = {(row.get('server'), row['session']) for row in rows}
-                missing = set(sessions) - set(snapshot.get('workspaces', grouped))
+                missing = set(sessions) - set(snapshot.get('workspaces', ())) - grouped.keys()
                 for workspace in missing:
                     old = read(self.directory / 'tabs' / (sessions[workspace][0] + '.json'))
                     if (old.get('server'), old['session']) in observed:
