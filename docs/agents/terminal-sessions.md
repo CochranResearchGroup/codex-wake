@@ -35,6 +35,23 @@ launching them remains unsupported without a qualified
 launcher; no shell substitution is used. The separate codex-bots launcher owns its
 named session reuse and must not restart or duplicate existing bots on reuse.
 
+## Inspect the saved environment after reboot
+
+After connecting to Cooper and running `~/bin/byobu-restore`, run
+`codex-wake restore` to list the saved tabs. The listing groups them by
+terminal session, including sessions created by other applications on the
+same tmux server. It reports the saved layout and marks the containing
+session. Use `codex-wake restore --json` for pane and conversation details.
+From an SSH shell outside Byobu, the default session follows the helper's
+shared-session setting. Inside Byobu, it follows the containing session.
+
+The existing tab monitor records changes as it observes them. Check it with
+`codex-wake tabs monitor-status`. On a new installation,
+`codex-wake tabs monitor-start` starts tracking, and
+`codex-wake tabs startup enable` enables the same monitor at login on Linux.
+A conversation can be tracked without scheduling a wake. A last-known entry
+retains its saved location when the monitor loses contact.
+
 ## Preview, apply and undo
 
 ```sh
