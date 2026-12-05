@@ -11,7 +11,7 @@ import time
 
 
 @contextmanager
-def endpoint(receiver):
+def endpoint(receiver, *, on_listen=None):
     receiver = Path(receiver).resolve(strict=True)
     if not os.access(receiver, os.X_OK):
         raise ValueError('Receiver must be executable')
@@ -72,6 +72,8 @@ ForceCommand {shlex.quote(str(receiver))}
                         time.sleep(.03)
                 else:
                     raise TimeoutError('Disposable SSH server did not listen')
+                if on_listen is not None:
+                    on_listen(server)
                 yield client
             finally:
                 server.terminate()
