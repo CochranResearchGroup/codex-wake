@@ -1,0 +1,153 @@
+{
+  "status": "PASS",
+  "source_commit": "c3352d4ee5424752a775b0ae6071d4810d2bb866",
+  "installed_cli": "/tmp/cw-818-installed/bin/codex-wake",
+  "installed_module_sha256": {
+    "direct_ssh.py": "020fefc18cc613e65026cd6821ad094e2b86489cb35c00745f4c6330c42159d8",
+    "direct_ssh_mux.py": "d599f021fdbf3dd763189b48adecd90e3d58c800641e60e1eb29dffdbb5aaa97",
+    "direct_ssh_mux_restore.py": "6b4df88835c20e4c1cb2a04702dff224f2b817bdb529552d37eb2958d7a7b107",
+    "direct_ssh_window.py": "7666f20c6092cc6891b47ac8650857d5e7c4a751b325c584a532b4b5dec549a5",
+    "direct_ssh_receiver.py": "4c2523526a3f1e080646a9c52fa95f35ae000bf9723770bf86183995de9175dc",
+    "direct_ssh_observation.py": "1a9b5c4bf86cac76b0b3119dc0812a2d67f0f642f3ee24618ca91bcfe93f71b2",
+    "restore_direct_ssh.py": "22e68e56f9985ccdc476b41016bc2349b8bffb56926b0770f3e30bfeb7ddd334",
+    "environment_roster.py": "06f418e5daf8d32ca2cbd0f552302b032a3bea2414ff6762be6623730b18ce17",
+    "restore_selection.py": "627712cb2c9a4b685e659f322ef6d8864bf492d0bf2ec54a87465ea01aab19e0",
+    "restore_batch.py": "cc42335e19aab448d348c97ecb7c908bd72aca20893e62cddffa996adfbdcb89",
+    "restore_cli.py": "f606c4ed0b428030770e18c1e1ee2482033591046a2f08c2ffdaf2e0317df8b9"
+  },
+  "native": "controlled executable and read-only native metadata fixture",
+  "transport": "real OpenSSH and tmux",
+  "saved_state": "954a7494b0b0a7fe9f2a595cfd7d92885d11244f4caa5c8fc81cef4390454255",
+  "saved_layout": "69b541d0c66f233a77a985bc1d7bfb54f19a97adec10825c360286847e3ae968",
+  "views": [
+    {
+      "index": 0,
+      "layout": "69b541d0c66f233a77a985bc1d7bfb54f19a97adec10825c360286847e3ae968",
+      "name": "managed",
+      "session": "a56db024260b1cb4231cc07561fb05463072d12c211abfbe5dc6f384d8701f14",
+      "title": "alpha",
+      "window": "@0"
+    },
+    {
+      "index": 1,
+      "layout": "69b541d0c66f233a77a985bc1d7bfb54f19a97adec10825c360286847e3ae968",
+      "name": "managed",
+      "session": "a56db024260b1cb4231cc07561fb05463072d12c211abfbe5dc6f384d8701f14",
+      "title": "beta",
+      "window": "@2"
+    }
+  ],
+  "native_threads": [
+    "ea2e93a2-10f1-4ed3-b916-d0a0cdb42a99",
+    "485a270c-cd7f-41a7-8d7e-e366a20a3804"
+  ],
+  "native_client_counts": {
+    "surviving": {
+      "ea2e93a2-10f1-4ed3-b916-d0a0cdb42a99": 1,
+      "485a270c-cd7f-41a7-8d7e-e366a20a3804": 1
+    },
+    "direct": {
+      "ea2e93a2-10f1-4ed3-b916-d0a0cdb42a99": 1,
+      "485a270c-cd7f-41a7-8d7e-e366a20a3804": 1
+    },
+    "rebuilt": {
+      "ea2e93a2-10f1-4ed3-b916-d0a0cdb42a99": 1,
+      "485a270c-cd7f-41a7-8d7e-e366a20a3804": 1
+    }
+  },
+  "original_physical_pane_processes": 4,
+  "initial_grouped_sessions": 2,
+  "surviving_physical_sessions": 1,
+  "client_census": [
+    "733039 /dev/pts/76 0 managed @0",
+    "734311  1 managed @0"
+  ],
+  "manual_index": 8,
+  "additional_source_windows": 1,
+  "pinned_through_restart": true,
+  "independent_input_output": true,
+  "resized_rendered_window": true,
+  "focus_and_draft_preserved": true,
+  "remote_environment_preserved": true,
+  "rendered_source_closed_and_reopened": true,
+  "direct_fallback": [
+    "layout_present",
+    "resumed",
+    "resumed"
+  ],
+  "explicit_rebuild_windows": [
+    "0 alpha 0",
+    "1 beta 0",
+    "2 toolbox-#{pid} 0",
+    "2 toolbox-#{pid} 1"
+  ],
+  "restored_pane_geometry": [
+    "0:0 0,0 80x23 1",
+    "1:0 0,0 80x23 1",
+    "2:0 0,0 40x24 1",
+    "2:1 41,0 39x24 0"
+  ],
+  "rebuilt_beta_id": "@1",
+  "after_rebuild_physical_sessions": 1,
+  "native_methods": [
+    "initialize",
+    "thread/list",
+    "thread/loaded/list",
+    "thread/read"
+  ],
+  "provider_requests": 0,
+  "owned_process_generations_checked_after_teardown": 43,
+  "surviving_owned_processes": 0,
+  "zombie_generations_at_readback": 0,
+  "work_item": "https://github.com/CochranResearchGroup/codex-wake/issues/818",
+  "regression_817": {
+    "status": "PASS",
+    "source_commit": "c3352d4ee5424752a775b0ae6071d4810d2bb866",
+    "harness": "controlled executable and read-only native protocol",
+    "ssh": "isolated real OpenSSH",
+    "conversation_ids": [
+      "1233d2a1-a89b-489d-b880-96a064788e27",
+      "cd325920-379c-410f-bb77-16a616989767"
+    ],
+    "manually_moved_source_index": 6,
+    "missing_view_action": "resume_saved",
+    "stale_binding_retained": true,
+    "shared_retry_seconds": 60,
+    "provider_requests": []
+  },
+  "environment": {
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "python": "3.12.13",
+    "tmux": "3.4",
+    "openssh": "9.6p1",
+    "prefix": "/tmp/cw-818-installed",
+    "hosted_actions": false
+  },
+  "limits": [
+    "Controlled interactive native executable and protocol fixture on WSL2 Linux with real loopback OpenSSH and tmux.",
+    "Window presentation sends typed input to the active pane of its pinned window. Ordinary tmux clients provide full tmux navigation.",
+    "Native Windows psmux lacks a qualified SSH connection-to-terminal join and window-pinned control stream. Windows runtime acceptance is outside this result.",
+    "The local validation used Python 3.12.13. The hosted matrix also names Python 3.11. Production rollout requires separate authorization."
+  ],
+  "commands": [
+    "uv venv --python /home/ecochran76/workspace.local/codex-wake/.venv/bin/python /tmp/cw-818-installed",
+    "uv pip install --offline --reinstall-package codex-wake --python /tmp/cw-818-installed/bin/python .",
+    "/tmp/cw-818-installed/bin/python scripts/nested_ssh_acceptance.py --cli /tmp/cw-818-installed/bin/codex-wake",
+    "/tmp/cw-818-installed/bin/python scripts/direct_ssh_acceptance.py --cli /tmp/cw-818-installed/bin/codex-wake",
+    "/tmp/cw-818-installed/bin/python -m unittest discover -s tests -p 'test_direct_ssh*.py'",
+    "/tmp/cw-818-installed/bin/python -m unittest discover -s tests -p 'test_restore*.py'",
+    "/tmp/cw-818-installed/bin/python -m unittest discover -s tests -p 'test_environment_roster.py'",
+    "/tmp/cw-818-installed/bin/python -m unittest discover -s tests -p 'test_command_contract.py'",
+    "uvx --offline --from ruff==0.14.2 ruff check --select F821,F822,F823 src scripts tests .codex/hooks",
+    "/tmp/cw-818-installed/bin/python -m compileall -q src tests .codex/hooks scripts/nested_ssh_acceptance.py",
+    "/tmp/cw-818-installed/bin/python scripts/check_policy_wiring.py",
+    "git diff --check 626e7e63783e9b83eceaf42907163747aed8b41d c3352d4ee5424752a775b0ae6071d4810d2bb866"
+  ],
+  "focused_test_counts": {
+    "direct_and_nested_ssh": 14,
+    "restore": 11,
+    "environment_roster": 1,
+    "command_contract": 3
+  },
+  "validation": "Both installed scenarios and all 29 focused tests passed. Undefined-name checks, compilation, policy wiring and Git whitespace checks passed."
+}
