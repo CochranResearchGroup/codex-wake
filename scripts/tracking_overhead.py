@@ -11,6 +11,7 @@ import platform
 import shlex
 import socket
 import sqlite3
+import struct
 import subprocess
 import sys
 import tempfile
@@ -95,6 +96,8 @@ def run(root, mode, seconds, outage_seconds, identities):
     ids = [str(uuid.UUID(int=i+1)) for i in range(50)]
     native_methods = Counter()
     remote_methods = Counter()
+    remote_methods_by_pid = {}
+    destination_requests = root / 'destination-requests'
     remote_path = root / 'dest.sock'
     remote_native = 'unix://' + str(remote_path)
     def protocol(ws, counters, threads):
@@ -104,6 +107,9 @@ def run(root, mode, seconds, outage_seconds, identities):
                 continue
             method = value['method']
             counters[method] += 1
+            if counters is remote_methods:
+                peer_pid = struct.unpack('3i', ws.socket.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[0]
+                remote_methods_by_pid.setdefault(peer_pid, Counter())[method] += 1
             if method == 'initialize':
                 result = dict(codexHome=str(home), userAgent='isolated-fixture')
             elif method == 'thread/loaded/list':
@@ -140,15 +146,17 @@ def run(root, mode, seconds, outage_seconds, identities):
             +'if args[:1]==["manual"] and args[1:] in '+repr([[i] for i in ids[-4:]])+':\n'
             +'    os.execv('+repr(str(binary))+', '+repr([str(binary),'--remote',remote_native,'resume'])+'+args[1:])\n'
             +'if args[:5]=='+repr(prefix)+' and args[5:6]==["inventory"]:\n'
+            +'    with open('+repr(str(destination_requests))+', "a") as journal:\n'
+            +'        print(os.environ["WAKE_BENCH_REQUEST"], os.getpid(), file=journal)\n'
             +'    os.execv(args[0],args)\nraise SystemExit(2)\n')
         receiver.chmod(0o700)
         listeners = []
-        ssh_config = stack.enter_context(endpoint(receiver, on_listen=listeners.append))
+        ssh_config = stack.enter_context(endpoint(receiver, on_listen=listeners.append, benchmark_request_ids=True))
         ssh_config.chmod(0o600)
         transport = root / 'inventory-ssh'
         attempts = root / 'requests'
-        transport.write_text('#!/bin/sh\necho inventory >> '+shlex.quote(str(attempts))+'\n'
-            +'exec /usr/bin/ssh "$@"\n')
+        transport.write_text('#!/bin/sh\necho "$$" >> '+shlex.quote(str(attempts))+'\n'
+            +'exec /usr/bin/ssh -o "SetEnv=WAKE_BENCH_REQUEST=$$" "$@"\n')
         transport.chmod(0o700)
         registry = root / 'registry.sqlite'
         owner = HostRegistry(registry).register('fixture-host', 'fixture-linux', kind='linux',
@@ -210,7 +218,7 @@ def run(root, mode, seconds, outage_seconds, identities):
         sample_tree(int(tm('display-message','-p','#{pid}')), identities)
         sample_tree(listeners[0].pid, identities)
         def requests():
-            return len(attempts.read_text().splitlines()) if attempts.exists() else 0
+            return attempts.read_text().splitlines() if attempts.exists() else []
         results = {}
         for phase in ('idle','changes','outage'):
             duration = outage_seconds if phase=='outage' else seconds
@@ -222,7 +230,7 @@ def run(root, mode, seconds, outage_seconds, identities):
             first = measurements.snapshot()
             last_files = tracking_files(wake)
             changes = Counter()
-            n_requests = requests()
+            n_requests = len(requests())
             native_before = native_methods.copy()
             remote_before = remote_methods.copy()
             rss = before[1]
@@ -276,18 +284,25 @@ def run(root, mode, seconds, outage_seconds, identities):
             changed_by_directory = Counter()
             for path, count in changes.items():
                 changed_by_directory[str(Path(path).parent)] += count
+            phase_requests = requests()[n_requests:]
             results[phase] = dict(elapsed_seconds=[lo,hi], cpu_seconds=after[0]-before[0],
                 cpu_percent_one_core=(after[0]-before[0])*100/lo, peak_tree_rss_bytes=rss,
                 disk_write_bytes=after[2]-before[2], peak_rss_by_process_name=peak_components,
                 sample_intervals=intervals,
-                changed_tracking_files=dict(changed_by_directory), inventories=requests()-n_requests,
+                changed_tracking_files=dict(changed_by_directory), inventories=len(phase_requests), request_ids=phase_requests,
                 monitor_publications=publications, samples=samples, renamed_windows=5*bursts,
                 native_methods=dict(native_methods-native_before), remote_native_methods=dict(remote_methods-remote_before),
                 shared_observations=retries)
             print(mode,phase,results[phase]['cpu_percent_one_core'],rss,flush=True)
         if enabled:
             assert len(retries) and len({s[0] for s in retries})==1
-        return dict(mode=mode, phases=results, local_bound=local, remote_bound=remote, former_tab_rows=present)
+        accepted = [line.split() for line in destination_requests.read_text().splitlines()] if destination_requests.exists() else []
+        # The installed destination receiver execs the CLI in place. Its Unix
+        # peer PID therefore ties native calls to the source SSH invocation.
+        lifecycle = dict(attempts=requests(), receivers=accepted,
+                         native_methods={str(pid): dict(counts) for pid, counts in remote_methods_by_pid.items()})
+        return dict(mode=mode, phases=results, local_bound=local, remote_bound=remote,
+                    former_tab_rows=present, remote_request_lifecycle=lifecycle)
 
 
 def main():

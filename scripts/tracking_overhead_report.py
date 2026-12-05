@@ -4,6 +4,37 @@ import json
 from pathlib import Path
 
 
+def idle_remote_probes(arm, per_tab_limit):
+    idle = arm['phases']['idle']
+    if idle['inventories'] < 1 or idle['remote_native_methods'].get('thread/read', 0) != per_tab_limit:
+        return False
+    if 'remote_request_lifecycle' not in arm:
+        # Replay the original gate exactly for archived experiments.
+        return idle['remote_native_methods'].get('thread/loaded/list', 0) == idle['inventories']
+    lifecycle = arm['remote_request_lifecycle']
+    attempts = lifecycle['attempts']
+    receivers = dict(lifecycle['receivers'])
+    native = lifecycle['native_methods']
+    if (len(set(attempts)) != len(attempts) or len(receivers) != len(lifecycle['receivers'])
+            or len(set(receivers.values())) != len(receivers) or not receivers.keys() <= set(attempts)
+            or set(native) != set(receivers.values())):
+        return False
+    phase_ids = []
+    for name, phase in arm['phases'].items():
+        ids = phase['request_ids']
+        if len(ids) != phase['inventories']:
+            return False
+        phase_ids.extend(ids)
+        if name in ('idle', 'changes') and not set(ids) <= receivers.keys():
+            return False
+    # An async SSH command can finish in the following phase. Every
+    # destination invocation must still make exactly one shared native census.
+    return (len(set(phase_ids)) == len(phase_ids) and set(phase_ids) <= set(attempts)
+            and all(counts.get('thread/loaded/list', 0) == 1 for counts in native.values())
+            and all(native[receivers[request]].get('thread/read', 0) == per_tab_limit
+                    for request in idle['request_ids']))
+
+
 def compare(arms, baseline):
     limits = baseline['budgets']
     pairs = []
@@ -40,9 +71,7 @@ def compare(arms, baseline):
             if phase=='idle':
                 checks[label+'_idle_cpu'] = upper_added<=limits['idle_cpu_added_percentage_points']
                 checks[label+'_idle_roster_writes'] = sum(enabled['changed_tracking_files'].values())==limits['idle_recurring_roster_writes']
-                checks[label+'_idle_remote_probes'] = (enabled['inventories']>=1
-                    and enabled['remote_native_methods'].get('thread/read',0)==limits['idle_per_tab_remote_probes']
-                    and enabled['remote_native_methods'].get('thread/loaded/list',0)==enabled['inventories'])
+                checks[label+'_idle_remote_probes'] = idle_remote_probes(on, limits['idle_per_tab_remote_probes'])
             if phase=='changes':
                 checks[label+'_changes_cpu'] = upper_added<=limits['change_burst_cpu_added_percentage_points']
                 checks[label+'_changes_observed'] = (enabled['changed_tracking_files'].get('environment-roster/tabs',0)>0

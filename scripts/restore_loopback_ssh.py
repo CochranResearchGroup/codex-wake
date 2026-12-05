@@ -11,7 +11,7 @@ import time
 
 
 @contextmanager
-def endpoint(receiver, *, on_listen=None):
+def endpoint(receiver, *, on_listen=None, benchmark_request_ids=False):
     receiver = Path(receiver).resolve(strict=True)
     if not os.access(receiver, os.X_OK):
         raise ValueError('Receiver must be executable')
@@ -43,6 +43,7 @@ PermitUserRC no
 DisableForwarding yes
 PermitTunnel no
 LogLevel ERROR
+{'AcceptEnv WAKE_BENCH_REQUEST' if benchmark_request_ids else ''}
 ForceCommand {shlex.quote(str(receiver))}
 ''')
         client = root / 'ssh_config'
