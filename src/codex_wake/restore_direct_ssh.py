@@ -51,12 +51,28 @@ class DirectRecovery:
         for remote in payload['clients']:
             views = placements.get(tuple(remote['connection']), [])
             candidates = [r['conversation'] for r in remote.get('candidates', [])]
-            possible = (remote.get('conversation') == saved['conversation'] or saved['conversation'] in candidates)
+            exact = saved.get('conversation')
+            nested = saved.get('nested')
+            other = remote.get('nested')
+            if other:
+                if not nested:
+                    continue
+                target = (nested['session'], nested['window'])
+                possible = any((v.get('session'), v.get('window')) == target for v in (other, other.get('previous', {})))
+                if not possible:
+                    continue
+            else:
+                possible = bool(exact and (remote.get('conversation') == exact or exact in candidates))
+                if nested and not possible:
+                    continue
             if len(views) == 1:
                 title, source, view = views[0]
                 identified = direct_ssh.conversation(remote, title)
-                if identified == saved['conversation']:
+                if other or exact and identified == exact:
                     placement = dict(view, destination_tty=remote['tty'])
+                    if other:
+                        placement['remote_window'] = other['window']
+                        placement['remote_session'] = other['session']
                     actual.append(placement)
                     if source == saved['source'] and remote['tty'] == saved['tty']:
                         original.append(placement)
@@ -88,18 +104,24 @@ class DirectRecovery:
 
     def reconcile(self, tab, *, preview, reserved_indices):
         result = dict(session=tab['session'], title=tab['title'], index=tab['index'])
+        if tab.get('presentation') == 'psmux':
+            return dict(result, status='held', reason='windows_source_ssh_tty_correlation_unavailable')
         if len(tab['panes']) != 1:
             return dict(result, status='held', reason='multiple_or_unknown_panes')
         pane = tab['panes'][0]
         saved = pane.get('direct_ssh') or {}
         try:
-            if not all(saved.get(k) for k in ('alias', 'scope', 'conversation', 'tty', 'source', 'verified_at')):
+            if (not all(saved.get(k) for k in ('alias', 'scope', 'tty', 'source', 'verified_at'))
+                    or not (saved.get('nested') or saved.get('conversation'))):
                 raise ViewError(saved.get('reason', 'remote_binding_requires_destination'))
             config = direct_ssh.route(self.local.root, saved['alias'], saved['scope']['account'])
-            result.update(account=saved['scope']['account'], harness=saved['scope']['harness'],
-                          cwd=saved['conversation']['cwd'], conversation_id=saved['conversation']['thread_id'],
+            result.update(account=saved['scope']['account'], harness='tmux' if saved.get('nested') else saved['scope']['harness'],
                           verified_at=saved['verified_at'], verification_time_basis=saved.get('time_basis'),
                           native_account=saved['scope'].get('native_account'), destination=saved['scope']['owner'])
+            if saved.get('conversation'):
+                result.update(cwd=saved['conversation']['cwd'], conversation_id=saved['conversation']['thread_id'])
+            if saved.get('nested'):
+                result['nested'] = saved['nested']
             runtime = self.local.runtime(tab)
             directory = self.local.root / 'tab-recovery'
             if preview:
@@ -112,9 +134,50 @@ class DirectRecovery:
             return dict(result, status='held', reason=str(error) if isinstance(error, ViewError)
                         else 'direct_ssh_binding_unavailable')
 
-    def _recover(self, runtime, config, saved, tab, directory, preview, reserved):
+    def _action(self, config, saved):
+        nested = saved.get('nested')
+        if nested:
+            from .restore_history import digest, valid_id
+            if not valid_id(nested['layout']):
+                raise ViewError('destination_mux_layout_unverified')
+            request = dict(scope=saved['scope'], nested={k: nested[k] for k in ('session', 'window', 'layout')})
+            check = direct_ssh.query(config, 'check', request)
+            if check.get('owner') != config['owner'] or check.get('nested') != request['nested']:
+                raise ViewError('destination_mux_layout_unverified')
+            if check.get('allowed') is True and check.get('state') == 'surviving':
+                return request, 'reconnect_nested_window'
+            if check.get('state') != 'lost':
+                raise ViewError(check.get('reason', 'destination_mux_unavailable'))
+            if getattr(self.local, 'rebuild_nested', False):
+                path = self.local.root / 'direct-ssh' / 'layouts' / (nested['layout'] + '.json')
+                try:
+                    layout = read(path)
+                except FileNotFoundError:
+                    raise ViewError('saved_mux_layout_unavailable') from None
+                if digest(layout) != nested['layout']:
+                    raise ViewError('destination_mux_layout_unverified')
+                request['rebuild'] = True
+                check = direct_ssh.query(config, 'check', request)
+                if (check.get('owner') != config['owner'] or check.get('nested') != request['nested']
+                        or check.get('state') != 'rebuild' or check.get('allowed') is not True):
+                    raise ViewError(check.get('reason', 'destination_mux_rebuild_unqualified'))
+                return request, 'rebuild_nested'
+            if not saved.get('conversation'):
+                raise ViewError('destination_mux_lost_no_verified_direct_conversation')
         request = {key:saved[key] for key in ('scope', 'conversation')}
-        journal = directory / ('direct-ssh-' + fingerprint(request) + '.json')
+        check = direct_ssh.query(config, 'check', request)
+        if (check.get('conversation') != request['conversation'] or check.get('owner') != config['owner']
+                or not check.get('allowed') or check.get('state') not in ('idle', 'active', 'notLoaded')):
+            raise ViewError('destination_exact_resume_unqualified')
+        return request, 'resume_saved' if check['state'] == 'notLoaded' else 'reconnect'
+
+    def _recover(self, runtime, config, saved, tab, directory, preview, reserved):
+        nested = saved.get('nested')
+        if nested:
+            identity = dict(scope=saved['scope'], session=nested['session'], window=nested['window'])
+        else:
+            identity = {key:saved[key] for key in ('scope', 'conversation')}
+        journal = directory / ('direct-ssh-' + fingerprint(identity) + '.json')
         actual = self._actual(runtime, config, self.observations.get(config), saved)
         if actual:
             if not preview and journal.exists() and read(journal).get('status') == 'starting':
@@ -122,11 +185,7 @@ class DirectRecovery:
             return dict(status='already_attached', actual=actual)
         if journal.exists() and read(journal).get('status') == 'starting':
             return dict(status='uncertain', reason='previous_launch_not_observed')
-        check = direct_ssh.query(config, 'check', request)
-        if (check.get('conversation') != request['conversation'] or check.get('owner') != config['owner']
-                or not check.get('allowed') or check.get('state') not in ('idle', 'active', 'notLoaded')):
-            raise ViewError('destination_exact_resume_unqualified')
-        action = 'resume_saved' if check['state'] == 'notLoaded' else 'reconnect'
+        request, action = self._action(config, saved)
         if not runtime.session_id:
             raise ViewError('saved_session_unavailable')
         placement = {key:tab[key] for key in ('session', 'title', 'index')}
@@ -141,7 +200,7 @@ class DirectRecovery:
             if target.split(':')[0] != runtime.session_id:
                 raise ViewError('source_session_changed')
             return runtime.terminal(None, 'new-window', '-d', '-P', '-F', '#{window_id}\t#{pane_id}',
-                                    '-t', target, '-n', name, '-c', cwd, shlex.join(argv))
+                                    '-t', target, '-n', name.replace('#', '##'), '-c', cwd.replace('#', '##'), shlex.join(argv))
         write(journal, dict(status='starting', placement=placement))
         try:
             placed = launch_placed(runtime.terminal, None, placement, cwd, launch, reserved_indices=reserved)

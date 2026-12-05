@@ -67,6 +67,8 @@ def command(args):
             result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
         result.update(default_session=session, current_session=session if attached else None, server=server,
                       latest_state=latest['selected_state'], pinned_state=progress['active'])
+        if getattr(args, 'rebuild_nested', False) and (args.history or args.abandon or not (args.all or args.selectors or args.title)):
+            raise ValueError('--rebuild-nested requires an explicit tab selection or --all.')
         if args.history:
             if args.selectors or args.title or args.all or args.preview or args.abandon:
                 raise ValueError('--history lists saved states and cannot dispatch a selection.')
@@ -106,6 +108,12 @@ def command(args):
                 tab['last_recovery'] = last['status']
             if closed:
                 tab['deliberately_closed'] = True
+    all_layouts = dict(latest.get('nested_layouts', {}), **result.get('nested_layouts', {}))
+    if all_layouts:
+        refs = {(pane.get('direct_ssh') or {}).get('nested', {}).get('layout')
+                for group in result['sessions'] + result.get('latest_sessions', [])
+                for tab in group['tabs'] for pane in tab['panes']}
+        result['nested_layouts'] = {ref: layout for ref, layout in all_layouts.items() if ref in refs}
     if args.as_json:
         emit(result, args)
     else:
@@ -134,6 +142,9 @@ def _print_sessions(sessions, current):
                     fields = ['ssh', f'{login}@{destination}' if login else destination,
                               remote.get('status'), remote.get('reason'), remote.get('tty'),
                               scope.get('native_account'), conversation.get('thread_id')]
+                    if remote.get('nested'):
+                        nested = remote['nested']
+                        fields.extend(['tmux', nested.get('name'), nested.get('window'), nested.get('title')])
                     if remote.get('verified_at') is not None:
                         fields.extend(['verified', remote['verified_at'], remote.get('time_basis')])
                 else:
@@ -172,7 +183,8 @@ def _recover(root, args, result, history, roster):
                         status='skipped_closed', reason='verified_deliberate_close', close_receipt=closed)
                 else:
                     selected.append(tab)
-            observed = reconcile_selection(root, selected, sessions, preview=preview) if selected else []
+            options = {'rebuild_nested': True} if getattr(args, 'rebuild_nested', False) else {}
+            observed = reconcile_selection(root, selected, sessions, preview=preview, **options) if selected else []
             results = {tab_key(tab): outcome for tab, outcome in zip(selected, observed, strict=True)}
             results.update(skipped)
             return [results[tab_key(tab)] for tab in rows]
@@ -193,6 +205,7 @@ def _recover(root, args, result, history, roster):
             complete = history.update(state, verified_tabs, verified, all_tabs, candidate=roster.candidate(result['server']))
             result.update(recovery_complete=complete, pinned_state=history.read()['active'])
     result.pop('sessions')
+    result.pop('nested_layouts', None)
     expected = SETTLED | {'skipped_closed'}
     if args.preview:
         expected = expected | {'restoreable'}

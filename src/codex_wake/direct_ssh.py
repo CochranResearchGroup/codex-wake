@@ -35,12 +35,16 @@ def route(root, alias, login=None):
     with sqlite3.connect(_private(Path(config['registry'])).as_uri() + '?mode=ro', uri=True) as db:
         record = environment_record(db, owner['host'], owner['environment'])
     if (not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}', config['account'])
-            or login and login != config['account'] or not record or record['target'] != owner or record['kind'] not in ('wsl', 'linux')
+            or login and login != config['account'] or not record or record['target'] != owner
             or record['transport']['destination'].rsplit('@', 1)[-1] != alias):
         raise ViewError('direct_ssh_route_changed')
     destination = record['transport']['destination']
     if '@' in destination and destination.split('@', 1)[0] != config['account']:
         raise ViewError('direct_ssh_account_changed')
+    if record['kind'] in ('windows', 'windows-elevated'):
+        raise ViewError('windows_destination_ssh_tty_correlation_unavailable')
+    if record['kind'] not in ('linux', 'wsl'):
+        raise ViewError('direct_ssh_route_changed')
     # Existing HostRegistry routes can keep their controller receiver. The
     # optional SSH-view override supports only this installed read/present CLI.
     receiver = config.get('receiver_argv') or shlex.split(record['transport']['command'])
@@ -141,10 +145,41 @@ def login_account(argv):
 
 def source(row):
     process = row['process']
+    if Path(row['executable']).name.lower() == 'ssh.exe':
+        raise ViewError('windows_source_ssh_tty_correlation_unavailable')
     if Path(row['executable']).name != 'ssh':
         raise ViewError('source_ssh_process_unverified')
     return dict(connection=connection(process['pid'], process['start_ticks'], process['boot_id']),
                 process=process)
+
+
+def qualify_nested(payload):
+    """Verify each physical layout once, then bind each client to a saved window."""
+    from .restore_history import digest
+    layouts = payload.get('nested_layouts', {})
+    if not isinstance(layouts, dict):
+        raise ViewError('destination_mux_layout_unverified')
+    windows = {}
+    for ref, layout in layouts.items():
+        if digest(layout) != ref:
+            raise ViewError('destination_mux_layout_unverified')
+        identity = layout['identity']
+        windows[ref] = digest(identity), layout.get('name', identity['name']), {w['id']: w for w in layout['windows']}
+    live = set()
+    for row in payload['clients']:
+        if nested := row.get('nested'):
+            ref = nested['layout']
+            if ref not in windows:
+                raise ViewError('destination_mux_layout_unverified')
+            session, name, members = windows[ref]
+            window = members.get(nested['window'])
+            if nested['session'] != session or not window:
+                raise ViewError('destination_mux_layout_unverified')
+            row['nested'] = dict(nested, name=name, title=window['name'], index=window['index'])
+            live.add(ref)
+    if 'nested_layouts' in payload:
+        payload['nested_layouts'] = {ref: layouts[ref] for ref in live}
+    return live
 
 
 class Observations:
@@ -158,14 +193,14 @@ class Observations:
         prior = self.entries.get(key, {})
         if not force and time.monotonic() < prior.get('next', 0):
             return prior
-        result = self.probe(config, prior)
+        result = self.probe(config, prior, remember_layouts=False)
         if len(self.entries) >= 256 and key not in self.entries:
             self.entries.pop(next(iter(self.entries)))
         self.entries[key] = result
         return result
 
     @staticmethod
-    def probe(config, prior):
+    def probe(config, prior, *, remember_layouts=True):
         try:
             # Linux process start ticks and CLOCK_BOOTTIME use boot-relative time.
             census_ticks = int(time.clock_gettime(time.CLOCK_BOOTTIME) * os.sysconf('SC_CLK_TCK'))
@@ -187,6 +222,19 @@ class Observations:
             if (scope['owner'] != config['owner'] or scope['account'] != config['account']
                     or not isinstance(payload['clients'], list)):
                 raise ViewError('destination_scope_changed')
+            layouts = qualify_nested(payload)
+            retained = set(prior.get('retained_layouts', ())).intersection(layouts)
+            if remember_layouts and layouts - retained:
+                # This second, scope-wide request runs only for a changed layout.
+                # The destination independently observes it before admitting it
+                # as future rebuild authority. Preview requests never retain.
+                refs = sorted(layouts - retained)
+                try:
+                    receipt = query(config, 'retain-layouts', dict(scope=scope, refs=refs))
+                except ViewError:
+                    receipt = None
+                if receipt == dict(owner=config['owner'], retained=refs):
+                    retained.update(refs)
             from .measurements import TimeUnavailable, utc_bounds
             try:
                 lower, upper = utc_bounds()
@@ -204,6 +252,8 @@ class Observations:
                 signature = hashlib.sha256(json.dumps([scope, client], sort_keys=True).encode()).hexdigest()
                 stamps[signature] = previous_stamps.get(signature, timing)
             result['binding_times'] = stamps
+            if retained:
+                result['retained_layouts'] = sorted(retained)
         except (ViewError, KeyError, TypeError) as error:
             reason = str(error) if isinstance(error, ViewError) else 'destination_response_unverified'
             result = dict(prior, reason=reason, status='stale' if prior.get('payload') else 'unknown',
@@ -235,14 +285,18 @@ def match(observation, local, title):
     payload = observation.get('payload') or {}
     rows = [r for r in payload.get('clients', []) if r['connection'] == local['connection']]
     exact = conversation(rows[0], title) if len(rows) == 1 else None
-    if not exact:
-        raise ViewError('destination_terminal_unverified')
+    nested = rows[0].get('nested') if len(rows) == 1 else None
+    if not exact and not nested:
+        detail = payload.get('nested_capability', {})
+        raise ViewError(detail.get('reason', 'destination_terminal_unverified') if not rows else
+                        'destination_terminal_unverified')
     remote = rows[0]
     key = hashlib.sha256(json.dumps([payload['scope'], remote], sort_keys=True).encode()).hexdigest()
     timing = observation['binding_times'][key]
     if observation['status'] == 'stale':
         timing = {k:observation[k] for k in ('verified_at', 'verified_at_lower', 'time_basis') if k in observation}
-    return dict(scope=payload['scope'], conversation=exact, tty=remote['tty'],
+    return dict(scope=payload['scope'], **({'conversation': exact} if exact else {}),
+                **({'nested': nested} if nested else {}), tty=remote['tty'],
                 destination_process=remote['process'], source=local, **timing,
                 status=observation['status'], **({'reason': observation['reason']} if observation.get('reason') else {}))
 

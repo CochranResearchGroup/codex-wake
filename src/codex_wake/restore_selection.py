@@ -11,6 +11,8 @@ def register(parser):
     parser.add_argument('--title', action='append', default=[], help='Exact title, including numeric titles')
     parser.add_argument('--session', help='Exact saved terminal session')
     parser.add_argument('--all', action='store_true', help='Select all saved windows on this server')
+    parser.add_argument('--rebuild-nested', action='store_true',
+                        help='Rebuild a lost managed remote multiplexer for selected views')
     parser.add_argument('--preview', '--dry-run', action='store_true', help='Show expected outcomes without restoring')
 
 
