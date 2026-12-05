@@ -164,7 +164,9 @@ args = shlex.split(os.environ.get('SSH_ORIGINAL_COMMAND', ''))
         + 'binary = '+repr(str(binary))+'\nnative = '+repr(native)+'\ncontrolled = '+repr(not bool(native_binary))+'\n'
         + 'os.environ["HOME"] = '+repr(str(root))+'\nos.environ["TERM"] = "xterm-256color"\n'
         + 'os.environ["CODEX_HOME"] = '+repr(str(home))+'\nos.chdir('+repr(str(work))+')\n'
-        + """if len(args) == 2 and args[0] == 'manual' and args[1] in ids:
+        + """if args == ['plain-shell']:
+    os.execv('/bin/bash', ['bash', '--noprofile', '--norc', '-i'])
+if len(args) == 2 and args[0] == 'manual' and args[1] in ids:
     if controlled and args[1] == ids[0]:
         os.write(1, bytes([27]) + b']2;manual fixture' + bytes([7]))
         os.execv(binary, [binary, '--remote', native])
@@ -202,6 +204,9 @@ raise SystemExit(2)
         for i, identifier in enumerate(ids):
             tm('new-window', '-d', '-t', 'direct:', '-n', 'view'+str(i), '-c', str(work),
                shlex.join(['ssh','-tt','-F',str(ssh_config),'fixture','manual',identifier]))
+        for i in range(2):
+            tm('new-window', '-d', '-t', 'direct:', '-n', 'plain'+str(i), '-c', str(work),
+               shlex.join(['ssh', '-tt', '-F', str(ssh_config), 'fixture', 'plain-shell']))
         time.sleep(.8)
         for _ in range(8):
             tabs = observed()
@@ -223,7 +228,11 @@ raise SystemExit(2)
         assert [views['view'+str(i)]['conversation']['thread_id'] for i in range(2)] == ids, views
         ttys = [views['view'+str(i)]['tty'] for i in range(2)]
         assert len(set(ttys)) == 2
+        shells = [views['plain'+str(i)] for i in range(2)]
+        assert all(v.get('terminal_kind') == 'shell' and v.get('tty') for v in shells), shells
+        assert len({v['tty'] for v in shells} | set(ttys)) == 4
         first = restore('--dry-run', '--all')['outcomes']
+        assert all(o['status'] == 'held' for o in first if o['title'].startswith('plain'))
         assert [o['status'] for o in first].count('already_attached') == 2, first
         focus = tm('display-message', '-p', '-t', 'direct:', '#{window_id}')
         tm('move-window', '-d', '-s', 'direct:view0', '-t', 'direct:6')

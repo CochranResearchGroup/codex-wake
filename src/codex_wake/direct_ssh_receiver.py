@@ -17,6 +17,7 @@ from .process import process_identity
 from .shortcut_store import private_directory, read
 from .shared_app_server import SharedAppServerReader
 from .ssh_views import ViewError, _receiver
+from .ssh_terminal_identity import ssh_terminal
 
 THREAD = re.compile(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}')
 
@@ -46,24 +47,22 @@ def scope(config):
 
 
 def client(process, profile):
-    if process.stat().st_uid != os.geteuid() or not (process / 'exe').samefile(profile['codex']):
+    if process.stat().st_uid != os.geteuid():
         return None
-    pid = int(process.name)
-    birth = process_identity(pid)
-    env = dict(pair.split(b'=', 1) for pair in (process / 'environ').read_bytes().split(b'\0')
-               if pair.startswith((b'SSH_CONNECTION=', b'SSH_TTY=', b'CODEX_HOME=', b'HOME=')))
-    if b'SSH_CONNECTION' not in env or b'SSH_TTY' not in env:
+    exe = process / 'exe'
+    is_native = profile is not None and exe.samefile(profile['codex'])
+    if not is_native and Path(os.readlink(exe)).name not in {'bash', 'dash', 'fish', 'ksh', 'sh', 'zsh'}:
         return None
-    connection = env[b'SSH_CONNECTION'].decode().split()
-    tty = env[b'SSH_TTY'].decode()
-    if len(connection) != 4 or not re.fullmatch(r'/dev/pts/\d+', tty):
+    result = ssh_terminal(process)
+    if not result:
         return None
-    if not (process / 'fd/0').samefile(tty):
-        return None
-    fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
-    if fields[2] != fields[5] or int(fields[4]) != os.stat(tty).st_rdev:
-        return None
-    result = dict(connection=connection, tty=tty, process=dict(pid=pid, birth=birth))
+    pid = result['process']['pid']
+    birth = result['process']['birth']
+    if not is_native:
+        # A wrapper waiting for a foreground child does not own an idle shell view.
+        if os.getpgid(pid) != pid or (process / 'task' / str(pid) / 'children').read_bytes().strip():
+            return None
+        return dict(result, terminal_kind='shell')
     argv = [os.fsdecode(arg) for arg in (process / 'cmdline').read_bytes().split(b'\0') if arg]
     identifiers = [arg for arg in argv[argv.index('resume') + 1:] if THREAD.fullmatch(arg)] if 'resume' in argv else []
     if len(identifiers) > 1:
@@ -142,15 +141,13 @@ def inventory(config, seen=()):
     for process in _ssh_processes():
         if mux_processes is not None:
             mux_processes.add(int(process.name))
-        if profile is None:
-            continue
         try:
             row = client(process, profile)
         except (FileNotFoundError, ProcessLookupError):
             continue
         except PermissionError:
             try:
-                if ((process / 'comm').read_text().strip() == Path(profile['codex']).name[:15]
+                if (profile and (process / 'comm').read_text().strip() == Path(profile['codex']).name[:15]
                         and process.stat().st_uid == os.geteuid()):
                     raise ViewError('destination_client_unobservable')
             except FileNotFoundError:

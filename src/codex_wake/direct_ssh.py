@@ -288,7 +288,8 @@ def match(observation, local, title):
     rows = [r for r in payload.get('clients', []) if r['connection'] == local['connection']]
     exact = conversation(rows[0], title) if len(rows) == 1 else None
     nested = rows[0].get('nested') if len(rows) == 1 else None
-    if not exact and not nested:
+    shell = len(rows) == 1 and rows[0].get('terminal_kind') == 'shell'
+    if not exact and not nested and not shell:
         detail = payload.get('nested_capability', {})
         raise ViewError(detail.get('reason', 'destination_terminal_unverified') if not rows else
                         'destination_terminal_unverified')
@@ -298,7 +299,7 @@ def match(observation, local, title):
     if observation['status'] == 'stale':
         timing = {k:observation[k] for k in ('verified_at', 'verified_at_lower', 'time_basis') if k in observation}
     return dict(scope=payload['scope'], **({'conversation': exact} if exact else {}),
-                **({'nested': nested} if nested else {}), tty=remote['tty'],
+                **({'nested': nested} if nested else {}), **({'terminal_kind': 'shell'} if shell else {}), tty=remote['tty'],
                 destination_process=remote['process'], source=local, **timing,
                 status=observation['status'], **({'reason': observation['reason']} if observation.get('reason') else {}))
 

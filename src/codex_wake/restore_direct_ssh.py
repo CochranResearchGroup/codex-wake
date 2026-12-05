@@ -49,6 +49,8 @@ class DirectRecovery:
         original = []
         uncertain = None
         for remote in payload['clients']:
+            if remote.get('terminal_kind') == 'shell':
+                continue
             views = placements.get(tuple(remote['connection']), [])
             candidates = [r['conversation'] for r in remote.get('candidates', [])]
             exact = saved.get('conversation')
