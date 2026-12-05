@@ -148,6 +148,27 @@ calls and cleanup. It does not install or activate this version in production.
 Existing long-lived clients need a deliberate reload only after a future approved
 deployment; no reload is required merely because source tests passed.
 
+## Interrupted or partial recovery
+
+After reconnecting, run your usual Byobu layout restore, then run
+`codex-wake restore` to see the saved conversations. Restoring a subset pins
+that saved layout. You can open other windows and reboot again while finishing
+the same recovery. The inventory also shows the latest observed layout when
+the two differ.
+
+```sh
+codex-wake restore --session default
+codex-wake restore --session default 1-5
+codex-wake restore --all --preview
+codex-wake restore --all
+```
+
+A verified deliberate close is skipped during bulk recovery. To request that
+tab again, list saved layouts with `codex-wake restore --history`, then select
+its original tab, for example `codex-wake restore --state "$state" --session default 4`.
+Use `codex-wake restore --abandon` to release an unfinished recovery. You can
+still select the saved layout by its full ID later.
+
 ## Manual recovery of application-owned sessions
 
 Manual restore recognizes codex-bots through its session ownership marker and
