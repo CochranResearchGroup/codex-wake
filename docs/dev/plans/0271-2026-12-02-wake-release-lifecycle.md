@@ -433,3 +433,10 @@ pull requests repeatedly returned HTTP 200. An explicit installed spoke
 tick returned ready with no failures, and the original service PID
 remained active under the expected runtime. Connected recovery is
 verified; Tailscale prerequisite acceptance remains pending.
+
+Corrected prerequisite selection to match ADR 0011's conditional
+Tailscale requirement. Operators select it with --require-tailscale.
+Both disposable roles passed real PostgreSQL connectivity checks without
+Tailscale selected. Selecting Tailscale on the container with no client
+correctly failed. The missing-client diagnostic now identifies the
+prerequisite directly. A positive Tailscale client check remains unrun.
