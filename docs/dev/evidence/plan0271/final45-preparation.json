@@ -63,9 +63,11 @@
     "windows_bootstrap_green_exit": 0,
     "windows_bootstrap_green_receipt": "1db70c4cb61d47bea3d99e412f7f0883",
     "windows_canonical_archive_sha256": "9c3b3ecb3d25b34d760d96d62afa257444d5698483da64acde7f7c1a003352c0",
-    "windows_native_smoke_scope": "bfd Python and earlier bootstrap payload; corrected helper separately native red/green and canonical archive all8owned files verified; no canonical archive activation yet",
+    "windows_native_smoke_scope": "Exact archived helper and complete canonical archive bootstrap/stage passed install7; bfd Python lifecycle activation/connected verification/rollback passed install3; source differs only redundant bootstrap metadata key copy",
     "windows_rollback": "179c3cfc107e420ab4253015156aee83",
-    "windows_rollback_verify": "b0906e53dae343e48592189c5b9cf8bb"
+    "windows_rollback_verify": "b0906e53dae343e48592189c5b9cf8bb",
+    "windows_canonical_archive_stage_receipt": "5156fab04dca4a229f6369c4768a7650",
+    "windows_canonical_archive_stage_exit": 0
   },
   "checks": {
     "tier": "focused_changed_surface",
@@ -91,7 +93,9 @@
     "rollback_receipt": "179c3cfc107e420ab4253015156aee83",
     "rollback_verify": "b0906e53dae343e48592189c5b9cf8bb",
     "local": true,
-    "peer": "ready"
+    "peer": "ready",
+    "updater_tasks": "all four disabled",
+    "owned_processes": []
   },
   "publication": {
     "production_key_read": false,
@@ -100,7 +104,6 @@
     "live_installation_performed": false
   },
   "remaining_gates": [
-    "Exact corrected Windows archive fresh bootstrap/stage acceptance pending",
     "Final peer upgrade-order qualification on complete dev45 candidate pending",
     "Actual published-catalog qualification pending separate publication/main integration authority",
     "Windows no-login reboot unproved; VM authorization unanswered",

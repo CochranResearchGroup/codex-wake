@@ -1,0 +1,39 @@
+{
+  "source_commit": "eded2eceb1893a5cc6c5c59f7bcedfb935ee32b3",
+  "verdict": "PASS exact canonical Windows archive install and updater baseline registration",
+  "release_version": "v0.22.0.dev45",
+  "artifact": {
+    "sha256": "9c3b3ecb3d25b34d760d96d62afa257444d5698483da64acde7f7c1a003352c0",
+    "size": 43916970
+  },
+  "canonical_stage_receipt_id": "5156fab04dca4a229f6369c4768a7650",
+  "stage_exit": 0,
+  "parser_errors": 0,
+  "audit": {
+    "version": "0.22.0.dev45",
+    "installed_bootstrap_sha256": "d53b31cdf5723849f14c1a2bea9c3093ad8ba2f5429fc7cecdf5237d85bbd49f",
+    "prefix_trust_matches": true,
+    "bootstrap_transport": "native tar.exe -xf binary extraction; executed helper bytes equal archived and installed helper bytes",
+    "metadata_files": [
+      "wake-release.json",
+      "wake-release.sig"
+    ],
+    "baseline_inventory_files": 5721
+  },
+  "final_census": {
+    "owned_scheduled_tasks": 0,
+    "owned_processes": 0,
+    "created_tasks": 0,
+    "created_services": 0
+  },
+  "earlier_attempt": {
+    "root": "install6",
+    "stage_exit": 0,
+    "receipt_id": "60f899ef07d94fb4b88df4555e22d5b2",
+    "difference": "helper text transported through PowerShell output; retained as transport-difference attempt, superseded for exact-helper gate by install7",
+    "generic_version_probe": "entrypoint --version rejected unsupported native Windows owner; import version readback passed"
+  },
+  "effect_scope": "disposable install roots only; no configure/start/services/tasks/reboot/publication; earlier installations preserved",
+  "native_root": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\install7",
+  "native_evidence_directory": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\release45-canonical"
+}
