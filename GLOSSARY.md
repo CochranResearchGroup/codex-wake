@@ -304,6 +304,10 @@ Historical binding fields remain readable; store identity and permissions still
 gate every restoration. This does not authorize selecting a different account home.
 When the original slot is vacant and there is no matching idle placeholder,
 Wake uses that slot without moving other tabs.
+When Wake reclaims a matching idle shell's slot, the resumed conversation keeps
+the saved tab title. The displaced shell remains alive under a distinct
+`-preserved-shell` title. Occupied or ambiguous tabs retain their names; a new
+restored tab uses a collision-safe name instead.
 For an owned tmux server at a pinned private socket, a confirmed dead socket
 can be recovered through normal tmux startup.
 

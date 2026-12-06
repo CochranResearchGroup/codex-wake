@@ -361,6 +361,16 @@ def launch_placed(terminal, runtime, saved, cwd, launch, *, reserved_indices=(),
                 if int(shell[0]['window_index']) == destination:
                     reclaimed = dict(window_id=shell[0]['window_id'], pane_id=shell[0]['pane_id'],
                                      index=destination)
+                    # The saved title belongs to the resumed conversation, not
+                    # the shell displaced from its slot. Transfer it only after
+                    # confirmed reclamation and without renaming another tab.
+                    if (shell[0]['window_name'] == saved['title'] and not any(
+                            row['window_name'] == saved['title']
+                            and row['window_id'] != candidate['window_id'] for row in current)):
+                        preserved = _title(current, saved['title'][:240] + '-preserved-shell')
+                        terminal(runtime, 'rename-window', '-t', candidate['window_id'], preserved)
+                        terminal(runtime, 'rename-window', '-t', window, saved['title'])
+                        current = _panes(terminal, runtime, session)
     restored = [row for row in current if row['window_id'] == window and row['pane_id'] == pane]
     if len(restored) != 1:
         raise WakeError('live_restore_placement_readback_unverified')

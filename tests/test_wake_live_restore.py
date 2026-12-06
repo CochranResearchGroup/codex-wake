@@ -300,12 +300,15 @@ class LiveWakeRestoreTests(unittest.TestCase):
                     old = next(row for row in _panes(tmux_command, runtime, '=main') if row['pane_id'] == output)
                     self.assertEqual(old['pane_pid'], before['pane_pid'])
                     self.assertEqual(old['window_id'], before['window_id'])
-                    self.assertEqual(actual['title'], 'wk-grok-restored')
                     if scenario == 'occupied':
+                        self.assertEqual(actual['title'], 'wk-grok-restored')
+                        self.assertEqual(old['window_name'], 'wk-grok')
                         self.assertEqual(old['window_index'], '13')
                         self.assertEqual(actual['index'], 14)
                         self.assertIsNone(actual['placeholder'])
                     else:
+                        self.assertEqual(actual['title'], 'wk-grok')
+                        self.assertEqual(old['window_name'], 'wk-grok-preserved-shell')
                         self.assertEqual(actual['index'], slot)
                         self.assertEqual(actual['placeholder']['pane_id'], output)
                         self.assertEqual(int(old['window_index']), slot + 1)
