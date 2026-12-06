@@ -1953,4 +1953,4 @@ records closed spec #813 and tickets #814–#820 on the published feature branch
 
 ### P271 | Recorded suite failure diagnosis
 
-[Plan 0271](docs/dev/plans/0271-2026-12-06-recorded-suite-failures.md) tracks the schema CLI expectation and historical permission failures on the published restore source. The schema expectation is corrected, permission convergence passes in a fresh environment, and broader isolated local discovery is in progress.
+[Plan 0271](docs/dev/plans/0271-2026-12-06-recorded-suite-failures.md) is CLOSED. Schema, receipt admission, cross-process clock fixtures and a cancellation-test timing race are repaired on fix/restore-suite-failures. Comprehensive local validation passes 3,044 tests with 16 environment skips at 1952737a. Default-branch integration remains pending.

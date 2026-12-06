@@ -1,11 +1,11 @@
 # Diagnose recorded schema and permission failures
 
-State: OPEN
+State: CLOSED
 Local work item P271. Owner primary. Branch fix/restore-suite-failures, base 30cf4372.
 
 ## Current State
 
-The schema assertion and connector receipt guard are repaired. Permission expiry now reproduces under an isolated HOME and passes after cross-process clock propagation is repaired. The repaired-source comprehensive run reached 3,044 tests with one timing-sensitive job-test failure; its repair passes focused checks and comprehensive verification is pending. Main contains unrelated dirty work and is preserved.
+All reproduced failures are explained and repaired. Comprehensive Python 3.12 discovery at 1952737a passes 3,044 tests in 1,123.413 seconds with 16 environment-dependent skips. Focused Python 3.11 checks pass. Main and unrelated work are preserved. Publication is on fix/restore-suite-failures; integration and deployment remain separate.
 
 ## Scope and acceptance
 
@@ -54,3 +54,13 @@ The first complete synthetic-clock run executed 3,046 tests in 2,064.901 seconds
 The repaired-source comprehensive run at 47c1a6d5 executed 3,044 tests in 1,142.216 seconds, with one failure and 16 skips. All previously identified failures were resolved. The remaining cancellation-revocation assertion expected completed but observed timed_out. Its focused reproduction failed in 6.304 seconds. Ranked hypotheses were fixture budget exhaustion during supervisor suspension, effective revoked cancellation, and synthetic clock discontinuity. Removing only the worker's artificial sleep passed; retained job observations showed ordinary completion and production checks enforce the running deadline before checking child exit. This is a timing-sensitive fixture, not permission bypass. The first failure remains retained.
 
 The fixture now uses explicit worker-ready, cancellation-refused and release signals instead of assuming a sleep overlaps cancellation. Its job budget is five seconds to accommodate the control handshake; production budgets and the independent wall-bound enforcement test are unchanged. It asserts permission_deny in the durable refusal before releasing the worker. An initial new assertion used permission_denied and was corrected to the observed public code. The complete 13-test background-job module passes in 4.541 seconds; the repaired test passes under Python 3.11 in 0.303 seconds. Another comprehensive run on this repair is required before closeout.
+
+## Final validation
+
+Comprehensive command: `PYTHONPATH=src:tests python tests/run_unit_tests.py discover -s tests -v`, Python 3.12, dev and MCP extras, isolated HOME/XDG state, short private TMPDIR, test-only authenticated HTTPS StableTime observations. Source 1952737a89450b89bf84465cfbf6538afdf2b2fa. Exit 0, 3,044 tests, 1,123.413 seconds, 16 skips. This is a new run following the synchronization repair, not a retry treated as erasure; the two preceding comprehensive failures and focused first failures remain retained. Raw logs and result receipts are user-scoped qualification artifacts rather than Git content.
+
+Python 3.11 affected clock/permission/controller selection passed eight tests with two Windows skips; the final revocation fixture also passed separately. Python 3.12 background-jobs selection passed all 13 tests including independent wall-bound enforcement. Undefined-name lint (`python -m ruff check --select F821,F822,F823 src scripts tests .codex/hooks`), policy wiring (`python scripts/check_policy_wiring.py`) and whitespace validation (`git diff --check`) pass locally. Final documentation-only closeout follows the tested source.
+
+Hosted CI was skipped under operator policy. This local comprehensive run uses WSL and synthetic unit-clock observations; Windows interop, disposable PostgreSQL and opt-in installed/provider acceptance are excluded by their environment gates. No installed runtime change is claimed. Supported schemas, production permission checks and production time authority remain unchanged. The sole non-test script change reserves an acceptance receipt before optional network imports.
+
+The task checkout is released after clean status and verified remote custody; other worktrees remain with their owners. The plan, ROADMAP and RUNBOOK preserve the diagnosis. Graphiti closeout disposition is unavailable because atlas discovery did not qualify this project's routing; the service itself responded successfully.
