@@ -11066,3 +11066,12 @@ Current-main peer replay remains incomplete: expired-grant initialize failure wa
 ### P271 closeout of the bounded clock diagnostic
 
 Twelve read-only same-server MCP calls/176 clock observations were healthy; original clock hold did not reproduce and its cause remains unknown. Originalunit restored, override/wrapper removed, zero ownpeerprocesses, primarybaseline/timerunchanged. Original808 Windows task/wrapper/WSL PID identities remain unchanged; newWSLUID2003 zero. No further acceptance retry or production effect. See peer811-bounded-clock-diagnosis.json. Checkpoint before user11pmCST ceiling; finalreview/remediation0/0 and804/808/810/811 remainopen.
+
+
+### P271 | 2026-12-06 | Docker clock transport diagnosis resolved
+
+User renewed diagnosis with no time limit. Captured the actual clock error under the normal MCP call: stable_time_client_transport_failed caused by TLS handshake timeout; the older baseline also reproduces. Clock-only timed probe exited2/call226, and direct Docker-to-host TCP bypass also timed out. Native WSL control360 reads stayed qualified concurrently, max host-counter sample gap0.5381s, excluding a global authority outage for the captured event.
+
+For this disposable Docker Desktop fixture, replace direct host-loopback time forwarding during qualification with an owned WSL SSH tunnel: `ssh -N -T -o BatchMode=yes -o ExitOnForwardFailure=yes -L 127.0.0.1:47773:127.0.0.1:47770 cooper-winadmin`; a task-owned container TCP relay forwards localhost47773 to host.docker.internal47773. Only the two private peer client URLs change to HTTPSlocalhost47773; CA/credential and signed package bytes stay unchanged. Native real Linux needs no StableTime when its kernel authority qualifies. This is a temporary test transport, not a new counter service or product dependency. Restore fixture config before-images and stop both forwarding processes after the run.
+
+The alternative route passed360 clock reads, then the original native315 two-order peer workflow passed queued delivery, correlated replies and normal retained-grant OAuth/MCP scoped management. Receipt peer811-clock-transport-resolution.json preserves proof and the hub-only pending-verifier limit. All temporary listeners/instrumentation are gone, owned peer UIDs zero and original shared fixture services preserved. No product code/build/signing/publication changes. Clock gate cleared; published-asset/no-login gates remain. New main fc085703/#823 requires its own release integration packet before a claim about current-main packages.

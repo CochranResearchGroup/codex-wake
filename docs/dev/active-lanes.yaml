@@ -26,7 +26,7 @@ lanes:
     dependencies: []
     overlaps: []
     updated_at: 2026-12-05
-    disposition: Primary owns unfinished808/810/811 acceptance and unpublished dev45 package; peer clock qualification, native no-login recovery and published-catalog gates remain; integration checkout retained until these gates resolve.
+    disposition: Primary owns unfinished808/810/811 acceptance and unpublished dev45 package; clock fixture transport diagnosed and peer run passed; newer-main integration, no-login recovery and published-catalog gates remain; integration checkout retained for that work.
   - id: WAKE-NETWORK-0268
     owner: primary / ecochran76
     objective: Deliver the private Bastion HTTPS Wake hub and Cooper spoke
