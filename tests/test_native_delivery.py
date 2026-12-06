@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -46,6 +47,21 @@ class NativeDeliveryTests(unittest.TestCase):
                                       'endpoint': 'unix://', 'codex_cmd': str(executable),
                                       'expires_at': '2026-10-09T00:10:00Z'})
         write_record(root, record)
+
+    def test_runtime_declared_direct_input_denial_holds_without_queueing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.native_record(root, root / 'must-not-run')
+            thread = {'id': all_records(root)[0].record['target']['thread_id'],
+                      'status': {'type': 'idle'}, 'canAcceptDirectInput': False}
+            with patch('codex_wake.native_delivery.read_native_thread', return_value=thread), \
+                 patch('codex_wake.native_delivery.subprocess.run', return_value=subprocess.CompletedProcess([], 1, '', 'synthetic rejection')) as submit:
+                poll_once(root, datetime(2026, 10, 9, tzinfo=UTC))
+            record = all_records(root)[0].record
+            self.assertEqual(submit.call_count, 0)
+            self.assertEqual(record['status'], 'pending')
+            self.assertEqual(record['attempts'], 0)
+            self.assertEqual(record['runtime_observation']['reason'], 'direct_input_unsupported')
 
     def test_busy_recipient_holds_until_expiry_without_submission(self):
         with tempfile.TemporaryDirectory() as tmp:

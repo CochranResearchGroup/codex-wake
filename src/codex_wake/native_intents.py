@@ -196,10 +196,15 @@ def _receipt(args, record, path, deduplicated):
     owner_held = record.get('policy_outcome', {}).get('state') in ('held', 'retired')
     unsupported = projection['basis'] == 'outside_supported_calendar'
     harness = None
-    if monitored and record.get('target', {}).get('session_mode'):
+    session_mode = record.get('target', {}).get('session_mode')
+    routes = record.get('wake_policy', {}).get('routes', [])
+    direct_routes = routes and set(routes) <= {'background', 'existing_tab', 'new_tab'}
+    if monitored and (session_mode or direct_routes):
         from .wake_mode_runtime import registration_harness_readiness
-        harness = registration_harness_readiness(root, record)
-        value['harness'] = harness
+        observed = registration_harness_readiness(root, record)
+        if session_mode or observed.get('reason') == 'direct_input_unsupported':
+            harness = observed
+            value['harness'] = harness
     harness_held = harness is not None and harness['state'] != 'ready'
     armed = bool(monitored and not harness_held and not unanchored and not owner_held and not unsupported
                  and current_time.get('state') not in ('pending_time', 'missed_deadline')
