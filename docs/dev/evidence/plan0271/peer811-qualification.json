@@ -1,0 +1,210 @@
+{
+  "ticket": 811,
+  "status": "bounded_linux_peer_transport_qualified_management_flaky_not_release_qualified",
+  "source_revision": "6f8af70deaa6ea59a28009fe82a621f629a86c2d",
+  "prior_python_source": "23d734cc9fcb7bda3ec230b0fef7da19af2e6120",
+  "environment": {
+    "container": "2167aa2db027",
+    "platform": "Ubuntu24.04/systemd/PG16",
+    "hub_uid": 1108,
+    "spoke_uid": 1109,
+    "shared_wsl_kernel": true,
+    "physical_reboot": false
+  },
+  "baseline_manifest": {
+    "path": "/opt/wake809/resume2/v809.resume2/wake-release.json",
+    "sha256": "8d1ff5bce959394ca50bbf6fc8e6f3203ff7fa53091d266b6e61acce1f38c247",
+    "manifest": {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-linux-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+          "size": 191751038,
+          "target": "linux-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-linux-x86_64.tar.gz",
+          "revision": "2bd7797bf578b90841b7f2dfd344ec0c193d1d39",
+          "sha256": "6db746deea1ad92418a087a9f86ea25fe0da62e3bd5976c7b1fa7b6a2ef4f594",
+          "size": 54917147,
+          "target": "linux-x86_64"
+        }
+      ],
+      "schema_version": 1,
+      "version": "v809.resume2"
+    }
+  },
+  "candidate_manifest": {
+    "path": "/opt/wake811/coherent-linux2/v804.integrated-linux2/wake-release.json",
+    "sha256": "a4924264cd705136f509132c557061d04eace77c9c1ecc9bee7760d54777d6a1",
+    "manifest": {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-linux-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+          "size": 191751038,
+          "target": "linux-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-linux-x86_64.tar.gz",
+          "revision": "6f8af70deaa6ea59a28009fe82a621f629a86c2d",
+          "sha256": "d81841d8335e3ed3a1c282b1beaf467beb21ed52cbe72a40b60e6d0f50bcb999",
+          "size": 54917842,
+          "target": "linux-x86_64"
+        }
+      ],
+      "schema_version": 1,
+      "version": "v804.integrated-linux2"
+    }
+  },
+  "accepted_cases": [
+    {
+      "order": [
+        "hub",
+        "spoke"
+      ],
+      "message_id": "7755fd7e-b9e2-4c44-94c1-dfdba1b85bb1",
+      "not_before_micros": 1796525916774998,
+      "expires_at_micros": 1796526721774998,
+      "reply_id": "3eaf07b6-934d-46fb-b10d-9c6c2b2e9ae8",
+      "delivery_count": 1,
+      "reply_count": 1,
+      "spoke_verification": {
+        "health": {
+          "local": true,
+          "peer": "ready",
+          "state_compatible": true,
+          "version": "v804.integrated-linux2"
+        },
+        "id": "defb973b719a4a0c96a9d97edf5a4976",
+        "status": "verified",
+        "version": "v804.integrated-linux2"
+      },
+      "hub_verification": {
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v804.integrated-linux2"
+        },
+        "id": "b009311791d146acbcba652a593205e1",
+        "status": "remote_verification_pending",
+        "version": "v804.integrated-linux2"
+      }
+    },
+    {
+      "order": [
+        "spoke",
+        "hub"
+      ],
+      "message_id": "5f8b0aea-d7b7-4d18-8fe4-c9241d348432",
+      "not_before_micros": 1796526066087642,
+      "expires_at_micros": 1796526871087642,
+      "reply_id": "fd4af547-657b-4306-b569-52746d166b20",
+      "delivery_count": 1,
+      "reply_count": 1,
+      "spoke_verification": {
+        "health": {
+          "local": true,
+          "peer": "ready",
+          "state_compatible": true,
+          "version": "v804.integrated-linux2"
+        },
+        "id": "2908085a428c41eca1ec1eb7781ffa96",
+        "status": "verified",
+        "version": "v804.integrated-linux2"
+      },
+      "hub_verification": {
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v804.integrated-linux2"
+        },
+        "id": "fe7eab2860ea46cbb7e6038a6fef02bd",
+        "status": "remote_verification_pending",
+        "version": "v804.integrated-linux2"
+      }
+    }
+  ],
+  "management": {
+    "transport": "realHTTPS->nativehub->actualOAuthPKCE/MCPnormalControllerRuntime",
+    "identity_provider": "synthetic loopback HTTP IdP, not actualexternalconnectorprovider",
+    "pinned_scope": {
+      "workspace": "@views",
+      "presentation": "logical"
+    },
+    "operation": "real saved-view create/delete with current targetgeneration and durable requestidentity",
+    "retained_grant_survived_restart": true,
+    "passed_mixed_phases": [
+      "hubnew/spokeold",
+      "spokenew/hubold"
+    ],
+    "final_spoke_first": "save completed; delete held qualified_time_unavailable; cleanup through fresh synthetic consent later passed",
+    "source_time_error_path": "ControllerRuntime.now -> controller_auth._qualified_upper -> measurements.utc_bounds; underlying TimeUnavailable reason discarded",
+    "same_operation_clock_evidence": "not available; later healthy snapshots do not attribute cause"
+  },
+  "harness_repairs": [
+    "Roleconfiguration -I without-B generated only unsignedbytecode; task-only bytecode removed before baseline registration; rootfixed helper6f8af70d",
+    "Malformed null-destination peerreply preserved in complete SQLitejournalbackup; correct later reply progressed despiteattention; removed only malformed synthetic outgoing before accepted freshcases"
+  ],
+  "checks": {
+    "tier": "opt_in_native_runtime_acceptance",
+    "commands": "orders-progress.json records exactnative commandarguments/result; stage-results.json andstage2-results.json record verified staging",
+    "postgres": "fouraccepted requests/replies have exactlyone submitted ownerattempt each; postgres-attempts.json",
+    "processes": "running-census.json andfinal-census.json"
+  },
+  "material_gaps": [
+    "Candidate2 assembled asset omits share/lifecycle helpers; transportproof valid only for exacttestedasset, no completeinstallable-release claim",
+    "Spoke-first finalscopedmanagement qualificationfailed, preserved; no clean-pass erasure",
+    "Two management qualified_time_unavailable failures were preserved: one baseline and one final spoke-first case. Underlying cause remains unproven.",
+    "One self-addressed peer with independenthub/spokeowners; no model/Codexconversation or externalprovider acceptance",
+    "Actualpublishedassets not qualified; no publication/livehost/reboot actions; #811 closure gated808/810 and fullacceptance"
+  ],
+  "memory_disposition": {
+    "disposition": "forbidden",
+    "reason": "Delegatedruntime/evidencelane explicitly prohibits live/external effects; root owns integratedcloseout"
+  },
+  "final_census": {
+    "status": "contained",
+    "owned_uid_processes": [],
+    "fixture_processes": [
+      " 1106     176       1  9368 /usr/lib/systemd/systemd --user",
+      " 1106     186     176  2304 (sd-pam)",
+      " 1106    3607     176 94424 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint connectors serve --config /home/wake/.config/codex-wake/hub.json",
+      " 1106    3611     176 40280 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint wake-network-spoke --config /home/wake/.config/codex-wake/spoke.json run"
+    ],
+    "idp_unit": "inactive",
+    "new_user_managers": {
+      "1108": "inactive",
+      "1109": "inactive"
+    },
+    "task_nginx_pidfile_exists": false,
+    "retained_state": "new synthetic DBs/roles, service configs, signed stages and private credentials retained for replay; no copied production history or credentials"
+  },
+  "evidence_sha256": {
+    "spoke-first-management-failure.json": "2358351f167d93ea70d828055f7248339f4d5468748fb2585bc9cb155255f87c",
+    "oauth-hub,spoke-spoke.json": "ded27b01b17db17754c5c72f857f5f6939495bc3c0f5a2306e38794a0573406b",
+    "bytecode-contamination.json": "7278c2adc5f934eda2ba1e1de443358119ca7835805f08328828a520574ea22d",
+    "orders-result.json": "316e5e9c3fc107d8d33043ff6cfd79ea8f210fd12928cc983209c67a2eca2003",
+    "stage-results.json": "ac92ebc3cd423c602abefde94a52848db2108c76ec54d63bc32fbaf073528122",
+    "final-census.json": "3ae9f118913f9fdd667f0209c5e2e767a85eabb22013c5c2bf92dec4e1320cb7",
+    "post-failure-reconciliation.json": "185388274f4d1df38cc832b59cbc999ddfe62bb2fa682c81d3b8db101fb61f60",
+    "orders-progress.json": "8f4edecf9e016a8843386019d668924c2a58ec59eb2d98792f0a1c1085bbbe60",
+    "oauth-hub,spoke-hub.json": "d386fd2170e06c743f96a39943540c581d05a31e90eb893a33de03c84cfe45c4",
+    "cleanup-management-proof.json": "b8bf16093c1ac6aa0b99bb334be77ae7c1d364aeacfdb7f10f4e2a5a4a5a2894",
+    "oauth-spoke,hub-spoke.json": "eae3d4d3936aed9b3c8057e0d473004832e87217a2d35470868435061f2cbac1",
+    "manifests.json": "5ea0a24a2186edaaa79d56d3b049a69f62e0c8208577c74507592aa2e52aa73f",
+    "stage2-results.json": "59b19066fe30afdae3728cf3b33599cd20b405eb1486a6e17a70e33e0b5459df",
+    "postgres-attempts.json": "b9bb6d96fbef438c97ae1c01832af3adcb0382ce0689f1f9b2b2ab4e2bdce310",
+    "refusal-probe.json": "b784a920837adfe54ef11ab5158107f088a1319e9de624d52d72015a64979396",
+    "running-census.json": "4e3d7ed967a16e6a15c337041cc1cd37b4da7c7a2615a7dc2e2b0aa6a15c5fb4",
+    "observed-deltas.json": "a07f7aef54873ccb8be1b1cbdc90c44c41c20c6f8931eb39296238f29ec03f90"
+  }
+}

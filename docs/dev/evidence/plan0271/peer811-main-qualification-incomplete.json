@@ -1,0 +1,135 @@
+{
+  "status": "incomplete_qualified_time_hold",
+  "source_commit": "31543d9b9908773825e3d6378046d3c4ec68987e",
+  "test_version": "v0.22.0.dev45-main1",
+  "manifest_sha256": "4e222114331b87c44ba5f572c357a32a21b3981cbaf2185822d5b4e4fdd3ec93",
+  "environment": "Docker2167aa2db027 shares WSL kernel; explicit supported StableTime configured; synthetic loopback IdP and pinned receive owner; no native-host-clock or production-provider claim",
+  "expired_grant_attempt": {
+    "classification": "Expired synthetic access grant; not clock outage",
+    "metadata": {
+      "token_record_found": true,
+      "kind": "delegated_access_v1",
+      "expires": 1796531606.4960277,
+      "used": 0,
+      "grant_revoked": 0,
+      "qualified_utc_bounds": [
+        1796532015.8971908,
+        1796532016.1443422
+      ],
+      "explicitly_expired": true,
+      "definitely_unexpired": false
+    },
+    "actual_mcp_error": {
+      "code": -32603,
+      "message": "Server returned an error response",
+      "data": null
+    },
+    "evidence": "expired-grant-attempt/final45-progress.json and management-diagnostic.json; payloads preserved unchanged"
+  },
+  "single_fresh_grant_retry": {
+    "fresh_grant_lifetime_preflight": {
+      "expires": 1796532653.732524,
+      "used": 0,
+      "revoked": 0,
+      "qualified_utc_bounds": [
+        1796532088.6751459,
+        1796532088.9978292
+      ],
+      "remaining_lower_seconds": 564.7346947193146,
+      "run_budget_seconds": 210,
+      "sufficient": true
+    },
+    "qualified_utc_before_retry_management": [
+      1796532101.0638547,
+      1796532101.511048
+    ],
+    "grant_definitely_unexpired_before_management": true,
+    "phase": "hub-first mixed version: hubmain1 / spokebaseline",
+    "normal_auth_progress": "MCP initialize and list_tools completed before wake_environment_snapshot",
+    "same_operation_supported_error": {
+      "tool": "wake_environment_snapshot",
+      "structured_content": {
+        "error": "qualified_time_unavailable"
+      },
+      "is_error": true
+    },
+    "clock_causality_limit": "Supported application time hold proved; underlying StableTime service versus client qualification cause not established. Client observer had no snapshot before tool error. No additional retry.",
+    "raw_result_status": "failed",
+    "commands_completed": 9,
+    "not_reached": [
+      "second peer activation",
+      "reply correlation",
+      "spoke-first order"
+    ],
+    "evidence": "fresh-grant-replay/final45-progress.json"
+  },
+  "prior_bfd_boundary": "Earlier bfd transport/management proof remains source-scoped, with hub-only lifecycle pending explicitly; it is not exact-main full peer acceptance.",
+  "native_main_activation_boundary": "Independent exact-main native ownership activation and rollback passed; see ../linux-main1/receipt.json.",
+  "containment": {
+    "owned_uid_processes": [],
+    "primary_uid_processes": [
+      " 1106     176       1  8036 /usr/lib/systemd/systemd --user",
+      " 1106     186     176  1448 (sd-pam)",
+      " 1106   21626     176  4424 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+      " 1106   29050     176 110900 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint connectors serve --config /home/wake/.config/codex-wake/hub.json",
+      " 1106   29055     176 47152 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint wake-network-spoke --config /home/wake/.config/codex-wake/spoke.json run"
+    ],
+    "primary_current": "/home/wake/.local/share/codex-wake/releases/v809.resume2",
+    "primary_automatic_apply": false,
+    "primary_timer": "active",
+    "linger_file_exists": {
+      "wake811hub": false,
+      "wake811spoke": false
+    },
+    "new_fixture_processes": [],
+    "task_nginx_pidfile_exists": false,
+    "data_disposition": "Synthetic state, valid/expired private grant files, stages and chronological receipts retained; owned services/managers stopped."
+  },
+  "memory_disposition": "forbidden by delegated task",
+  "artifacts_sha256": {
+    "replay.py": "39e1b6d90b521256ad1adf677b466f7bd3cb404a7a2c202faf4a1216425f7817",
+    "fresh-grant-lifetime.json": "43828fd59cf93212c1ed7f40e38a1b99a66ce989473b37c76b4b92321e31842b",
+    "fresh-grant-startup.json": "6039d4ff1d66f342210f80d76482d2b71c6e5aedd5f473699e07579ee08db826",
+    "management-diagnostic.json": "6aa8807c05dbe20fd627ed4f6ff16947e794cae33f3f035cf991d5afb699ff6d",
+    "system-journal.txt": "bdcc5834652ccf96ca79cb912d5299be9df5bdef6a73dacd5e3bb67b793235e2",
+    "diagnostic-repeat-command.json": "1eb6dd264066ece09038fc7fe2a24cb1e32a1f5fdb869e2a117e452beca10765",
+    "clock-client-relay-identity.json": "d098ceb4dce58724c8e8cd2c48183dda15c4b4956f56800ee43293f40ba6aafe",
+    "final45-result.json": "f26fb19d8cc3b55d0ae856841cbb70a3cbe202caceeef11e9cc5236138947e7b",
+    "post-failure-user-unit-journal.txt": "9cea23d478e5b312e3f2c2f452c8198b94a8c58cd29a0fd08a5d281e9fe257d1",
+    "cleanup.json": "6f0331d41463a8354549e1b38da513b1a9c22e37708cda829349b511042f9941",
+    "final-census.json": "401149d7a21e5104dc25bdea9184e8f39d3a451d878050a5f5defd706cb814cc",
+    "prior-oauth-proof.json": "a5be0125c0567d730ecd995f85bad9f14a165c6214064f6cdfab80f902649001",
+    "management-first-failure-journal.txt": "19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e",
+    "relay-unit-status.json": "acf0bf129eccb68e59eefa384e09da1bc1e5b47f5d81e6650e75e1854241ba49",
+    "post-failure-system-journal.txt": "a96331ef18013cc016eb053ee6c92b7bdd96a952395882716cb82c56c6f3c038",
+    "startup.json": "c318e5477699cf284a23475bd9bc0bcdb9d8b52b9f9f76dd60d86426bd3a2e82",
+    "token-expiry-diagnosis.json": "b3a7ac380c6d32303fbbf896594c9979fa5d5cac759318e42e59b4275829ceb7",
+    "final45-progress.json": "1a72efb54691b68fcef4ee6d17dfaae084d8132fd4e599ba3f24cb5b020ad980",
+    "user-journal.txt": "a4dfb9fce65d438f38ad4e2df904e756dc0506f2a5dc795edbf131293f50c812",
+    "expired-grant-attempt/management-diagnostic.json": "6aa8807c05dbe20fd627ed4f6ff16947e794cae33f3f035cf991d5afb699ff6d",
+    "expired-grant-attempt/system-journal.txt": "bdcc5834652ccf96ca79cb912d5299be9df5bdef6a73dacd5e3bb67b793235e2",
+    "expired-grant-attempt/diagnostic-repeat-command.json": "1eb6dd264066ece09038fc7fe2a24cb1e32a1f5fdb869e2a117e452beca10765",
+    "expired-grant-attempt/final45-result.json": "f26fb19d8cc3b55d0ae856841cbb70a3cbe202caceeef11e9cc5236138947e7b",
+    "expired-grant-attempt/management-first-failure-journal.txt": "19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e",
+    "expired-grant-attempt/token-expiry-diagnosis.json": "b3a7ac380c6d32303fbbf896594c9979fa5d5cac759318e42e59b4275829ceb7",
+    "expired-grant-attempt/final45-progress.json": "1a72efb54691b68fcef4ee6d17dfaae084d8132fd4e599ba3f24cb5b020ad980",
+    "expired-grant-attempt/main315-clock-hub-spoke-mixed.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "expired-grant-attempt/user-journal.txt": "a4dfb9fce65d438f38ad4e2df904e756dc0506f2a5dc795edbf131293f50c812",
+    "fresh-grant-replay/replay.py": "6a0700ea523f327bdc2d16a63d29baaae191bedb5586ab96f3302faf980b7d79",
+    "fresh-grant-replay/final45-result.json": "de99ddd12764fc1a9dd4a5e1eb8b17454cc4acbb40b306b5158666240116748b",
+    "fresh-grant-replay/main315-retry-clock-hub-spoke-mixed.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "fresh-grant-replay/final45-progress.json": "7874b71441a39d2f446533ffafca6206abd24a933102f1f87777bc1b482c43c6"
+  },
+  "clock_diagnosis_boundary": {
+    "same_operation_supported_error": "qualified_time_unavailable from wake_environment_snapshot under fresh valid grant",
+    "underlying_timeunavailable_reason": "not emitted in available server unit journals; cause cannot distinguish StableTime service, relay, transport, parser or qualification failure",
+    "retained_context": [
+      "clock-client-relay-identity.json",
+      "relay-unit-status.json",
+      "post-failure-system-journal.txt",
+      "post-failure-user-unit-journal.txt"
+    ],
+    "no_later_time_substitution": true,
+    "relay_identity": "existing wake806-time-relay.service PID82, localhost:47770; retained unchanged"
+  }
+}

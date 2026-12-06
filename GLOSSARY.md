@@ -4,6 +4,14 @@ Codex Wake records wake requests and agent messages whose deadlines must remain 
 
 ## Language
 
+**Wake release set**:
+A versioned group of compatible Wake components and modified Codex packages
+published together for installation or upgrade.
+
+**Wake installation**:
+A configured instance of Wake on one operating-system environment with its own
+roles, durable state, and update policy.
+
 **Wake network**:
 A group of Wake peers that exchange durable messages.
 

@@ -1,0 +1,13 @@
+[Unit]
+Description=Codex Wake network spoke
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/codex-wake/current/bin/codex-wake wake-network-spoke --config %h/.config/codex-wake/spoke.json run
+UMask=0077
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,150 @@
+{
+  "issue": 808,
+  "status": "unattended_boot_recovery_verified_connected_after_fixture_restoration",
+  "observation_window_utc": "2026-12-06T02:08Z onward",
+  "authority": "native Windows host boot/task/process timestamps; native WSL systemd state; read-only issue808 readback",
+  "host_boot_utc": "2026-12-05T22:16:03.5000000Z",
+  "host_boot_event": "Kernel-General12 confirms same boot instant; System6005 confirms EventLog startup",
+  "task": {
+    "name": "CodexWake-WSL-wsl-test-wake808",
+    "state": "Running",
+    "last_result": 267009,
+    "last_run_utc": "2026-12-05T22:16:21Z",
+    "trigger": "MSFT_TaskBootTrigger",
+    "logon": "S4U",
+    "run_level": "Limited",
+    "runner_pid": 4636,
+    "runner_creation_utc": "2026-12-05T22:16:21.680Z",
+    "child_pid": 31288,
+    "child_creation_utc": "2026-12-05T22:16:54.768Z",
+    "child_child_pid": 31116,
+    "task_operational_log_enabled": false,
+    "retained_status": {
+      "runner_pid": 4636,
+      "exit_code": null,
+      "child_pid": 31288,
+      "state": "running"
+    },
+    "startup_context_exists": true,
+    "stderr_bytes": 0
+  },
+  "wsl": {
+    "distribution": "wsl-test",
+    "already_running_before_guest_probe": true,
+    "service_user": "wake808",
+    "uid": 2002,
+    "service": "codex-wake-spoke.service",
+    "active": "active/running",
+    "pid": 303,
+    "invocation": "b48b409033394f85892bfaa177c9e270",
+    "start_native": "2026-12-05 16:16:48 CST",
+    "start_utc_equivalent": "2026-12-05T22:16:48Z",
+    "boot_id": "22a19f6c-d67f-4551-b6b9-af0011f411f2",
+    "selected_release": "v0.22.0.dev44",
+    "executable_sha256": "88becabdffeca76ef8d2604b0a7287d683683c2d58eb0f1fa9c36951dc4b443c",
+    "retained_service_journal": "no entries returned, both user and root exact unit filter"
+  },
+  "prelogin": {
+    "proved": false,
+    "winlogon7001_utc": "2026-12-05T22:16:25.164Z",
+    "explorer_creation_utc": "2026-12-05T22:16:28.258Z",
+    "security4624_coverage": "first retained event22:19:37Z; absence earlier not completeness proof"
+  },
+  "acceptance_readback": "Install a separate WSL spoke with independent updater identity and explicit Windows-side distribution startup. Verify unattended recovery after a disposable Windows reboot.",
+  "mutations": [
+    "start exact task-owned retained PostgreSQL container",
+    "create isolated recovery hub configuration, TLS identity and venv outside repository",
+    "start two task-owned transient user services",
+    "repin only approved808 and809/install2 test CA files with before-images"
+  ],
+  "gates": [
+    "Root reconciliation and ticket disposition; no worker ticket closure."
+  ],
+  "closure_authorized": false,
+  "memory_disposition": "not_durable",
+  "memory_reason": "bounded qualification handoff; root owns durable plan and final memory reconciliation",
+  "original_application_probe": {
+    "status": "network_attention",
+    "failures": {
+      "directory": "network_unavailable",
+      "pull": "network_unavailable"
+    },
+    "peer_access": "unavailable",
+    "origin": "https://localhost:47991",
+    "pinned_ca_path": "/home/wake808/config/hub-ca.pem",
+    "https_probe": "timeout",
+    "windows_listeners_47991_15437": "none"
+  },
+  "final_application_probe": {
+    "status": "ready",
+    "failures": {},
+    "count": 2,
+    "timing": "after shared synthetic hub restoration and test-only CA repin; not boot-time connectivity proof"
+  },
+  "recovery_effects": {
+    "database": {
+      "container": "c4d4acfe132e",
+      "name": "wake807-postgres",
+      "action": "start existing stopped container",
+      "existing_mapping": "host15437 ->5432; original HostIp empty, unchanged"
+    },
+    "hub": {
+      "root": "/home/ecochran76/.local/state/codex-wake/qualification/808-resume-20261206/hub",
+      "runtime": "/home/ecochran76/.local/state/codex-wake/qualification/808-resume-20261206/venv/bin/codex-wake",
+      "source_checkout": "/home/ecochran76/workspace.local/.worktrees/codex-wake/wake-release-lifecycle-design",
+      "source_commit_at_recovery": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+      "runtime_source_mode": "editable install of checkout; dependencies in isolated user-scoped venv",
+      "hub_unit": "wake808-recovery-hub.service",
+      "hub_pid": 850937,
+      "hub_invocation": "662977d78b1b42579ab7059015452924",
+      "http_port": 47992,
+      "proxy_unit": "wake808-recovery-proxy.service",
+      "proxy_pid": 842444,
+      "proxy_invocation": "6e4df33336e1484f9ed2155692bb9250",
+      "tls_listener": "127.0.0.1:47991",
+      "new_ca_sha256_fingerprint": "E0769BF706849E8C1F9AF4150D592FC5CED500027BC0877176555FE1DD0BE1C6",
+      "note": "replacement synthetic TLS key because original /tmp key lost; retained PostgreSQL peer identities reused"
+    },
+    "ca_repins": [
+      {
+        "path": "wsl-test:/home/wake808/config/hub-ca.pem",
+        "before_image": "wsl-test:/home/wake808/config/hub-ca.before808-recovery.pem"
+      },
+      {
+        "path": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\install2\\hub-ca.pem",
+        "before_image": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\install2\\hub-ca.pem.before808-recovery"
+      }
+    ],
+    "install3": "no config/spoke.json existed at read; no changes; root to copy install2 CA during own configuration",
+    "public_ca_staging": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake808\\recovery-ca.pem",
+    "windows_forwarding": "no new forwarding configured; Windows curl with pinned new CA reached https://localhost:47991/health and received404, proving TLS reachability only",
+    "initial_helper_failure": "first hub start exited2 for missing MCP extra; isolated venv extra installed, second unit active"
+  },
+  "final_census": {
+    "windows_runner_pid": 4636,
+    "windows_wsl_pids": [
+      31288,
+      31116
+    ],
+    "wsl_worker_pid": 303,
+    "wsl_worker_invocation": "b48b409033394f85892bfaa177c9e270",
+    "service_active": "active/running",
+    "service_start_unchanged": true,
+    "hub_pid": 850937,
+    "proxy_pid": 842444
+  },
+  "recommendation": "808 actual unattended boot/startup criterion is satisfied with postboot service identity and later connected ready tick. Root accepts existing Windows-host reboot plus disposable WSL fixture scope. No pre-login claim: task start precedes Winlogon event; WSL service completes afterward.",
+  "root_reassessment": {
+    "supersedes_recommendation": true,
+    "status": "808 remains open",
+    "authority": "804 user story3 requires recovery without interactive login",
+    "reason": "existing task start precedes Winlogon, but service completes after login; login dependency not ruled out",
+    "valid_evidence_preserved": "boot task/service identity and recovered connected ticks remain valid; no pre-login claim"
+  },
+  "root_reconciliation": {
+    "status": "partial_reboot_gate_remains",
+    "accepted": "native boot-triggered runner and later connected service recovery are verified",
+    "not_proved": "WSL recovery without interactive Windows login: service start was after Winlogon; cannot rule out login dependency",
+    "next_gate": "owned disposable Windows guest or explicit regularizer-test ownership; async question pending; no guest mutation authorized from silence"
+  }
+}

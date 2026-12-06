@@ -12,6 +12,67 @@ def observation(counter, *, epoch='3c93a3d4-445d-4403-8a40-77fa9162dee6', rate=5
 
 
 class MeasurementsTests(unittest.TestCase):
+    def test_native_linux_public_utc_and_deadline_use_kernel_evidence(self):
+        # Hermetic native-Linux provider evidence; this runner may itself be WSL.
+        from types import SimpleNamespace
+        from codex_wake import linux_clock, native_clock
+        import os
+        stamp = SimpleNamespace(status=0, maxerror=1000,
+                                seconds=2_000_000_000, fraction=500_000)
+        with patch.dict(os.environ, {}, clear=True), \
+                patch.object(native_clock, 'configuration', return_value=None), \
+                patch.object(linux_clock, 'native_linux', return_value=True), \
+                patch.object(linux_clock, 'measurement', return_value=(0, stamp)), \
+                patch.object(linux_clock.time, 'clock_gettime_ns', side_effect=[
+                    1_000_000_000, 2_000_000_000, 2_100_000_000, 2_200_000_000]), \
+                patch.object(linux_clock.Path, 'read_text',
+                    return_value='3c93a3d4-445d-4403-8a40-77fa9162dee6'):
+            lower, upper = measurements.utc_bounds()
+            self.assertLess(lower, 2_000_000_000.5)
+            self.assertGreater(upper, 2_000_000_000.5)
+            timer = measurements.deadline(10)
+            self.assertGreater(timer.remaining(), 9)
+            self.assertLess(timer.remaining(), 10)
+
+    def test_native_unsynchronized_utc_still_supports_elapsed_only(self):
+        from codex_wake import linux_clock, native_clock
+        import os
+        with patch.dict(os.environ, {}, clear=True), \
+                patch.object(native_clock, 'configuration', return_value=None), \
+                patch.object(linux_clock, 'native_linux', return_value=True), \
+                patch.object(linux_clock, 'measurement', side_effect=ValueError('unsynchronized')):
+            timer = measurements.deadline(10)
+            self.assertGreater(timer.remaining(), 9)
+            with self.assertRaises(measurements.TimeUnavailable):
+                measurements.utc_bounds()
+
+    def test_native_linux_explicit_stabletime_configuration_never_falls_back(self):
+        from codex_wake import linux_clock, native_clock
+        import os
+        with patch.dict(os.environ, {'CODEX_WAKE_STABLE_TIME_CONFIG': ''}), \
+                patch.object(native_clock, 'configuration', return_value=None), \
+                patch.object(linux_clock, 'native_linux', return_value=True), \
+                patch.object(linux_clock, 'snapshot') as native_reader:
+            with self.assertRaises(measurements.TimeUnavailable):
+                measurements.snapshot()
+            native_reader.assert_not_called()
+        with patch.object(native_clock, 'configuration', return_value='/explicit'), \
+                patch.object(native_clock, 'snapshot', return_value={
+                    'reason': 'stable_time_client_transport_failed'}), \
+                patch.object(linux_clock, 'snapshot') as native_reader:
+            with self.assertRaisesRegex(measurements.TimeUnavailable, 'stable_time_client_transport_failed'):
+                measurements.snapshot()
+            native_reader.assert_not_called()
+
+    def test_native_elapsed_refuses_boot_and_provider_changes(self):
+        native = dict(observation(1000), reason='native_linux_synchronized_utc')
+        native['counter'] = dict(native['counter'], domain='linux:boottime')
+        rebooted = dict(native, counter=dict(native['counter'],
+            epoch='4c93a3d4-445d-4403-8a40-77fa9162dee6', counter=2000))
+        for current in (rebooted, observation(2000)):
+            with self.subTest(current=current), self.assertRaises(measurements.TimeUnavailable):
+                measurements.elapsed_bounds(native, current)
+
     def test_client_failure_is_not_reported_as_a_service_outage(self):
         with patch('codex_wake.native_clock.configuration', return_value='/configured'), patch(
                 'codex_wake.native_clock.snapshot', return_value=dict(utc=None, counter=None,
@@ -52,7 +113,7 @@ class MeasurementsTests(unittest.TestCase):
             with self.assertRaises(measurements.TimeUnavailable):
                 measurements.snapshot()
             reader.assert_not_called()
-        for reason in ('bounded_utc', 'clock_unavailable', 'unqualified'):
+        for reason in ('native_linux_clock_unqualified', 'bounded_utc', 'clock_unavailable', 'unqualified'):
             with self.subTest(reason=reason), \
                     patch('codex_wake.native_clock.configuration', return_value='/host-approved/config'), \
                     patch('codex_wake.native_clock.snapshot', return_value=dict(observation(1000), reason=reason)):

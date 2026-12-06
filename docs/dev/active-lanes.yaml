@@ -1,6 +1,32 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: WAKE-WINDOWS-UPDATER-0809
+    owner: primary / ecochran76; worker windows807
+    objective: Native Windows service adapter and updater startup for ticket 809
+    work_items: [https://github.com/CochranResearchGroup/codex-wake/issues/809]
+    plan: docs/dev/plans/0271-2026-12-02-wake-release-lifecycle.md
+    branch: feat/issue809-windows-updater
+    target: feat/spec804-wake-release-lifecycle
+    plan_state: CLOSED
+    custody_state: REMOTE_PRESERVED
+    dependencies: [WAKE-LIFECYCLE-0271]
+    overlaps: [WAKE-LIFECYCLE-0271]
+    updated_at: 2026-12-05
+    disposition: Ticket809 closed after native Windows and Linux updater acceptance; source integrated, worker checkout removed and remote custody verified.
+  - id: WAKE-LIFECYCLE-0271
+    owner: primary / ecochran76
+    objective: Standalone signed Wake installation and release lifecycle
+    work_items: [https://github.com/CochranResearchGroup/codex-wake/issues/804]
+    plan: docs/dev/plans/0271-2026-12-02-wake-release-lifecycle.md
+    branch: feat/spec804-wake-release-lifecycle
+    target: origin/main
+    plan_state: IN_PROGRESS
+    custody_state: REMOTE_PRESERVED
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-05
+    disposition: Primary owns unfinished808/810/811 acceptance and unpublished dev45 package; peer clock qualification, native no-login recovery and published-catalog gates remain; integration checkout retained until these gates resolve.
   - id: WAKE-NETWORK-0268
     owner: primary / ecochran76
     objective: Deliver the private Bastion HTTPS Wake hub and Cooper spoke

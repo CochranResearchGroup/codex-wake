@@ -3,6 +3,9 @@ import ctypes
 import math
 import platform
 import sys
+import time
+from pathlib import Path
+from uuid import UUID
 
 
 class Timex(ctypes.Structure):
@@ -45,6 +48,16 @@ def measurement():
 def snapshot():
     unavailable = {'utc': None, 'counter': None, 'reason': 'native_linux_clock_unqualified'}
     try:
+        # BOOTTIME includes suspend; the boot ID prevents cross-reboot reuse.
+        epoch = str(UUID(Path('/proc/sys/kernel/random/boot_id').read_text().strip()))
+        counter = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+    except (OSError, ValueError, AttributeError):
+        return unavailable
+    unavailable = {'utc': None,
+        'counter': {'domain': 'linux:boottime', 'epoch': epoch, 'counter': counter,
+                    'frequency': 1_000_000_000, 'rate_ppm': 5000},
+        'reason': 'native_linux_counter_only'}
+    try:
         state, stamp = measurement()
     except (OSError, ValueError, AttributeError):
         return unavailable
@@ -59,5 +72,5 @@ def snapshot():
         'utc': {'status': 'native-linux', 'sources': ['linux:adjtimex'],
                 'lower': math.nextafter(center - uncertainty, -math.inf),
                 'upper': math.nextafter(center + uncertainty, math.inf), 'reason': ''},
-        'counter': None, 'reason': 'native_linux_synchronized_utc',
+        'counter': unavailable['counter'], 'reason': 'native_linux_synchronized_utc',
     }

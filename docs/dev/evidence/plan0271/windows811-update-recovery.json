@@ -1,0 +1,137 @@
+{
+  "ticket": 811,
+  "status": "native_windows_unattended_update_interruption_and_rollback_qualified",
+  "scope": "Native Limited S4U Windows tasks using integrated Win2 candidate; no Windows reboot or final canonical dev45 qualification claim",
+  "source_revision": "6f8af70deaa6ea59a28009fe82a621f629a86c2d",
+  "cases": {
+    "interrupted-switch": {
+      "final": {
+        "attempt": null,
+        "current": "v0.22.0.dev44-w809g"
+      },
+      "runlevel": "Limited",
+      "recovery": {
+        "attempt": "2fb8162b24e2467bb7bd744ddb50cd96",
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v0.22.0.dev44-w809g"
+        },
+        "id": "e07fa43990564d569ea0323aa748ba61",
+        "previous": "v0.22.0.dev44-w809g",
+        "reason": "interrupted_activation",
+        "status": "rolled_back",
+        "version": "v804.integrated-win2"
+      },
+      "interrupted": {
+        "attempt": {
+          "id": "2fb8162b24e2467bb7bd744ddb50cd96",
+          "phase": "switching",
+          "previous": "v0.22.0.dev44-w809g",
+          "version": "v804.integrated-win2"
+        },
+        "current": "v804.integrated-win2"
+      },
+      "task_result": 0,
+      "logon": "S4U",
+      "observed": {
+        "attempt": {
+          "id": "2fb8162b24e2467bb7bd744ddb50cd96",
+          "phase": "switching",
+          "previous": "v0.22.0.dev44-w809g",
+          "version": "v804.integrated-win2"
+        },
+        "current": "v804.integrated-win2"
+      },
+      "automatic_apply": true,
+      "status": "passed",
+      "maintenance_utc": [
+        0,
+        24
+      ],
+      "manual_flag": false
+    },
+    "failed-start": {
+      "final": {
+        "attempt": null,
+        "current": "v0.22.0.dev44-w809g"
+      },
+      "original_wrapper_sha256": "62AF0AA44A17840F10CFAA17EBD33E058C23E1CAA6E67FBFB2B258BB2892B995",
+      "task_exit_observed": 71,
+      "recovery": {
+        "attempt": "30f5e02ea7c8485f8cf27c84d86c9ac9",
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v0.22.0.dev44-w809g"
+        },
+        "id": "b2f8be87b5994719b93dcd851c092dc6",
+        "previous": "v0.22.0.dev44-w809g",
+        "reason": "ValueError: running Windows role differs from selected package",
+        "status": "rolled_back",
+        "version": "v804.integrated-win2"
+      },
+      "failure_kind": "candidate-only native role wrapper exits71 after preflight",
+      "logon": "S4U",
+      "runlevel": "Limited",
+      "task_result": 0,
+      "retry_receipt_used": "e07fa43990564d569ea0323aa748ba61",
+      "status": "passed",
+      "initial_failure_receipt": "e07fa43990564d569ea0323aa748ba61",
+      "fault_marker": {
+        "injected_exit": 71,
+        "version": "v804.integrated-win2",
+        "wrapper_pid": 56112
+      }
+    },
+    "approved-retry": {
+      "verification": {
+        "health": {
+          "local": true,
+          "peer": "ready",
+          "state_compatible": true,
+          "version": "v804.integrated-win2"
+        },
+        "id": "26edd5b0229141998699056e9052b8df",
+        "status": "verified",
+        "version": "v804.integrated-win2"
+      },
+      "initial_verification": {
+        "id": "e3338c446b924d49afc6b9cc21f94600",
+        "status": "remote_verification_pending"
+      },
+      "runlevel": "Limited",
+      "held": {
+        "failure_receipt": "b2f8be87b5994719b93dcd851c092dc6",
+        "id": "a5be903e7a704cdbb057942234ebcba3",
+        "reason": "failed_release_held",
+        "status": "held",
+        "version": "v804.integrated-win2"
+      },
+      "logon": "S4U",
+      "activation": {
+        "attempt": "73903f8de7f8457590d302eb1657371b",
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v804.integrated-win2"
+        },
+        "id": "677317ac3544442e8d2bfba757c85b2f",
+        "previous": "v0.22.0.dev44-w809g",
+        "status": "remote_verification_pending",
+        "version": "v804.integrated-win2"
+      },
+      "helper_first_assertion": "initial helper expected peer ready immediately; actual supported pending was retained, then later real verification ready",
+      "approved_retry": "b2f8be87b5994719b93dcd851c092dc6",
+      "status": "passed_after_expected_peer_pending",
+      "public_cli_help_exit": 0
+    }
+  },
+  "memory_disposition": {
+    "disposition": "forbidden",
+    "reason": "No memory update requested under higher-priority request-only policy"
+  }
+}

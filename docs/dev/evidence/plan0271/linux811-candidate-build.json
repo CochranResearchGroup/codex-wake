@@ -1,0 +1,53 @@
+{
+  "source_commit": "dd3ed46d6adf57d21573367bc8a40f150555f728",
+  "wheel_sha256": "019c1ac00094a7d93866944ec0a7dfe9792f3d2d4246994af58a58dfbbb53315",
+  "source_audit": {
+    "files": 400,
+    "mismatches": [],
+    "extra_python_files": []
+  },
+  "manifest": {
+    "artifacts": [
+      {
+        "component": "codex-modded",
+        "name": "codex-modded-linux-x86_64.tar.gz",
+        "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+        "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+        "size": 191751038,
+        "target": "linux-x86_64"
+      },
+      {
+        "component": "wake",
+        "name": "wake-linux-x86_64.tar.gz",
+        "revision": "dd3ed46d6adf57d21573367bc8a40f150555f728",
+        "sha256": "ca2cf1080e896140453c9c7fffbfa2e9d97a8726ebc1e341c0ccebdfa0fb22da",
+        "size": 54925805,
+        "target": "linux-x86_64"
+      }
+    ],
+    "schema_version": 1,
+    "version": "v804.integrated-linux4"
+  },
+  "method": "same fresh wheel: Python content unchanged; regenerated maintained Linux launchers with-B and corrected current lifecycle helper scripts; candidates1/2 retained unchanged; full nine maintained lifecycle helpers and all native units audited",
+  "owned_files": {
+    "share/lifecycle/verify_linux_release_set.sh": "74a06a908e5e96f5990afb5e47f82f145327e78fe0b6e266c457029d41ee38f0",
+    "share/lifecycle/install_linux_release_set.sh": "fe4083a651eb9fe52c19219ddf4fc49d907cca349a7e3900b2e42cb4d1084ac6",
+    "share/lifecycle/configure_linux_release.sh": "8654abd01d609a9305a00e5ec9495463a3b3be1ab0d018ff74962196d7032acc",
+    "share/lifecycle/check_linux_release.sh": "f878109136817072b3ad18280626b67359704ee6337715fd1973f51398aaf0e1",
+    "share/lifecycle/verify_linux_service.sh": "437465af1ad62f9fa3443cc88138c35aa0318a49612e17714995591a0b9c51f7",
+    "share/lifecycle/configure_linux_lifecycle.sh": "9e94d89073496ea24d367a87970f58880e5cb0e7d10c033bf6af6a763e610d1b",
+    "share/lifecycle/run_linux_lifecycle.sh": "492c00bfdaa73b3ebc0ab322fbd55254914a07170f0507d880d1a22c24fd3531",
+    "share/lifecycle/install_wsl_release.sh": "1638394089652c31b926ddc0f6c9bbd0a6aa24a3fbaab2c69bf4f2fa09636027",
+    "share/lifecycle/start_wsl_release.sh": "cdf7cdd5dc4fd4badd30075cf67963dfb0bab62b00210290304069f5ad4e5169",
+    "share/systemd/user/codex-wake-hub.service": "406c66f9342fc95a33ed1bd2523f81a3ffa47c7e5f00d3d19eba8ee1a733a046",
+    "share/systemd/user/codex-wake-update.service": "4aafb0ab8080e93cbd2b8fa31fea06a7963868edd5ea0b390552a1e90764d2bc",
+    "share/systemd/user/codex-wake-update-startup.service": "b3e195e3ad73225337ddd0eb0d80114daa16824150d7f1050c5536754b9034a0",
+    "share/systemd/user/codex-wake-spoke.service": "017f27ff3f4406729d99190b2f7e26b65d0f396bd163ec3f9ffb1d732e3b3abb",
+    "share/systemd/user/codex-wake-update.timer": "740b35e4a27a3267d181d82b8752c43ea1382ca7c30d246f8afdda0665c8aead"
+  },
+  "launchers": {
+    "codex-wake": "#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexec \"$root/python/bin/python3\" -I -B -m codex_wake.entrypoint \"$@\"\n",
+    "codex-waked": "#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexec \"$root/python/bin/python3\" -I -B -m codex_wake.daemon \"$@\"\n",
+    "codex-wake-mcp": "#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexec \"$root/python/bin/python3\" -I -B -m codex_wake.mcp_server \"$@\"\n"
+  }
+}

@@ -15,6 +15,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Callable
 
+from .errors import WakeError
 from .signal_records import decode_signal_record, signal_journal_path
 from .time_provider import NETWORK_TIME_POLICY
 
@@ -29,10 +30,6 @@ TERMINAL_STATUSES = {"submitted", "failed", "cancelled", "expired"}
 VALID_STATUSES = set(ACTIVE_STATUS_DIRS) | {"archived"}
 PREDICATE_TYPES = ("not_before", "file_exists", "file_changed", "process_done")
 TARGET_TRANSPORTS = ("tmux", "native", "app-server", "openclaw_gateway")
-
-
-class WakeError(ValueError):
-    """Raised for invalid wake input."""
 
 
 @dataclass(frozen=True)
