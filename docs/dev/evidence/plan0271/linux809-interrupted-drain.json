@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "updater_exit": -9,
+  "interrupted_phase": "quiescing",
+  "recovery": {
+    "attempt": "584838050e644ae4b5381b9ce25afd76",
+    "health": {
+      "local": true,
+      "peer": "pending",
+      "state_compatible": true,
+      "version": "v809.resume2"
+    },
+    "id": "a706157ccecf4fc69de20eb01d395795",
+    "previous": "v809.resume2",
+    "reason": "interrupted_before_activation",
+    "status": "reconciled",
+    "version": "v809.base4"
+  },
+  "pids_before": {
+    "hub": 3607,
+    "spoke": 3611
+  },
+  "pids_after": {
+    "hub": 3607,
+    "spoke": 3611
+  },
+  "held_work": "still running throughout recovery",
+  "current": "v809.resume2",
+  "attempt": null,
+  "ticket": 809,
+  "source_commit": "2bd7797bf578b90841b7f2dfd344ec0c193d1d39",
+  "environment": "same native systemd disposable Linux fixture as linux809-resumption.json",
+  "manifest": {
+    "artifacts": [
+      {
+        "component": "codex-modded",
+        "name": "codex-modded-linux-x86_64.tar.gz",
+        "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+        "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+        "size": 191751038,
+        "target": "linux-x86_64"
+      },
+      {
+        "component": "wake",
+        "name": "wake-linux-x86_64.tar.gz",
+        "revision": "2bd7797bf578b90841b7f2dfd344ec0c193d1d39",
+        "sha256": "6db746deea1ad92418a087a9f86ea25fe0da62e3bd5976c7b1fa7b6a2ef4f594",
+        "size": 54917147,
+        "target": "linux-x86_64"
+      }
+    ],
+    "schema_version": 1,
+    "version": "v809.resume2"
+  },
+  "activation": {
+    "attempt": "03513762782a4418bda71df28bf2a4d6",
+    "health": {
+      "local": true,
+      "peer": "pending",
+      "state_compatible": true,
+      "version": "v809.resume2"
+    },
+    "id": "e2e3d176d1e84070a75d43d201a36e44",
+    "previous": "v809.base4",
+    "status": "remote_verification_pending",
+    "version": "v809.resume2"
+  },
+  "automatic_apply": false
+}

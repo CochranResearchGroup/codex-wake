@@ -10997,3 +10997,29 @@ Receipt docs/dev/evidence/plan0271/wsl808-resumption.json. Worker adoption810
 starts independent implementation while formal dependency acceptance remains
 open. Native Windows809 E/F package upgrade is now running in S4U/Limited
 context; no working-host reboot, live installation or publication.
+
+
+### P271 updater acceptance and adoption integration
+
+Committed2bd7797b fixes interrupted admission draining without service stops.
+Focused5 lifecycle tests passed after observed red; packaged native Linux
+recovery receipt a706157ccecf4fc69de20eb01d395795 retained hub/spoke PIDs3607/3611.
+Native Windows recovery bfef24da97f94f45b62f025662dde52e retained wrapper12452
+and worker58592 with the original holder alive, actual S4U/Limited/result0.
+Windows E/F upgrade/rollback and connected verification had already passed;
+actual periodic source check bda34978541241b39f36091449c82d2f safely rejected
+unmatched disposable trust/result3. Source receipts in plan0271 evidence.
+
+The original first Windows holder helper failed startup observation before any
+activation; a bounded helper retry/status change (outside product) then
+qualified the actual interruption. No product/provider cause is asserted.
+OAuth regression10 passed using the packaged runtime after root env lacked
+msgspec and the copied harness first lacked its existing shared test helper.
+Release-set4 and portable-spoke2 passed; changed-file pinnedruff passed.
+No unqualified environment failures were reported as code passes.
+
+Worker adoption810 returned18ac25ea; fresh bounded merger fast-forwarded it
+after exact origin custody verification. Root routed public adoption CLI and
+verified its help and4 tests. Native worker receipts qualify both synthetic
+pilot shapes and failed-start reconciliation under dedicated UID1107.
+Formal810 closure remains blocked808; no broad review or final TDD pass ran.

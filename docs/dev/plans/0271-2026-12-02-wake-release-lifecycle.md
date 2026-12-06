@@ -17,7 +17,7 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | #806 Linux installation | #805 | Primary | Validated and closed |
 | #807 Windows spoke | #806 | windows807 | Validated and closed |
 | #808 WSL spoke | #806 | wsl808 | Distro recovery validated; Windows reboot pending |
-| #809 Standalone updater | #806 | Primary | In progress |
+| #809 Standalone updater | #806 | Primary | Validated; closing |
 | #810 Pilot adoption | #806, #808 | adoption810 | Source implementation; formal acceptance gated on #808 |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
 
@@ -650,3 +650,35 @@ Worker adoption810 owns an isolated module/CLI for the pilot adoption
 implementation. Installer interfaces are available, so this source work can
 advance independently; formal810 closure still depends on808 acceptance.
 No live pilot changes are authorized. Primary retains809 and shared routing.
+
+## Updater acceptance complete
+
+#809 now satisfies its Linux acceptance criterion and has additional native
+Windows evidence. E/F signed pairs at35f1cd51 upgraded and explicitly rolled
+back under actual S4U/Limited tasks, with connected verification after each.
+Native periodic checking rejected unmatched production trust with structured
+check_rejected/result3, preserving selection; the older install2 Errno13 is
+retained as unattributed history, not claimed fixed.
+
+A targeted interruption trace found recovery could stop work if the updater
+died during admission draining. Public lifecycle red/green at2bd7797b changes
+that pre-effect phase to verify the unchanged baseline and reopen admission.
+Native Linux SIGKILL and native Windows task termination while an admission
+holder was alive both reconciled without a service restart; hub/spoke PIDs
+and Windows wrapper/worker PIDs remained unchanged. Both attempts cleared.
+The signed Linux resume2 and WindowsG candidates bind to2bd7797b. Receipts:
+linux809-interrupted-drain.json and windows809-interrupted-drain.json, alongside
+the previous full Linux failed-start/interrupted-switch/boot proof.
+
+Adoption810 worker18ac25ea merged2bd7797b and was fast-forward integrated by
+merger merge810. Root added the installed `codex-wake adoption` routing. Worker
+native qualification covers synthetic copies of actual Bastion and Cooper
+WSL layout shapes under UID1107. Original references/bytes and service
+settings/drop-ins are preserved; failed-start reconciliation is explicit.
+Root reran4 focused adoption tests and installed entrypoint help. Worker
+checkout was removed after exact remote custody, native processes are zero
+and its linger disabled. Formal810 closure still waits808 no-login proof.
+
+Final broad review and final remediation counts remain zero. No new release
+publication or live pilot adoption is claimed. The single final pair remains
+reserved until the tickets meet their acceptance criteria.

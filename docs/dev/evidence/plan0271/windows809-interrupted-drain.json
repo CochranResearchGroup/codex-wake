@@ -1,0 +1,50 @@
+{
+  "final": {
+    "attempt": null,
+    "current": "v0.22.0.dev44-w809g"
+  },
+  "runlevel": "Limited",
+  "recovery": {
+    "attempt": "127dea8232b1490782e45e6f7e46eacd",
+    "health": {
+      "local": true,
+      "peer": "pending",
+      "state_compatible": true,
+      "version": "v0.22.0.dev44-w809g"
+    },
+    "id": "bfef24da97f94f45b62f025662dde52e",
+    "previous": "v0.22.0.dev44-w809g",
+    "reason": "interrupted_before_activation",
+    "status": "reconciled",
+    "version": "v0.22.0.dev44-w809e"
+  },
+  "logon": "S4U",
+  "held_work_alive_during_recovery": true,
+  "source_commit": "2bd7797bf578b90841b7f2dfd344ec0c193d1d39",
+  "task_result": 0,
+  "before": {
+    "wrapper": 12452,
+    "version": "v0.22.0.dev44-w809g",
+    "worker": 58592
+  },
+  "status": "passed",
+  "after": {
+    "wrapper": 12452,
+    "version": "v0.22.0.dev44-w809g",
+    "worker": 58592
+  },
+  "observed": {
+    "attempt": {
+      "id": "127dea8232b1490782e45e6f7e46eacd",
+      "phase": "quiescing",
+      "previous": "v0.22.0.dev44-w809g",
+      "version": "v0.22.0.dev44-w809e"
+    },
+    "current": "v0.22.0.dev44-w809g"
+  },
+  "helper_first_attempt": {
+    "outcome": "admission holder did not become ready within its10sec startup observation; no updater activation was started",
+    "recovery": "bounded normal-admission acquisition retries and explicit holder status added only to disposable helper; second proof passed",
+    "attribution": "initial failure not attributed to product or provider"
+  }
+}

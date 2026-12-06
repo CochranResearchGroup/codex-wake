@@ -46,16 +46,16 @@ For Bastion use `pilot: bastion`, its original peer ID, and both `hub` and
 State paths may contain synthetic fixtures during qualification; do not copy
 production credentials or private histories into fixtures or this repository.
 
-The installed module is directly executable:
+Use the installed Wake command:
 
 ```sh
-python -m codex_wake.release_adoption preview --layout /private/layout.json
-python -m codex_wake.release_adoption adopt --layout /private/layout.json --preview-digest EXACT_DIGEST
-python -m codex_wake.release_adoption verify --prefix /absolute/installation-prefix
-python -m codex_wake.release_adoption reconcile --prefix /absolute/installation-prefix
+codex-wake adoption preview --layout /private/layout.json
+codex-wake adoption adopt --layout /private/layout.json --preview-digest EXACT_DIGEST
+codex-wake adoption verify --prefix /absolute/installation-prefix
+codex-wake adoption reconcile --prefix /absolute/installation-prefix
 ```
 
-The release's bundled Python can replace `python` in these commands. Preview
+The bundled `bin/codex-wake` requires no separate Python installation. Preview
 reads local files and returns metadata and hashes, without loading raw
 credentials or printing private configuration contents. It hashes retained
 journal/home/grant content in memory without copying it. It includes original
