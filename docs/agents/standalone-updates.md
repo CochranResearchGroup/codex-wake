@@ -44,7 +44,11 @@ qualification; it cannot become an automatic rollback baseline by assertion.
 
 The lifecycle owner writes its activation journal before closing admission.
 Hub mutating requests and complete spoke ticks hold shared admission locks.
-An update holds while a request or delivery is in flight. The native adapter
+An update closes new admission and waits up to `drain_timeout_seconds` (default
+30, allowed 0–300 seconds) for existing requests or deliveries to finish.
+The wait uses qualified time and a bounded retry count; it holds without
+stopping services if work remains or time cannot be qualified. Maintenance
+policy is rechecked after draining. The native adapter
 also checks for additional service cgroup processes before stopping anything;
 existing external Codex processes retain their old executable and continue.
 The updater never terminates a Codex turn. A crashed updater leaves admission

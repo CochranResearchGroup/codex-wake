@@ -1,6 +1,8 @@
 """Drain package-owned request/tick admission before a standalone update."""
 from contextlib import contextmanager
 import json
+import math
+import time
 import os
 from pathlib import Path
 
@@ -14,7 +16,7 @@ def installation_root():
 
 
 @contextmanager
-def admission(prefix=None, *, drain=False):
+def admission(prefix=None, *, drain=False, clock=None, timeout=0):
     root = Path(prefix) if prefix is not None else installation_root()
     directory = root / 'lifecycle'
     # Unmanaged installations retain their existing behavior.
@@ -22,22 +24,42 @@ def admission(prefix=None, *, drain=False):
         yield
         return
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if (not isinstance(timeout, (int, float)) or isinstance(timeout, bool)
+            or not math.isfinite(timeout) or not 0 <= timeout <= 300):
+        raise ValueError('drain timeout must be between 0 and 300 seconds')
+    deadline = None
+    # The iteration ceiling also bounds a stalled/replayed authority sample.
+    # Ordinary OS waits pace attempts; they never establish trusted elapsed time.
+    attempts = math.ceil(timeout / 0.25) + 1 if drain else 1
     with (directory / 'admission.lock').open('a+b') as stream:
         if os.name == 'nt':
             import msvcrt
             stream.write(b'0')
             stream.flush()
             stream.seek(0)
-            try:
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError:
-                raise UpdateHeld('request_or_delivery_in_flight') from None
         else:
             import fcntl
+        for remaining in range(attempts - 1, -1, -1):
             try:
-                fcntl.flock(stream, (fcntl.LOCK_EX if drain else fcntl.LOCK_SH) | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise UpdateHeld('request_or_delivery_in_flight') from None
+                if os.name == 'nt':
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(stream, (fcntl.LOCK_EX if drain else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+                break
+            except OSError as error:
+                import errno
+                if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                if not remaining or clock is None:
+                    raise UpdateHeld('request_or_delivery_in_flight') from None
+                lower, upper = clock()
+                if (not all(math.isfinite(value) for value in (lower, upper)) or lower > upper):
+                    raise ValueError('trusted_time_unavailable')
+                if deadline is None:
+                    deadline = lower + timeout
+                if upper >= deadline:
+                    raise UpdateHeld('request_or_delivery_in_flight') from None
+                time.sleep(0.25)
         try:
             if not drain:
                 state = directory / 'state.json'

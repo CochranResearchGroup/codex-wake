@@ -4,8 +4,9 @@ State: IN_PROGRESS
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/804
 Integration branch: feat/spec804-wake-release-lifecycle
 Base: 5f70b32bb5c0ec67d368b8638b4e98e5c2d38f5a
-Allocation reset: 2026-12-05T18:21:09+00:00
-Allocation ceiling: 3 hours from reset; checkpoint before expiry
+Previous allocation: checkpointed before its three-hour ceiling.
+Resumed by operator through 11pm CST, 2026-12-05.
+Current absolute ceiling: 2026-12-06T05:00:00Z; checkpoint before expiry.
 
 Wake owns standalone lifecycle operations. Fleet can invoke the same
 operations. ADR 0011 records the accepted packaging and update decisions.
@@ -617,3 +618,21 @@ question is unanswered. #810 and811 remain blocked by the validated dependency
 graph. Broad code-review and final TDD remediation counts remain zero; run each
 once after the tickets are validated/closed as requested. No paid hosted CI,
 working-host deployment, Bastion reboot or VM entry occurred.
+
+## Resumption through 11pm CST
+
+Resumed from clean remote-equal a00bcd22. Temporary WSL scratch was lost
+after an intervening host restart; committed receipts remain authoritative.
+The disposable Linux container was stopped and has now been started again.
+Native809 tasks remained disabled as checkpointed. Primary owns809 and
+worker wsl808_resume owns read-only808 reboot-evidence reconciliation; no
+new host or VM reboot is authorized. Primary retains the integration checkout
+for native acceptance and will review its retention at this allocation's end.
+
+The common updater now waits for finite in-flight admission to drain rather
+than immediately bouncing every activation. The journal keeps new admission
+closed during this wait; timeout uses qualified time plus a retry ceiling,
+and maintenance policy is rechecked before service effects. The public
+lifecycle regression first failed because the old updater cleared its attempt
+immediately; after the change it proves existing work finishes while new work
+is refused. This is implementation validation, not the reserved final review.

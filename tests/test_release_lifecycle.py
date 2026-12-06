@@ -43,7 +43,7 @@ class ReleaseLifecycleTests(unittest.TestCase):
             private.write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
             config = {'prefix': str(root / 'installation'), 'target': 'linux-x86_64',
                       'trusted_key': str(trust), 'channel': 'stable', 'automatic_apply': True,
-                      'maintenance_utc': [0, 24]}
+                      'maintenance_utc': [0, 24], 'drain_timeout_seconds': 0}
             class Services:
                 crash = False
                 healthy_candidate = False
@@ -78,7 +78,28 @@ class ReleaseLifecycleTests(unittest.TestCase):
             from codex_wake.release_admission import admission
             with admission(service.prefix):
                 self.assertEqual(service.apply('v1.1.0')['reason'], 'request_or_delivery_in_flight')
-            result = service.apply('v1.1.0')
+            # Existing work may finish after admission closes; new work must
+            # be refused throughout that drain, before any service effects.
+            from concurrent.futures import ThreadPoolExecutor
+            from threading import Event
+            import json
+            service.config['drain_timeout_seconds'] = 5
+            service.clock = lambda: (1000, 1000.01)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                with admission(service.prefix):
+                    applying = pool.submit(service.apply, 'v1.1.0')
+                    for _ in range(200):
+                        if json.loads((service.state_root / 'state.json').read_text()).get('attempt'):
+                            break
+                        Event().wait(0.01)
+                    else:
+                        self.fail('activation never closed admission')
+                    from codex_wake.release_admission import UpdateHeld
+                    with self.assertRaises(UpdateHeld):
+                        with admission(service.prefix):
+                            self.fail('new work admitted while draining')
+                    self.assertFalse(applying.done(), 'finite work was bounced instead of drained')
+                result = applying.result(timeout=5)
             self.assertEqual(result['status'], 'rolled_back')
             self.assertEqual((service.prefix / 'current').resolve().name, 'v1.0.0')
             held = service.apply('v1.1.0')
@@ -116,6 +137,16 @@ class ReleaseLifecycleTests(unittest.TestCase):
             self.assertEqual(restarted.verify()['reason'], 'rollback_target_failed_release_held')
             self.assertIsNotNone(restarted.status()['attempt'])
             self.assertEqual(restarted.reconcile(retry_receipt=held_baseline)['status'], 'rolled_back')
+
+    def test_drain_holds_when_qualified_time_reaches_its_limit(self):
+        from codex_wake.release_admission import admission, UpdateHeld
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'lifecycle').mkdir()
+            with admission(root):
+                with self.assertRaises(UpdateHeld):
+                    with admission(root, drain=True, clock=lambda: (1000, 1001), timeout=0.5):
+                        self.fail('in-flight work was not held')
 
     def test_daily_checks_default_on_and_preserve_current_during_outage(self):
         from codex_wake.release_lifecycle import Lifecycle

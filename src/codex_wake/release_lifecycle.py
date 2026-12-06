@@ -412,7 +412,8 @@ class Lifecycle:
             state['attempt'] = attempt
             self._persist(state)
             try:
-                with admission(self.prefix, drain=True):
+                with admission(self.prefix, drain=True, clock=self.clock,
+                               timeout=self.config.get('drain_timeout_seconds', 30)):
                     pass
             except UpdateHeld:
                 state['attempt'] = None
@@ -478,7 +479,8 @@ class Lifecycle:
                                         previous_active=active.get('previous_active'))
                 self._persist(state)
                 try:
-                    with admission(self.prefix, drain=True):
+                    with admission(self.prefix, drain=True, clock=self.clock,
+                               timeout=self.config.get('drain_timeout_seconds', 30)):
                         pass
                 except UpdateHeld:
                     state['attempt'] = None
