@@ -1,0 +1,1804 @@
+{
+  "passed": true,
+  "limits": {
+    "idle_cpu_added_percentage_points": 0.25,
+    "change_burst_cpu_added_percentage_points": 1.0,
+    "max_added_rss_bytes": 8388608,
+    "idle_recurring_roster_writes": 0,
+    "idle_per_tab_remote_probes": 0,
+    "unreachable_destination_retry_schedules_per_scope": 1
+  },
+  "checks": {
+    "pair_1_population": true,
+    "pair_1_source": true,
+    "pair_1_cleanup": true,
+    "pair_1_idle_memory": true,
+    "pair_1_idle_window": true,
+    "pair_1_idle_disabled_baseline": true,
+    "pair_1_idle_cpu": true,
+    "pair_1_idle_roster_writes": true,
+    "pair_1_idle_remote_probes": true,
+    "pair_1_changes_memory": true,
+    "pair_1_changes_window": true,
+    "pair_1_changes_disabled_baseline": true,
+    "pair_1_changes_cpu": true,
+    "pair_1_changes_observed": true,
+    "pair_1_outage_memory": true,
+    "pair_1_outage_window": true,
+    "pair_1_outage_disabled_baseline": true,
+    "pair_1_outage_schedule": true,
+    "pair_2_population": true,
+    "pair_2_source": true,
+    "pair_2_cleanup": true,
+    "pair_2_idle_memory": true,
+    "pair_2_idle_window": true,
+    "pair_2_idle_disabled_baseline": true,
+    "pair_2_idle_cpu": true,
+    "pair_2_idle_roster_writes": true,
+    "pair_2_idle_remote_probes": true,
+    "pair_2_changes_memory": true,
+    "pair_2_changes_window": true,
+    "pair_2_changes_disabled_baseline": true,
+    "pair_2_changes_cpu": true,
+    "pair_2_changes_observed": true,
+    "pair_2_outage_memory": true,
+    "pair_2_outage_window": true,
+    "pair_2_outage_disabled_baseline": true,
+    "pair_2_outage_schedule": true
+  },
+  "paired_costs": [
+    {
+      "idle": {
+        "enabled_percent": 1.7526660897375965,
+        "disabled_percent": 2.2597874885964373,
+        "added_percentage_points": -0.5071213988588408,
+        "upper_added_percentage_points": -0.4846359477888864,
+        "enabled_peak_rss_bytes": 61304832,
+        "disabled_peak_rss_bytes": 57458688,
+        "added_peak_rss_bytes": 3846144,
+        "enabled_write_bytes": 7495680,
+        "disabled_write_bytes": 10993664,
+        "enabled_requests": 4,
+        "disabled_requests": 0
+      },
+      "changes": {
+        "enabled_percent": 4.367818009945724,
+        "disabled_percent": 3.651844426000654,
+        "added_percentage_points": 0.71597358394507,
+        "upper_added_percentage_points": 0.7523103499344042,
+        "enabled_peak_rss_bytes": 62013440,
+        "disabled_peak_rss_bytes": 58138624,
+        "added_peak_rss_bytes": 3874816,
+        "enabled_write_bytes": 17973248,
+        "disabled_write_bytes": 17567744,
+        "enabled_requests": 4,
+        "disabled_requests": 0
+      },
+      "outage": {
+        "enabled_percent": 2.830761103460515,
+        "disabled_percent": 2.359374608437123,
+        "added_percentage_points": 0.4713864950233919,
+        "upper_added_percentage_points": 0.4948628630043057,
+        "enabled_peak_rss_bytes": 59305984,
+        "disabled_peak_rss_bytes": 58155008,
+        "added_peak_rss_bytes": 1150976,
+        "enabled_write_bytes": 11681792,
+        "disabled_write_bytes": 10854400,
+        "enabled_requests": 2,
+        "disabled_requests": 0
+      }
+    },
+    {
+      "idle": {
+        "enabled_percent": 2.221825456292931,
+        "disabled_percent": 2.8422336717040615,
+        "added_percentage_points": -0.6204082154111306,
+        "upper_added_percentage_points": -0.5921272790526859,
+        "enabled_peak_rss_bytes": 61493248,
+        "disabled_peak_rss_bytes": 56569856,
+        "added_peak_rss_bytes": 4923392,
+        "enabled_write_bytes": 8814592,
+        "disabled_write_bytes": 11657216,
+        "enabled_requests": 4,
+        "disabled_requests": 0
+      },
+      "changes": {
+        "enabled_percent": 3.9978210238348355,
+        "disabled_percent": 3.413381249285223,
+        "added_percentage_points": 0.5844397745496126,
+        "upper_added_percentage_points": 0.6184037722500189,
+        "enabled_peak_rss_bytes": 61718528,
+        "disabled_peak_rss_bytes": 56840192,
+        "added_peak_rss_bytes": 4878336,
+        "enabled_write_bytes": 20672512,
+        "disabled_write_bytes": 16863232,
+        "enabled_requests": 4,
+        "disabled_requests": 0
+      },
+      "outage": {
+        "enabled_percent": 2.756141515962714,
+        "disabled_percent": 2.5423478108788777,
+        "added_percentage_points": 0.2137937050838361,
+        "upper_added_percentage_points": 0.2390907022315525,
+        "enabled_peak_rss_bytes": 58773504,
+        "disabled_peak_rss_bytes": 56942592,
+        "added_peak_rss_bytes": 1830912,
+        "enabled_write_bytes": 10428416,
+        "disabled_write_bytes": 12013568,
+        "enabled_requests": 2,
+        "disabled_requests": 0
+      }
+    }
+  ],
+  "arms": {
+    "1-disabled": {
+      "mode": "disabled",
+      "phases": {
+        "idle": {
+          "elapsed_seconds": [
+            130.10072915422882,
+            131.40827437185933
+          ],
+          "cpu_seconds": 2.94,
+          "cpu_percent_one_core": 2.2597874885964373,
+          "peak_tree_rss_bytes": 57458688,
+          "disk_write_bytes": 10993664,
+          "peak_rss_by_process_name": {
+            "python": 38604800,
+            "tmux: client": 14770176,
+            "bash": 4083712
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.21999999999999997,
+              "peak_rss_bytes": 51511296,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.20000000000000007,
+              "peak_rss_bytes": 51740672,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.19999999999999996,
+              "peak_rss_bytes": 51740672,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.1299999999999999,
+              "peak_rss_bytes": 51740672,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.18000000000000016,
+              "peak_rss_bytes": 51904512,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.28,
+              "peak_rss_bytes": 52133888,
+              "disk_write_bytes": 1097728
+            },
+            {
+              "cpu_seconds": 0.1399999999999999,
+              "peak_rss_bytes": 52133888,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.17999999999999994,
+              "peak_rss_bytes": 52363264,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.2400000000000002,
+              "peak_rss_bytes": 52363264,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.1299999999999999,
+              "peak_rss_bytes": 52363264,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.18999999999999995,
+              "peak_rss_bytes": 52592640,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.2400000000000002,
+              "peak_rss_bytes": 57458688,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.33999999999999986,
+              "peak_rss_bytes": 52592640,
+              "disk_write_bytes": 1294336
+            },
+            {
+              "cpu_seconds": 0.18000000000000016,
+              "peak_rss_bytes": 52592640,
+              "disk_write_bytes": 614400
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 0,
+          "request_ids": [],
+          "monitor_publications": 26,
+          "samples": 1377,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 4,
+            "thread/read": 184
+          },
+          "remote_native_methods": {},
+          "shared_observations": []
+        },
+        "changes": {
+          "elapsed_seconds": [
+            130.07125840796016,
+            131.37850743718596
+          ],
+          "cpu_seconds": 4.75,
+          "cpu_percent_one_core": 3.651844426000654,
+          "peak_tree_rss_bytes": 58138624,
+          "disk_write_bytes": 17567744,
+          "peak_rss_by_process_name": {
+            "python": 38834176,
+            "tmux: client": 15220736,
+            "bash": 4083712
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.3999999999999999,
+              "peak_rss_bytes": 56119296,
+              "disk_write_bytes": 1581056
+            },
+            {
+              "cpu_seconds": 0.20999999999999996,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.23999999999999977,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.3700000000000001,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1294336
+            },
+            {
+              "cpu_seconds": 0.21999999999999975,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.29000000000000004,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1294336
+            },
+            {
+              "cpu_seconds": 0.5,
+              "peak_rss_bytes": 58138624,
+              "disk_write_bytes": 1286144
+            },
+            {
+              "cpu_seconds": 0.3800000000000008,
+              "peak_rss_bytes": 57896960,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.29000000000000004,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1490944
+            },
+            {
+              "cpu_seconds": 0.3699999999999992,
+              "peak_rss_bytes": 55869440,
+              "disk_write_bytes": 1777664
+            },
+            {
+              "cpu_seconds": 0.3000000000000007,
+              "peak_rss_bytes": 57749504,
+              "disk_write_bytes": 1490944
+            },
+            {
+              "cpu_seconds": 0.20999999999999996,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.29000000000000004,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 1294336
+            },
+            {
+              "cpu_seconds": 0.4499999999999993,
+              "peak_rss_bytes": 57671680,
+              "disk_write_bytes": 524288
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 0,
+          "request_ids": [],
+          "monitor_publications": 38,
+          "samples": 1314,
+          "renamed_windows": 140,
+          "native_methods": {
+            "thread/loaded/list": 5,
+            "thread/read": 230
+          },
+          "remote_native_methods": {},
+          "shared_observations": []
+        },
+        "outage": {
+          "elapsed_seconds": [
+            125.03313333333332,
+            126.2897479396985
+          ],
+          "cpu_seconds": 2.9499999999999993,
+          "cpu_percent_one_core": 2.359374608437123,
+          "peak_tree_rss_bytes": 58155008,
+          "disk_write_bytes": 10854400,
+          "peak_rss_by_process_name": {
+            "python": 38834176,
+            "tmux: client": 15237120,
+            "bash": 4083712
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.16000000000000014,
+              "peak_rss_bytes": 53354496,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.20999999999999908,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.1899999999999995,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 815104
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.17999999999999972,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.21000000000000085,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 610304
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 57819136,
+              "disk_write_bytes": 1011712
+            },
+            {
+              "cpu_seconds": 0.21999999999999886,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.20000000000000107,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.16999999999999993,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 610304
+            },
+            {
+              "cpu_seconds": 0.17999999999999972,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.16999999999999993,
+              "peak_rss_bytes": 52822016,
+              "disk_write_bytes": 811008
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 0,
+          "request_ids": [],
+          "monitor_publications": 27,
+          "samples": 1334,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 5,
+            "thread/read": 230
+          },
+          "remote_native_methods": {},
+          "shared_observations": []
+        }
+      },
+      "local_bound": 46,
+      "remote_bound": 0,
+      "former_tab_rows": 0,
+      "remote_request_lifecycle": {
+        "attempts": [],
+        "receivers": [],
+        "native_methods": {}
+      },
+      "source_commit": "59c0e24a2f8189e59fc8fcf206be320f9332434a",
+      "installed_source_sha256": "a2efba6d4ee4cf957e476e13dae22eb8c49075af232a8e714825b1eb5ba00beb",
+      "verified_files": 401,
+      "fixture_process_identities": 89,
+      "remaining_fixture_processes": {},
+      "package": "/tmp/wake820-exact-prefix/lib/python3.12/site-packages/codex_wake",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.13 (main, Mar 20 2026, 00:33:26) [Clang 22.1.1 ]",
+      "method": "sampled monitor tree inclusive of reaped child CPU and writes; RSS sampled at 100ms",
+      "seconds_requested": 130,
+      "outage_seconds_requested": 125,
+      "comparison": "same installed code and route; disabled bypasses history persistence and direct SSH discovery",
+      "write_counter": "monitor and waited descendants /proc/io write_bytes plus readable live children; setgid tmux client io is withheld until reaped; destination/fixture writes excluded"
+    },
+    "1-enabled": {
+      "mode": "enabled",
+      "phases": {
+        "idle": {
+          "elapsed_seconds": [
+            130.08752855721391,
+            131.39494110552766
+          ],
+          "cpu_seconds": 2.2800000000000002,
+          "cpu_percent_one_core": 1.7526660897375965,
+          "peak_tree_rss_bytes": 61304832,
+          "disk_write_bytes": 7495680,
+          "peak_rss_by_process_name": {
+            "python": 39485440,
+            "ssh": 8249344,
+            "tmux: client": 9592832,
+            "bash": 3977216
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.07000000000000006,
+              "peak_rss_bytes": 52011008,
+              "disk_write_bytes": 40960
+            },
+            {
+              "cpu_seconds": 0.11999999999999988,
+              "peak_rss_bytes": 52240384,
+              "disk_write_bytes": 823296
+            },
+            {
+              "cpu_seconds": 0.17000000000000015,
+              "peak_rss_bytes": 54530048,
+              "disk_write_bytes": 532480
+            },
+            {
+              "cpu_seconds": 0.16999999999999993,
+              "peak_rss_bytes": 60481536,
+              "disk_write_bytes": 544768
+            },
+            {
+              "cpu_seconds": 0.1299999999999999,
+              "peak_rss_bytes": 52240384,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.20000000000000018,
+              "peak_rss_bytes": 53055488,
+              "disk_write_bytes": 724992
+            },
+            {
+              "cpu_seconds": 0.1499999999999999,
+              "peak_rss_bytes": 61067264,
+              "disk_write_bytes": 352256
+            },
+            {
+              "cpu_seconds": 0.1200000000000001,
+              "peak_rss_bytes": 53055488,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.19999999999999973,
+              "peak_rss_bytes": 53886976,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.1200000000000001,
+              "peak_rss_bytes": 54673408,
+              "disk_write_bytes": 532480
+            },
+            {
+              "cpu_seconds": 0.20000000000000018,
+              "peak_rss_bytes": 61059072,
+              "disk_write_bytes": 544768
+            },
+            {
+              "cpu_seconds": 0.18999999999999995,
+              "peak_rss_bytes": 53055488,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.1200000000000001,
+              "peak_rss_bytes": 53055488,
+              "disk_write_bytes": 532480
+            },
+            {
+              "cpu_seconds": 0.20999999999999996,
+              "peak_rss_bytes": 61304832,
+              "disk_write_bytes": 544768
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 4,
+          "request_ids": [
+            "2551595",
+            "2564086",
+            "2575815",
+            "2587823"
+          ],
+          "monitor_publications": 14,
+          "samples": 1256,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 4,
+            "thread/read": 184
+          },
+          "remote_native_methods": {
+            "initialize": 4,
+            "thread/loaded/list": 4
+          },
+          "shared_observations": [
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20746.382890736,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20782.527335887,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20817.483283059,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20854.215917509,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20890.481530056,
+              30
+            ]
+          ]
+        },
+        "changes": {
+          "elapsed_seconds": [
+            130.04204815920394,
+            131.34900361809048
+          ],
+          "cpu_seconds": 5.680000000000001,
+          "cpu_percent_one_core": 4.367818009945724,
+          "peak_tree_rss_bytes": 62013440,
+          "disk_write_bytes": 17973248,
+          "peak_rss_by_process_name": {
+            "python": 40173568,
+            "ssh": 8269824,
+            "tmux: client": 9592832,
+            "bash": 3977216
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.3500000000000001,
+              "peak_rss_bytes": 53055488,
+              "disk_write_bytes": 1503232
+            },
+            {
+              "cpu_seconds": 0.23999999999999977,
+              "peak_rss_bytes": 55078912,
+              "disk_write_bytes": 1216512
+            },
+            {
+              "cpu_seconds": 0.33999999999999986,
+              "peak_rss_bytes": 61034496,
+              "disk_write_bytes": 1228800
+            },
+            {
+              "cpu_seconds": 0.3200000000000003,
+              "peak_rss_bytes": 53514240,
+              "disk_write_bytes": 1511424
+            },
+            {
+              "cpu_seconds": 0.25,
+              "peak_rss_bytes": 53514240,
+              "disk_write_bytes": 1224704
+            },
+            {
+              "cpu_seconds": 0.41999999999999993,
+              "peak_rss_bytes": 61493248,
+              "disk_write_bytes": 1228800
+            },
+            {
+              "cpu_seconds": 0.33999999999999986,
+              "peak_rss_bytes": 53514240,
+              "disk_write_bytes": 1531904
+            },
+            {
+              "cpu_seconds": 0.6000000000000005,
+              "peak_rss_bytes": 58834944,
+              "disk_write_bytes": 1208320
+            },
+            {
+              "cpu_seconds": 0.4399999999999995,
+              "peak_rss_bytes": 62013440,
+              "disk_write_bytes": 925696
+            },
+            {
+              "cpu_seconds": 0.8500000000000005,
+              "peak_rss_bytes": 62013440,
+              "disk_write_bytes": 1519616
+            },
+            {
+              "cpu_seconds": 0.4399999999999995,
+              "peak_rss_bytes": 58609664,
+              "disk_write_bytes": 1015808
+            },
+            {
+              "cpu_seconds": 0.3600000000000003,
+              "peak_rss_bytes": 58384384,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.35999999999999943,
+              "peak_rss_bytes": 61722624,
+              "disk_write_bytes": 1478656
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 53743616,
+              "disk_write_bytes": 1249280
+            }
+          ],
+          "changed_tracking_files": {
+            "environment-roster": 26,
+            "environment-roster/tabs": 130,
+            "environment-roster/states": 26,
+            "former-tabs": 26
+          },
+          "inventories": 4,
+          "request_ids": [
+            "2598323",
+            "2610014",
+            "2621899",
+            "2633302"
+          ],
+          "monitor_publications": 33,
+          "samples": 1074,
+          "renamed_windows": 140,
+          "native_methods": {
+            "thread/loaded/list": 5,
+            "thread/read": 230
+          },
+          "remote_native_methods": {
+            "initialize": 4,
+            "thread/loaded/list": 4
+          },
+          "shared_observations": [
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20890.481530056,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20922.471689954,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20953.857820964,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              20987.059954897,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              21022.224166947,
+              30
+            ]
+          ]
+        },
+        "outage": {
+          "elapsed_seconds": [
+            125.05470686567163,
+            126.3115382914573
+          ],
+          "cpu_seconds": 3.539999999999999,
+          "cpu_percent_one_core": 2.830761103460515,
+          "peak_tree_rss_bytes": 59305984,
+          "disk_write_bytes": 11681792,
+          "peak_rss_by_process_name": {
+            "python": 40402944,
+            "tmux: client": 14925824,
+            "bash": 3977216
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.22999999999999865,
+              "peak_rss_bytes": 53972992,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.33000000000000007,
+              "peak_rss_bytes": 53972992,
+              "disk_write_bytes": 659456
+            },
+            {
+              "cpu_seconds": 0.20000000000000107,
+              "peak_rss_bytes": 53972992,
+              "disk_write_bytes": 1019904
+            },
+            {
+              "cpu_seconds": 0.2400000000000002,
+              "peak_rss_bytes": 53972992,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.25,
+              "peak_rss_bytes": 53972992,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.27999999999999936,
+              "peak_rss_bytes": 59305984,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.3200000000000003,
+              "peak_rss_bytes": 59043840,
+              "disk_write_bytes": 815104
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 54763520,
+              "disk_write_bytes": 835584
+            },
+            {
+              "cpu_seconds": 0.2699999999999996,
+              "peak_rss_bytes": 53972992,
+              "disk_write_bytes": 1306624
+            },
+            {
+              "cpu_seconds": 0.370000000000001,
+              "peak_rss_bytes": 54325248,
+              "disk_write_bytes": 1302528
+            },
+            {
+              "cpu_seconds": 0.20999999999999908,
+              "peak_rss_bytes": 54325248,
+              "disk_write_bytes": 823296
+            },
+            {
+              "cpu_seconds": 0.13000000000000078,
+              "peak_rss_bytes": 54325248,
+              "disk_write_bytes": 618496
+            },
+            {
+              "cpu_seconds": 0.1999999999999993,
+              "peak_rss_bytes": 54325248,
+              "disk_write_bytes": 532480
+            }
+          ],
+          "changed_tracking_files": {
+            "environment-roster/tabs": 4,
+            "environment-roster/states": 1,
+            "environment-roster": 1
+          },
+          "inventories": 2,
+          "request_ids": [
+            "2643708",
+            "2664296"
+          ],
+          "monitor_publications": 27,
+          "samples": 974,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 5,
+            "thread/read": 230
+          },
+          "remote_native_methods": {},
+          "shared_observations": [
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "observed",
+              21022.224166947,
+              30
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "stale",
+              21082.560471669,
+              60
+            ],
+            [
+              "f5b69cb2a23ebe20bd539e182617e3b69bad6ea9f6861d6fdb297942416042ef",
+              "stale",
+              21203.615854721,
+              120
+            ]
+          ]
+        }
+      },
+      "local_bound": 46,
+      "remote_bound": 4,
+      "former_tab_rows": 46,
+      "remote_request_lifecycle": {
+        "attempts": [
+          "2539001",
+          "2551595",
+          "2564086",
+          "2575815",
+          "2587823",
+          "2598323",
+          "2610014",
+          "2621899",
+          "2633302",
+          "2643708",
+          "2664296"
+        ],
+        "receivers": [
+          [
+            "2539001",
+            "2539157"
+          ],
+          [
+            "2551595",
+            "2551677"
+          ],
+          [
+            "2564086",
+            "2564304"
+          ],
+          [
+            "2575815",
+            "2575914"
+          ],
+          [
+            "2587823",
+            "2587871"
+          ],
+          [
+            "2598323",
+            "2598552"
+          ],
+          [
+            "2610014",
+            "2610303"
+          ],
+          [
+            "2621899",
+            "2622018"
+          ],
+          [
+            "2633302",
+            "2633351"
+          ]
+        ],
+        "native_methods": {
+          "2539157": {
+            "initialize": 1,
+            "thread/loaded/list": 1,
+            "thread/read": 4
+          },
+          "2551677": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2564304": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2575914": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2587871": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2598552": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2610303": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2622018": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2633351": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          }
+        }
+      },
+      "source_commit": "59c0e24a2f8189e59fc8fcf206be320f9332434a",
+      "installed_source_sha256": "a2efba6d4ee4cf957e476e13dae22eb8c49075af232a8e714825b1eb5ba00beb",
+      "verified_files": 401,
+      "fixture_process_identities": 106,
+      "remaining_fixture_processes": {},
+      "package": "/tmp/wake820-exact-prefix/lib/python3.12/site-packages/codex_wake",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.13 (main, Mar 20 2026, 00:33:26) [Clang 22.1.1 ]",
+      "method": "sampled monitor tree inclusive of reaped child CPU and writes; RSS sampled at 100ms",
+      "seconds_requested": 130,
+      "outage_seconds_requested": 125,
+      "comparison": "same installed code and route; disabled bypasses history persistence and direct SSH discovery",
+      "write_counter": "monitor and waited descendants /proc/io write_bytes plus readable live children; setgid tmux client io is withheld until reaped; destination/fixture writes excluded"
+    },
+    "2-enabled": {
+      "mode": "enabled",
+      "phases": {
+        "idle": {
+          "elapsed_seconds": [
+            130.073223880597,
+            131.3804926633166
+          ],
+          "cpu_seconds": 2.89,
+          "cpu_percent_one_core": 2.221825456292931,
+          "peak_tree_rss_bytes": 61493248,
+          "disk_write_bytes": 8814592,
+          "peak_rss_by_process_name": {
+            "python": 39428096,
+            "ssh": 8241152,
+            "tmux: client": 9752576,
+            "bash": 4071424
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.13000000000000012,
+              "peak_rss_bytes": 57561088,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.10999999999999988,
+              "peak_rss_bytes": 52273152,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.24,
+              "peak_rss_bytes": 60473344,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.3700000000000001,
+              "peak_rss_bytes": 60473344,
+              "disk_write_bytes": 1015808
+            },
+            {
+              "cpu_seconds": 0.10999999999999988,
+              "peak_rss_bytes": 52523008,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.18000000000000016,
+              "peak_rss_bytes": 53022720,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 61259776,
+              "disk_write_bytes": 544768
+            },
+            {
+              "cpu_seconds": 0.16000000000000014,
+              "peak_rss_bytes": 53022720,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.18999999999999995,
+              "peak_rss_bytes": 55402496,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.10000000000000009,
+              "peak_rss_bytes": 53022720,
+              "disk_write_bytes": 331776
+            },
+            {
+              "cpu_seconds": 0.29000000000000004,
+              "peak_rss_bytes": 61198336,
+              "disk_write_bytes": 544768
+            },
+            {
+              "cpu_seconds": 0.2999999999999998,
+              "peak_rss_bytes": 58097664,
+              "disk_write_bytes": 823296
+            },
+            {
+              "cpu_seconds": 0.14000000000000012,
+              "peak_rss_bytes": 53252096,
+              "disk_write_bytes": 532480
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 61493248,
+              "disk_write_bytes": 544768
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 4,
+          "request_ids": [
+            "2702436",
+            "2714580",
+            "2724346",
+            "2734919"
+          ],
+          "monitor_publications": 18,
+          "samples": 1133,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 4,
+            "thread/read": 184
+          },
+          "remote_native_methods": {
+            "initialize": 4,
+            "thread/loaded/list": 4
+          },
+          "shared_observations": [
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21189.513400114,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21226.319914882,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21262.694336881,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21298.765956109,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21334.144731636,
+              30
+            ]
+          ]
+        },
+        "changes": {
+          "elapsed_seconds": [
+            130.07085532338306,
+            131.37810030150757
+          ],
+          "cpu_seconds": 5.2,
+          "cpu_percent_one_core": 3.9978210238348355,
+          "peak_tree_rss_bytes": 61718528,
+          "disk_write_bytes": 20672512,
+          "peak_rss_by_process_name": {
+            "python": 39657472,
+            "ssh": 8237056,
+            "tmux: client": 9752576,
+            "bash": 4071424
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.3799999999999999,
+              "peak_rss_bytes": 53481472,
+              "disk_write_bytes": 1503232
+            },
+            {
+              "cpu_seconds": 0.3099999999999996,
+              "peak_rss_bytes": 58298368,
+              "disk_write_bytes": 1507328
+            },
+            {
+              "cpu_seconds": 0.3700000000000001,
+              "peak_rss_bytes": 61718528,
+              "disk_write_bytes": 1228800
+            },
+            {
+              "cpu_seconds": 0.4300000000000006,
+              "peak_rss_bytes": 58531840,
+              "disk_write_bytes": 2007040
+            },
+            {
+              "cpu_seconds": 0.2699999999999996,
+              "peak_rss_bytes": 53481472,
+              "disk_write_bytes": 1216512
+            },
+            {
+              "cpu_seconds": 0.33000000000000007,
+              "peak_rss_bytes": 58523648,
+              "disk_write_bytes": 1503232
+            },
+            {
+              "cpu_seconds": 0.4500000000000002,
+              "peak_rss_bytes": 61460480,
+              "disk_write_bytes": 1556480
+            },
+            {
+              "cpu_seconds": 0.2400000000000002,
+              "peak_rss_bytes": 53481472,
+              "disk_write_bytes": 1228800
+            },
+            {
+              "cpu_seconds": 0.2999999999999998,
+              "peak_rss_bytes": 53481472,
+              "disk_write_bytes": 1327104
+            },
+            {
+              "cpu_seconds": 0.4500000000000002,
+              "peak_rss_bytes": 61460480,
+              "disk_write_bytes": 1544192
+            },
+            {
+              "cpu_seconds": 0.21999999999999975,
+              "peak_rss_bytes": 58306560,
+              "disk_write_bytes": 851968
+            },
+            {
+              "cpu_seconds": 0.2999999999999998,
+              "peak_rss_bytes": 53481472,
+              "disk_write_bytes": 1224704
+            },
+            {
+              "cpu_seconds": 0.7900000000000009,
+              "peak_rss_bytes": 61648896,
+              "disk_write_bytes": 2129920
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 1245184
+            }
+          ],
+          "changed_tracking_files": {
+            "environment-roster": 29,
+            "environment-roster/tabs": 140,
+            "environment-roster/states": 29,
+            "former-tabs": 30
+          },
+          "inventories": 4,
+          "request_ids": [
+            "2746382",
+            "2758199",
+            "2770397",
+            "2781553"
+          ],
+          "monitor_publications": 38,
+          "samples": 1051,
+          "renamed_windows": 140,
+          "native_methods": {
+            "thread/loaded/list": 5,
+            "thread/read": 230
+          },
+          "remote_native_methods": {
+            "initialize": 4,
+            "thread/loaded/list": 4
+          },
+          "shared_observations": [
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21334.144731636,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21368.356267939,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21403.400606247,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21435.81697312,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21467.381575316,
+              30
+            ]
+          ]
+        },
+        "outage": {
+          "elapsed_seconds": [
+            125.17499482587063,
+            126.43303517587941
+          ],
+          "cpu_seconds": 3.4499999999999993,
+          "cpu_percent_one_core": 2.756141515962714,
+          "peak_tree_rss_bytes": 58773504,
+          "disk_write_bytes": 10428416,
+          "peak_rss_by_process_name": {
+            "python": 39886848,
+            "tmux: client": 14815232,
+            "bash": 4071424
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.27999999999999936,
+              "peak_rss_bytes": 58675200,
+              "disk_write_bytes": 835584
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 843776
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.1899999999999995,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.2400000000000002,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.14000000000000057,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.3100000000000005,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 835584
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 819200
+            },
+            {
+              "cpu_seconds": 0.1399999999999988,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.33000000000000007,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 1110016
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 53710848,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.39000000000000057,
+              "peak_rss_bytes": 58773504,
+              "disk_write_bytes": 618496
+            }
+          ],
+          "changed_tracking_files": {
+            "environment-roster": 1,
+            "environment-roster/tabs": 4,
+            "environment-roster/states": 1
+          },
+          "inventories": 2,
+          "request_ids": [
+            "2794035",
+            "2812624"
+          ],
+          "monitor_publications": 25,
+          "samples": 863,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 5,
+            "thread/read": 230
+          },
+          "remote_native_methods": {},
+          "shared_observations": [
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "observed",
+              21467.381575316,
+              30
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "stale",
+              21530.337957622,
+              60
+            ],
+            [
+              "19413453438be87f2428a3f25cd8646251c0df5716c9a2ccd2d22643eff2b0dc",
+              "stale",
+              21651.637710958,
+              120
+            ]
+          ]
+        }
+      },
+      "local_bound": 46,
+      "remote_bound": 4,
+      "former_tab_rows": 46,
+      "remote_request_lifecycle": {
+        "attempts": [
+          "2690925",
+          "2702436",
+          "2714580",
+          "2724346",
+          "2734919",
+          "2746382",
+          "2758199",
+          "2770397",
+          "2781553",
+          "2794035",
+          "2812624"
+        ],
+        "receivers": [
+          [
+            "2690925",
+            "2691181"
+          ],
+          [
+            "2702436",
+            "2702631"
+          ],
+          [
+            "2714580",
+            "2714750"
+          ],
+          [
+            "2724346",
+            "2724413"
+          ],
+          [
+            "2734919",
+            "2735033"
+          ],
+          [
+            "2746382",
+            "2746580"
+          ],
+          [
+            "2758199",
+            "2758278"
+          ],
+          [
+            "2770397",
+            "2770559"
+          ],
+          [
+            "2781553",
+            "2781623"
+          ]
+        ],
+        "native_methods": {
+          "2691181": {
+            "initialize": 1,
+            "thread/loaded/list": 1,
+            "thread/read": 4
+          },
+          "2702631": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2714750": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2724413": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2735033": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2746580": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2758278": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2770559": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          },
+          "2781623": {
+            "initialize": 1,
+            "thread/loaded/list": 1
+          }
+        }
+      },
+      "source_commit": "59c0e24a2f8189e59fc8fcf206be320f9332434a",
+      "installed_source_sha256": "a2efba6d4ee4cf957e476e13dae22eb8c49075af232a8e714825b1eb5ba00beb",
+      "verified_files": 401,
+      "fixture_process_identities": 96,
+      "remaining_fixture_processes": {},
+      "package": "/tmp/wake820-exact-prefix/lib/python3.12/site-packages/codex_wake",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.13 (main, Mar 20 2026, 00:33:26) [Clang 22.1.1 ]",
+      "method": "sampled monitor tree inclusive of reaped child CPU and writes; RSS sampled at 100ms",
+      "seconds_requested": 130,
+      "outage_seconds_requested": 125,
+      "comparison": "same installed code and route; disabled bypasses history persistence and direct SSH discovery",
+      "write_counter": "monitor and waited descendants /proc/io write_bytes plus readable live children; setgid tmux client io is withheld until reaped; destination/fixture writes excluded"
+    },
+    "2-disabled": {
+      "mode": "disabled",
+      "phases": {
+        "idle": {
+          "elapsed_seconds": [
+            130.17930358208952,
+            131.48763849246234
+          ],
+          "cpu_seconds": 3.6999999999999997,
+          "cpu_percent_one_core": 2.8422336717040615,
+          "peak_tree_rss_bytes": 56569856,
+          "disk_write_bytes": 11657216,
+          "peak_rss_by_process_name": {
+            "python": 37425152,
+            "tmux: client": 15048704,
+            "bash": 4096000
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.36000000000000004,
+              "peak_rss_bytes": 54710272,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.16999999999999993,
+              "peak_rss_bytes": 50782208,
+              "disk_write_bytes": 528384
+            },
+            {
+              "cpu_seconds": 0.27,
+              "peak_rss_bytes": 50782208,
+              "disk_write_bytes": 806912
+            },
+            {
+              "cpu_seconds": 0.27,
+              "peak_rss_bytes": 54943744,
+              "disk_write_bytes": 1011712
+            },
+            {
+              "cpu_seconds": 0.17999999999999994,
+              "peak_rss_bytes": 51011584,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.26,
+              "peak_rss_bytes": 56143872,
+              "disk_write_bytes": 806912
+            },
+            {
+              "cpu_seconds": 0.21999999999999997,
+              "peak_rss_bytes": 56143872,
+              "disk_write_bytes": 815104
+            },
+            {
+              "cpu_seconds": 0.22999999999999998,
+              "peak_rss_bytes": 51240960,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.3599999999999999,
+              "peak_rss_bytes": 56569856,
+              "disk_write_bytes": 798720
+            },
+            {
+              "cpu_seconds": 0.4200000000000004,
+              "peak_rss_bytes": 56504320,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.22999999999999998,
+              "peak_rss_bytes": 56254464,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.17999999999999972,
+              "peak_rss_bytes": 51240960,
+              "disk_write_bytes": 524288
+            },
+            {
+              "cpu_seconds": 0.31000000000000005,
+              "peak_rss_bytes": 56295424,
+              "disk_write_bytes": 1290240
+            },
+            {
+              "cpu_seconds": 0.2100000000000004,
+              "peak_rss_bytes": 51765248,
+              "disk_write_bytes": 811008
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 0,
+          "request_ids": [],
+          "monitor_publications": 27,
+          "samples": 1272,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 4,
+            "thread/read": 184
+          },
+          "remote_native_methods": {},
+          "shared_observations": []
+        },
+        "changes": {
+          "elapsed_seconds": [
+            130.07629900497508,
+            131.38359869346738
+          ],
+          "cpu_seconds": 4.44,
+          "cpu_percent_one_core": 3.413381249285223,
+          "peak_tree_rss_bytes": 56840192,
+          "disk_write_bytes": 16863232,
+          "peak_rss_by_process_name": {
+            "python": 37883904,
+            "tmux: client": 14860288,
+            "bash": 4096000
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.41000000000000014,
+              "peak_rss_bytes": 52092928,
+              "disk_write_bytes": 1777664
+            },
+            {
+              "cpu_seconds": 0.27000000000000046,
+              "peak_rss_bytes": 51240960,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.29000000000000004,
+              "peak_rss_bytes": 56102912,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 56291328,
+              "disk_write_bytes": 999424
+            },
+            {
+              "cpu_seconds": 0.7000000000000002,
+              "peak_rss_bytes": 56840192,
+              "disk_write_bytes": 1945600
+            },
+            {
+              "cpu_seconds": 0.25,
+              "peak_rss_bytes": 54239232,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.33999999999999986,
+              "peak_rss_bytes": 51699712,
+              "disk_write_bytes": 1486848
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 51699712,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.21999999999999975,
+              "peak_rss_bytes": 56553472,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.25,
+              "peak_rss_bytes": 51699712,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.41000000000000014,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 1290240
+            },
+            {
+              "cpu_seconds": 0.21999999999999975,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.2400000000000002,
+              "peak_rss_bytes": 56803328,
+              "disk_write_bytes": 1003520
+            },
+            {
+              "cpu_seconds": 0.3000000000000007,
+              "peak_rss_bytes": 52781056,
+              "disk_write_bytes": 1294336
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 0,
+          "request_ids": [],
+          "monitor_publications": 35,
+          "samples": 1174,
+          "renamed_windows": 140,
+          "native_methods": {
+            "initialize": 2,
+            "thread/loaded/list": 7,
+            "thread/read": 278
+          },
+          "remote_native_methods": {},
+          "shared_observations": []
+        },
+        "outage": {
+          "elapsed_seconds": [
+            125.0812334328358,
+            126.33833145728644
+          ],
+          "cpu_seconds": 3.1799999999999997,
+          "cpu_percent_one_core": 2.5423478108788777,
+          "peak_tree_rss_bytes": 56942592,
+          "disk_write_bytes": 12013568,
+          "peak_rss_by_process_name": {
+            "python": 38113280,
+            "tmux: client": 14733312,
+            "bash": 4096000
+          },
+          "sample_intervals": [
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 56799232,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.28999999999999915,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 53575680,
+              "disk_write_bytes": 999424
+            },
+            {
+              "cpu_seconds": 0.16000000000000014,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.27999999999999936,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 1097728
+            },
+            {
+              "cpu_seconds": 0.22000000000000064,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.23000000000000043,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.34999999999999964,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.17999999999999972,
+              "peak_rss_bytes": 56942592,
+              "disk_write_bytes": 1007616
+            },
+            {
+              "cpu_seconds": 0.20000000000000107,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 811008
+            },
+            {
+              "cpu_seconds": 0.2599999999999998,
+              "peak_rss_bytes": 51929088,
+              "disk_write_bytes": 1097728
+            },
+            {
+              "cpu_seconds": 0.1999999999999993,
+              "peak_rss_bytes": 56483840,
+              "disk_write_bytes": 811008
+            }
+          ],
+          "changed_tracking_files": {},
+          "inventories": 0,
+          "request_ids": [],
+          "monitor_publications": 29,
+          "samples": 1231,
+          "renamed_windows": 0,
+          "native_methods": {
+            "thread/loaded/list": 4,
+            "thread/read": 184
+          },
+          "remote_native_methods": {},
+          "shared_observations": []
+        }
+      },
+      "local_bound": 46,
+      "remote_bound": 0,
+      "former_tab_rows": 0,
+      "remote_request_lifecycle": {
+        "attempts": [],
+        "receivers": [],
+        "native_methods": {}
+      },
+      "source_commit": "59c0e24a2f8189e59fc8fcf206be320f9332434a",
+      "installed_source_sha256": "a2efba6d4ee4cf957e476e13dae22eb8c49075af232a8e714825b1eb5ba00beb",
+      "verified_files": 401,
+      "fixture_process_identities": 117,
+      "remaining_fixture_processes": {},
+      "package": "/tmp/wake820-exact-prefix/lib/python3.12/site-packages/codex_wake",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.13 (main, Mar 20 2026, 00:33:26) [Clang 22.1.1 ]",
+      "method": "sampled monitor tree inclusive of reaped child CPU and writes; RSS sampled at 100ms",
+      "seconds_requested": 130,
+      "outage_seconds_requested": 125,
+      "comparison": "same installed code and route; disabled bypasses history persistence and direct SSH discovery",
+      "write_counter": "monitor and waited descendants /proc/io write_bytes plus readable live children; setgid tmux client io is withheld until reaped; destination/fixture writes excluded"
+    }
+  }
+}
