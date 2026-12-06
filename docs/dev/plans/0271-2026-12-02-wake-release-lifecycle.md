@@ -731,3 +731,32 @@ previously verified platform archives are reused without a Rust rebuild.
 Production signing/publication and live rollout remain separate effects;
 this step prepares local reviewable artifacts and candidate evidence only.
 Actual published-catalog activation and no-login reboot gates remain open.
+
+## Integrated candidate runtime results
+
+Installed adoption810 passed both layouts and failed-start reconciliation via
+the actual installed CLI, with unchanged staged inventory and zero UID1107
+processes. Receipt adoption810-installed-qualification.json retains the earlier
+bytecode failure and does not erase the original qualification.
+
+Peer811 proved both native Linux hub/spoke upgrade orders, retained request
+and reply IDs/deadlines and one delivery each, with real PostgreSQL and TLS.
+Mixed-version OAuth/MCP reads and reversible saved-view operations passed.
+Final spoke-first management had an unattributed qualified_time_unavailable
+result; its completed operation was reconciled, cleanup used normal MCP, and
+the failure remains a qualification gap. Twenty same-sample clock probes all
+passed; they do not explain the earlier failure. The peer asset was candidate2
+with missing bootstrap helpers: valid exact-asset transport proof, not a full
+installable release. Receipts peer811-qualification.json and
+peer811-clock-diagnosis.json preserve these limits.
+
+WSL811 used new UID2003 in wsl-test and exact helper-complete candidate4.
+Native default timer checks, default application hold, opted-in user-unit
+application, connected verification, explicit rollback, interrupted draining,
+failed-start restoration and receipt-bound retry passed. Windows-transferred
+mode700 metadata installed as600 and matched exact lifecycle staging. The
+old808 canary stayed PID303 with its original invocation/start. Final UID2003
+process census is zero, units/timer disabled, linger off, shared fixtures
+unchanged. A transient wsl.exe WSAETIMEDOUT was preserved and resolved by a
+bounded read probe, not a distro shutdown or assumed service failure. Receipt:
+wsl811-qualification.json. No-login reboot/catalog-publication gates remain.

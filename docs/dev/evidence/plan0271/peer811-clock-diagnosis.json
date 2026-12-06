@@ -1,0 +1,46 @@
+{
+  "status": "earlier_failure_not_reproduced_cause_unresolved",
+  "sample_budget": 20,
+  "samples": 20,
+  "qualified": 20,
+  "held": [],
+  "same_sample_capture": "Process-local observation wrappers forwarded supported native_clock.snapshot/from_response values and exceptions unchanged while measurements.utc_bounds ran. No source/service/config edits; no guest fallback.",
+  "service_statuses": [
+    "qualified_live"
+  ],
+  "decoded_reasons": [
+    "authenticated_utc"
+  ],
+  "valid_for_ns_range": [
+    240378261104,
+    240727769848
+  ],
+  "relay_implementation": "ThreadingTCPServer byte-forwarding relay; upstream connect timeout5s, select timeout30s; no clock parsing or synthesis.",
+  "relay_status": "MainPID=82\nNRestarts=0\nActiveState=active\n",
+  "relay_journal": {
+    "lines": 28,
+    "connection_reset_count": 2,
+    "tracebacks": 2,
+    "other_error_lines": [],
+    "interpretation": "ConnectionResetError entries exist, but no same-operation client request correlation or UTC authority failure evidence. A reset may occur during teardown; cannot assign earlier management failure to relay."
+  },
+  "conclusion": "All20 current sequential supported-client measurements qualified. This does not explain earlier qualified_time_unavailable. Earlier failures remain preserved and acceptance gap remains open.",
+  "source_failure_path": "ControllerRuntime default now -> controller_auth._qualified_upper -> measurements.utc_bounds; AuthError hides underlying TimeUnavailable reason. New probe had no failing sample to expose a reason.",
+  "final_census": {
+    "owned_uid_processes": [],
+    "fixture_processes": [
+      " 1106     176       1  8080 /usr/lib/systemd/systemd --user",
+      " 1106     186     176  1932 (sd-pam)",
+      " 1106    3607     176 80372 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint connectors serve --config /home/wake/.config/codex-wake/hub.json",
+      " 1106    3611     176 36640 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint wake-network-spoke --config /home/wake/.config/codex-wake/spoke.json run"
+    ]
+  },
+  "artifacts": {
+    "clock-diagnosis-samples.json": "2066176ef37af1640d7a4e746cb16a17f9dbee8d60ff026a0fb2d26b74661bb4",
+    "clock-relay-journal.txt": "8e7e8d2aa01cb001205b7baa3727e3ca5f66c37c5fd3580a5db3c9f618de4c84"
+  },
+  "memory_disposition": {
+    "disposition": "forbidden",
+    "reason": "Read-only diagnosis; no external memory effects authorized."
+  }
+}

@@ -11023,3 +11023,29 @@ after exact origin custody verification. Root routed public adoption CLI and
 verified its help and4 tests. Native worker receipts qualify both synthetic
 pilot shapes and failed-start reconciliation under dedicated UID1107.
 Formal810 closure remains blocked808; no broad review or final TDD pass ran.
+
+
+### P271 candidate qualification and metadata corrections
+
+The primary cache-based assembler first retained old launchers without-B and
+then omitted helper files absent in the old cache. Those failed assets and
+first receipts are retained. Fresh tags regenerate current launchers and ship
+the full maintained platform helper lists with byte audits. Source fixes
+6f8af70d prevent configure/check/verify from writing bytecode; dd3ed46d sets
+installed signed metadata mode600 even when DrvFS input mode is700. Native
+WSL candidate4 installation/upgrade/rollback/retry passed those exact paths.
+
+Adoption810 installed CLI qualification passed and stayed immutable. Peer811
+both upgrade-order transports passed; final scoped management is not clean
+because qualified_time_unavailable remains unattributed. A later20-sample
+read-only clock diagnosis passed and did not resolve the historical failure.
+No test failure or candidate omission was rewritten as a whole-release pass.
+Five aggregate receipts are in docs/dev/evidence/plan0271. Dedicated1107,
+1108/1109 and WSL2003 final process counts are zero; shared fixtures preserved.
+
+6277673b prepares unpublished development version0.22.0.dev45 in both version
+authorities. Fresh wheel SHA298e5cd902c192bbe4bcd201242c222d0dfa4e0d0478f0d3664b2f447bedb299.
+Linux/Windows source-to-package audits each cover400 Python files with no
+mismatch/extras and complete maintained platform helper payloads. Exact
+modified Codex0.171.0 archives reused, no Rust rebuild. Production signing and
+publication remain separately authorized; no new release is public.

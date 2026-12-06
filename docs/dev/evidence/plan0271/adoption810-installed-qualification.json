@@ -1,0 +1,172 @@
+{
+  "status": "passed_component",
+  "issue": 810,
+  "formal_dependency_808": "still_open",
+  "build": {
+    "source_commit": "6f8af70deaa6ea59a28009fe82a621f629a86c2d",
+    "wheel_sha256": "019c1ac00094a7d93866944ec0a7dfe9792f3d2d4246994af58a58dfbbb53315",
+    "source_audit": {
+      "files": 400,
+      "mismatches": [],
+      "extra_python_files": []
+    },
+    "manifest": {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-linux-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+          "size": 191751038,
+          "target": "linux-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-linux-x86_64.tar.gz",
+          "revision": "6f8af70deaa6ea59a28009fe82a621f629a86c2d",
+          "sha256": "d81841d8335e3ed3a1c282b1beaf467beb21ed52cbe72a40b60e6d0f50bcb999",
+          "size": 54917842,
+          "target": "linux-x86_64"
+        }
+      ],
+      "schema_version": 1,
+      "version": "v804.integrated-linux2"
+    },
+    "method": "same fresh wheel: Python content unchanged; regenerated maintained Linux launchers with-B and corrected current lifecycle helper scripts; candidate1 retained unchanged",
+    "launchers": {
+      "codex-wake": "#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexec \"$root/python/bin/python3\" -I -B -m codex_wake.entrypoint \"$@\"\n",
+      "codex-waked": "#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexec \"$root/python/bin/python3\" -I -B -m codex_wake.daemon \"$@\"\n",
+      "codex-wake-mcp": "#!/bin/sh\nset -eu\nroot=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\nexec \"$root/python/bin/python3\" -I -B -m codex_wake.mcp_server \"$@\"\n"
+    }
+  },
+  "qualification": {
+    "status": "passed",
+    "uid": 1107,
+    "layouts": [
+      {
+        "pilot": "bastion",
+        "preview_digest": "461fb0a0e7706c370e60c39f7bb5839650f9a147e103261d7bfc3e32397269bf",
+        "adoption": {
+          "local": true,
+          "peer": "pending",
+          "preserved_before_start": true,
+          "receipt": "/home/wake810/.local/share/codex-wake/lifecycle/adoption.json",
+          "runtime_health": "local_verified",
+          "service_ownership": {
+            "hub": {
+              "executable": "/home/wake810/.local/share/codex-wake/releases/v804.integrated-linux2/python/bin/python3.12",
+              "fragment": "/home/wake810/.config/systemd/user/codex-wake-hub.service",
+              "pid": 9083,
+              "uid": 1107,
+              "unit": "codex-wake-hub.service"
+            },
+            "spoke": {
+              "executable": "/home/wake810/.local/share/codex-wake/releases/v804.integrated-linux2/python/bin/python3.12",
+              "fragment": "/home/wake810/.config/systemd/user/codex-wake-spoke.service",
+              "pid": 9091,
+              "uid": 1107,
+              "unit": "codex-wake-spoke.service"
+            }
+          },
+          "status": "adopted",
+          "version": "v804.integrated-linux2"
+        },
+        "verification": {
+          "local": true,
+          "peer": "pending",
+          "receipt": "/home/wake810/.local/share/codex-wake/lifecycle/adoption.json",
+          "runtime_health": "local_verified",
+          "service_ownership": {
+            "hub": {
+              "executable": "/home/wake810/.local/share/codex-wake/releases/v804.integrated-linux2/python/bin/python3.12",
+              "fragment": "/home/wake810/.config/systemd/user/codex-wake-hub.service",
+              "pid": 9083,
+              "uid": 1107,
+              "unit": "codex-wake-hub.service"
+            },
+            "spoke": {
+              "executable": "/home/wake810/.local/share/codex-wake/releases/v804.integrated-linux2/python/bin/python3.12",
+              "fragment": "/home/wake810/.config/systemd/user/codex-wake-spoke.service",
+              "pid": 9091,
+              "uid": 1107,
+              "unit": "codex-wake-spoke.service"
+            }
+          },
+          "status": "adopted",
+          "version": "v804.integrated-linux2"
+        },
+        "retained_synthetic_bytes": true,
+        "failed_start_reconciled": true
+      },
+      {
+        "pilot": "cooper-wsl",
+        "preview_digest": "93069a408f5e83c397db61f4154258e31a2c97dd1c87d07a71d908fb7f356c8c",
+        "adoption": {
+          "local": true,
+          "peer": "pending",
+          "preserved_before_start": true,
+          "receipt": "/home/wake810/.local/share/codex-wake/lifecycle/adoption.json",
+          "runtime_health": "local_verified",
+          "service_ownership": {
+            "spoke": {
+              "executable": "/home/wake810/.local/share/codex-wake/releases/v804.integrated-linux2/python/bin/python3.12",
+              "fragment": "/home/wake810/.config/systemd/user/codex-wake-spoke.service",
+              "pid": 9248,
+              "uid": 1107,
+              "unit": "codex-wake-spoke.service"
+            }
+          },
+          "status": "adopted",
+          "version": "v804.integrated-linux2"
+        },
+        "verification": {
+          "local": true,
+          "peer": "pending",
+          "receipt": "/home/wake810/.local/share/codex-wake/lifecycle/adoption.json",
+          "runtime_health": "local_verified",
+          "service_ownership": {
+            "spoke": {
+              "executable": "/home/wake810/.local/share/codex-wake/releases/v804.integrated-linux2/python/bin/python3.12",
+              "fragment": "/home/wake810/.config/systemd/user/codex-wake-spoke.service",
+              "pid": 9248,
+              "uid": 1107,
+              "unit": "codex-wake-spoke.service"
+            }
+          },
+          "status": "adopted",
+          "version": "v804.integrated-linux2"
+        },
+        "retained_synthetic_bytes": true,
+        "failed_start_reconciled": false
+      }
+    ],
+    "source": "actual pilot metadata mapped to synthetic disposable state",
+    "runtime_health": "local health and service ownership; no delivery, reboot or peer health claim"
+  },
+  "qualification_seam": "installed bin/codex-wake adoption; no source overlay",
+  "installed_cli": "/opt/wake810/installed-runtime2/bin/codex-wake adoption",
+  "command": "runuser -u wake810 -- env HOME=/home/wake810 XDG_RUNTIME_DIR=/run/user/1107 /opt/wake810/installed-runtime2/python/bin/python3 -I -B /opt/wake810/qualify-installed2.py",
+  "helper_sha256": "d74d5249eea9da83b7c8f472eec8b1b3d4ea6f86c56f98055603aabe95a96902",
+  "cli_sha256": "1f24c21be228be091814ba7adcf0870ba8bb38a6abfce742a2198d848c642e18",
+  "selected_cli_sha256": "1f24c21be228be091814ba7adcf0870ba8bb38a6abfce742a2198d848c642e18",
+  "staged_inventory_unchanged_after_all_samples": true,
+  "final_census": {
+    "uid": 1107,
+    "owned_pids": [],
+    "owned_unit_fragments": [],
+    "user_manager_active": false,
+    "linger_enabled": false
+  },
+  "preserved_prior_qualification_sha256": "c5d376ae3f7642d15a8e38651b297591dc74cc4b8b1478706384eadd2977fd53",
+  "first_installed_failure": {
+    "receipt": "/home/wake810/pilot810-installed/first-attempt-failure.json",
+    "sha256": "6d8529da6b4c9325a804a262d905c7bed27be2cfc6d131877e4627582b423edf",
+    "reason": "candidate1 launcher lacked-B;822newpyc;correctly held changed inventory"
+  },
+  "remaining_gaps": [
+    "#808 no-login reboot acceptance",
+    "#811 full qualification",
+    "No live adoption/publication/reboot or peer delivery claim"
+  ],
+  "memory_disposition": "not_durable: intermediate component handoff; primary owns final plan closeout"
+}
