@@ -52,6 +52,8 @@ class MonitorObservations:
         self.retained = {}
         self.workers = {}
         self.threads = None
+        self.launch_gate = threading.Lock()
+        self.local = threading.local()
 
     @contextmanager
     def background(self):
@@ -80,10 +82,12 @@ class MonitorObservations:
         lease = os.dup(fd)
         def probe():
             try:
+                self.local.launch_gate = self.launch_gate
                 observe(root, alias, account, key, lease)
             except (OSError, ValueError):
                 pass
             finally:
+                del self.local.launch_gate
                 os.close(lease)
         thread = threading.Thread(target=probe, name='ssh-inventory')
         try:

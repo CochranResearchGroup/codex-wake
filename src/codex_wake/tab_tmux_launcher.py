@@ -40,7 +40,8 @@ done
 class TmuxCommandLauncher:
     """One lazy Linux child per monitor. Each submitted tmux command still exits."""
 
-    def __init__(self):
+    def __init__(self, *, resource_gate=None):
+        self.resource_gate = resource_gate
         self.lock = threading.Lock()
         self.process = None
         self.files = ExitStack()
@@ -106,7 +107,7 @@ class TmuxCommandLauncher:
             self._stop()
             raise
 
-    def run(self, args, deadline):
+    def run(self, args, deadline, *, validate=None):
         """Return None only before submission when the ordinary spawn is needed."""
         if not sys.platform.startswith('linux') or not os.access('/bin/bash', os.X_OK):
             return None
@@ -119,7 +120,15 @@ class TmuxCommandLauncher:
         timeout = max(0., deadline - time.monotonic())
         if timeout == 0 or not self.lock.acquire(timeout=timeout):
             raise subprocess.TimeoutExpired(['tmux', *args], timeout)
+        gate_acquired = False
         try:
+            if self.resource_gate is not None:
+                remaining = max(0., deadline - time.monotonic())
+                if not self.resource_gate.acquire(timeout=remaining):
+                    raise subprocess.TimeoutExpired(['tmux', *args], timeout)
+                gate_acquired = True
+            if validate is not None:
+                validate()
             if self.closed:
                 return None
             found = shutil.which('tmux')
@@ -189,4 +198,6 @@ class TmuxCommandLauncher:
             result.check_returncode()
             return result
         finally:
+            if gate_acquired:
+                self.resource_gate.release()
             self.lock.release()

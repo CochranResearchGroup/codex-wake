@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import Mock, patch
@@ -106,3 +107,62 @@ print(json.dumps([os.getpid(), os.getppid(), sys.argv[1:], fds]))
         self.assertFalse(Path('/proc', str(old)).exists())
         with patch.dict(os.environ, PATH=str(self.root / 'missing')):
             self.assertIsNone(self.launcher.run(['-V'], time.monotonic() + 1))
+
+    def test_background_inventory_and_finite_jobs_share_bounded_launch_gate(self):
+        from codex_wake.direct_ssh_observation import MonitorObservations
+        scheduler = MonitorObservations()
+        entered, release = threading.Event(), threading.Event()
+        def observe(*args):
+            with scheduler.local.launch_gate:
+                entered.set()
+                self.assertTrue(release.wait(5))
+        with tempfile.TemporaryFile() as lease, patch('codex_wake.direct_ssh_observation.observe', side_effect=observe):
+            with scheduler.background():
+                self.launcher.resource_gate = scheduler.launch_gate
+                scheduler._start(self.root, 'fixture', 'user', 'scope', lease.fileno())
+                try:
+                    self.assertTrue(entered.wait(2))
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        self.launcher.run(['blocked'], time.monotonic() + .05)
+                    self.assertIsNone(self.launcher.process)
+                finally:
+                    release.set()
+            self.assertEqual(self.run_args(['after-inventory'])[2], ['after-inventory'])
+            marker = self.root / 'timed-job'
+            with self.assertRaises(subprocess.TimeoutExpired):
+                self.launcher.run(['wait', str(marker)], time.monotonic() + .3)
+            self.assertTrue(scheduler.launch_gate.acquire(blocking=False))
+            scheduler.launch_gate.release()
+            self.assertFalse(Path('/proc', marker.read_text()).exists())
+
+    def test_gate_wait_rechecks_socket_generation_before_submission(self):
+        import socket
+        from codex_wake.tab_organization import TmuxTransport, TabError
+        path = self.root / 'tmux.socket'
+        first = self.stack.enter_context(socket.socket(socket.AF_UNIX))
+        first.bind(str(path))
+        transport = TmuxTransport(path, '$0')
+        gate = threading.Lock()
+        self.launcher.resource_gate = gate
+        gate.acquire()
+        try:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                future = pool.submit(transport.command, time.monotonic() + 3, 'display-message',
+                                     launcher=self.launcher)
+                try:
+                    until = time.monotonic() + 1
+                    while not self.launcher.lock.locked() and time.monotonic() < until:
+                        time.sleep(.005)
+                    self.assertTrue(self.launcher.lock.locked())
+                    path.unlink()
+                    second = self.stack.enter_context(socket.socket(socket.AF_UNIX))
+                    second.bind(str(path))
+                finally:
+                    gate.release()
+                with self.assertRaises(TabError) as error:
+                    future.result(timeout=2)
+                self.assertEqual(error.exception.code, 'workspace_changed')
+                self.assertIsNone(self.launcher.process)
+        finally:
+            if gate.locked():
+                gate.release()

@@ -164,6 +164,27 @@ class DirectSSHTests(unittest.TestCase):
             finally:
                 release.set()
 
+    def test_only_background_query_capture_holds_shared_launch_gate(self):
+        import threading
+        from codex_wake.direct_ssh import query
+        from codex_wake.direct_ssh_observation import observations
+        gate = threading.Lock()
+        def captured(*args, **kwargs):
+            self.assertFalse(gate.acquire(blocking=False))
+            return '{}'
+        observations.local.launch_gate = gate
+        try:
+            with patch('codex_wake.direct_ssh.command', return_value=['ssh']), patch(
+                    'codex_wake.direct_ssh._capture', side_effect=captured):
+                self.assertEqual(query({}, 'inventory'), {})
+            self.assertTrue(gate.acquire(blocking=False))
+            gate.release()
+        finally:
+            del observations.local.launch_gate
+        with patch('codex_wake.direct_ssh.command', return_value=['ssh']), patch(
+                'codex_wake.direct_ssh._capture', return_value='{}'):
+            self.assertEqual(query({}, 'inventory'), {})
+
     def test_readonly_tab_listing_creates_no_monitor_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

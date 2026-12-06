@@ -43,11 +43,13 @@ class TmuxTransport:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TabError('workspace_timeout', 'operation deadline exhausted')
-        info = Path(self.socket).lstat()
-        if [info.st_dev, info.st_ino] != self.socket_identity:
-            raise TabError('workspace_changed', 'tmux socket generation changed')
+        def validate():
+            info = Path(self.socket).lstat()
+            if [info.st_dev, info.st_ino] != self.socket_identity:
+                raise TabError('workspace_changed', 'tmux socket generation changed')
+        validate()
         argv = ['-S', self.socket, *args]
-        result = launcher.run(argv, deadline) if launcher is not None else None
+        result = launcher.run(argv, deadline, validate=validate) if launcher is not None else None
         if result is None:
             remaining = deadline - time.monotonic()
             if remaining <= 0:

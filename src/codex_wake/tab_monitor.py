@@ -526,7 +526,7 @@ class TabMonitor:
         signal.signal(signal.SIGINT,lambda signum,frame:stop.set())
         from .direct_ssh_observation import observations
         from .tab_tmux_launcher import TmuxCommandLauncher
-        with _lock(self.directory/'owner.lock'), observations.background(), TmuxCommandLauncher() as launcher:
+        with _lock(self.directory/'owner.lock'), observations.background(), TmuxCommandLauncher(resource_gate=observations.launch_gate) as launcher:
             record=dict(schema_version=1,state='running',generation=uuid4().hex,process=_identity(os.getpid()),started_at=self.clock(),
                         capabilities=['tab-formatting-v1','tab-routing-v1','tab-observer-events-v1'])
             _save(self.directory/'owner.json',record)
