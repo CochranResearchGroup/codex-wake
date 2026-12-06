@@ -2,7 +2,7 @@
 
 State: OPEN
 Spec #813. Integration branch feat/spec813-manual-restore, base d855d52ddc509abc1c259b5f3d1a8bbec9870303.
-Lease 17:19:20–20:19:20 UTC on December 5. Stop new implementation by 20:09 UTC; checkpoint before expiry.
+Current lease 02:04:40–05:04:40 UTC on December 6. Stop new implementation by 04:40 UTC and checkpoint before expiry. Earlier lease results remain recorded below.
 Coordinator owns the integration checkout and #814. Use isolated owned terminal servers and local checks.
 One post-ticket review and one TDD remediation pass completed. The checkpoint below records the final resource measurement.
 
@@ -16,7 +16,7 @@ One post-ticket review and one TDD remediation pass completed. The checkpoint be
 | 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
 | 818 | 817 | validated and closed, /root/issue818, 396cd09c integrated 4443df02 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
-| 820 | 814,817 | reopened after review, /root/issue820, final c72e8ca0 missed both CPU limits |
+| 820 | 814,817 | open, /root/issue820_final; latest d9d7b9a5 passed 35/36 checks; candidate 16a15461 pending installed qualification |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
 
