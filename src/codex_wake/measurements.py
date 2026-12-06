@@ -1,7 +1,8 @@
-"""Qualified Stable Time measurements; no guest clock fallback."""
+"""Qualified StableTime or native Linux evidence; no WSL guest fallback."""
 from decimal import Decimal
 from copy import deepcopy
 import math
+import os
 from uuid import UUID
 
 
@@ -10,10 +11,11 @@ class TimeUnavailable(ValueError):
 
 
 def snapshot():
-    from . import native_clock
-    # snapshot's legacy no-config network path is not Stable Time authority.
+    from . import linux_clock, native_clock
+    # Explicit configuration always retains StableTime authority, on every OS.
     try:
-        if not native_clock.configuration():
+        if (not native_clock.configuration() and
+                ('CODEX_WAKE_STABLE_TIME_CONFIG' in os.environ or not linux_clock.native_linux())):
             raise TimeUnavailable('stable_time_configuration_required')
         value = native_clock.snapshot()
         if value.get('reason') in {
@@ -21,7 +23,7 @@ def snapshot():
                 'stable_time_client_transport_failed', 'stable_time_response_invalid'}:
             raise TimeUnavailable(value['reason'])
         _counter(value)
-        if value['reason'] == 'authenticated_utc':
+        if value['reason'] in ('authenticated_utc', 'native_linux_synchronized_utc'):
             _utc(value)
         return deepcopy(value)
     except TimeUnavailable:
@@ -32,7 +34,8 @@ def snapshot():
 
 def elapsed_bounds(anchor, current):
     before, after = _counter(anchor), _counter(current)
-    if (before['epoch'] != after['epoch'] or before['frequency'] != after['frequency']
+    if (before.get('domain') != after.get('domain') or before['epoch'] != after['epoch']
+            or before['frequency'] != after['frequency']
             or after['counter'] < before['counter']):
         raise TimeUnavailable('stable_time_counter_continuity_lost')
     delta = after['counter'] - before['counter']
@@ -100,7 +103,10 @@ def deadline(seconds):
 def _counter(value):
     try:
         counter = value['counter']
-        if (value['reason'] not in ('authenticated_utc', 'authenticated_counter_only')
+        native = value['reason'] in ('native_linux_synchronized_utc', 'native_linux_counter_only')
+        if ((not native and value['reason'] not in ('authenticated_utc', 'authenticated_counter_only'))
+                or (native and counter.get('domain') != 'linux:boottime')
+                or (not native and 'domain' in counter)
                 or str(UUID(counter['epoch'])) != counter['epoch']
                 or any(type(counter[key]) is not int or not 0 <= counter[key] < 2**64
                        for key in ('counter', 'frequency', 'rate_ppm'))
@@ -114,6 +120,12 @@ def _counter(value):
 def _utc(value):
     try:
         utc = value['utc']
+        native = value['reason'] == 'native_linux_synchronized_utc'
+        if native:
+            from .native_clock import valid_utc
+            if utc['status'] != 'native-linux' or not valid_utc(utc):
+                raise ValueError('invalid_native_utc')
+            return utc['lower'], utc['upper']
         if (value['reason'] != 'authenticated_utc' or utc['status'] != 'network'
                 or type(value.get('valid_for_ns')) is not int
                 or not 0 < value['valid_for_ns'] <= 300000000000

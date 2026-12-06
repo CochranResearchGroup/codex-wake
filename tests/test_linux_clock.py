@@ -19,7 +19,7 @@ class LinuxClockTests(unittest.TestCase):
                     self.assertEqual(snapshot['reason'], 'native_linux_synchronized_utc')
                     self.assertLessEqual(stable_micros(snapshot), 2_000_000_000_495_500)
                     self.assertGreaterEqual(stable_micros(snapshot, upper=True), 2_000_000_000_504_500)
-                    self.assertIsNone(snapshot['counter'])
+                    self.assertEqual(snapshot['counter']['domain'], 'linux:boottime')
                 with patch.object(linux_clock, 'measurement', return_value=(5, stamp)):
                     self.assertIsNone(stable_micros(native_clock.snapshot()))
             with patch.object(linux_clock.platform, 'uname', return_value=SimpleNamespace(release='microsoft-WSL2', version='')):
