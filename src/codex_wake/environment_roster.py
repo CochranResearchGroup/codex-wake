@@ -274,4 +274,6 @@ class EnvironmentRoster:
                                  observation=observation, tabs=tabs))
         return dict(host=socket.gethostname(), selected_state=head.get('id'), sessions=sessions,
                     **({'nested_layouts': nested_layouts} if nested_layouts else {}),
+                    observation_status=snapshot.get('status', 'unknown'),
+                    unavailable=snapshot.get('unavailable', []),
                     observed_at=snapshot.get('observed_at'), freshness=snapshot.get('freshness', 'unknown'))

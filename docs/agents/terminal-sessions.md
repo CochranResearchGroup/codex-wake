@@ -156,6 +156,10 @@ that saved layout. You can open other windows and reboot again while finishing
 the same recovery. The inventory also shows the latest observed layout when
 the two differ.
 
+The listing reports unavailable workspaces and their observation failure reasons.
+JSON includes `observation_status` and `unavailable`. A fresh snapshot can contain
+partial observations when a workspace probe reaches its deadline.
+
 ```sh
 codex-wake restore --session default
 codex-wake restore --session default 1-5

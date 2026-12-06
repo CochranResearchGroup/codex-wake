@@ -19,6 +19,15 @@ def resource(session, number, title, conversation):
 
 
 class RosterTest(unittest.TestCase):
+    def test_cold_partial_inventory_exposes_workspace_failure(self):
+        with TemporaryDirectory() as directory:
+            unavailable = [dict(workspace='fixture', reason='probe_deadline')]
+            result = EnvironmentRoster(directory).inventory(dict(
+                status='partial', freshness='fresh', resources=[], unavailable=unavailable))
+            self.assertEqual(result['sessions'], [])
+            self.assertEqual(result['observation_status'], 'partial')
+            self.assertEqual(result['unavailable'], unavailable)
+
     def test_control_census_avoids_repeat_probe_only_when_all_sessions_are_configured(self):
         from types import SimpleNamespace
         from unittest.mock import patch

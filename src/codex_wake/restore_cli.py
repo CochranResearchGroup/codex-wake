@@ -120,6 +120,9 @@ def command(args):
         print(f"Host {_text(result['host'])}   Server {_text(server)}   Saved state {_text(result['selected_state'])}"
               f"   Default session {_text(session)}")
         _print_sessions(result['sessions'], session if attached else None)
+        for source in result.get('unavailable', []):
+            print(f"Unavailable workspace {_text(source.get('workspace', 'unknown'))}"
+                  f"   {_text(source.get('reason') or source.get('code') or 'observation_unavailable')}")
         if 'latest_sessions' in result:
             print(f"Latest observed layout {_text(result['latest_state'])}")
             _print_sessions(result['latest_sessions'], session if attached else None)
