@@ -50,7 +50,8 @@ class ReleaseLifecycleTests(unittest.TestCase):
                 failed_version = 'v1.1.0'
                 def preflight(self, version): return {'compatible': True, 'rollback_safe': True, 'settings_complete': True}
                 def quiesce(self, lease): return {'status': 'quiescent', 'lease': lease}
-                def stop(self): pass
+                stops = 0
+                def stop(self): self.stops += 1
                 def start(self):
                     if self.crash:
                         self.crash = False
@@ -76,6 +77,23 @@ class ReleaseLifecycleTests(unittest.TestCase):
             # The explicit installation selection is the accepted baseline.
             (service.prefix / 'current').symlink_to(service.prefix / 'releases/v1.0.0')
             from codex_wake.release_admission import admission
+            import json
+            def interrupted_drain_clock():
+                if json.loads((service.state_root / 'state.json').read_text()).get('attempt'):
+                    raise KeyboardInterrupt('updater interrupted while draining')
+                return 1000, 1001
+            service.config['drain_timeout_seconds'] = 5
+            service.clock = interrupted_drain_clock
+            with admission(service.prefix):
+                with self.assertRaises(KeyboardInterrupt):
+                    service.apply('v1.1.0')
+                service.clock = lambda: (1000, 1001)
+                recovered_drain = service.reconcile()
+                self.assertEqual(recovered_drain['status'], 'reconciled')
+                self.assertEqual(recovered_drain['reason'], 'interrupted_before_activation')
+                self.assertEqual(service.adapter.stops, 0, 'recovery interrupted work that had not drained')
+                self.assertIsNone(service.status()['attempt'])
+            service.config['drain_timeout_seconds'] = 0
             with admission(service.prefix):
                 self.assertEqual(service.apply('v1.1.0')['reason'], 'request_or_delivery_in_flight')
             # Existing work may finish after admission closes; new work must

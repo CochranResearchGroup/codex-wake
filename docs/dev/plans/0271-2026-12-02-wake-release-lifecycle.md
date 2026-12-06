@@ -636,3 +636,17 @@ and maintenance policy is rechecked before service effects. The public
 lifecycle regression first failed because the old updater cleared its attempt
 immediately; after the change it proves existing work finishes while new work
 is refused. This is implementation validation, not the reserved final review.
+
+#808 resumption proves the boot-triggered S4U runner started at22:16:21Z
+after Windows boot22:16:03Z and before Winlogon22:16:25Z. The WSL service
+started22:16:48Z, so recovery without interactive login remains unproved.
+The worker initially recommended closure, but primary rejected that broad
+claim against spec804 user story3. Restored only the lost synthetic hub/PG
+fixture and repinned its test CA with before-images; two later connected
+ticks were ready. No808 service restart or new host reboot occurred.
+Source-bound receipt: docs/dev/evidence/plan0271/wsl808-resumption.json.
+
+Worker adoption810 owns an isolated module/CLI for the pilot adoption
+implementation. Installer interfaces are available, so this source work can
+advance independently; formal810 closure still depends on808 acceptance.
+No live pilot changes are authorized. Primary retains809 and shared routing.

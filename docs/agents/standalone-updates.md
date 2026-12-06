@@ -52,7 +52,9 @@ policy is rechecked after draining. The native adapter
 also checks for additional service cgroup processes before stopping anything;
 existing external Codex processes retain their old executable and continue.
 The updater never terminates a Codex turn. A crashed updater leaves admission
-closed until `reconcile` restores and verifies the preceding release. A
+closed until `reconcile` verifies the unchanged baseline or restores and
+verifies the preceding release. Interruption during admission draining is
+reconciled without stopping services or marking the unstarted candidate failed. A
 second activation cannot overwrite an unfinished attempt.
 
 Local verification checks the selected service executable and arguments,

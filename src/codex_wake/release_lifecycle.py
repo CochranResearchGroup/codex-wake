@@ -500,6 +500,23 @@ class Lifecycle:
             attempt = state['attempt']
             if not attempt:
                 return {'status': 'clean'}
+            if attempt.get('phase') == 'quiescing' and not attempt.get('terminal_receipt'):
+                # No service effect is permitted before the prepared journal.
+                # Existing work may still own admission: never stop it merely
+                # because the updater died while waiting for that work to drain.
+                baseline = self._version(attempt['previous'])
+                if (self._current() != baseline
+                        or _inventory(baseline) != state['staged'].get(attempt['previous'])):
+                    return self._held(attempt['version'], 'pre_activation_baseline_changed', attempt=attempt['id'])
+                try:
+                    health = self._verify(attempt['previous'])
+                except Exception:
+                    return self._held(attempt['version'], 'pre_activation_baseline_unverified', attempt=attempt['id'])
+                receipt = self._receipt('reconciled', attempt['version'],
+                                        reason='interrupted_before_activation', previous=attempt['previous'],
+                                        attempt=attempt['id'], health=health)
+                attempt['terminal_receipt'] = receipt['id']
+                self._persist(state)
             if attempt.get('terminal_receipt'):
                 receipt = json.loads((self.state_root / 'receipts' / (attempt['terminal_receipt'] + '.json')).read_text())
                 self.adapter.resume(attempt['lease'])
