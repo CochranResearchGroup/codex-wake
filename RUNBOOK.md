@@ -11054,3 +11054,10 @@ publication remain separately authorized; no new release is public.
 ### P271 final dev45 native preparation
 
 Root integrated eded2ece Windows bootstrap metadata fix after native red/green. Repacked Windows only; Linuxbfd and both exact Codex archives reused. Selected63 local tests, pinned Ruff0.14.2, policy wiring, expiry provenance and diff checks passed. FinalLinux activation+connectedverify and rollback+connectedverify passed; Windows activation+connectedverify and rollback+connectedverify passed. Pending exact canonical Windows fresh bootstrap/stage and complete-candidate peer-order checks are retained as pending. No production signature/publication/livepilot effects. See final45-preparation.json;808/810/811 remain open.
+
+
+### P271 current-main packages and explicit peer qualification failure
+
+Merged current main into31543d9b, rebuilt both complete Wake bundles using the same fresh wheel and retained runtimes/Codex archives. Exact current-main Linux and Windows native apply/connectedverify/rollback/connectedverify passed. Windows test tasks are all disabled with zero owned processes; Linux baseline and automatic_apply=false timer were restored. Selected63 package/auth and46 main-integration tests plus pinned Ruff and canonical checks passed. Native receipts linux811-main-package.json and windows811-main-package.json retain IDs and first helper failures.
+
+Current-main peer replay remains incomplete: expired-grant initialize failure was separately diagnosed, then one fresh-valid-grant replay returned structured qualified_time_unavailable on normal MCP environment_snapshot. No source repair or publication is claimed. Raw failures, qualified expiry evidence and containment receipt peer811-main-qualification-incomplete.json are preserved. Draft PR822 remains open;808/810/811 and the final review/remediation pair remain unfinished. Root retains integration checkout and shared808 fixture until the actual gates resolve.

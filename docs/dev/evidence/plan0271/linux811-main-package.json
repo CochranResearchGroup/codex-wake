@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "source_commit": "31543d9b9908773825e3d6378046d3c4ec68987e",
+  "test_version": "v0.22.0.dev45-main1",
+  "candidate_verification": {
+    "health": {
+      "local": true,
+      "peer": "ready",
+      "state_compatible": true,
+      "version": "v0.22.0.dev45-main1"
+    },
+    "id": "b1e34296dbc64c0885a8fb7c4566466b",
+    "status": "verified",
+    "version": "v0.22.0.dev45-main1"
+  },
+  "rollback_verification": {
+    "health": {
+      "local": true,
+      "peer": "ready",
+      "state_compatible": true,
+      "version": "v809.resume2"
+    },
+    "id": "95c3df613e8b46dc99dbdc81ee251b50",
+    "status": "verified",
+    "version": "v809.resume2"
+  },
+  "final_census": {
+    "primary_current": "/home/wake/.local/share/codex-wake/releases/v809.resume2",
+    "primary_uid_processes": [
+      " 1106     176       1  7988 /usr/lib/systemd/systemd --user",
+      " 1106     186     176  1448 (sd-pam)",
+      " 1106   21626     176  4424 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+      " 1106   29050     176 112684 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint connectors serve --config /home/wake/.config/codex-wake/hub.json",
+      " 1106   29055     176 48800 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint wake-network-spoke --config /home/wake/.config/codex-wake/spoke.json run"
+    ],
+    "peer_uid_processes": [],
+    "native_user_units": {
+      "codex-wake-hub.service": "MainPID=29050\nActiveState=active\nSubState=running\n",
+      "codex-wake-spoke.service": "MainPID=29055\nActiveState=active\nSubState=running\n",
+      "codex-wake-update.timer": "ActiveState=active\nSubState=waiting\n"
+    },
+    "automatic_apply": {
+      "lifecycle": false,
+      "lifecycle-resume": false
+    },
+    "new_native_job_processes": [],
+    "test_manifest_sha256": "4e222114331b87c44ba5f572c357a32a21b3981cbaf2185822d5b4e4fdd3ec93",
+    "existing_candidate_manifest_sha256": "d1072075fd979168f9ebdd01dfce624264f217496bd63b9643c390f51720082a",
+    "memory_disposition": "forbidden by delegated task"
+  },
+  "first_failure": "Initial stage refused missing signature before activation/timer change. The first signer targeted import-only module and returned0 without signature. Corrected supported entrypoint release-set sign; signed artifacts then staged successfully. Original failure and exact commands retained.",
+  "scope": "Actual native system/user service ownership in Docker sharing WSL kernel with explicit supported StableTime. Same exact complete main315 archives, TEST-only versionmain1 and existing disposable testpin. Original v0.22.0.dev45 immutable; no publication or workinghost changes.",
+  "artifacts_sha256": {
+    "build-receipt.json": "1fb6a0efee7776c897d14829514059b3f270bf69c3035ea83a70acad7d3626ff",
+    "test-main1-manifest-receipt.json": "8444bc49f6c75741d94b202a98ba6d6a23944dd1729bb45dbf8992d8128904eb",
+    "main1-native-first-stage-failure.json": "2fc9a0e350a8803e06224e4a0960ef497e5ca5947edf995d861c9f6f040ad0da",
+    "main1-native-first-stage-progress.json": "32a6a7d14133b498e033bbded7565a50551d8b829e0183bbd606873847109124",
+    "main1-sign-correction.json": "c9cef50d2c0eaad21f4102038d1b4e39c78a1e83e9bf6a33c10dd6c02af1b84c",
+    "main1-native-progress.json": "06c9105fe09260af19c476863b2b253a40074459e656e3c3b61b7b714eaff82a",
+    "main1-native-result.json": "cfea6cd0374cec286595bed649804ac65ca02490d05524d10589f564ca42a0b1",
+    "main1-final-census.json": "1a23db237bdc612065fd897fe80e67b5f94502377015056149ba456ac63dc67f"
+  },
+  "memory_disposition": "forbidden by delegated task"
+}
