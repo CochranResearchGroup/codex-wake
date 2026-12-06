@@ -760,3 +760,10 @@ process census is zero, units/timer disabled, linger off, shared fixtures
 unchanged. A transient wsl.exe WSAETIMEDOUT was preserved and resolved by a
 bounded read probe, not a distro shutdown or assumed service failure. Receipt:
 wsl811-qualification.json. No-login reboot/catalog-publication gates remain.
+
+
+## Final dev45 candidate preparation, December 5 continuation
+
+User renewed execution through11pm CST (2026-12-06T05:00Z), with closeout reserve from04:50Z. Final broad code-review and final remediation remain0/0, reserved until ticket acceptance. Source eded2ece fixes a native Windows bootstrap/updater handoff: the redundant public-key copy inside release-metadata caused stage inventory mismatch; the prefix trust pin remains verified. Native supported entrypoint red exit2 and green exit0, receipt1db70c4cb61d47bea3d99e412f7f0883. Worker checkout was clean, pushed, removed and ff-integrated.
+
+Final unpublished dev45 Linux Wake uses bfd21933, Windows Wake uses eded2ece, and exact modified Codex0.171.0 archives remain reused. Four archives and unsigned manifest are prepared; production key has not been read and no new release exists. Both candidates passed local+connected activation verification; Linux rollback+connected verification passed, Windows rollback and connected verification passed. Full prepared-asset hashes and selected63-test results are in final45-preparation.json. Corrected Windows archive fresh bootstrap/stage and final peer-order checks are running in existing disposable state. No-login reboot, published-catalog and historical management-time gaps remain explicit.

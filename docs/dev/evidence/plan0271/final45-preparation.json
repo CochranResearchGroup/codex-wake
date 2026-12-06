@@ -1,0 +1,113 @@
+{
+  "ticket": 811,
+  "status": "final_unpublished_assets_prepared_native_smoke_partial",
+  "source_commit": "eded2eceb1893a5cc6c5c59f7bcedfb935ee32b3",
+  "release": "v0.22.0.dev45",
+  "artifacts": [
+    {
+      "component": "codex-modded",
+      "name": "codex-modded-linux-x86_64.tar.gz",
+      "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+      "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+      "size": 191751038,
+      "target": "linux-x86_64"
+    },
+    {
+      "component": "wake",
+      "name": "wake-linux-x86_64.tar.gz",
+      "revision": "bfd21933a88be9321c0b085bcc2d6f5cc6955583",
+      "sha256": "b9412f03395baa34437f9c0dc7ba160fb617cf3bb629b119151cd493c26d0593",
+      "size": 54925735,
+      "target": "linux-x86_64"
+    },
+    {
+      "component": "codex-modded",
+      "name": "codex-modded-windows-x86_64.tar.gz",
+      "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+      "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+      "size": 212314785,
+      "target": "windows-x86_64"
+    },
+    {
+      "component": "wake",
+      "name": "wake-windows-x86_64.tar.gz",
+      "revision": "eded2eceb1893a5cc6c5c59f7bcedfb935ee32b3",
+      "sha256": "9c3b3ecb3d25b34d760d96d62afa257444d5698483da64acde7f7c1a003352c0",
+      "size": 43916970,
+      "target": "windows-x86_64"
+    }
+  ],
+  "windows_source_audit": {
+    "files": 400,
+    "mismatches": [],
+    "extra_python_files": []
+  },
+  "windows_owned_files": {
+    "share\\lifecycle\\wake_windows_lifecycle.ps1": "d53b31cdf5723849f14c1a2bea9c3093ad8ba2f5429fc7cecdf5237d85bbd49f",
+    "share\\lifecycle\\windows_process_job.ps1": "6c882d5405e8677436fab40ae858607d83133b0dc7b158c1f78b51b15caf1cdf",
+    "share\\lifecycle\\register_wsl_release_startup.ps1": "72a0a3d8b6478b09e72557fa71d58349fcf23b5cc49f2f1bd5242e1b6eea5da6",
+    "share\\lifecycle\\run_wsl_release.ps1": "99e4b4c21519f960617c06fc17bcea725bf34b4c1316ca878518e6cc52dca1da",
+    "share\\lifecycle\\configure_windows_lifecycle.ps1": "6e7649ad04533df04250912a183f2a53bed8879718fb4337b4229626eb66c5e5",
+    "share\\lifecycle\\run_windows_lifecycle.ps1": "d1b2f7b60f17f4d6a1a6d6f4812c60b8a4b67bbc4ef36adaac9d1115ca9318b5",
+    "bin\\codex-wake.cmd": "45363edbb96a36963f1fbfff04a7b5cb9a12b39a3c5542154802b228863677b6",
+    "bin\\codex-wake-mcp.cmd": "3dc974a898f3dc6d651072bb0b30441212f086f181a1017aebc876a1aefd8cb4"
+  },
+  "native_smoke": {
+    "linux_apply": "e37fb82f5559493eb3dc0e631bb9cdaf",
+    "linux_verify": "afcfe44b2f4d4cfca45d4f1b18a17385",
+    "linux_rollback": "915e7648fb30417bbc52b6a82a7e20c4",
+    "linux_rollback_verify": "90ac486aeb404f3399647d70204f8f7f",
+    "windows_apply": "45bb112aaaaa4857a0f04088d6a346d1",
+    "windows_verify": "80bbf9b041584d9b953f51f6076133f9",
+    "windows_bootstrap_red_exit": 2,
+    "windows_bootstrap_green_exit": 0,
+    "windows_bootstrap_green_receipt": "1db70c4cb61d47bea3d99e412f7f0883",
+    "windows_canonical_archive_sha256": "9c3b3ecb3d25b34d760d96d62afa257444d5698483da64acde7f7c1a003352c0",
+    "windows_native_smoke_scope": "bfd Python and earlier bootstrap payload; corrected helper separately native red/green and canonical archive all8owned files verified; no canonical archive activation yet",
+    "windows_rollback": "179c3cfc107e420ab4253015156aee83",
+    "windows_rollback_verify": "b0906e53dae343e48592189c5b9cf8bb"
+  },
+  "checks": {
+    "tier": "focused_changed_surface",
+    "unittest_command": "PYTHONPATH=src <existing dependency-complete Python3.12 venv> -m unittest tests.test_release_set tests.test_release_lifecycle tests.test_release_adoption tests.test_windows_release_services tests.test_portable_spoke tests.test_measurements tests.test_linux_clock tests.test_native_clock tests.test_controller_auth tests.test_controller_runtime",
+    "unittest_result": "63 tests,29.275s,OK",
+    "ruff": "0.14.2 --select F821,F822,F823 src scripts tests .codex/hooks: passed",
+    "policy_wiring": "passed",
+    "native_expiry_provenance": "passed",
+    "git_diff_check": "passed",
+    "hosted_ci": "not run per operator cost policy",
+    "coverage_limit": "selected tests, not full suite or complete published-release qualification"
+  },
+  "linux_final_state": {
+    "version": "v809.resume2",
+    "attempt": null,
+    "local": true,
+    "peer": "ready",
+    "updater_timer": "active",
+    "automatic_apply": false
+  },
+  "windows_final_state": {
+    "version": "v804.integrated-win2",
+    "rollback_receipt": "179c3cfc107e420ab4253015156aee83",
+    "rollback_verify": "b0906e53dae343e48592189c5b9cf8bb",
+    "local": true,
+    "peer": "ready"
+  },
+  "publication": {
+    "production_key_read": false,
+    "production_signature_created": false,
+    "release_published": false,
+    "live_installation_performed": false
+  },
+  "remaining_gates": [
+    "Exact corrected Windows archive fresh bootstrap/stage acceptance pending",
+    "Final peer upgrade-order qualification on complete dev45 candidate pending",
+    "Actual published-catalog qualification pending separate publication/main integration authority",
+    "Windows no-login reboot unproved; VM authorization unanswered",
+    "Historical scoped-management time qualification failure remains unattributed"
+  ],
+  "memory_disposition": {
+    "disposition": "forbidden",
+    "reason": "Higher-priority request-only memory policy; no memory update requested"
+  }
+}

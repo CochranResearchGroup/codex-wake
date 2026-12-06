@@ -11049,3 +11049,8 @@ Linux/Windows source-to-package audits each cover400 Python files with no
 mismatch/extras and complete maintained platform helper payloads. Exact
 modified Codex0.171.0 archives reused, no Rust rebuild. Production signing and
 publication remain separately authorized; no new release is public.
+
+
+### P271 final dev45 native preparation
+
+Root integrated eded2ece Windows bootstrap metadata fix after native red/green. Repacked Windows only; Linuxbfd and both exact Codex archives reused. Selected63 local tests, pinned Ruff0.14.2, policy wiring, expiry provenance and diff checks passed. FinalLinux activation+connectedverify and rollback+connectedverify passed; Windows activation+connectedverify and rollback+connectedverify passed. Pending exact canonical Windows fresh bootstrap/stage and complete-candidate peer-order checks are retained as pending. No production signature/publication/livepilot effects. See final45-preparation.json;808/810/811 remain open.
