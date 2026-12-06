@@ -432,5 +432,23 @@
   "limitations": [
     "Cold probes can report partial evidence. The installed listing now exposes observation_status and unavailable reasons.",
     "The repository-wide suite has historical schema/permission failures. Original transient full-suite logs were lost across the environment interruption; the recorded summaries remain in Plan 0270."
-  ]
+  ],
+  "validation_commands": {
+    "focused": "PYTHONPATH=src:tests python -m unittest test_environment_roster test_restore_history test_manual_restore_placement test_direct_ssh test_direct_ssh_mux test_tab_observer_mixed test_tab_observer test_tab_observer_identity test_tab_observation test_tab_tmux_launch test_tracking_overhead_sampling test_tracking_overhead_lifecycle",
+    "undefined_names": "python -m ruff check --select F821,F822,F823 src scripts tests .codex/hooks",
+    "policy_wiring": "python scripts/check_policy_wiring.py",
+    "planning": "python .codex/skills/repo-policy-selector/scripts/audit_planning_contract.py --repo-root . --active-only --json",
+    "benchmark": "python scripts/tracking_overhead_report.py --verify docs/dev/evidence/plan0270/tracking-sustained-final.json"
+  },
+  "local_environment": "WSL Linux, private same-user installed prefixes and isolated terminal/SSH fixtures. Final focused checks ran on Python 3.11 and 3.12. Installed native and sustained benchmark acceptance used Python 3.12. Hosted GitHub CI and full hosted matrix were skipped under repository policy.",
+  "focused_python_versions": {
+    "3.11": {
+      "tests": 51,
+      "result": "PASS"
+    },
+    "3.12": {
+      "tests": 51,
+      "result": "PASS"
+    }
+  }
 }
