@@ -5,7 +5,7 @@ Local work item P271. Owner primary. Branch fix/restore-suite-failures, base 30c
 
 ## Current State
 
-The schema CLI assertion reproduces in one second. The three permission-convergence tests pass in the fresh private Python 3.12 environment. Main contains unrelated dirty work and is preserved.
+The schema assertion and connector receipt guard are repaired. Permission expiry now reproduces under an isolated HOME and passes after cross-process clock propagation is repaired. Full discovery remains in progress. Main contains unrelated dirty work and is preserved.
 
 ## Scope and acceptance
 
@@ -38,3 +38,9 @@ The corrected broad run found a connector acceptance admission failure. The 0.12
 CI and the documented unit command explicitly disable installed user clock configuration. Broad discovery exposed positive-path fixtures that still depended on qualified host time, including cross-process background jobs. Production correctly holds these paths without authority. A test-only HTTPS StableTime fixture now supplies explicit synthetic service observations through the unchanged supported client, with a temporary CA, bearer credential, shared counter epoch and deterministic cleanup. The runner also isolates registry and mailbox discovery. Explicit clock disabling and rejected authentication remain testable. No application fallback or counter bridge was added.
 
 The fixture reuses the existing native-clock contract payload. Parent/child counter observations, wrong-token refusal and explicit-unavailability checks pass. The runner passes 109 targeted tests across scheduling CLI, reply wakes, publication, background jobs and controller defaults; 15 fixture/monitor checks include unavailable-time guards. Reply-wake and publication fixtures also pin their own domain clocks, following the existing signal-store test pattern. Full discovery is rerun through this supported test runner with the workflow MCP extra installed. Earlier diagnostic runs are retained with environment and interruption details.
+
+## Permission restart and Windows capability diagnosis
+
+The permission expiry test fails all 18 positive approval subcases under a private HOME, while passing under the operator HOME. Ranked hypotheses were lost clock configuration, lost policy binding and changed native identity. CommandRunner dispatches permission commands in a second child process, beyond the Python mock, while the fixture removed the supported clock configuration. The operator service masked this dependency. The test now supplies one explicit synthetic StableTime service anchored to its reference UTC through every subprocess. The original private-HOME permission and local-controller selection passes five tests with one unsupported-Windows skip in 30 seconds. Production permission logic is unchanged.
+
+PowerShell diagnostics reproduce Exec format error in 0.012 seconds before application execution. Ranked alternatives were unavailable interop, damaged executable and generated-script failure. An actual harmless startup probe confirms unavailable executable support despite the mounted file. Windows-only checks now probe startup and skip explicitly on unsupported hosts. The local-controller test separates Linux API/MCP assertions from Windows roundtrip coverage, and always cleans up its server on failure. Windows behavior remains unqualified on this host.

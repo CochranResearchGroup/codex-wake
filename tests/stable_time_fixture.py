@@ -16,7 +16,7 @@ from tests.test_native_clock import response
 
 
 @contextmanager
-def stable_time_fixture():
+def stable_time_fixture(*, utc_origin=None):
     with tempfile.TemporaryDirectory(prefix='cw-time-') as directory:
         root = Path(directory)
         certificate, key = root / 'ca.pem', root / 'key.pem'
@@ -32,6 +32,7 @@ def stable_time_fixture():
         token_file.write_text(token)
         token_file.chmod(0o600)
         epoch = str(uuid4())
+        started = time.monotonic_ns()
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
@@ -41,10 +42,12 @@ def stable_time_fixture():
                 if not secrets.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + token):
                     self.send_error(401)
                     return
-                point = datetime.now(timezone.utc)
+                counter = time.monotonic_ns()
+                point = (datetime.now(timezone.utc) if utc_origin is None else
+                         utc_origin + timedelta(microseconds=(counter - started) / 1000))
                 value = response()
                 value.update(epoch=epoch, operators=['fixture-a', 'fixture-b'])
-                value['measurement'] = dict(counter=str(time.monotonic_ns()), frequency_hz='1000000000')
+                value['measurement'] = dict(counter=str(counter), frequency_hz='1000000000')
                 value['estimate'] = dict(
                     earliest_utc=(point - timedelta(microseconds=1)).isoformat(),
                     utc=point.isoformat(),
