@@ -10969,3 +10969,31 @@ Owned809 Windows tasks are disabled with zero remaining processes; worker
 checkouts are removed and source custody verified. Final broad review and
 remediation are reserved until ticket completion. See the plan and structured
 qualification receipts for exact commits, hashes, states and remaining gates.
+
+
+## Turn P271 resume | 2026-12-05 through11pm CST
+
+Operator renewed execution through2026-12-06T05:00Z. Resumed clean remote-equal
+a00bcd22. Implemented qualified-time bounded admission draining at35f1cd51.
+Focused red command used the repo Python environment after plain Python lacked
+cryptography: PYTHONPATH=src /home/ecochran76/workspace.local/codex-wake/.venv/bin/python -m unittest discover -s tests -p test_release_lifecycle.py.
+Red: old updater cleared its attempt before finite work could drain. Green:
+5 lifecycle tests and1 Windows quiescence test passed. Pinnedruff0.14.2
+F821/F822/F823 passed on changed Python files. No broad review has run.
+
+New signed disposable Linux candidate v809.resume1 identifies exact35f1cd51
+source; all399 Python modules match the archive source. Native upgrade and
+connected verification passed. During native rollback the updater kept its
+journal quiescing while existing work held admission, refused new work, then
+completed after the holder finished normally. Selected base4 verified with
+peer ready; automatic application remains off and timer resumed. Receipt:
+docs/dev/evidence/plan0271/linux809-resumption.json.
+
+WSL808 worker reconciled actual intervening Windows boot and restored only
+the shared synthetic hub/PostgreSQL test fixture lost with/tmp. Startup task
+is independently observed but service completed after logon; no-login recovery
+remains open. Primary rejected worker closure recommendation on that gap.
+Receipt docs/dev/evidence/plan0271/wsl808-resumption.json. Worker adoption810
+starts independent implementation while formal dependency acceptance remains
+open. Native Windows809 E/F package upgrade is now running in S4U/Limited
+context; no working-host reboot, live installation or publication.

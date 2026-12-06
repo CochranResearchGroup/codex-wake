@@ -1,0 +1,115 @@
+{
+  "ticket": 809,
+  "environment": "existing disposable Ubuntu24.04/systemd container2167aa2db027; WSL kernel; test relay to existing StableTime service",
+  "source_commit": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+  "manifest": {
+    "artifacts": [
+      {
+        "component": "codex-modded",
+        "name": "codex-modded-linux-x86_64.tar.gz",
+        "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+        "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+        "size": 191751038,
+        "target": "linux-x86_64"
+      },
+      {
+        "component": "wake",
+        "name": "wake-linux-x86_64.tar.gz",
+        "revision": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+        "sha256": "68f569d95b904fa8956cedeb4b6e58a9efd6f2d6543574a832188e9cd2f3695d",
+        "size": 54911693,
+        "target": "linux-x86_64"
+      }
+    ],
+    "schema_version": 1,
+    "version": "v809.resume1"
+  },
+  "source_audit": {
+    "files": 399,
+    "mismatches": []
+  },
+  "checks": [
+    {
+      "attempt": "5878654604ad4151a13b6bc74ffff271",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.resume1"
+      },
+      "id": "d3085736b9df42cd885fb7354ec183ef",
+      "previous": "v809.base4",
+      "status": "remote_verification_pending",
+      "version": "v809.resume1"
+    },
+    {
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true,
+        "version": "v809.resume1"
+      },
+      "id": "d0efae47320a4815a34a1843676e8d0b",
+      "status": "verified",
+      "version": "v809.resume1"
+    },
+    {
+      "attempt": "c0d67fea6f60421485710e4ea4b1782c",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "d63b365f5a4a4e97915f556fc7dde495",
+      "previous": "v809.resume1",
+      "status": "remote_verification_pending",
+      "version": "v809.base4"
+    },
+    {
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "f60b80bdd62e465e89411fd69c035710",
+      "status": "verified",
+      "version": "v809.base4"
+    }
+  ],
+  "native_drain": {
+    "status": "passed",
+    "attempt_during_hold": {
+      "id": "c0d67fea6f60421485710e4ea4b1782c",
+      "lease": "c0d67fea6f60421485710e4ea4b1782c",
+      "phase": "quiescing",
+      "previous": "v809.resume1",
+      "version": "v809.base4"
+    },
+    "new_admission": "refused",
+    "existing_work": "finished_normally",
+    "cli_result": {
+      "attempt": "c0d67fea6f60421485710e4ea4b1782c",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "d63b365f5a4a4e97915f556fc7dde495",
+      "previous": "v809.resume1",
+      "status": "remote_verification_pending",
+      "version": "v809.base4"
+    }
+  },
+  "final_current": "v809.base4",
+  "attempt": null,
+  "automatic_apply": false,
+  "timer": "resumed",
+  "signing_authority": "new disposable test key, independent explicitly selected test trust; no production trust change",
+  "previous_proof": "linux809-qualification.json retains failed-start/interrupted-attempt/boot recovery proof for unchanged paths",
+  "limitations": [
+    "Published-asset and cross-platform acceptance remains811; no production deployment or publication"
+  ]
+}
