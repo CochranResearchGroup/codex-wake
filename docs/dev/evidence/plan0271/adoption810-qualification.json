@@ -121,5 +121,13 @@
     "No live Bastion/Cooper adoption or publication",
     "No peer delivery/reboot proof",
     "Final release artifact rebuild and cross-platform qualification belong to #811"
-  ]
+  ],
+  "source_implementation_commit": "30227da5",
+  "signed_test_release_assets": {
+    "version": "v809.resume1",
+    "wake_sha256": "68f569d95b904fa8956cedeb4b6e58a9efd6f2d6543574a832188e9cd2f3695d",
+    "codex_sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+    "manifest_sha256": "5e82ddc4b3192f2108acbd2b1878c139ad819f51a5d273c32728e237e2992210",
+    "signature_sha256": "7f42734d02b0b17177c3cd058e3a591e0b1a59777cf95ffb243bd32cfd009870"
+  }
 }

@@ -109,3 +109,12 @@ Suggested routing: top-level `adoption` -> `release_adoption.main(argv)`.
 No shared lifecycle/bootstrap file was edited by this lane.
 Memory disposition: not_durable for this intermediate lane handoff; primary
 owns the qualified whole-plan closeout and its durable memory admission.
+
+Merged primary integration2bd7797b into this lane without conflict. Re-ran
+focused9tests and pinned undefined-name checks after integration: PASS. Source
+implementation commit30227da5; exact module/helper hashes and signed input
+asset hashes are bound in the machine receipt. Branch custody is
+origin/feat/issue-810-pilot-adoption. The clean lane checkout is removed after
+verified remote custody; branch retained for primary integration. Task-owned
+temporary checker environment is removed; reproducible installation commands
+above remain. User-scoped synthetic native artifacts remain for primary #811.
