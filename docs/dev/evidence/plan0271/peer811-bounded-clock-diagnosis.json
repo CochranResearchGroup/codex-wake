@@ -1,0 +1,54 @@
+{
+  "status": "not_reproduced_at_bound",
+  "source": "31543d9b9908773825e3d6378046d3c4ec68987e",
+  "qualification_verdict_unchanged": "incomplete_qualified_time_hold; diagnostic wrapped launcher is not native ownership/release acceptance",
+  "bounded_loop": {
+    "calls": 12,
+    "maximum_calls": 12,
+    "maximum_seconds": 60,
+    "operation": "read-only normal OAuth/MCP wake_environment_snapshot",
+    "first_failure_stop": true,
+    "tool_errors": [],
+    "client_exceptions": []
+  },
+  "server_observations": {
+    "count": 176,
+    "utc_errors": [],
+    "decoder_errors": [],
+    "reason_counts": {
+      "authenticated_utc": 176
+    }
+  },
+  "causality": "No failure reproduced within bound. Historical underlying TimeUnavailable cause remains missing; later healthy measurements do not explain or invalidate prior same-operation qualified_time_unavailable. No retries after this bound.",
+  "instrumentation": "External private launcher forwards measurements.utc_bounds/native_clock.snapshot/from_response values and exceptions unchanged. No signed release files, clock fallback or authority relaxation. Original user unit restored and override/wrapper removed.",
+  "final_census": {
+    "owned_uid_processes": [],
+    "primary_uid_processes": [
+      " 1106     176       1  8064 /usr/lib/systemd/systemd --user",
+      " 1106     186     176  1448 (sd-pam)",
+      " 1106   21626     176  4352 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+      " 1106   29050     176 110648 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint connectors serve --config /home/wake/.config/codex-wake/hub.json",
+      " 1106   29055     176 47996 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint wake-network-spoke --config /home/wake/.config/codex-wake/spoke.json run"
+    ],
+    "primary_current": "/home/wake/.local/share/codex-wake/releases/v809.resume2",
+    "primary_timer": "active",
+    "primary_automatic_apply": false,
+    "original_service_hash_unchanged": true,
+    "drop_in_exists": false,
+    "wrapper_exists": false,
+    "new_fixture_processes": []
+  },
+  "memory_disposition": "forbidden by delegated task",
+  "artifacts_sha256": {
+    "original-service": "406c66f9342fc95a33ed1bd2523f81a3ffa47c7e5f00d3d19eba8ee1a733a046",
+    "server-clock.jsonl": "466de56407e5526a6d1a1b6aa4ad29be7b2ede844a8722c0fa1e747782dbc7ba",
+    "wrapper.py": "d3c511ea237e647509e4e8d31519a34dccd64b862e2c4d99cf33ea1e34f33283",
+    "setup.json": "9c8cf7f1dafb5ec34a42e059461ec14ac9b9de7b8cbc71f204225ce517c0926c",
+    "cleanup.json": "a2e0f7da25e0185f83bd1f96597cd925f9897a42a45b95547be42213a3c521fc",
+    "client-command.json": "fd22e4d80ee8afebabac980edc4efcb6f66db09d6e57918b477c2d257dbc0cbf",
+    "final-census.json": "5fbf65fab55f49bb8ea7020e68441b264c0f244d401637d21155bb47e34f0ec3",
+    "startup.json": "1b87ae38cc96f07920137a291951eeac5db25c0ec7cb46369a393347b659f73a",
+    "read-only-loop.json": "c56dcf1a01fc158e317ed9a3e96673141c93c6a1360beb9d8d8954e631598cd5",
+    "override.conf": "9355c122f2ea9c8c7c4e80287a9612d8c403e2e29c599006b29b14144b3e564f"
+  }
+}
