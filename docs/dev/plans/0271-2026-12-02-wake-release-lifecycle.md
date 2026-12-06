@@ -18,7 +18,7 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | #807 Windows spoke | #806 | windows807 | Validated and closed |
 | #808 WSL spoke | #806 | wsl808 | Distro recovery validated; Windows reboot pending |
 | #809 Standalone updater | #806 | Primary | In progress |
-| #810 Pilot adoption | #806, #808 | Pending assignment | Pending |
+| #810 Pilot adoption | #806, #808 | adoption810 | Source implementation; formal acceptance gated on #808 |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
 
 Publish release assets under separate release authority. The implementation

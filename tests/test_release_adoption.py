@@ -89,5 +89,16 @@ class ReleaseAdoptionTests(unittest.TestCase):
             self.assertEqual(json.loads(result.stdout)['reason'], 'release_not_verified_staged')
             self.assertFalse((root / 'adopted-config').exists())
 
+    def test_preview_refuses_undeclared_private_reference(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            layout = self.fixture(root)
+            value = json.loads(layout.read_text())
+            value['preserved']['credential_references'] = [str(root / 'config/hub.json')]
+            layout.write_text(json.dumps(value))
+            result = self.cli('preview', '--layout', layout)
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertEqual(json.loads(result.stdout)['status'], 'refused')
+
 if __name__ == '__main__':
     unittest.main()
