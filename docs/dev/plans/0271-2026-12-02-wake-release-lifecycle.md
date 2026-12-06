@@ -17,7 +17,7 @@ operations. ADR 0011 records the accepted packaging and update decisions.
 | #806 Linux installation | #805 | Primary | Validated and closed |
 | #807 Windows spoke | #806 | windows807 | Validated and closed |
 | #808 WSL spoke | #806 | wsl808 | Distro recovery validated; Windows reboot pending |
-| #809 Standalone updater | #806 | Primary | Validated; closing |
+| #809 Standalone updater | #806 | Primary | Validated and closed |
 | #810 Pilot adoption | #806, #808 | adoption810 | Source implementation; formal acceptance gated on #808 |
 | #811 Cross-platform qualification | #807, #808, #809, #810 | Pending assignment | Pending |
 
@@ -682,3 +682,11 @@ and its linger disabled. Formal810 closure still waits808 no-login proof.
 Final broad review and final remediation counts remain zero. No new release
 publication or live pilot adoption is claimed. The single final pair remains
 reserved until the tickets meet their acceptance criteria.
+
+#809 closed at2026-12-06T02:37:40Z after acceptance comment7450080484.
+Root now coordinates811 qualification; peer811 owns isolated Linux peer-order
+execution under new UIDs1108/1109, while root owns native Windows and coherent
+packaging. Adoption810 owns its bounded installed-candidate follow-up under
+retired UID1107 only. No worker may alter1106/shared test fixtures or live
+pilots. Each candidate receipt distinguishes source, installation and actual
+publication. Formal808/810/811 closure gates remain unchanged.
