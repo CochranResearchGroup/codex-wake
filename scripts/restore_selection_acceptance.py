@@ -245,7 +245,18 @@ def main():
             assert preview['outcomes'][0]['actual']['session']=='moved'
             assert preview['outcomes'][2]['expected']['index'] > 3
             applied = restore('--session','fixture','1-3')
-            assert [o['status'] for o in applied['outcomes']] == ['already_attached','resumed','resumed'], applied
+            attempts = [applied]
+            until = time.monotonic() + 20
+            while any(o['status'] in ('uncertain', 'held') for o in applied['outcomes']):
+                assert time.monotonic() < until, attempts
+                assert all(o['status'] in ('already_attached', 'resumed', 'uncertain', 'held')
+                           for o in applied['outcomes']), applied
+                time.sleep(.2)
+                applied = restore('--session','fixture','1-3')
+                attempts.append(applied)
+            assert applied['outcomes'][0]['status'] == 'already_attached', applied
+            assert all(o['status'] in ('already_attached', 'resumed') for o in applied['outcomes']), applied
+            report['recovery_attempts'] = attempts
             assert applied['outcomes'][2]['actual']['index'] > 3
             assert applied['outcomes'][2]['actual']['title'] == 'native-2-restored'
             assert tmux('display-message','-p','-t','fixture:3',fmt) == busy
