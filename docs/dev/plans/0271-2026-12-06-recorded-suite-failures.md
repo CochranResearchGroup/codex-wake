@@ -1,0 +1,32 @@
+# Diagnose recorded schema and permission failures
+
+State: OPEN
+Local work item P271. Owner primary. Branch fix/restore-suite-failures, base 30cf4372.
+
+## Current State
+
+The schema CLI assertion reproduces in one second. The three permission-convergence tests pass in the fresh private Python 3.12 environment. Main contains unrelated dirty work and is preserved.
+
+## Scope and acceptance
+
+Reproduce and minimise the previously recorded schema and permission failures, verify the relevant contracts, repair confirmed faults, and rerun applicable local checks. Preserve supported schema versions and permission enforcement. Completion requires an explained result for each recorded failure and passing targeted checks. Production deployment and unrelated runtime changes are outside this packet.
+
+## Feedback loop
+
+Run `PYTHONPATH=src:tests python -m unittest test_cli.CliTests.test_schema_command_reports_version_and_json`. It fails because actual read versions include 9 and the expected list ends at 8. The command takes approximately one second. `python -m unittest test_permission_convergence` passes all three tests in the current environment. The original historical logs were lost; the present tests are the authoritative reproduction.
+
+## Hypotheses
+
+1. The schema assertion predates supported version 9. The canonical reader, schema contract and v9 roundtrip should agree with the CLI.
+2. The CLI advertises a version the reader cannot handle. A valid v9 decode would fail.
+3. Import or installation drift selects mismatched code. Module paths and a source/private-install comparison would disagree.
+
+## Validation and closeout
+
+Record commands, source revisions, results and any remaining reproduction limits. Use local checks under the repository CI cost policy. Keep the main checkout untouched.
+
+## Diagnosis evidence
+
+The reader classifies schema9 native intents, the canonical schema document specifies core9, and all five native-event tests pass. Only the CLI expected-version list was stale. The unchanged schema command, record suite and event suite now pass 30 tests after adding 9 to the explicit expected list. All three permission-convergence tests pass in 37 seconds without permission changes.
+
+The first broad run used an excessively long isolated TMPDIR and failed Unix-domain socket binding before exercising delivery. A single delivery test passed under normal paths, failed under that isolated environment with AF_UNIX path too long, and passed when only TMPDIR was shortened. That invalid discovery run was interrupted and retained separately. The corrected broad run uses short private paths and retains logs under the user-scoped qualification directory.

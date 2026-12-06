@@ -10973,3 +10973,7 @@ The published feature branch retains the six completed restore tickets and fixes
 ## Turn P270 | 2026-12-06 | Final manual restore qualification
 
 Spec #813 and tickets #814–#820 closed with verified GitHub readback on the published feature branch. Runtime source 1f856ce0 passed installed stock/modded/direct-SSH recovery and 51 focused tests. The single predeclared sustained 130-second healthy-window comparison passed all 36 frozen checks; failed shorter measurements and the protocol decision remain in Plan 0270 evidence. One review and one TDD pass addressed all five behavioral findings. Cold partial observations now report workspace reasons. Historical repository-wide schema/permission test failures remain recorded. Verified remote refs preserve the implementation and worker histories, with task checkouts released at closeout. Default-branch integration remains pending.
+
+## Turn P271 | 2026-12-06 | Reproduce recorded suite failures
+
+An isolated follow-up checkout preserves dirty main. The one-second schema CLI test reproduced a stale read-version list; the reader and canonical contract support core9. The corrected test and related record/event suites pass 30 tests. Three unchanged permission-convergence tests pass. Broader local discovery uses short private temporary paths after an initial long TMPDIR exceeded the Unix socket path limit. Plan 0271 owns remaining diagnosis and results.

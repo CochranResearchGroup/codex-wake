@@ -1950,3 +1950,7 @@ readiness is inferred from a historical deployment paragraph.
 
 [Plan 0270](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
 records closed spec #813 and tickets #814–#820 on the published feature branch. Local, historical, SSH and app-owned recovery passed installed acceptance. The predeclared sustained fifty-tab comparison passed every frozen resource limit. Integration into the default branch remains pending.
+
+### P271 | Recorded suite failure diagnosis
+
+[Plan 0271](docs/dev/plans/0271-2026-12-06-recorded-suite-failures.md) tracks the schema CLI expectation and historical permission failures on the published restore source. The schema expectation is corrected, permission convergence passes in a fresh environment, and broader isolated local discovery is in progress.
