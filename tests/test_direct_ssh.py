@@ -185,6 +185,35 @@ class DirectSSHTests(unittest.TestCase):
                 'codex_wake.direct_ssh._capture', return_value='{}'):
             self.assertEqual(query({}, 'inventory'), {})
 
+    def test_background_capture_budget_includes_gate_wait_and_releases_after_error(self):
+        import threading
+        from codex_wake.direct_ssh import query
+        from codex_wake.direct_ssh_observation import observations
+        from codex_wake.ssh_views import ViewError
+        from unittest.mock import Mock
+        unavailable = Mock()
+        unavailable.acquire.return_value = False
+        observations.local.launch_gate = unavailable
+        try:
+            with patch('codex_wake.direct_ssh._capture') as capture:
+                with self.assertRaises(ViewError):
+                    query({}, 'inventory')
+                capture.assert_not_called()
+                unavailable.acquire.assert_called_once_with(timeout=6)
+                unavailable.release.assert_not_called()
+            gate = threading.Lock()
+            observations.local.launch_gate = gate
+            with patch('codex_wake.direct_ssh.command', return_value=['ssh']), patch(
+                    'codex_wake.direct_ssh._capture', side_effect=OSError('unavailable')) as capture:
+                with self.assertRaises(ViewError):
+                    query({}, 'inventory')
+                self.assertGreater(capture.call_args.kwargs['timeout'], 0)
+                self.assertLessEqual(capture.call_args.kwargs['timeout'], 6)
+            self.assertTrue(gate.acquire(blocking=False))
+            gate.release()
+        finally:
+            del observations.local.launch_gate
+
     def test_readonly_tab_listing_creates_no_monitor_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

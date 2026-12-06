@@ -1,5 +1,5 @@
 """Join a local OpenSSH connection to a destination-owned foreground terminal."""
-from contextlib import closing, nullcontext
+from contextlib import closing
 import base64
 import functools
 import hashlib
@@ -72,11 +72,21 @@ def command(config, verb, request=None):
 def query(config, verb, request=None):
     from .direct_ssh_observation import observations
     gate = getattr(observations.local, 'launch_gate', None)
+    acquired = False
+    timeout = 6
     try:
-        with gate if gate is not None else nullcontext():
-            return json.loads(_capture(command(config, verb, request), timeout=6, limit=1024*1024))
+        if gate is not None:
+            deadline = time.monotonic() + timeout
+            acquired = gate.acquire(timeout=timeout)
+            timeout = max(0., deadline - time.monotonic())
+            if not acquired or timeout <= 0:
+                raise subprocess.TimeoutExpired('ssh inventory resource gate', 6)
+        return json.loads(_capture(command(config, verb, request), timeout=timeout, limit=1024*1024))
     except (OSError, ValueError, subprocess.SubprocessError):
         raise ViewError('direct_ssh_destination_unavailable') from None
+    finally:
+        if acquired:
+            gate.release()
 
 
 def _endpoint(raw):
