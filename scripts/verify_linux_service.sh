@@ -13,7 +13,7 @@ unit="codex-wake-$role.service"
 systemctl --user is-active --quiet "$unit"
 pid=$(systemctl --user show "$unit" --property=MainPID --value)
 [[ $pid =~ ^[1-9][0-9]*$ ]]
-"$release/python/bin/python3" -I - "$pid" "$release" "$role" "$unit" <<'PY'
+"$release/python/bin/python3" -I -B - "$pid" "$release" "$role" "$unit" <<'PY'
 import hashlib
 import json
 from pathlib import Path

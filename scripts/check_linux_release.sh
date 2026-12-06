@@ -12,7 +12,7 @@ if [[ $# != 2 || ! $2 =~ ^(hub|spoke)$ || ! $1 =~ ^[A-Za-z0-9][A-Za-z0-9.+-]{0,6
 fi
 release="$HOME/.local/share/codex-wake/releases/$1"
 config="$HOME/.config/codex-wake/$2.json"
-"$release/python/bin/python3" -I - "$config" "$2" "$release" "$require_tailscale" <<'PY'
+"$release/python/bin/python3" -I -B - "$config" "$2" "$release" "$require_tailscale" <<'PY'
 import json
 from pathlib import Path
 import shutil

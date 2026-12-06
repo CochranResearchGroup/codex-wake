@@ -27,7 +27,7 @@ if [[ -e "$prefix/current" || -L "$prefix/current" ]]; then
         exit 2
     }
 fi
-"$release/python/bin/python3" -I - "$role" "$config" <<'PYTHON'
+"$release/python/bin/python3" -I -B - "$role" "$config" <<'PYTHON'
 import json
 from pathlib import Path
 import sys

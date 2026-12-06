@@ -690,3 +690,19 @@ packaging. Adoption810 owns its bounded installed-candidate follow-up under
 retired UID1107 only. No worker may alter1106/shared test fixtures or live
 pilots. Each candidate receipt distinguishes source, installation and actual
 publication. Formal808/810/811 closure gates remain unchanged.
+
+## Installed candidate immutability correction
+
+Independent installed-artifact follow-ups found two distinct failures. The
+Linux configure helper invoked its validation runtime without-B and created
+unadvertised bytecode in a signed release. Prerequisite and identity helpers
+had the same write behavior. All three now suppress bytecode. This is a
+product correction under811, proven by the native failure delta before fix.
+
+The primary coherent candidate assembler also retained an older cached CLI
+launcher without-B, despite the maintained builder already including it.
+This is a qualification assembler defect. Candidate1 and its failure receipts
+remain immutable; a fresh candidate2 regenerates current platform launchers
+and uses corrected helpers. No installed tree is patched or inventory rule
+weakened. The fresh source wheel is reused only because Python source bytes
+are unchanged; all400 modules and absence of extra Python files are audited.
