@@ -1,0 +1,217 @@
+"""Operator-facing recovery inventory for the selected tmux server."""
+import os
+from pathlib import Path
+import subprocess
+
+from .cli_output import _text, emit
+from .environment_roster import EnvironmentRoster
+from .shortcut_store import default_root, locked
+
+
+def terminal_context():
+    current = os.environ.get('TMUX', '').rsplit(',', 2)
+    if len(current) == 3 and current[0]:
+        pane = os.environ.get('TMUX_PANE', '')
+        if pane.startswith('%') and pane[1:].isdigit():
+            args = ['tmux', '-S', current[0], 'list-panes', '-a', '-f', '#{==:#{pane_id},' + pane + '}',
+                    '-F', '#{session_id}\t#{session_name}']
+            try:
+                result = subprocess.run(args, capture_output=True, text=True, timeout=2)
+                if result.returncode == 0:
+                    matches = dict(line.split('\t', 1) for line in result.stdout.splitlines() if '\t' in line)
+                    session = matches.get('$' + current[2])
+                    if session is None and len(matches) == 1:
+                        session = next(iter(matches.values()))
+                    return current[0], session, True
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        return current[0], None, True
+    session = os.environ.get('BYOBU_RESTORE_SESSION')
+    if not session:
+        directory = Path(os.environ.get('BYOBU_SESSION_STATE_DIR') or
+                         Path.home() / '.local/state/byobu-session-state')
+        if directory.parent.name == 'autosave':
+            directory = directory.parent.parent
+        try:
+            session = (directory / 'shared-session').read_text().splitlines()[0]
+        except (FileNotFoundError, IndexError):
+            session = None
+    return None, session or 'default', False
+
+
+def command(args):
+    root = default_root(args.wake_root)
+    snapshot = None
+    if (root / 'tab-monitor' / 'snapshot.json').is_file():
+        from .tab_monitor import TabMonitor
+        snapshot = TabMonitor(root).status()['snapshot']
+    roster = EnvironmentRoster(root)
+    server, session, attached = terminal_context()
+    from .restore_selection import selected_server
+    from .restore_history import RecoveryHistory, tab_key
+    try:
+        latest = roster.inventory(snapshot)
+        requested = args.state if args.state != 'latest' else latest['selected_state']
+        result = roster.inventory(snapshot, state=requested) if requested else latest
+        server = server or selected_server(result['sessions'], args.session or session)
+        history = RecoveryHistory(roster.directory, server)
+        progress = history.read()
+        candidate = roster.candidate(server)
+        if candidate == progress['dismissed']:
+            candidate = None
+        selected = requested or progress['active'] or candidate
+        if selected and selected != result['selected_state']:
+            result = roster.inventory(snapshot, state=selected)
+        result = dict(result)
+        if server:
+            result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
+        result.update(default_session=session, current_session=session if attached else None, server=server,
+                      latest_state=latest['selected_state'], pinned_state=progress['active'])
+        if getattr(args, 'rebuild_nested', False) and (args.history or args.abandon or not (args.all or args.selectors or args.title)):
+            raise ValueError('--rebuild-nested requires an explicit tab selection or --all.')
+        if args.history:
+            if args.selectors or args.title or args.all or args.preview or args.abandon:
+                raise ValueError('--history lists saved states and cannot dispatch a selection.')
+            emit(dict(status='history', states=roster.history(server), server=server,
+                      selected_state=result['selected_state'], pinned_state=progress['active']), args)
+            return 0
+        if args.abandon:
+            if args.selectors or args.title or args.all or args.preview:
+                raise ValueError('--abandon releases a recovery and cannot dispatch a selection.')
+            state = result['selected_state']
+            if not state or (state not in progress['states'] and state != candidate):
+                raise ValueError('No unfinished recovery for this state.')
+            with locked(history.directory / 'dispatch'):
+                history.abandon(state, candidate)
+            emit(dict(status='abandoned', selected_state=state, server=server), args)
+            return 0
+        if args.selectors or args.title or args.all or args.preview:
+            _recover(root, args, result, history, roster)
+            return 0
+    except ValueError as error:
+        emit(dict(status='invalid_selection', reason=str(error)), args)
+        return 2
+    if result['selected_state'] != latest['selected_state']:
+        result['latest_sessions'] = [s for s in latest['sessions'] if not server or s['server'] == server]
+    if args.session:
+        for key in ('sessions', 'latest_sessions'):
+            if key in result:
+                result[key] = [item for item in result[key] if item['name'] == args.session]
+        if not result['sessions']:
+            emit(dict(status='invalid_selection', reason='No saved session matches this selection'), args)
+            return 2
+    for item in result['sessions']:
+        for tab in item['tabs']:
+            last = progress['states'].get(result['selected_state'], {}).get(tab_key(tab), {})
+            closed = history.closed(progress, tab)
+            if last:
+                tab['last_recovery'] = last['status']
+            if closed:
+                tab['deliberately_closed'] = True
+    all_layouts = dict(latest.get('nested_layouts', {}), **result.get('nested_layouts', {}))
+    if all_layouts:
+        refs = {(pane.get('direct_ssh') or {}).get('nested', {}).get('layout')
+                for group in result['sessions'] + result.get('latest_sessions', [])
+                for tab in group['tabs'] for pane in tab['panes']}
+        result['nested_layouts'] = {ref: layout for ref, layout in all_layouts.items() if ref in refs}
+    if args.as_json:
+        emit(result, args)
+    else:
+        print(f"Host {_text(result['host'])}   Server {_text(server)}   Saved state {_text(result['selected_state'])}"
+              f"   Default session {_text(session)}")
+        _print_sessions(result['sessions'], session if attached else None)
+        for source in result.get('unavailable', []):
+            print(f"Unavailable workspace {_text(source.get('workspace', 'unknown'))}"
+                  f"   {_text(source.get('reason') or source.get('code') or 'observation_unavailable')}")
+        if 'latest_sessions' in result:
+            print(f"Latest observed layout {_text(result['latest_state'])}")
+            _print_sessions(result['latest_sessions'], session if attached else None)
+    return 0
+
+
+def _print_sessions(sessions, current):
+    for item in sessions:
+        marker = ' (current)' if item['name'] == current else ''
+        print(f"{_text(item['name'])}{marker}   {_text(item['observation'])}")
+        for tab in item['tabs']:
+            labels = []
+            for pane in tab['panes']:
+                remote = pane.get('direct_ssh')
+                if remote:
+                    scope = remote.get('scope') or {}
+                    conversation = remote.get('conversation') or {}
+                    destination = remote.get('alias') or pane.get('remote_host') or 'unknown'
+                    login = remote.get('login_account') or scope.get('account')
+                    fields = ['ssh', f'{login}@{destination}' if login else destination,
+                              remote.get('status'), remote.get('reason'), remote.get('tty'),
+                              scope.get('native_account'), conversation.get('thread_id')]
+                    if remote.get('nested'):
+                        nested = remote['nested']
+                        fields.extend(['tmux', nested.get('name'), nested.get('window'), nested.get('title')])
+                    if remote.get('verified_at') is not None:
+                        fields.extend(['verified', remote['verified_at'], remote.get('time_basis')])
+                else:
+                    binding = pane.get('binding') or {}
+                    fields = [pane.get('harness') or 'unknown', binding.get('conversation_id')]
+                labels.append(' '.join(str(v) for v in fields if v))
+            status = ('deliberately closed' if tab.get('deliberately_closed') else
+                      'last restore: ' + tab['last_recovery'] if tab.get('last_recovery') else '')
+            print(f"  {_text(tab['index'])}  {_text(tab['title'])}  {_text(', '.join(labels))}"
+                  f"  {_text(tab['observation'])}  {_text(status)}".rstrip())
+
+
+def _recover(root, args, result, history, roster):
+    from contextlib import nullcontext
+    from .restore_batch import reconcile_selection
+    from .restore_history import SETTLED, tab_key
+    from .restore_selection import select
+
+    sessions = result['sessions']
+    tabs = select(sessions, args, result['default_session'])
+    state = result['selected_state']
+    all_tabs = [tab for group in sessions for tab in group['tabs']]
+    explicit = bool(args.selectors or args.title)
+    with nullcontext() if args.preview else locked(history.directory / 'dispatch'):
+        if not args.preview:
+            history.start(state)
+        progress = history.read()
+
+        def reconcile(rows, preview, allow_closed):
+            selected = []
+            skipped = {}
+            for tab in rows:
+                closed = history.closed(progress, tab)
+                if closed and not allow_closed:
+                    skipped[tab_key(tab)] = dict(session=tab['session'], index=tab['index'], title=tab['title'],
+                        status='skipped_closed', reason='verified_deliberate_close', close_receipt=closed)
+                else:
+                    selected.append(tab)
+            options = {'rebuild_nested': True} if getattr(args, 'rebuild_nested', False) else {}
+            observed = reconcile_selection(root, selected, sessions, preview=preview, **options) if selected else []
+            results = {tab_key(tab): outcome for tab, outcome in zip(selected, observed, strict=True)}
+            results.update(skipped)
+            return [results[tab_key(tab)] for tab in rows]
+
+        outcomes = reconcile(tabs, args.preview, explicit)
+        if not args.preview:
+            selected = {tab_key(tab) for tab in tabs}
+            others = [tab for tab in all_tabs if tab_key(tab) not in selected]
+            previous = progress['states'][state]
+            verified_tabs = list(tabs)
+            verified = list(outcomes)
+            if others and all(outcome['status'] in SETTLED or outcome['status'] == 'skipped_closed'
+                              for outcome in outcomes) and all(
+                    previous.get(tab_key(tab), {}).get('status') in SETTLED or history.closed(progress, tab)
+                    for tab in others):
+                verified += reconcile(others, True, False)
+                verified_tabs += others
+            complete = history.update(state, verified_tabs, verified, all_tabs, candidate=roster.candidate(result['server']))
+            result.update(recovery_complete=complete, pinned_state=history.read()['active'])
+    result.pop('sessions')
+    result.pop('nested_layouts', None)
+    expected = SETTLED | {'skipped_closed'}
+    if args.preview:
+        expected = expected | {'restoreable'}
+    result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
+                  status='completed' if all(o['status'] in expected for o in outcomes) else 'partial')
+    emit(result, args)

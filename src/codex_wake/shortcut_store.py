@@ -40,8 +40,8 @@ def read(path):
         return json.loads(raw, object_pairs_hook=_object)
 
 
-def write(path, value):
-    content = json.dumps(value, indent=2) + '\n'
+def write(path, value, *, compact=False):
+    content = (json.dumps(value, separators=(',', ':')) if compact else json.dumps(value, indent=2)) + '\n'
     if len(content.encode()) > 2097152:
         raise ValueError('shortcut file too large')
     private_directory(path.parent)

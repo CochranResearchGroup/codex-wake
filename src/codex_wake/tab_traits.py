@@ -235,8 +235,10 @@ class TabTraits:
     """
     def __init__(self, root, *, sessions=(), health_probe=None, process_probe=None,
                  clock=time.time, freshness=30, check_scheduler=None, check_namespace=None,
-                 explicit_checks=False, dirty_panes=()):
+                 explicit_checks=False, dirty_panes=(), direct_ssh_observe=False):
         self.root = Path(root)
+        self.direct_ssh_observe = direct_ssh_observe
+        self.ssh_routes = {}
         self.sessions = list(sessions)[:1000]
         self.health_probe = health_probe
         self.process_probe = process_probe or _processes
@@ -318,6 +320,16 @@ class TabTraits:
                 host = _ssh_destination(row.get('argv', []))
                 traits['remote_host'] = _trait(host or 'unknown', source='ssh_destination_operand', observed_at=stamp,
                                                status='observed' if host else 'unknown')
+        ssh = [row for row in rows if Path(row['executable']).name.lower() in ('ssh', 'ssh.exe')]
+        direct = None
+        if ssh:
+            alias = traits['remote_host'].get('value')
+            if len(ssh) == 1 and complete and alias != 'unknown':
+                from .direct_ssh import discover
+                direct = discover(self.root, alias, ssh[0], pane.get('pane_title'),
+                                  schedule=self.direct_ssh_observe, routes=self.ssh_routes)
+            else:
+                direct = dict(status='unknown', reason='source_ssh_connection_unverified')
         if len(set(recognized)) > 1:
             traits['harness'] = _trait('mixed', source='process_descendants', observed_at=stamp, status='observed')
         if recognized:
@@ -337,7 +349,9 @@ class TabTraits:
                           conversation_id=target.get('conversation_id'), account=target.get('account'),
                           root=native.get('cwd'), state=state,
                           native_source=dict(endpoint=native.get('endpoint'), home=target.get('home'),
-                              home_generation=target.get('home_generation'), process=target.get('process'), epoch=native.get('source_epoch')),
+                              home_generation=target.get('home_generation'), process=target.get('process'),
+                              executable=target.get('executable'), build_sha256=target.get('build_sha256'),
+                              model_provider=native.get('model_provider'), epoch=native.get('source_epoch')),
                           process=next((v for v in identities if v['pid'] in [a.get('client_pid') for a in native.get('attachments', [])]), None),
                           observed_at=stamp, fresh=True, source='native_metadata')
         qualified = (isinstance(sample, dict) and sample.get('fresh') is True
@@ -373,6 +387,7 @@ class TabTraits:
                                     traits['activity'].get('value') in ('running','waiting-for-input'))
                          if self.check_scheduler else error())
         return dict(pane_id=pane.get('pane_id'), processes=identities, process_complete=complete, traits=traits,
+                    **({'direct_ssh':direct} if direct else {}),
                     binding=dict(sample) if qualified and traits['activity']['status'] == 'observed' else None)
 
     def _health(self,native,sample,deadline):

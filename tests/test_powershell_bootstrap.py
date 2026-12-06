@@ -10,6 +10,17 @@ PS=Path('/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe')
 
 @unittest.skipUnless(PS.is_file(),'requires actual Windows PowerShell and WSL')
 class BootstrapDiagnosticsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            probe = subprocess.run([str(PS), '-NoProfile', '-NonInteractive',
+                                    '-Command', 'exit 0'], capture_output=True,
+                                   text=True, timeout=10)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise unittest.SkipTest('Windows PowerShell interop unavailable: ' + type(error).__name__)
+        if probe.returncode:
+            raise unittest.SkipTest('Windows PowerShell startup failed')
+
     def invoke_fixture(self,stderr,exit_code=7,stdout='{"token":"PRIVATE_CONNECTION_SENTINEL"}'):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)

@@ -17,7 +17,7 @@ from .process import process_identity
 from .tab_organization import TmuxTransport
 
 
-_REVISION_FIELDS=frozenset(('projection_revision','evidence_revision','projection_valid_until'))
+_REVISION_FIELDS=frozenset(('projection_revision','evidence_revision','projection_valid_until','window_projection_revision'))
 _CLOCK_FIELDS=frozenset(('observed_at','monitor_observed_at','age_seconds'))
 
 
@@ -82,7 +82,9 @@ class _TmuxSnapshotTransport(_SnapshotTransport, TmuxTransport):
             raise ValueError('A qualified tmux adapter is required.')
         super().__init__(original)
 
-    def command(self, deadline, *arguments):
+    def command(self, deadline, *arguments, launcher=None):
+        if launcher is not None:
+            return self.original.command(deadline, *arguments, launcher=launcher)
         return self.original.command(deadline, *arguments)
 
 
@@ -134,7 +136,7 @@ class TabObserver:
     """Public retained observation seam used by the existing TabMonitor owner."""
     def __init__(self, root, *, owner=None, settings=None, clock=time.time,
                  monotonic=time.monotonic, tmux_feed_factory=None,
-                 native_feed_factory=None, native_endpoints=(), fallback_probe=None):
+                 native_feed_factory=None, native_endpoints=(), fallback_probe=None, tmux_launcher=None):
         from .controller_tabs import controller_tabs_from_root
         self.root = Path(root)
         self.clock, self.monotonic = clock, monotonic
@@ -147,6 +149,7 @@ class TabObserver:
         self.tmux_factory, self.native_factory = tmux_feed_factory, native_feed_factory
         self.native_endpoints = tuple(native_endpoints)
         self.fallback_probe = fallback_probe
+        self.tmux_launcher = tmux_launcher
         self.tmux, self.native, self.native_state = {}, {}, {}
         self.format_reads = {}
         self.fallback_sources = {}
@@ -164,11 +167,11 @@ class TabObserver:
         self._next_projection_boundary = None
         self._snapshot_projection_revision = self._snapshot_evidence_revision = None
         self.closed = False
-        self.last_inventory = self.last_discovery = -float('inf')
+        self.last_inventory = self.last_discovery = self.last_scope_check = -float('inf')
         self.cursor = self.tmux_cursor = self.native_cursor = 0
         self.epochs, self.sequences = {}, {}
         self.source_errors = {}
-        self.costs = dict(ticks=0, inventory_passes=0, native_events=0,
+        self.costs = dict(ticks=0, inventory_passes=0, scoped_confirmations=0, native_events=0,
                           fallback_probes=0, last_tick_seconds=0., total_seconds=0.,
                           resource_serializations=0, resource_serialization_reuses=0)
         # Requalify host-owned transports on the first tick. A socket may appear
@@ -212,6 +215,7 @@ class TabObserver:
     def _prepare_owner(self):
         from .tab_tmux_feed import TmuxMetadataFeed
         cache = self.owner.observation_cache
+        cache.direct_ssh_observe = True
         if hasattr(cache, 'configure_checks'):
             cache.configure_checks(**{k:self.settings[k] for k in
                 ('activity', 'health', 'errors', 'health_interval', 'error_interval')})
@@ -230,6 +234,8 @@ class TabObserver:
                     raise InventoryError('formatting_read_owner_conflict','A retained owner already holds the formatting reader.')
                 channel=FormattingReadChannel(original)
                 original._format_read_channel=channel
+                if self.tmux_launcher is not None:
+                    original._finite_tmux_launcher = self.tmux_launcher
                 self.format_reads[name]=(original,channel)
             wrapper = _TmuxSnapshotTransport if isinstance(config['transport'],TmuxTransport) else _SnapshotTransport
             config['transport'] = wrapper(config['transport'])
@@ -306,9 +312,20 @@ class TabObserver:
                           if name not in _REVISION_FIELDS and name!='monitor_observed_at'}
                 boundaries=[]
                 semantic=_semantic(evidence,now,boundaries)
-                previous=(_revision(semantic),_revision(evidence),min(boundaries) if boundaries else None)
+                # The authority target covers the entire workspace. A rename in
+                # another window must still change that token, but it cannot
+                # change this window's formatting options or recovery record.
+                generations = {}
+                for name in ('target', 'lifecycle_target'):
+                    target = semantic.get(name)
+                    if isinstance(target, dict) and 'generation' in target:
+                        generations[name] = target.pop('generation')
+                window_revision = _revision(semantic)
+                previous = (_revision((window_revision, generations)), _revision(evidence),
+                            min(boundaries) if boundaries else None, window_revision)
                 self._resource_revisions[key]=previous
-            resource['projection_revision'],resource['evidence_revision'],resource['projection_valid_until']=previous
+            (resource['projection_revision'], resource['evidence_revision'], resource['projection_valid_until'],
+             resource['window_projection_revision']) = previous
         self._resource_revisions={key:value for key,value in self._resource_revisions.items() if key in active}
         self._next_projection_boundary=min((value[2] for value in self._resource_revisions.values()
                                             if value[2] is not None),default=None)
@@ -467,6 +484,7 @@ class TabObserver:
             return fast,'source_unavailable'
         if not self.resources:
             return fast,'inventory_empty'
+        has_ssh = False
         for resource in self.resources:
             if resource.get('monitor_unavailable') or not resource.get('presentation_source',{}).get('available'):
                 return fast,'presentation_unavailable'
@@ -475,20 +493,66 @@ class TabObserver:
                 return fast,'pane_evidence_unknown'
             for pane in panes:
                 activity=pane.get('traits',{}).get('activity',{})
+                direct = pane.get('direct_ssh')
+                if direct:
+                    if direct.get('status') != 'observed' or not pane.get('process_complete') or pane.get('binding'):
+                        return fast,'direct_ssh_unqualified'
+                    has_ssh = True
+                    continue
                 if (not pane.get('binding') or not pane.get('native_endpoint')
                         or activity.get('source_available') is not True
                         or activity.get('status')!='observed'):
                     return fast,'activity_evidence_unknown'
                 if activity.get('value')!='idle':
                     return fast,'activity_'+str(activity.get('value','unknown'))
+        if has_ssh:
+            return fast,'qualified_direct_ssh'
         return 30.,'qualified_native_idle'
+
+    def _confirm_direct_ssh(self, deadline):
+        from .direct_ssh import discover
+
+        from .tab_traits import _ssh_destination
+
+        routes = {}
+        cache = self.owner.observation_cache
+        limit = time.monotonic() + max(0., deadline - self.monotonic())
+        for resource in self.resources:
+            workspace = resource['target']['workspace']
+            transport = self.owner.workspaces[workspace]['transport']
+            if not transport.available:
+                return False
+            # Retained presentation metadata belongs to the last full scan.
+            # A tmux event always forces a full scan before reaching this path.
+            raw = {row['pane_id']: row for row in resource['window']['panes']}
+            for pane in resource['traits']['panes']:
+                current = raw.get(pane['pane_id'])
+                if not current or not pane.get('process_complete') or self.monotonic() >= deadline:
+                    return False
+                rows = cache.unchanged_processes(current['pid'], limit)
+                if not rows or [row['process'] for row in rows] != pane['processes']:
+                    return False
+                direct = pane.get('direct_ssh')
+                if direct is None:
+                    continue
+                clients = [row for row in rows if Path(row['executable']).name == 'ssh']
+                if len(clients) != 1:
+                    return False
+                alias = _ssh_destination(clients[0]['argv'])
+                if (alias != direct.get('alias') or discover(self.root, alias, clients[0],
+                        current.get('pane_title'), schedule=cache.direct_ssh_observe, routes=routes) != direct):
+                    return False
+        return self.monotonic() < deadline
 
     def _scheduler_status(self):
         interval,reason=self._fallback_schedule()
         age=max(0.,self.monotonic()-self.last_inventory) if math.isfinite(self.last_inventory) else None
+        due_age = age
+        if age is not None and reason == 'qualified_direct_ssh' and age < 30:
+            due_age = min(age, max(0., self.monotonic() - self.last_scope_check))
         return dict(fallback_interval_seconds=interval,reason=reason,inventory_age_seconds=age,
                     recent_dirty=self.owner.observation_cache.has_dirty(),
-                    overdue=age is not None and age>interval+max(.1,self.settings.get('interval',1.)))
+                    overdue=due_age is not None and due_age>interval+max(.1,self.settings.get('interval',1.)))
 
     def tick(self, *, deadline=None, materialize=True):
         if self.closed:
@@ -544,8 +608,16 @@ class TabObserver:
             if hasattr(feed,'refresh_metadata') and (age>=30 or (endpoint in self.metadata_due and age>=1)):
                 self._native_events(endpoint,feed.refresh_metadata())
                 self.metadata_due.discard(endpoint)
-        fallback_interval,_=self._fallback_schedule()
-        if dirty or started-self.last_inventory >= fallback_interval:
+        fallback_interval, reason = self._fallback_schedule()
+        age = started - self.last_inventory
+        if not dirty and reason == 'qualified_direct_ssh' and age < 30:
+            if started - max(self.last_scope_check, self.last_inventory) >= fallback_interval:
+                if self._confirm_direct_ssh(deadline):
+                    self.last_scope_check = self.monotonic()
+                    self.costs['scoped_confirmations'] += 1
+                else:
+                    self._inventory(deadline)
+        elif dirty or age >= fallback_interval:
             self._inventory(deadline)
         now = self.clock()
         self.costs['ticks'] += 1
@@ -628,6 +700,7 @@ class TabObserver:
                                 for feed in [*self.tmux.values(), *self.native.values()]),
                     tiers={k:self.settings[k] for k in ('activity','health','errors','health_interval','error_interval')},
                     fallback_sources=len(self.fallback_sources),scheduler=self._scheduler_status(),
+                    **({'finite_tmux_commands': self.tmux_launcher.status()} if self.tmux_launcher is not None else {}),
                     checks=self.owner.observation_cache.checks.status(),
                     formatting_reads=[dict(workspace=name,**channel.status()) for name,(_,channel) in self.format_reads.items()],
                     unknown_reasons=sorted(set(self.source_errors.values()) | {v.get('reason',v.get('code','observation_unavailable'))
@@ -636,6 +709,8 @@ class TabObserver:
     def _close_feeds(self):
         for original,channel in self.format_reads.values():
             channel.close()
+            if self.tmux_launcher is not None and getattr(original, '_finite_tmux_launcher', None) is self.tmux_launcher:
+                del original._finite_tmux_launcher
             if getattr(original,'_format_read_channel',None) is channel:del original._format_read_channel
         self.format_reads.clear()
         for feed in [*self.tmux.values(), *self.native.values()]:

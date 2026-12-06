@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from codex_wake.a2a_bus import BusStore
 from codex_wake.cli import run
+from tests.stable_time_fixture import stable_time_fixture
 
 
 THREAD = '00000000-0000-7000-8000-000000000325'
@@ -32,9 +33,10 @@ DEFAULTS = {
 
 class PermissionConvergenceTests(unittest.TestCase):
     def setUp(self):
-        clock = patch('codex_wake.measurements.utc_bounds', return_value=UTC_BOUNDS)
-        clock.start()
-        self.addCleanup(clock.stop)
+        configuration = self.enterContext(stable_time_fixture(
+            utc_origin=datetime.fromtimestamp(UTC_BOUNDS[0], timezone.utc)))
+        self.enterContext(patch.dict(os.environ,
+            CODEX_WAKE_STABLE_TIME_CONFIG=str(configuration)))
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name)
@@ -63,10 +65,7 @@ class PermissionConvergenceTests(unittest.TestCase):
         script = '''
 import json,sys
 from pathlib import Path
-from unittest.mock import patch
 from codex_wake.mcp_server import CommandRunner
-clock=patch('codex_wake.measurements.utc_bounds',return_value=json.loads(sys.argv[4]))
-clock.start()
 thread=sys.argv[2]
 meta=dict(threadId=thread,sessionId=thread,callId='convergence',**{
     'x-codex-turn-metadata':dict(thread_id=thread,session_id=thread,turn_id='turn')})
@@ -76,11 +75,10 @@ print(json.dumps({action:runner.call('wake_permissions_show',
     for action in json.loads(sys.argv[3])}))
 '''
         env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'src'))
-        env.pop('CODEX_WAKE_STABLE_TIME_CONFIG', None)
         for key in ('XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME'):
             env[key] = str(self.base / key)
         result = subprocess.run([sys.executable, '-c', script, str(root), THREAD,
-                                 json.dumps(list(DEFAULTS)), json.dumps(UTC_BOUNDS)], env=env, text=True,
+                                 json.dumps(list(DEFAULTS))], env=env, text=True,
                                 capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)

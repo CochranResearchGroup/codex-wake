@@ -40,6 +40,18 @@ def _load(path):
     return value
 
 
+def pending_recovery(directory, own_receipt, identities):
+    """Find prior launch evidence across both manual and workspace recovery."""
+    for other in directory.glob('restore-*.json'):
+        if other == own_receipt:
+            continue
+        pending = _load(other)
+        if any(row.get('effects_attempted') and row.get('status') not in ('resumed', 'preserved')
+               and (row.get('namespace'), row.get('conversation_id')) in identities for row in pending['rows']):
+            return pending['intent']
+    return None
+
+
 class WorkspaceRecoveryRuntime:
     """Reuse native identity/resume and host terminal owners without enrollment."""
     def __init__(self,root,tabs=None):
@@ -325,12 +337,8 @@ class TabRecovery:
                 raise InventoryError('stale_target','Workspace/capture changed; preview before restoring.')
             snapshot=_load(self._path(capture_id));context=self.runtime.context(workspace)
             selected={(row['identity']['namespace'],row['identity']['conversation_id']) for row in snapshot['rows'] if row['kind']=='codex'}
-            for other in list(self.directory.glob('restore-*.json'))[:256]:
-                if other==receipt_path:continue
-                pending=_load(other)
-                if any(row.get('effects_attempted') and row.get('status') not in ('resumed','preserved')
-                       and (row.get('namespace'),row.get('conversation_id')) in selected for row in pending['rows']):
-                    raise InventoryError('recovery_original_intent_required','Reconcile the original uncertain recovery intent before starting another.')
+            if pending_recovery(self.directory, receipt_path, selected):
+                raise InventoryError('recovery_original_intent_required','Reconcile the original uncertain recovery intent before starting another.')
             if receipt is None:
                 receipt=dict(schema_version=1,intent=intent,selection=selection,target=preview['target'],status='running',rows=[])
                 _save(receipt_path,receipt)

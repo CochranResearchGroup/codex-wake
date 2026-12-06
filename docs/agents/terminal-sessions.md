@@ -35,6 +35,33 @@ launching them remains unsupported without a qualified
 launcher; no shell substitution is used. The separate codex-bots launcher owns its
 named session reuse and must not restart or duplicate existing bots on reuse.
 
+## Inspect the saved environment after reboot
+
+After connecting to Cooper and running `~/bin/byobu-restore`, run
+`codex-wake restore` to list the saved tabs. The listing groups them by
+terminal session, including sessions created by other applications on the
+same tmux server. It reports the saved layout and marks the containing
+session. Use `codex-wake restore --json` for pane and conversation details.
+From an SSH shell outside Byobu, the default session follows the helper's
+shared-session setting. Inside Byobu, it follows the containing session.
+
+For example, preview saved tabs 1 through 25 and 29 through 40, or restore
+three entries in another terminal session. A number always denotes its saved
+position. A repeated command reports verified clients already attached.
+
+```sh
+codex-wake restore --dry-run '1-25,29-40'
+codex-wake restore --session workers '1,2,7'
+codex-wake restore --all
+```
+
+The existing tab monitor records changes as it observes them. Check it with
+`codex-wake tabs monitor-status`. On a new installation,
+`codex-wake tabs monitor-start` starts tracking, and
+`codex-wake tabs startup enable` enables the same monitor at login on Linux.
+A conversation can be tracked without scheduling a wake. A last-known entry
+retains its saved location when the monitor loses contact.
+
 ## Preview, apply and undo
 
 ```sh
@@ -120,3 +147,54 @@ The #534 receipt records the exact wheel, private Linux/Windows prefixes, transp
 calls and cleanup. It does not install or activate this version in production.
 Existing long-lived clients need a deliberate reload only after a future approved
 deployment; no reload is required merely because source tests passed.
+
+## Interrupted or partial recovery
+
+After reconnecting, run your usual Byobu layout restore, then run
+`codex-wake restore` to see the saved conversations. Restoring a subset pins
+that saved layout. You can open other windows and reboot again while finishing
+the same recovery. The inventory also shows the latest observed layout when
+the two differ.
+
+The listing reports unavailable workspaces and their observation failure reasons.
+JSON includes `observation_status` and `unavailable`. A fresh snapshot can contain
+partial observations when a workspace probe reaches its deadline.
+
+```sh
+codex-wake restore --session default
+codex-wake restore --session default 1-5
+codex-wake restore --all --preview
+codex-wake restore --all
+```
+
+A verified deliberate close is skipped during bulk recovery. To request that
+tab again, list saved layouts with `codex-wake restore --history`, then select
+its original tab, for example `codex-wake restore --state "$state" --session default 4`.
+Use `codex-wake restore --abandon` to release an unfinished recovery. You can
+still select the saved layout by its full ID later.
+
+## Manual recovery of application-owned sessions
+
+Manual restore recognizes codex-bots through its session ownership marker and
+per-window bot and thread markers. Detached terminal placement, the selected
+owner thread, the owner's recovery state and its live native command-catalog
+capability must agree for a verified outcome. The live pane must also carry a
+Codex process resuming the exact saved thread. The command catalog is read-only.
+A surviving owned layout without the corresponding application evidence stays
+held with `application_recovery=layout_only`.
+
+To enable owner readback and incident-scoped recovery, create a user-owned
+mode-0600 file named `restore-app-owners.json` in the selected Wake root. Map
+the exact local tmux socket path to the loopback port of the owning codex-bots
+instance. For example,
+
+```json
+{"/absolute/path/to/tmux/socket": {"codex-bots-port": 4781}}
+```
+
+`restore --all --preview` reads the owner and shows whether it accepts a retry
+for the saved thread and missing-controller incident. An explicit restore uses
+that owner's recovery API and its stable request identity. The owner's background
+supervisor controls ordinary retries. An offline owner, unqualified executable,
+changed thread, missing ownership markers or ambiguous placement can leave
+recovery held. A retry whose result cannot be verified is reported as uncertain.

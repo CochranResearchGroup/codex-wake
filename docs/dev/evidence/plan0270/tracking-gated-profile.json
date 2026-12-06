@@ -1,0 +1,1415 @@
+{
+  "source_commit": "1f856ce04099b6b49de7b8c5ce8a95c1d5d1505a",
+  "method": "temporary function wrappers measuring monitor main-thread CPU; diagnostic35-second healthy windows; excluded from acceptance",
+  "phases": {
+    "profile": {
+      "idle": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            100,
+            0.014331880000000075
+          ],
+          "ObservationCache.processes": [
+            100,
+            0.03841749999999944
+          ],
+          "TmuxCommandLauncher.run": [
+            18,
+            0.01665759099999997
+          ],
+          "direct_ssh.source": [
+            8,
+            0.08816271200000003
+          ],
+          "direct_ssh.discover": [
+            8,
+            0.09357381499999995
+          ],
+          "ObservationCache.observe": [
+            2,
+            0.2435815200000001
+          ],
+          "TabObserver._inventory": [
+            2,
+            0.2596337690000001
+          ],
+          "TabObserver._prepare_revisions": [
+            2,
+            0.022660244999999968
+          ],
+          "TabObserver.tick": [
+            6,
+            0.29824639499999994
+          ],
+          "environment_roster.project": [
+            54,
+            0.0004255800000000365
+          ],
+          "environment_roster._saved_row": [
+            54,
+            0.0006096959999996043
+          ],
+          "EnvironmentRoster.observe": [
+            2,
+            0.11551490499999995
+          ],
+          "former_tabs._binding": [
+            54,
+            0.0010866680000000128
+          ],
+          "FormerTabs.observe": [
+            2,
+            0.017873267999999998
+          ],
+          "TabMonitor._remember_former_tabs": [
+            2,
+            0.134185012
+          ],
+          "TabMonitor.publish_observation": [
+            6,
+            0.14087147799999988
+          ],
+          "TabFormatting.refresh": [
+            1,
+            0.05995828999999997
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            5,
+            0.06488304099999986
+          ],
+          "ObservationCache._tree_matches": [
+            50,
+            0.006972916999999468
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            450,
+            0.06995642199999952
+          ],
+          "ObservationCache.processes": [
+            150,
+            0.06248868599999979
+          ],
+          "TmuxCommandLauncher.run": [
+            21,
+            0.018910957000000117
+          ],
+          "direct_ssh.source": [
+            36,
+            0.08852111200000023
+          ],
+          "direct_ssh.discover": [
+            36,
+            0.10285449999999985
+          ],
+          "ObservationCache.observe": [
+            3,
+            0.2818397100000001
+          ],
+          "TabObserver._inventory": [
+            3,
+            0.3066775260000001
+          ],
+          "TabObserver._prepare_revisions": [
+            3,
+            0.03408760799999988
+          ],
+          "TabObserver.tick": [
+            46,
+            0.4861909609999999
+          ],
+          "environment_roster.project": [
+            54,
+            0.0004255800000000365
+          ],
+          "environment_roster._saved_row": [
+            54,
+            0.0006096959999996043
+          ],
+          "EnvironmentRoster.observe": [
+            2,
+            0.11551490499999995
+          ],
+          "former_tabs._binding": [
+            54,
+            0.0010866680000000128
+          ],
+          "FormerTabs.observe": [
+            2,
+            0.017873267999999998
+          ],
+          "TabMonitor._remember_former_tabs": [
+            6,
+            0.13501713199999998
+          ],
+          "TabMonitor.publish_observation": [
+            46,
+            0.15134220099999918
+          ],
+          "TabFormatting.refresh": [
+            2,
+            0.07019836499999987
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            45,
+            0.1356857869999999
+          ],
+          "ObservationCache._tree_matches": [
+            350,
+            0.03700005499999759
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0677975019999999
+          ]
+        }
+      },
+      "changes": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            450,
+            0.06995642199999952
+          ],
+          "ObservationCache.processes": [
+            150,
+            0.06248868599999979
+          ],
+          "TmuxCommandLauncher.run": [
+            21,
+            0.018910957000000117
+          ],
+          "direct_ssh.source": [
+            36,
+            0.08852111200000023
+          ],
+          "direct_ssh.discover": [
+            36,
+            0.10285449999999985
+          ],
+          "ObservationCache.observe": [
+            3,
+            0.2818397100000001
+          ],
+          "TabObserver._inventory": [
+            3,
+            0.3066775260000001
+          ],
+          "TabObserver._prepare_revisions": [
+            3,
+            0.03408760799999988
+          ],
+          "TabObserver.tick": [
+            46,
+            0.4861909609999999
+          ],
+          "environment_roster.project": [
+            54,
+            0.0004255800000000365
+          ],
+          "environment_roster._saved_row": [
+            54,
+            0.0006096959999996043
+          ],
+          "EnvironmentRoster.observe": [
+            2,
+            0.11551490499999995
+          ],
+          "former_tabs._binding": [
+            54,
+            0.0010866680000000128
+          ],
+          "FormerTabs.observe": [
+            2,
+            0.017873267999999998
+          ],
+          "TabMonitor._remember_former_tabs": [
+            6,
+            0.13501713199999998
+          ],
+          "TabMonitor.publish_observation": [
+            46,
+            0.15134220099999918
+          ],
+          "TabFormatting.refresh": [
+            2,
+            0.07019836499999987
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            45,
+            0.1356857869999999
+          ],
+          "ObservationCache._tree_matches": [
+            350,
+            0.03700005499999759
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0677975019999999
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            950,
+            0.13992457100000077
+          ],
+          "ObservationCache.processes": [
+            650,
+            0.15472533600000116
+          ],
+          "TmuxCommandLauncher.run": [
+            33,
+            0.02537093499999976
+          ],
+          "direct_ssh.source": [
+            76,
+            0.08899765700000062
+          ],
+          "direct_ssh.discover": [
+            76,
+            0.11519482800000036
+          ],
+          "ObservationCache.observe": [
+            13,
+            0.5817882360000008
+          ],
+          "TabObserver._inventory": [
+            13,
+            0.6796801119999998
+          ],
+          "TabObserver._prepare_revisions": [
+            13,
+            0.14936307199999987
+          ],
+          "TabObserver.tick": [
+            85,
+            1.0627268889999995
+          ],
+          "environment_roster.project": [
+            94,
+            0.001233600000000834
+          ],
+          "environment_roster._saved_row": [
+            94,
+            0.0015535279999996376
+          ],
+          "EnvironmentRoster.observe": [
+            10,
+            0.1772026849999997
+          ],
+          "former_tabs._binding": [
+            94,
+            0.0026729059999994753
+          ],
+          "FormerTabs.observe": [
+            10,
+            0.04133378600000048
+          ],
+          "TabMonitor._remember_former_tabs": [
+            16,
+            0.2234433069999997
+          ],
+          "TabMonitor.publish_observation": [
+            85,
+            0.25957025500000075
+          ],
+          "TabFormatting.refresh": [
+            10,
+            0.19600431399999962
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            84,
+            0.30444301699999965
+          ],
+          "ObservationCache._tree_matches": [
+            800,
+            0.07086628900000047
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0677975019999999
+          ]
+        }
+      },
+      "outage": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            950,
+            0.13992457100000077
+          ],
+          "ObservationCache.processes": [
+            650,
+            0.15472533600000116
+          ],
+          "TmuxCommandLauncher.run": [
+            33,
+            0.02537093499999976
+          ],
+          "direct_ssh.source": [
+            76,
+            0.08899765700000062
+          ],
+          "direct_ssh.discover": [
+            76,
+            0.11519482800000036
+          ],
+          "ObservationCache.observe": [
+            13,
+            0.5817882360000008
+          ],
+          "TabObserver._inventory": [
+            13,
+            0.6796801119999998
+          ],
+          "TabObserver._prepare_revisions": [
+            13,
+            0.14936307199999987
+          ],
+          "TabObserver.tick": [
+            85,
+            1.0627268889999995
+          ],
+          "environment_roster.project": [
+            94,
+            0.001233600000000834
+          ],
+          "environment_roster._saved_row": [
+            94,
+            0.0015535279999996376
+          ],
+          "EnvironmentRoster.observe": [
+            10,
+            0.1772026849999997
+          ],
+          "former_tabs._binding": [
+            94,
+            0.0026729059999994753
+          ],
+          "FormerTabs.observe": [
+            10,
+            0.04133378600000048
+          ],
+          "TabMonitor._remember_former_tabs": [
+            16,
+            0.2234433069999997
+          ],
+          "TabMonitor.publish_observation": [
+            85,
+            0.25957025500000075
+          ],
+          "TabFormatting.refresh": [
+            10,
+            0.19600431399999962
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            84,
+            0.30444301699999965
+          ],
+          "ObservationCache._tree_matches": [
+            800,
+            0.07086628900000047
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0677975019999999
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            1050,
+            0.14455022000000328
+          ],
+          "ObservationCache.processes": [
+            750,
+            0.17630447000000116
+          ],
+          "TmuxCommandLauncher.run": [
+            34,
+            0.02571875300000004
+          ],
+          "direct_ssh.source": [
+            84,
+            0.0891112810000001
+          ],
+          "direct_ssh.discover": [
+            84,
+            0.11746170200000039
+          ],
+          "ObservationCache.observe": [
+            15,
+            0.6343771620000012
+          ],
+          "TabObserver._inventory": [
+            15,
+            0.745826551
+          ],
+          "TabObserver._prepare_revisions": [
+            15,
+            0.174962823
+          ],
+          "TabObserver.tick": [
+            94,
+            1.1742738449999996
+          ],
+          "environment_roster.project": [
+            94,
+            0.001233600000000834
+          ],
+          "environment_roster._saved_row": [
+            94,
+            0.0015535279999996376
+          ],
+          "EnvironmentRoster.observe": [
+            10,
+            0.1772026849999997
+          ],
+          "former_tabs._binding": [
+            94,
+            0.0026729059999994753
+          ],
+          "FormerTabs.observe": [
+            10,
+            0.04133378600000048
+          ],
+          "TabMonitor._remember_former_tabs": [
+            18,
+            0.22405622199999975
+          ],
+          "TabMonitor.publish_observation": [
+            94,
+            0.26309411100000046
+          ],
+          "TabFormatting.refresh": [
+            10,
+            0.19600431399999962
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            93,
+            0.3060388519999995
+          ],
+          "ObservationCache._tree_matches": [
+            850,
+            0.07301103500000217
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0677975019999999
+          ]
+        }
+      }
+    },
+    "profile-disabled": {
+      "idle": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            50,
+            9.976499999991839e-05
+          ],
+          "ObservationCache.processes": [
+            50,
+            0.01683045900000013
+          ],
+          "TmuxCommandLauncher.run": [
+            4,
+            0.0029230150000000843
+          ],
+          "ObservationCache.observe": [
+            1,
+            0.13032825099999998
+          ],
+          "TabObserver._inventory": [
+            1,
+            0.13922588000000002
+          ],
+          "TabObserver._prepare_revisions": [
+            1,
+            0.010111538000000031
+          ],
+          "TabObserver.tick": [
+            1,
+            0.15415914199999997
+          ],
+          "TabMonitor.publish_observation": [
+            1,
+            0.0026718370000000102
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            400,
+            0.0482913009999989
+          ],
+          "ObservationCache.processes": [
+            400,
+            0.0879877739999998
+          ],
+          "TmuxCommandLauncher.run": [
+            20,
+            0.017461494000000077
+          ],
+          "ObservationCache.observe": [
+            8,
+            0.3005069629999999
+          ],
+          "TabObserver._inventory": [
+            8,
+            0.35623473699999975
+          ],
+          "TabObserver._prepare_revisions": [
+            8,
+            0.08731837399999998
+          ],
+          "TabObserver.tick": [
+            40,
+            0.5264920540000004
+          ],
+          "TabMonitor.publish_observation": [
+            40,
+            0.0175985030000001
+          ],
+          "TabFormatting.refresh": [
+            1,
+            0.05152789499999999
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            39,
+            0.10202374400000025
+          ],
+          "ObservationCache._tree_matches": [
+            300,
+            0.023406262999999594
+          ]
+        }
+      },
+      "changes": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            400,
+            0.0482913009999989
+          ],
+          "ObservationCache.processes": [
+            400,
+            0.0879877739999998
+          ],
+          "TmuxCommandLauncher.run": [
+            20,
+            0.017461494000000077
+          ],
+          "ObservationCache.observe": [
+            8,
+            0.3005069629999999
+          ],
+          "TabObserver._inventory": [
+            8,
+            0.35623473699999975
+          ],
+          "TabObserver._prepare_revisions": [
+            8,
+            0.08731837399999998
+          ],
+          "TabObserver.tick": [
+            40,
+            0.5264920540000004
+          ],
+          "TabMonitor.publish_observation": [
+            40,
+            0.0175985030000001
+          ],
+          "TabFormatting.refresh": [
+            1,
+            0.05152789499999999
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            39,
+            0.10202374400000025
+          ],
+          "ObservationCache._tree_matches": [
+            300,
+            0.023406262999999594
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            800,
+            0.10564731200000121
+          ],
+          "ObservationCache.processes": [
+            800,
+            0.1711407239999978
+          ],
+          "TmuxCommandLauncher.run": [
+            35,
+            0.025515858999999752
+          ],
+          "ObservationCache.observe": [
+            16,
+            0.5418580660000001
+          ],
+          "TabObserver._inventory": [
+            16,
+            0.6602780690000001
+          ],
+          "TabObserver._prepare_revisions": [
+            16,
+            0.18197998299999996
+          ],
+          "TabObserver.tick": [
+            78,
+            1.0002150800000007
+          ],
+          "TabMonitor.publish_observation": [
+            78,
+            0.0349579209999995
+          ],
+          "TabFormatting.refresh": [
+            8,
+            0.18215639200000022
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            77,
+            0.2629575339999999
+          ],
+          "ObservationCache._tree_matches": [
+            650,
+            0.048654490999999966
+          ]
+        }
+      },
+      "outage": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            800,
+            0.10564731200000121
+          ],
+          "ObservationCache.processes": [
+            800,
+            0.1711407239999978
+          ],
+          "TmuxCommandLauncher.run": [
+            35,
+            0.025515858999999752
+          ],
+          "ObservationCache.observe": [
+            16,
+            0.5418580660000001
+          ],
+          "TabObserver._inventory": [
+            16,
+            0.6602780690000001
+          ],
+          "TabObserver._prepare_revisions": [
+            16,
+            0.18197998299999996
+          ],
+          "TabObserver.tick": [
+            78,
+            1.0002150800000007
+          ],
+          "TabMonitor.publish_observation": [
+            78,
+            0.0349579209999995
+          ],
+          "TabFormatting.refresh": [
+            8,
+            0.18215639200000022
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            77,
+            0.2629575339999999
+          ],
+          "ObservationCache._tree_matches": [
+            650,
+            0.048654490999999966
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            850,
+            0.11187865700000299
+          ],
+          "ObservationCache.processes": [
+            850,
+            0.17804510299999743
+          ],
+          "TmuxCommandLauncher.run": [
+            37,
+            0.026372882999999847
+          ],
+          "ObservationCache.observe": [
+            17,
+            0.5670095879999999
+          ],
+          "TabObserver._inventory": [
+            17,
+            0.6924272609999997
+          ],
+          "TabObserver._prepare_revisions": [
+            17,
+            0.19397061299999985
+          ],
+          "TabObserver.tick": [
+            87,
+            1.0555127380000007
+          ],
+          "TabMonitor.publish_observation": [
+            87,
+            0.03671892299999935
+          ],
+          "TabFormatting.refresh": [
+            9,
+            0.19254624200000015
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            86,
+            0.27736563800000047
+          ],
+          "ObservationCache._tree_matches": [
+            700,
+            0.051363994000000135
+          ]
+        }
+      }
+    },
+    "profile-reasons": {
+      "idle": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            100,
+            0.011182202000000196
+          ],
+          "ObservationCache.processes": [
+            100,
+            0.034644062000000364
+          ],
+          "TmuxCommandLauncher.run": [
+            18,
+            0.018997078000000167
+          ],
+          "direct_ssh.source": [
+            8,
+            0.08179655799999974
+          ],
+          "direct_ssh.discover": [
+            8,
+            0.08856901299999997
+          ],
+          "ObservationCache.observe": [
+            2,
+            0.26232721800000014
+          ],
+          "TabObserver._inventory": [
+            2,
+            0.283495775
+          ],
+          "TabObserver._prepare_revisions": [
+            2,
+            0.023453454999999956
+          ],
+          "TabObserver.tick": [
+            4,
+            0.325115214
+          ],
+          "environment_roster.project": [
+            54,
+            0.001537017000000085
+          ],
+          "environment_roster._saved_row": [
+            54,
+            0.0016858100000002318
+          ],
+          "EnvironmentRoster.observe": [
+            2,
+            0.09375200900000003
+          ],
+          "former_tabs._binding": [
+            54,
+            0.0029263929999998606
+          ],
+          "FormerTabs.observe": [
+            2,
+            0.015467373000000006
+          ],
+          "TabMonitor._remember_former_tabs": [
+            2,
+            0.11017096599999998
+          ],
+          "TabMonitor.publish_observation": [
+            4,
+            0.12088093499999997
+          ],
+          "TabFormatting.refresh": [
+            1,
+            0.06263185000000004
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            3,
+            0.06746456099999998
+          ],
+          "ObservationCache._tree_matches": [
+            50,
+            0.0051755469999995585
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            450,
+            0.0646938510000028
+          ],
+          "ObservationCache.processes": [
+            150,
+            0.06208947299999945
+          ],
+          "TmuxCommandLauncher.run": [
+            21,
+            0.020586110000000213
+          ],
+          "direct_ssh.source": [
+            36,
+            0.08220053199999988
+          ],
+          "direct_ssh.discover": [
+            36,
+            0.09876615099999975
+          ],
+          "ObservationCache.observe": [
+            3,
+            0.3059524200000001
+          ],
+          "TabObserver._inventory": [
+            3,
+            0.33539424800000006
+          ],
+          "TabObserver._prepare_revisions": [
+            3,
+            0.03490631199999994
+          ],
+          "TabObserver.tick": [
+            44,
+            0.5216911019999999
+          ],
+          "environment_roster.project": [
+            54,
+            0.001537017000000085
+          ],
+          "environment_roster._saved_row": [
+            54,
+            0.0016858100000002318
+          ],
+          "EnvironmentRoster.observe": [
+            2,
+            0.09375200900000003
+          ],
+          "former_tabs._binding": [
+            54,
+            0.0029263929999998606
+          ],
+          "FormerTabs.observe": [
+            2,
+            0.015467373000000006
+          ],
+          "TabMonitor._remember_former_tabs": [
+            6,
+            0.11123492099999988
+          ],
+          "TabMonitor.publish_observation": [
+            44,
+            0.133012213
+          ],
+          "TabFormatting.refresh": [
+            2,
+            0.07964633700000001
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            43,
+            0.14424480499999914
+          ],
+          "ObservationCache._tree_matches": [
+            350,
+            0.028850326000000148
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0687930680000004
+          ]
+        }
+      },
+      "changes": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            450,
+            0.0646938510000028
+          ],
+          "ObservationCache.processes": [
+            150,
+            0.06208947299999945
+          ],
+          "TmuxCommandLauncher.run": [
+            21,
+            0.020586110000000213
+          ],
+          "direct_ssh.source": [
+            36,
+            0.08220053199999988
+          ],
+          "direct_ssh.discover": [
+            36,
+            0.09876615099999975
+          ],
+          "ObservationCache.observe": [
+            3,
+            0.3059524200000001
+          ],
+          "TabObserver._inventory": [
+            3,
+            0.33539424800000006
+          ],
+          "TabObserver._prepare_revisions": [
+            3,
+            0.03490631199999994
+          ],
+          "TabObserver.tick": [
+            44,
+            0.5216911019999999
+          ],
+          "environment_roster.project": [
+            54,
+            0.001537017000000085
+          ],
+          "environment_roster._saved_row": [
+            54,
+            0.0016858100000002318
+          ],
+          "EnvironmentRoster.observe": [
+            2,
+            0.09375200900000003
+          ],
+          "former_tabs._binding": [
+            54,
+            0.0029263929999998606
+          ],
+          "FormerTabs.observe": [
+            2,
+            0.015467373000000006
+          ],
+          "TabMonitor._remember_former_tabs": [
+            6,
+            0.11123492099999988
+          ],
+          "TabMonitor.publish_observation": [
+            44,
+            0.133012213
+          ],
+          "TabFormatting.refresh": [
+            2,
+            0.07964633700000001
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            43,
+            0.14424480499999914
+          ],
+          "ObservationCache._tree_matches": [
+            350,
+            0.028850326000000148
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0687930680000004
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            900,
+            0.14174569900000655
+          ],
+          "ObservationCache.processes": [
+            600,
+            0.16582161400000173
+          ],
+          "TmuxCommandLauncher.run": [
+            60,
+            0.05840789000000024
+          ],
+          "direct_ssh.source": [
+            72,
+            0.08264573799999919
+          ],
+          "direct_ssh.discover": [
+            72,
+            0.1108403490000005
+          ],
+          "ObservationCache.observe": [
+            12,
+            0.6049278310000004
+          ],
+          "TabObserver._inventory": [
+            12,
+            0.719864781000001
+          ],
+          "TabObserver._prepare_revisions": [
+            12,
+            0.15846545900000075
+          ],
+          "TabObserver.tick": [
+            82,
+            1.1229322259999996
+          ],
+          "environment_roster.project": [
+            94,
+            0.0022143950000006463
+          ],
+          "environment_roster._saved_row": [
+            94,
+            0.0024915629999995303
+          ],
+          "EnvironmentRoster.observe": [
+            10,
+            0.19812326399999947
+          ],
+          "former_tabs._binding": [
+            94,
+            0.0056967060000006065
+          ],
+          "FormerTabs.observe": [
+            10,
+            0.04401305400000011
+          ],
+          "TabMonitor._remember_former_tabs": [
+            15,
+            0.24778963000000065
+          ],
+          "TabMonitor.publish_observation": [
+            82,
+            0.28918173900000044
+          ],
+          "TabFormatting.refresh": [
+            9,
+            0.2500985689999995
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            81,
+            0.3531060859999995
+          ],
+          "ObservationCache._tree_matches": [
+            750,
+            0.058123470999999594
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0687930680000004
+          ]
+        }
+      },
+      "outage": {
+        "before": {
+          "ObservationCache.unchanged_processes": [
+            900,
+            0.14174569900000655
+          ],
+          "ObservationCache.processes": [
+            600,
+            0.16582161400000173
+          ],
+          "TmuxCommandLauncher.run": [
+            60,
+            0.05840789000000024
+          ],
+          "direct_ssh.source": [
+            72,
+            0.08264573799999919
+          ],
+          "direct_ssh.discover": [
+            72,
+            0.1108403490000005
+          ],
+          "ObservationCache.observe": [
+            12,
+            0.6049278310000004
+          ],
+          "TabObserver._inventory": [
+            12,
+            0.719864781000001
+          ],
+          "TabObserver._prepare_revisions": [
+            12,
+            0.15846545900000075
+          ],
+          "TabObserver.tick": [
+            82,
+            1.1229322259999996
+          ],
+          "environment_roster.project": [
+            94,
+            0.0022143950000006463
+          ],
+          "environment_roster._saved_row": [
+            94,
+            0.0024915629999995303
+          ],
+          "EnvironmentRoster.observe": [
+            10,
+            0.19812326399999947
+          ],
+          "former_tabs._binding": [
+            94,
+            0.0056967060000006065
+          ],
+          "FormerTabs.observe": [
+            10,
+            0.04401305400000011
+          ],
+          "TabMonitor._remember_former_tabs": [
+            15,
+            0.24778963000000065
+          ],
+          "TabMonitor.publish_observation": [
+            82,
+            0.28918173900000044
+          ],
+          "TabFormatting.refresh": [
+            9,
+            0.2500985689999995
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            81,
+            0.3531060859999995
+          ],
+          "ObservationCache._tree_matches": [
+            750,
+            0.058123470999999594
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0687930680000004
+          ]
+        },
+        "after": {
+          "ObservationCache.unchanged_processes": [
+            1000,
+            0.1713344280000073
+          ],
+          "ObservationCache.processes": [
+            700,
+            0.21890669100000126
+          ],
+          "TmuxCommandLauncher.run": [
+            61,
+            0.058724017000000295
+          ],
+          "direct_ssh.source": [
+            80,
+            0.08273342799999872
+          ],
+          "direct_ssh.discover": [
+            80,
+            0.11244506700000123
+          ],
+          "ObservationCache.observe": [
+            14,
+            0.6931079480000002
+          ],
+          "TabObserver._inventory": [
+            14,
+            0.8225103330000008
+          ],
+          "TabObserver._prepare_revisions": [
+            14,
+            0.18303808700000035
+          ],
+          "TabObserver.tick": [
+            91,
+            1.273443645
+          ],
+          "environment_roster.project": [
+            94,
+            0.0022143950000006463
+          ],
+          "environment_roster._saved_row": [
+            94,
+            0.0024915629999995303
+          ],
+          "EnvironmentRoster.observe": [
+            10,
+            0.19812326399999947
+          ],
+          "former_tabs._binding": [
+            94,
+            0.0056967060000006065
+          ],
+          "FormerTabs.observe": [
+            10,
+            0.04401305400000011
+          ],
+          "TabMonitor._remember_former_tabs": [
+            17,
+            0.2483998040000004
+          ],
+          "TabMonitor.publish_observation": [
+            91,
+            0.293115492000001
+          ],
+          "TabFormatting.refresh": [
+            10,
+            0.26334698899999953
+          ],
+          "tab_format_monitor.refresh_formatting": [
+            90,
+            0.37160964199999924
+          ],
+          "ObservationCache._tree_matches": [
+            800,
+            0.06117101199999864
+          ],
+          "TabObserver._confirm_direct_ssh": [
+            6,
+            0.0687930680000004
+          ]
+        }
+      }
+    }
+  },
+  "inventory_reasons": [
+    {
+      "kind": "inventory",
+      "last_age": null,
+      "schedule": [
+        5.0,
+        "inventory_empty"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 5.671924857000704,
+      "schedule": [
+        5.0,
+        "direct_ssh_unqualified"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": null,
+      "schedule": [
+        5.0,
+        "qualified_direct_ssh"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 17.067708080998273,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 6.041723114998604,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 3.790161276003346,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": null,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 2.876403645997925,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 3.9961136109996005,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 5.854617595003219,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 3.9338765619977494,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 5.973726181000529,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": 5.78259456899832,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    },
+    {
+      "kind": "inventory",
+      "last_age": null,
+      "schedule": [
+        5.0,
+        "recent_pane_change"
+      ],
+      "caller_line": 621
+    }
+  ],
+  "interpretation": "No mixed confirmation failed and no destination verification-timing difference was observed. Full scans were caused by real dirty presentation changes and acquisition events. The namespace-table theory was also rejected because connection results were already retained by exact process birth. No speculative optimization was applied.",
+  "next_experiment": {
+    "healthy_seconds": 130,
+    "outage_seconds": 125,
+    "arm_order": [
+      "1-disabled",
+      "1-enabled",
+      "2-enabled",
+      "2-disabled"
+    ],
+    "population": 50,
+    "local": 46,
+    "ssh": 4,
+    "rename_cadence_seconds": 5,
+    "limits": "unchanged roster-baseline.json numerical budgets",
+    "repeat_policy": "one predeclared sustained comparison, retain all failures; no rerun-until-pass"
+  }
+}

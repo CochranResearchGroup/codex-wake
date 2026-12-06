@@ -1,0 +1,29 @@
+{
+  "installed_release": "0.22.0.dev44-d836db22",
+  "tabs": 50,
+  "method": "Existing monitor qualification driver, population reduced from 100 to 50; 60 seconds per phase; roster absent from installed build. Local protocol fixtures; zero provider turns.",
+  "metrics": {
+    "idle": {
+      "wall_seconds": 60.08508063602494,
+      "cpu_percent_one_core": 1.0485131971717347,
+      "max_aggregate_rss_bytes": 48095232
+    },
+    "active": {
+      "wall_seconds": 60.05713385599665,
+      "cpu_percent_one_core": 3.9462422660440657,
+      "max_aggregate_rss_bytes": 53698560
+    }
+  },
+  "earlier_absolute_gate_passed": false,
+  "earlier_gate_note": "Baseline idle CPU exceeded the prior 1% ceiling; this is a measured baseline, not an acceptance pass.",
+  "owned_control_processes_remaining": 0,
+  "budgets": {
+    "idle_cpu_added_percentage_points": 0.25,
+    "change_burst_cpu_added_percentage_points": 1.0,
+    "max_added_rss_bytes": 8388608,
+    "idle_recurring_roster_writes": 0,
+    "idle_per_tab_remote_probes": 0,
+    "unreachable_destination_retry_schedules_per_scope": 1
+  },
+  "comparison": "Use paired enabled/disabled runs on the same code, fixture and host for ticket 820. Report absolute costs as well as differences."
+}

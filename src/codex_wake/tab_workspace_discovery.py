@@ -13,7 +13,7 @@ def discover(*, deadline=None):
     current = os.environ.get('TMUX', '').split(',', 1)[0]
     if current:
         sockets.append(Path(current))
-    directory = Path('/tmp') / ('tmux-' + str(os.getuid()))
+    directory = Path(os.environ.get('TMUX_TMPDIR') or '/tmp') / ('tmux-' + str(os.getuid()))
     try:
         info = directory.lstat()
         if stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and not directory.is_symlink():

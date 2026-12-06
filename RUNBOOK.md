@@ -10956,3 +10956,26 @@ records closed tickets #795–#798, one broad review, two test-first fixes,
 113 passing focused checks, and the exact isolated wheel and rollback evidence.
 The published integration branch retains both worker commits. Working-host
 activation and main integration were outside this turn.
+
+## Turn P270 | 2026-12-05 | Manual recovery implementation
+
+The [execution ledger](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
+records ticket validation and branch custody. The initial installed CLI journey
+covered two private terminal sessions, terminal loss and three native Codex
+conversations. A separate run of Cooper's Byobu helper on a private tmux
+server confirmed the shared recovery target before attachment and the containing
+session after attachment.
+
+## Turn P270 | 2026-12-05 | Manual restore checkpoint
+
+The published feature branch retains the six completed restore tickets and fixes for all five findings from the single review and TDD pass. At c72e8ca0 the final installed 50-tab benchmark passed 34 of 36 checks. CPU exceeded its idle and change limits. #820 and #813 remain open. Plan 0270 records the measured costs and performance investigation to resume.
+
+## Turn P270 | 2026-12-06 | Final manual restore qualification
+
+Spec #813 and tickets #814–#820 closed with verified GitHub readback on the published feature branch. Runtime source 1f856ce0 passed installed stock/modded/direct-SSH recovery and 51 focused tests. The single predeclared sustained 130-second healthy-window comparison passed all 36 frozen checks; failed shorter measurements and the protocol decision remain in Plan 0270 evidence. One review and one TDD pass addressed all five behavioral findings. Cold partial observations now report workspace reasons. Historical repository-wide schema/permission test failures remain recorded. Verified remote refs preserve the implementation and worker histories, with task checkouts released at closeout. Default-branch integration remains pending.
+
+## Turn P271 | 2026-12-06 | Reproduce recorded suite failures
+
+An isolated follow-up checkout preserves dirty main. The one-second schema CLI test reproduced a stale read-version list; the reader and canonical contract support core9. The corrected test and related record/event suites pass 30 tests. Three unchanged permission-convergence tests pass. Broader local discovery uses short private temporary paths after an initial long TMPDIR exceeded the Unix socket path limit. Plan 0271 owns remaining diagnosis and results.
+
+P271 closeout: isolated comprehensive Python 3.12 discovery at 1952737a89450b89bf84465cfbf6538afdf2b2fa passes 3,044 tests in 1,123.413 seconds with 16 environment skips. Focused Python 3.11 checks also pass. Diagnosis repaired stale schema expectations, optional imports before receipt/environment admission, clock propagation across actual subprocesses, and an artificial-sleep cancellation race. Production time and permission guards remain intact. First failures are retained. Local undefined-name lint, policy wiring and diff checks pass; hosted CI skipped. Windows/PostgreSQL live acceptance remains unqualified. Plan 0271 is closed on fix/restore-suite-failures; remote custody precedes task checkout removal. Main and unrelated worktrees remain untouched.

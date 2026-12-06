@@ -11,9 +11,6 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import httpx2 as httpx
-import psycopg
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
-from psycopg.sql import Identifier, SQL
 
 from codex_wake.external_connector import create_app
 from codex_wake.message_delivery import DeliveryReceipt, PostgresMessages
@@ -29,6 +26,9 @@ from test_wake_network_messages import envelope, private
                      os.environ.get('CODEX_WAKE_TEST_RESTORE_CONTAINER'), 'requires disposable PostgreSQL tools')
 class NetworkRestoreTests(unittest.TestCase):
     def test_older_backup_preserves_exact_effect_and_holds(self):
+        import psycopg
+        from psycopg.conninfo import conninfo_to_dict, make_conninfo
+        from psycopg.sql import Identifier, SQL
         admin = os.environ['CODEX_WAKE_TEST_RESTORE_DSN']
         instance = os.environ['CODEX_WAKE_TEST_RESTORE_CONTAINER']
         user = conninfo_to_dict(admin).get('user', 'postgres')
@@ -43,6 +43,8 @@ class NetworkRestoreTests(unittest.TestCase):
             self.exercise(root, instance, user, names, live, restored, local)
 
     def drop(self, admin, names):
+        import psycopg
+        from psycopg.sql import Identifier, SQL
         with psycopg.connect(admin, autocommit=True) as db:
             for name in names:
                 db.execute(SQL('DROP DATABASE IF EXISTS {}').format(Identifier(name)))

@@ -1,0 +1,15 @@
+{
+  "verified_existing": {
+    "application_recovery": "verified",
+    "reason": "owner_reused",
+    "status": "already_attached"
+  },
+  "missing_owner_retry": {
+    "application_recovery": "verified",
+    "reason": "owner_retry_verified",
+    "status": "resumed"
+  },
+  "focus_preserved": true,
+  "controlled_native_adapter": true,
+  "bots_service_sha256": "5a130e83dd2bbacf7fcc3ca967302ddc77718317d21b30b39f1d406cd2a42ccf"
+}
