@@ -139,8 +139,19 @@ print(json.dumps(job))
 
     def test_cancel_revocation_before_effect_does_not_interrupt_original_job(self):
         import signal
-        store = self.approve("import time; time.sleep(.8)", max_seconds=2)
+        ready, release = self.workspace / 'ready', self.workspace / 'release'
+        script = ("import pathlib,time; "
+                  f"pathlib.Path({str(ready)!r}).touch(); "
+                  f"release=pathlib.Path({str(release)!r})\n"
+                  "while not release.exists(): time.sleep(.01)")
+        # This case verifies revocation ordering. The separate wall-bound test
+        # verifies timeout enforcement; allow this fixture time for its handshake.
+        store = self.approve(script, max_seconds=5)
         job = store.launch('fixture', principal=self.worker, idempotency_key='revoked-cancel')
+        deadline = measurements.deadline(2)
+        while not ready.exists() and not deadline.expired():
+            time.sleep(.01)
+        self.assertTrue(ready.exists())
         os.kill(job['supervisor']['pid'], signal.SIGSTOP)
         try:
             store.cancel(job['job_id'], principal=self.worker, expected_generation=1)
@@ -148,6 +159,13 @@ print(json.dumps(job))
                 'global': {'actions': {'job.launch': 'allow'}}}, self.operator, expected_revision=1)
         finally:
             os.kill(job['supervisor']['pid'], signal.SIGCONT)
+        refusal = self.root / 'background-jobs' / job['job_id'] / 'cancel-refused.json'
+        deadline = measurements.deadline(2)
+        while not refusal.exists() and not deadline.expired():
+            time.sleep(.01)
+        self.assertTrue(refusal.exists())
+        self.assertEqual(json.loads(refusal.read_text())['reason'], 'permission_deny')
+        release.touch()
         result = self.terminal(store, job['job_id'])
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(result['result']['returncode'], 0)

@@ -5,7 +5,7 @@ Local work item P271. Owner primary. Branch fix/restore-suite-failures, base 30c
 
 ## Current State
 
-The schema assertion and connector receipt guard are repaired. Permission expiry now reproduces under an isolated HOME and passes after cross-process clock propagation is repaired. Full discovery remains in progress. Main contains unrelated dirty work and is preserved.
+The schema assertion and connector receipt guard are repaired. Permission expiry now reproduces under an isolated HOME and passes after cross-process clock propagation is repaired. The repaired-source comprehensive run reached 3,044 tests with one timing-sensitive job-test failure; its repair passes focused checks and comprehensive verification is pending. Main contains unrelated dirty work and is preserved.
 
 ## Scope and acceptance
 
@@ -48,3 +48,9 @@ PowerShell diagnostics reproduce Exec format error in 0.012 seconds before appli
 ## Broad discovery reconciliation
 
 The first complete synthetic-clock run executed 3,046 tests in 2,064.901 seconds, with 18 permission subcase failures, six errors and 13 skips. Five errors were unsupported PowerShell execution. The remaining error was an optional psycopg import before a PostgreSQL test's existing disposable-database gate. The single-module reproduction failed immediately; moving driver imports into the gated test and cleanup methods restores the intended skip without hiding missing dependencies when explicitly configured. Python 3.11 affected clock, permission and controller checks pass eight tests with two Windows skips. Undefined-name lint and policy wiring are checked locally. A final complete run on the repaired source remains required.
+
+## Remaining revocation test timing race
+
+The repaired-source comprehensive run at 47c1a6d5 executed 3,044 tests in 1,142.216 seconds, with one failure and 16 skips. All previously identified failures were resolved. The remaining cancellation-revocation assertion expected completed but observed timed_out. Its focused reproduction failed in 6.304 seconds. Ranked hypotheses were fixture budget exhaustion during supervisor suspension, effective revoked cancellation, and synthetic clock discontinuity. Removing only the worker's artificial sleep passed; retained job observations showed ordinary completion and production checks enforce the running deadline before checking child exit. This is a timing-sensitive fixture, not permission bypass. The first failure remains retained.
+
+The fixture now uses explicit worker-ready, cancellation-refused and release signals instead of assuming a sleep overlaps cancellation. Its job budget is five seconds to accommodate the control handshake; production budgets and the independent wall-bound enforcement test are unchanged. It asserts permission_deny in the durable refusal before releasing the worker. An initial new assertion used permission_denied and was corrected to the observed public code. The complete 13-test background-job module passes in 4.541 seconds; the repaired test passes under Python 3.11 in 0.303 seconds. Another comprehensive run on this repair is required before closeout.
