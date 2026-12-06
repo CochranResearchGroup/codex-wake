@@ -868,16 +868,16 @@ pending or firing wakes; cancel those wakes first.
 Run the unit test suite:
 
 ```bash
-cw_test_root=$(mktemp -d)
-XDG_CONFIG_HOME="$cw_test_root/config" XDG_STATE_HOME="$cw_test_root/state" \
-  CODEX_WAKE_STABLE_TIME_CONFIG='' PYTHONPATH=src \
-  python -m unittest discover -s tests -p 'test_*.py'
+python -m pip install '.[dev,mcp]'
+PYTHONPATH=src python tests/run_unit_tests.py discover -s tests -p 'test_*.py'
 ```
 
-The unit-test command isolates Wake registry/mailbox discovery from installed user
-state and disables automatic use of a user-installed StableTime client
-configuration so host services do not override fixture time or pending-work inventory. Keep the configured trusted
-clock enabled for opt-in installed/native qualification scripts.
+The runner isolates Wake registry/mailbox discovery and provides an explicit
+synthetic StableTime HTTPS fixture shared with test subprocesses. It uses OpenSSL
+to create a temporary loopback certificate and removes the fixture on exit.
+Tests that disable time configuration continue to exercise unavailable-clock
+admission. Opt-in installed/native qualification scripts use the configured
+trusted clock.
 
 Run the CLIs from source:
 

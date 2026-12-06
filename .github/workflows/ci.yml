@@ -77,7 +77,7 @@ jobs:
           XDG_CONFIG_HOME: ${{ runner.temp }}/codex-wake-test-config
           XDG_STATE_HOME: ${{ runner.temp }}/codex-wake-test-state
           CODEX_WAKE_STABLE_TIME_CONFIG: ""
-        run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_*.py'
+        run: PYTHONPATH=src python tests/run_unit_tests.py discover -s tests -p 'test_*.py'
 
       - name: Run OpenClaw plugin tests
         if: steps.scope.outputs.lane != 'docs'

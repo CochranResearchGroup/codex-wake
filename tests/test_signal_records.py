@@ -5,6 +5,7 @@ import hashlib
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -23,6 +24,12 @@ NOW = datetime(2026, 9, 14, 14, 0, tzinfo=UTC)
 
 
 class SignalRecordPublicationTests(unittest.TestCase):
+    def setUp(self):
+        clock = patch("codex_wake.measurements.utc_bounds",
+                      return_value=(NOW.timestamp(), NOW.timestamp()))
+        clock.start()
+        self.addCleanup(clock.stop)
+
     @staticmethod
     def _published_record(base: Path) -> tuple[dict[str, object], WakeRecordPublisher]:
         wake_root = base / "wake"
