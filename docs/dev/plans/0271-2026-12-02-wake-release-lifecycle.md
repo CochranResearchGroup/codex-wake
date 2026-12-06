@@ -721,3 +721,13 @@ the full nine maintained lifecycle helpers and auditing every native unit.
 Candidate1/2 failure artifacts remain immutable. This changes packaging proof
 only; unaffected peer transport/message deadline evidence remains attributed
 to the exact candidate2 assets and is not promoted to a whole-release pass.
+
+## Development release packet preparation
+
+Prepare0.22.0.dev45 as the next unpublished development release; immutable
+dev44 assets are never replaced. Package metadata and __version__ advance
+together. Modified Codex remains exact sourceca0782cf/version0.171.0 and its
+previously verified platform archives are reused without a Rust rebuild.
+Production signing/publication and live rollout remain separate effects;
+this step prepares local reviewable artifacts and candidate evidence only.
+Actual published-catalog activation and no-login reboot gates remain open.
