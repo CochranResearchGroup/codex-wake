@@ -150,7 +150,6 @@ if ($Operation -in @('verify-release','install')) {
         $metadata = Join-Path $temporary 'release-metadata'
         [void][IO.Directory]::CreateDirectory($metadata)
         foreach ($name in @('wake-release.json','wake-release.sig')) { Copy-Item -LiteralPath (Join-Path $ReleaseDirectory $name) -Destination $metadata }
-        Copy-Item -LiteralPath $TrustedPublicKey -Destination (Join-Path $temporary 'release-metadata\trusted-public-key.pem')
         [IO.Directory]::Move($temporary, $release)
     } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Recurse -Force } }
     Write-Receipt @{status='staged';version=$Version;release=$release;target='windows-x86_64'}
