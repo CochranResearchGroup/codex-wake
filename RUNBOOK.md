@@ -10969,3 +10969,7 @@ session after attachment.
 ## Turn P270 | 2026-12-05 | Manual restore checkpoint
 
 The published feature branch retains the six completed restore tickets and fixes for all five findings from the single review and TDD pass. At c72e8ca0 the final installed 50-tab benchmark passed 34 of 36 checks. CPU exceeded its idle and change limits. #820 and #813 remain open. Plan 0270 records the measured costs and performance investigation to resume.
+
+## Turn P270 | 2026-12-06 | Final manual restore qualification
+
+Spec #813 and tickets #814–#820 closed with verified GitHub readback on the published feature branch. Runtime source 1f856ce0 passed installed stock/modded/direct-SSH recovery and 51 focused tests. The single predeclared sustained 130-second healthy-window comparison passed all 36 frozen checks; failed shorter measurements and the protocol decision remain in Plan 0270 evidence. One review and one TDD pass addressed all five behavioral findings. Cold partial observations now report workspace reasons. Historical repository-wide schema/permission test failures remain recorded. Verified remote refs preserve the implementation and worker histories, with task checkouts released at closeout. Default-branch integration remains pending.

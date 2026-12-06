@@ -1949,4 +1949,4 @@ readiness is inferred from a historical deployment paragraph.
 ### P270 | Manual terminal environment recovery
 
 [Plan 0270](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
-tracks spec #813. Local, historical, SSH and app-owned recovery tickets #814–#819 closed on the feature branch. Ticket #820 remains open after the final fifty-tab comparison exceeded the idle and change CPU budgets.
+records closed spec #813 and tickets #814–#820 on the published feature branch. Local, historical, SSH and app-owned recovery passed installed acceptance. The predeclared sustained fifty-tab comparison passed every frozen resource limit. Integration into the default branch remains pending.

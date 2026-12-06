@@ -1,6 +1,6 @@
 # Manual recovery of the saved terminal environment
 
-State: OPEN
+State: CLOSED
 Spec #813. Integration branch feat/spec813-manual-restore, base d855d52ddc509abc1c259b5f3d1a8bbec9870303.
 Current lease 02:04:40–05:04:40 UTC on December 6. Stop new implementation by 04:40 UTC and checkpoint before expiry. Earlier lease results remain recorded below.
 Coordinator owns the integration checkout and #814. Use isolated owned terminal servers and local checks.
@@ -16,7 +16,7 @@ One post-ticket review and one TDD remediation pass completed. The checkpoint be
 | 817 | 815 | validated and closed, /root/issue817, 41dbb5e8 plus 935d0ebb receipts |
 | 818 | 817 | validated and closed, /root/issue818, 396cd09c integrated 4443df02 |
 | 819 | 815 | validated and closed, /root/issue819, 87333d56 integrated 98461378 |
-| 820 | 814,817 | open, /root/issue820_final; latest d9d7b9a5 passed 35/36 checks; candidate 16a15461 pending installed qualification |
+| 820 | 814,817 | validated and closed, /root/issue820_final; final package 1f856ce0 passed all 36 sustained checks |
 
 Acceptance is the published spec and per-ticket GitHub criteria. Retain SHA, validation and worker evidence on each transition.
 
@@ -56,8 +56,9 @@ The repeated 29-test selection on the integration and base checkouts had the
 same 19 assertion failures (schema read versions and permission convergence).
 The integration checkout additionally encountered a PowerShell/WSL bridge
 timeout. A single-test repeat reported Windows-to-WSL vsock accept error 110.
-Full diagnostic log and parity results are retained under
-/tmp/spec813-ci311-wsl/tests.log and /tmp/r813-{head,base}-env/tests.log.
+The original transient diagnostic logs under
+/tmp/spec813-ci311-wsl/tests.log and /tmp/r813-{head,base}-env/tests.log
+were lost across the environment interruption. The historical summaries above remain.
 These diagnostics leave the repository-wide suite red on this host.
 
 ## #818 validation
@@ -89,3 +90,13 @@ The operator resumed #820 on 2026-12-05 through 17:00 America/Chicago (23:00 UTC
 At a2445731 the counterbalanced installed run passed all four idle/change CPU comparisons. It failed first-pair change memory (+33,693,696 bytes) and the original phase-local remote-request check. Full receipts and the interrupted sampler traceback are preserved in tracking-mixed-qualification.md. Process attribution found large Python pre-exec children in ordinary tmux formatting batches in both tracking modes. Parent-side executable resolution alone did not eliminate that peak. The current bounded work is launch-path memory reduction followed by the same resource limits.
 
 The sampler now reads process name and memory from one stat record to tolerate processes exiting during sampling. The SSH verifier correlates each source request with its destination receiver and native peer across phase boundaries, requiring exactly one destination census and zero idle per-tab reads. Historical receipt verdicts remain reproducible. Both deterministic sampler and lifecycle regression tests passed independently. Stock partial-history, modded and direct-native installed acceptance at a2445731 passed, as did 33 focused recovery/observer tests.
+
+## Final scope and acceptance
+
+Spec #813 and implementation tickets #814–#820 have fresh GitHub readback as closed/completed. The published feature branch owns the implementation and evidence. Integration into the default branch remains pending. Continuous local, SSH and app-owned observation, manual selection, cross-reboot reconciliation, exact conversation reuse and explicit nested recovery are covered by the ticket receipts above.
+
+One two-axis review and one TDD remediation pass addressed all five behavioral findings. Final package source 1f856ce04099b6b49de7b8c5ce8a95c1d5d1505a passed 51 focused tests, undefined-name lint and policy checks. Independent comparison found all 410 installed Python sources equal to this checkout. Installed stock recovery across two outages, modded recovery, direct native SSH and partial JSON/text listing passed. Provider turns were zero and all owned native fixture processes exited. Final machine-readable evidence is docs/dev/evidence/plan0270/final-acceptance.json. Cold manual probes can still return partial evidence, now explicitly reported with workspace reasons.
+
+The single predeclared sustained D/E/E/D experiment used 130-second healthy windows, the original five-second rename cadence, original 125-second outage and every frozen numerical limit. All 36 checks passed and independent replay agreed. Worst conservative added change CPU was +0.752310 percentage points against +1.0, and peak added RSS was 4,923,392 bytes against 8,388,608. Idle CPU was lower in both enabled arms. Idle per-tab reads and recurring roster writes were zero, and the shared outage schedules and all process cleanups passed. The raw receipt and protocol decision are tracking-sustained-final.json and tracking-sustained-final.md. Earlier failed 65-second experiments remain preserved.
+
+The broader repository suite has historical schema/permission failures recorded above. Applicable final checks ran locally. GitHub hosted CI was skipped under repository policy. The feature branch and individual worker commits retain verified remote custody, and task checkouts are released at closeout.

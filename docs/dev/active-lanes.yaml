@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0270-2026-12-05-manual-environment-restore.md
     branch: feat/spec813-manual-restore
     target: origin/main
-    plan_state: IN_PROGRESS
-    custody_state: PUBLISHED
+    plan_state: CLOSED
+    custody_state: REMOTE_PRESERVED
     dependencies: []
     overlaps: [P209, P264, P267]
-    updated_at: 2026-12-05
-    disposition: Integration ledger owns ticket readiness, validation and the bounded review.
+    updated_at: 2026-12-06
+    disposition: Spec and seven tickets closed after installed acceptance, one review/TDD pass and sustained resource qualification. Published branch preserves source and evidence; default-branch integration pending.
   - id: WAKE-NETWORK-0268
     owner: primary / ecochran76
     objective: Deliver the private Bastion HTTPS Wake hub and Cooper spoke
