@@ -706,3 +706,18 @@ remain immutable; a fresh candidate2 regenerates current platform launchers
 and uses corrected helpers. No installed tree is patched or inventory rule
 weakened. The fresh source wheel is reused only because Python source bytes
 are unchanged; all400 modules and absence of extra Python files are audited.
+
+WSL qualification found a second installer normalization edge: metadata copied
+from Windows/DrvFS retained owner-executable bits, but lifecycle staging uses
+mode600. Installer now normalizes both installed signed metadata files to600
+after copying, without changing signed bytes or weakening inventory checks.
+The mode700 native failure is retained; fresh helper4 acceptance must use
+unchanged executable-bit source inputs, not a hidden fixture chmod workaround.
+An already-running normalized-input native update completes safely and is
+recorded as conditional component evidence, not full installer acceptance.
+
+Candidate3 corrects a primary cache-based assembly omission by always shipping
+the full nine maintained lifecycle helpers and auditing every native unit.
+Candidate1/2 failure artifacts remain immutable. This changes packaging proof
+only; unaffected peer transport/message deadline evidence remains attributed
+to the exact candidate2 assets and is not promoted to a whole-release pass.

@@ -67,6 +67,8 @@ for role in hub spoke; do
 done
 mkdir -- "$staged/release-metadata"
 cp -- "$temporary/input/wake-release.json" "$temporary/input/wake-release.sig" "$staged/release-metadata/"
+# Match lifecycle staging even when metadata arrived via executable DrvFS files.
+chmod 600 -- "$staged/release-metadata/wake-release.json" "$staged/release-metadata/wake-release.sig"
 mv -T --no-clobber -- "$staged" "$destination"
 if [[ -e $staged ]]; then
     echo "Release already staged: $destination" >&2
