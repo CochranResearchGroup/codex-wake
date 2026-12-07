@@ -1,0 +1,229 @@
+{
+  "artifacts": [
+    {
+      "component": "codex-modded",
+      "name": "codex-modded-linux-x86_64.tar.gz",
+      "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+      "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+      "size": 191751038,
+      "target": "linux-x86_64"
+    },
+    {
+      "component": "wake",
+      "name": "wake-linux-x86_64.tar.gz",
+      "revision": "ad483859d2d6aa54b86eae0c9d4625fd7836810a",
+      "sha256": "1839d6aac3b1e0a6dde06a927bb0bf37a0a745ec529d0054f9b25a5019d51b9a",
+      "size": 61293645,
+      "target": "linux-x86_64"
+    }
+  ],
+  "bootstrap_sha256": "492c00bfdaa73b3ebc0ab322fbd55254914a07170f0507d880d1a22c24fd3531",
+  "checks": {
+    "approved_recovery": {
+      "attempt": "02df4003fc8c4df9bd98763a6f935bc8",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "15858d7a770349f9acb980b5f45c68e1",
+      "previous": "v809.base4",
+      "reason": "interrupted_activation",
+      "status": "rolled_back",
+      "version": "v809.candidate4"
+    },
+    "boot_recovery": {
+      "attempt": null,
+      "current": "v809.base4",
+      "metadata_before_user_command": {
+        "authorization_servers": [
+          "https://wake.example"
+        ],
+        "bearer_methods_supported": [
+          "header"
+        ],
+        "resource": "https://wake.example/mcp",
+        "scopes_supported": [
+          "content.observe",
+          "observe"
+        ]
+      },
+      "recovery": {
+        "attempt": "e94af1aad8dc4d37a926cb481fd51b5e",
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v809.base4"
+        },
+        "id": "2e05d70bf3a0436680831b28bc6c3f5a",
+        "previous": "v809.base4",
+        "reason": "interrupted_activation",
+        "status": "rolled_back",
+        "version": "v809.startfail4"
+      }
+    },
+    "candidate_preflight_hold": {
+      "id": "75493f411104495ca0bcc22168b5e480",
+      "preflight": {
+        "compatible": false,
+        "reason": "candidate_or_baseline_contract_unqualified",
+        "rollback_safe": false,
+        "settings_complete": false
+      },
+      "reason": "candidate_preflight_failed",
+      "status": "held",
+      "version": "v809.failed4"
+    },
+    "connected_verification": {
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true,
+        "version": "v809.candidate4"
+      },
+      "id": "e26ead4528ed42809d0f263ab89ee81f",
+      "status": "verified",
+      "version": "v809.candidate4"
+    },
+    "explicit_rollback": {
+      "attempt": "4149a51d721b43eeab586cc6fb0a6b7e",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "e7f4d88f31c44a3cb4ca852adf0bb8de",
+      "previous": "v809.candidate4",
+      "status": "remote_verification_pending",
+      "version": "v809.base4"
+    },
+    "failed_start_rollback": {
+      "attempt": "f7665abb8c3b4ea686dca0c7325bf9f6",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "655ce044847545e98441bf25e2bbf3a7",
+      "previous": "v809.base4",
+      "reason": "CalledProcessError: Command '['systemctl', '--user', 'is-active', 'codex-wake-hub.service']' returned non-zero exit status 3.",
+      "status": "rolled_back",
+      "version": "v809.startfail4"
+    },
+    "final_connected_health": {
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true,
+        "version": "v809.base4"
+      },
+      "id": "6bee1e3dc0f24cd9b947a3478513262f",
+      "status": "verified",
+      "version": "v809.base4"
+    },
+    "held_rollback_target": {
+      "attempt": "02df4003fc8c4df9bd98763a6f935bc8",
+      "failure_receipt": "41896357bdff40cc9aa73ce28aad05eb",
+      "id": "5d2d2db0a7024ef791f903ca986fe00a",
+      "reason": "rollback_target_failed_release_held",
+      "rollback_version": "v809.base4",
+      "status": "held",
+      "version": "v809.candidate4"
+    },
+    "hub_identity": {
+      "pid": 180,
+      "release": "/home/wake/.local/share/codex-wake/releases/v809.base4",
+      "role": "hub",
+      "runtime_sha256": "4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d",
+      "status": "running",
+      "unit": "codex-wake-hub.service"
+    },
+    "running_health_rollback": {
+      "attempt": "8678842a216b48299b1564069a7dd49c",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.candidate4"
+      },
+      "id": "41896357bdff40cc9aa73ce28aad05eb",
+      "previous": "v809.candidate4",
+      "reason": "running_local_verification_failed",
+      "status": "rolled_back",
+      "version": "v809.base4"
+    },
+    "spoke_identity": {
+      "pid": 184,
+      "release": "/home/wake/.local/share/codex-wake/releases/v809.base4",
+      "role": "spoke",
+      "runtime_sha256": "4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d",
+      "status": "running",
+      "unit": "codex-wake-spoke.service"
+    },
+    "upgrade": {
+      "attempt": "cb09815ced6641f2a65ba4f4badeffa5",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v809.candidate4"
+      },
+      "id": "f09fdcb8ac5f488e8f623f6e69502e37",
+      "previous": "v809.base4",
+      "status": "remote_verification_pending",
+      "version": "v809.candidate4"
+    }
+  },
+  "cleanup": {
+    "build_caches_preserved": true,
+    "obsolete_expanded_test_releases_removed": 6,
+    "receipt": "/home/ecochran76/.local/state/disk-space-recovery/wake809-vrwiuvtx/result.json"
+  },
+  "default_policy": {
+    "automatic_apply": false,
+    "checks_enabled": true
+  },
+  "environment": {
+    "clock": "existing StableTime client; shared WSL kernel",
+    "container": "2167aa2db027",
+    "kind": "disposable Ubuntu24.04 systemd container",
+    "roles": [
+      "hub",
+      "spoke"
+    ],
+    "service_uid": 1106
+  },
+  "material_limitations": [
+    "Windows activation and rollback acceptance pending",
+    "Physical Windows reboot remains808/811",
+    "Coherent integrated production-signed publication remains811",
+    "Container shares WSL kernel"
+  ],
+  "message_regression": {
+    "environment": "three isolated real PostgreSQL databases and HTTPS",
+    "result": "passed",
+    "skipped": 0,
+    "tests": 1
+  },
+  "publication": "none; synthetic tags and test trust only",
+  "raw_evidence": "/tmp/wake804.qOF8b3/updater809.6ggcd2fv/runtime-acceptance",
+  "source_audit": {
+    "differences": [],
+    "packaged_modules": 389,
+    "source_modules": 389,
+    "source_revision": "ad483859d2d6aa54b86eae0c9d4625fd7836810a",
+    "status": "matched"
+  },
+  "source_check": "Native startup selected public dev44 and rejected its production signature against disposable test trust, preserving selection.",
+  "source_revision": "ad483859d2d6aa54b86eae0c9d4625fd7836810a",
+  "status": "linux_candidate_qualified_windows_acceptance_pending",
+  "test_faults": {
+    "v809.failed4": "launcher fails validation; held before effects",
+    "v809.startfail4": "only hub/spoke service entrypoints exit71; validation and lifecycle remain functional"
+  },
+  "ticket": 809
+}

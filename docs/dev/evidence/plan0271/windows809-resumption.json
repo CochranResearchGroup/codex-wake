@@ -1,0 +1,183 @@
+{
+  "source_commit": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+  "source_audits": {
+    "e": {
+      "files": 399,
+      "mismatches": []
+    },
+    "f": {
+      "files": 399,
+      "mismatches": []
+    }
+  },
+  "checks": [
+    {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-windows-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+          "size": 212314785,
+          "target": "windows-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-windows-x86_64.tar.gz",
+          "revision": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+          "sha256": "76c2a06f8cb56cb9b5d29f981a91bcce69af7b26dfd26c681b179ffbfbae678e",
+          "size": 43896631,
+          "target": "windows-x86_64"
+        }
+      ],
+      "id": "484b41fb8bf44b13823cf2ca856398aa",
+      "release": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\install3\\releases\\v0.22.0.dev44-w809e",
+      "status": "staged",
+      "version": "v0.22.0.dev44-w809e"
+    },
+    {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-windows-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+          "size": 212314785,
+          "target": "windows-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-windows-x86_64.tar.gz",
+          "revision": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+          "sha256": "8e3151449948baf6d27c025753e2467a61468e66fabb97ff1f80f918a1b2aee7",
+          "size": 43896637,
+          "target": "windows-x86_64"
+        }
+      ],
+      "id": "3a06e4f470364795aa324a70108633d5",
+      "release": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\install3\\releases\\v0.22.0.dev44-w809f",
+      "status": "staged",
+      "version": "v0.22.0.dev44-w809f"
+    },
+    {
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v0.22.0.dev44-w809e"
+      },
+      "id": "3d1ee5e4b742404f982176cd60524bee",
+      "status": "remote_verification_pending",
+      "version": "v0.22.0.dev44-w809e"
+    },
+    {
+      "attempt": "3ce2e17165824b139c5b57cc78cdfb16",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v0.22.0.dev44-w809f"
+      },
+      "id": "0ae8da2320324884a8e6cd422ebddc94",
+      "previous": "v0.22.0.dev44-w809e",
+      "status": "remote_verification_pending",
+      "version": "v0.22.0.dev44-w809f"
+    },
+    {
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true,
+        "version": "v0.22.0.dev44-w809f"
+      },
+      "id": "e5ef99d22f314637b7f9549871bba019",
+      "status": "verified",
+      "version": "v0.22.0.dev44-w809f"
+    },
+    {
+      "attempt": "2749122a07274c8380c6ace946fcede4",
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true,
+        "version": "v0.22.0.dev44-w809e"
+      },
+      "id": "f928e94f27ae4d8ebc14b39aab18ba8c",
+      "previous": "v0.22.0.dev44-w809f",
+      "status": "remote_verification_pending",
+      "version": "v0.22.0.dev44-w809e"
+    },
+    {
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true,
+        "version": "v0.22.0.dev44-w809e"
+      },
+      "id": "be0095bb193641bc9657b6e29874705c",
+      "status": "verified",
+      "version": "v0.22.0.dev44-w809e"
+    },
+    {
+      "id": "bda34978541241b39f36091449c82d2f",
+      "next_check_utc": 1796610629.4812431,
+      "reason": "invalid Wake release signature",
+      "status": "check_rejected",
+      "version": "v0.22.0.dev44"
+    }
+  ],
+  "current": "v0.22.0.dev44-w809e",
+  "attempt": null,
+  "manifests": [
+    {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-windows-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+          "size": 212314785,
+          "target": "windows-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-windows-x86_64.tar.gz",
+          "revision": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+          "sha256": "76c2a06f8cb56cb9b5d29f981a91bcce69af7b26dfd26c681b179ffbfbae678e",
+          "size": 43896631,
+          "target": "windows-x86_64"
+        }
+      ],
+      "schema_version": 1,
+      "version": "v0.22.0.dev44-w809e"
+    },
+    {
+      "artifacts": [
+        {
+          "component": "codex-modded",
+          "name": "codex-modded-windows-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+          "size": 212314785,
+          "target": "windows-x86_64"
+        },
+        {
+          "component": "wake",
+          "name": "wake-windows-x86_64.tar.gz",
+          "revision": "35f1cd519a51687a40282ead4f9fc56dd148dc28",
+          "sha256": "8e3151449948baf6d27c025753e2467a61468e66fabb97ff1f80f918a1b2aee7",
+          "size": 43896637,
+          "target": "windows-x86_64"
+        }
+      ],
+      "schema_version": 1,
+      "version": "v0.22.0.dev44-w809f"
+    }
+  ],
+  "ticket": 809,
+  "environment": "native Windows, actual Task Scheduler S4U/Limited (logon2/runlevel0)",
+  "signing_authority": "disposable test pin; no production trust or release change",
+  "qualification": "native E/F upgrade, connected verify and explicit rollback; scheduled source check rejects unmatched production key",
+  "historical_issue": "old install2 periodic Errno13 remains unattributed; new install3 native periodic check returned structured check_rejected/result3 with unchanged selection",
+  "remaining": "new pre-activation interruption recovery at2bd7797b is being qualified separately; cross-platform published qualification remains811"
+}

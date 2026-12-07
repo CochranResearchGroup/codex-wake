@@ -1,0 +1,104 @@
+{
+  "activation_result": "Held before effects because the admission barrier observed an in-flight delivery; no forced-idle override used",
+  "actual_limited_context_attempt": {
+    "attempt": null,
+    "current": "v0.22.0.dev44-w809c",
+    "receipts": [
+      {
+        "id": "1cb137af79ee439b8f7efb85b4bcbfe1",
+        "reason": "request_or_delivery_in_flight",
+        "status": "held",
+        "version": "v0.22.0.dev44-w809d"
+      },
+      {
+        "id": "ad59f2595f394c49a76ae7a81890375b",
+        "reason": null,
+        "status": "verified",
+        "version": "v0.22.0.dev44-w809c"
+      },
+      {
+        "id": "02459cfc6d344688b493d7eee6ad7e19",
+        "reason": null,
+        "status": "staged",
+        "version": "v0.22.0.dev44-w809d"
+      },
+      {
+        "id": "f13d9fa2e4d640c29dc8a126f769827d",
+        "reason": null,
+        "status": "staged",
+        "version": "v0.22.0.dev44-w809c"
+      }
+    ],
+    "tasks": [
+      {
+        "last_result": 3,
+        "logon": 2,
+        "name": "Wake809-LimitedProof2",
+        "runlevel": 0,
+        "state": 3
+      },
+      {
+        "last_result": 267009,
+        "logon": 2,
+        "name": "Wake809-Spoke2",
+        "runlevel": 0,
+        "state": 4
+      },
+      {
+        "last_result": 2,
+        "logon": 2,
+        "name": "Wake809-Update2",
+        "runlevel": 0,
+        "state": 3
+      },
+      {
+        "last_result": 267011,
+        "logon": 2,
+        "name": "Wake809-Update2-Startup",
+        "runlevel": 0,
+        "state": 3
+      }
+    ]
+  },
+  "final_census": {
+    "current": "v0.22.0.dev44-w809c",
+    "owned_process_count": 0,
+    "owned_processes": [],
+    "retained_tasks": [
+      {
+        "enabled": false,
+        "name": "Wake809-LimitedProof2",
+        "state": "Disabled"
+      },
+      {
+        "enabled": false,
+        "name": "Wake809-Spoke2",
+        "state": "Disabled"
+      },
+      {
+        "enabled": false,
+        "name": "Wake809-Update2",
+        "state": "Disabled"
+      },
+      {
+        "enabled": false,
+        "name": "Wake809-Update2-Startup",
+        "state": "Disabled"
+      }
+    ],
+    "status": "checkpointed",
+    "task_exports": "C:\\Users\\ecoch\\AppData\\Local\\Temp\\wake809\\checkpoint"
+  },
+  "integration_code_tip": "bac1178b",
+  "native_setup": "D signed set staged by real CLI; C selected/configured; limited verification ad59f2595f394c49a76ae7a81890375b passed",
+  "no_publication": true,
+  "raw_evidence": "/tmp/wake804.qOF8b3/updater809.6ggcd2fv",
+  "remaining": [
+    "Bounded admission-drain behavior and native C-to-D activation/D-to-C rollback acceptance",
+    "Investigate native periodic last_result2 with recorded Errno13 instead of assuming its cause",
+    "Windows failed-start and interrupted/reboot qualification"
+  ],
+  "status": "implemented_native_activation_unqualified",
+  "ticket": 809,
+  "worker_tip": "b6e783c42b4fcc1e19394f34c0dfab2b95a39757"
+}

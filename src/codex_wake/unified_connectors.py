@@ -5,7 +5,7 @@ import hashlib
 import json
 from jsonschema import Draft202012Validator
 from .controller_auth import AuthError
-from .managed_inventory import InventoryError
+from .errors import InventoryError
 
 
 def canonical_actions(actions):

@@ -1,0 +1,211 @@
+{
+  "ticket": 811,
+  "status": "clock_transport_blocker_isolated_and_bypassed_final_peer_run_passed",
+  "source_commit": "31543d9b9908773825e3d6378046d3c4ec68987e",
+  "native_clock_source_sha256": "612f6a586c83ba6b76f2bb11eccbaa1a90234620b8906bda70a08c698c8f8c32",
+  "source_identity": "baseline809.resume2 and candidate45-main1 clock client bytes identical",
+  "finding": "Docker direct-to-Windows loopback service path intermittently fails TCP connection or TLS handshake before a time response; Wake reports the resulting real transport failure as qualified_time_unavailable. This is not a newly introduced UTC decoder rejection.",
+  "scope_limit": "Faulty transport leg is isolated. Internal Docker Desktop/Windows forwarding implementation defect is not established.",
+  "red_proof": {
+    "normal_mcp": "reproduced qualified_time_unavailable on baseline before candidate upgrade",
+    "clock_only": {
+      "exit": 2,
+      "call": 226,
+      "reason": "stable_time_client_transport_failed",
+      "detail": "_ssl.c:994: The handshake operation timed out"
+    },
+    "bypass_python_relay": {
+      "exit": 2,
+      "call": 45,
+      "reason": "stable_time_client_transport_failed",
+      "detail": "TCP connect timed out"
+    },
+    "repeatability": "intermittent; short100-call serial/concurrent probes passed; timed2Hz probes captured failures. No synthetic fault injection."
+  },
+  "simultaneous_control": {
+    "wsl_passed": 360,
+    "same_epoch": true,
+    "maximum_wsl_sample_gap_upper_seconds": 0.5380463316582914,
+    "docker_failed_call": 274,
+    "docker_failure": {
+      "event": "transport_error",
+      "exception": "URLError",
+      "reason_type": "TimeoutError",
+      "errno": null,
+      "verify_code": null,
+      "http_status": null,
+      "detail": "_ssl.c:994: The handshake operation timed out",
+      "frames": [
+        [
+          "do_open",
+          1357
+        ],
+        [
+          "request",
+          1386
+        ],
+        [
+          "_send_request",
+          1432
+        ],
+        [
+          "endheaders",
+          1381
+        ],
+        [
+          "_send_output",
+          1141
+        ],
+        [
+          "send",
+          1085
+        ],
+        [
+          "connect",
+          1527
+        ],
+        [
+          "wrap_socket",
+          457
+        ],
+        [
+          "_create",
+          1066
+        ],
+        [
+          "do_handshake",
+          1344
+        ]
+      ]
+    },
+    "wsl_samples_in_6_host_seconds_after_last_docker_success": 12,
+    "wsl_generation_range": [
+      952,
+      952
+    ]
+  },
+  "hypotheses": {
+    "global_authority_refresh_outage": "not supported for captured failure: native WSL continuously received valid same-authority results during Docker timeout; failures also occur away from refresh boundary",
+    "python_relay_only": "excluded as sole cause by direct socket-path reproduction",
+    "premature_client_timer": "not independently established; successful workaround retains identical client timeout and strict qualification"
+  },
+  "qualified_workaround": {
+    "transport": "private fixture HTTPSlocalhost47773 -> disposable container TCP relay -> WSL SSH localforward -> Windows127.0.0.1:47770",
+    "tunnel_time_probe": {
+      "verified_reads": 360,
+      "errors": 0
+    },
+    "unchanged": [
+      "TLS hostname and CA validation",
+      "existing credential and supported StableTime API",
+      "finite NTS qualification and measurement-instant semantics",
+      "three-second client timeout",
+      "signed packages and all production code",
+      "Windows time service/binding/configuration"
+    ],
+    "fixture_only": true
+  },
+  "original_scenario_rerun": {
+    "status": "passed",
+    "cases": [
+      {
+        "order": [
+          "hub",
+          "spoke"
+        ],
+        "status": "passed",
+        "request_id": "b1169209-f5e1-4f20-b81a-b070e9f8f120",
+        "reply_id": "76676c58-6b2c-4ded-b486-19d3d3782660",
+        "request_status": "submitted",
+        "reply_status": "submitted",
+        "correlated_reply_visible": true,
+        "mixed_version_management": "passed",
+        "final_management": "passed",
+        "verifications": [
+          {
+            "health": {
+              "local": true,
+              "peer": "pending",
+              "state_compatible": true,
+              "version": "v0.22.0.dev45-main1"
+            },
+            "id": "23014527580d455a85d51212cc5e9d29",
+            "status": "remote_verification_pending",
+            "version": "v0.22.0.dev45-main1"
+          },
+          {
+            "health": {
+              "local": true,
+              "peer": "ready",
+              "state_compatible": true,
+              "version": "v0.22.0.dev45-main1"
+            },
+            "id": "5bc372ff67914d14b1d7ef355209856a",
+            "status": "verified",
+            "version": "v0.22.0.dev45-main1"
+          }
+        ]
+      },
+      {
+        "order": [
+          "spoke",
+          "hub"
+        ],
+        "status": "passed",
+        "request_id": "4230e455-db57-4d43-8a53-b7fe969fea99",
+        "reply_id": "05b4c303-d06b-4340-9778-9985986c4062",
+        "request_status": "submitted",
+        "reply_status": "submitted",
+        "correlated_reply_visible": true,
+        "mixed_version_management": "passed",
+        "final_management": "passed",
+        "verifications": [
+          {
+            "health": {
+              "local": true,
+              "peer": "pending",
+              "state_compatible": true,
+              "version": "v0.22.0.dev45-main1"
+            },
+            "id": "c74c03c9a98a45928258d877d117c3be",
+            "status": "remote_verification_pending",
+            "version": "v0.22.0.dev45-main1"
+          },
+          {
+            "health": {
+              "local": true,
+              "peer": "ready",
+              "state_compatible": true,
+              "version": "v0.22.0.dev45-main1"
+            },
+            "id": "69436c90b6d34cd9a91d6636b7916fbf",
+            "status": "verified",
+            "version": "v0.22.0.dev45-main1"
+          }
+        ]
+      }
+    ],
+    "native_unwrapped_server": true,
+    "normal_oauth_mcp": true,
+    "synthetic_idp_and_receive_owner": true,
+    "hub_lifecycle_limit": "hub-only verifier remains remote_verification_pending by current design; spoke verifies peer ready. No both-peer-ready claim."
+  },
+  "cleanup": {
+    "private_clock_configs_restored": true,
+    "owned_peer_processes": 0,
+    "temporary_relay_stopped": true,
+    "ssh_tunnel_stopped": true,
+    "port47773_closed": true,
+    "debug_instrumentation_removed_from_live_fixture": true,
+    "original_uid1106_services_preserved": true,
+    "debug_artifacts": "retained only in clearly marked private diagnosis archive"
+  },
+  "remaining_program_gates": [
+    "808 Windows recovery before interactive login unproved",
+    "810 formal808 dependency",
+    "811 actual published assets and overall acceptance",
+    "separate main merge/publication authority; no release or working-host installation performed"
+  ],
+  "validation_mode": "native regression at actual network/MCP boundary; no fake product unit test for external forwarding failure",
+  "memory_disposition": "forbidden by higher-priority request-only policy"
+}

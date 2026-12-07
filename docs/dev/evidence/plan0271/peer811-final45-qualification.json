@@ -1,0 +1,202 @@
+{
+  "status": "passed_transport_management_hub_lifecycle_pending",
+  "candidate": "v0.22.0.dev45",
+  "source": "bfd21933a88be9321c0b085bcc2d6f5cc6955583",
+  "environment": "Docker2167aa2db027 shares WSL kernel; explicit supported StableTime configured, no native Linux claim",
+  "manifest_sha256": "5367fb3982062d0a1a424baccfa61705921b19dc6479a9d8b1d1e3f81fe48f11",
+  "orders": [
+    {
+      "order": [
+        "hub",
+        "spoke"
+      ],
+      "status": "passed",
+      "queued_status": "waiting_for_time",
+      "message_delivery": "submitted",
+      "reply_delivery": "submitted",
+      "correlated_reply_visible": true,
+      "mixed_management": {
+        "status": "passed",
+        "management": "saved view created and deleted"
+      },
+      "final_management": {
+        "status": "passed",
+        "management": "saved view created and deleted"
+      },
+      "final_verifications": [
+        {
+          "health": {
+            "local": true,
+            "peer": "pending",
+            "state_compatible": true,
+            "version": "v0.22.0.dev45"
+          },
+          "id": "d628ec583d6e4064839256c7b3e1d5f2",
+          "status": "remote_verification_pending",
+          "version": "v0.22.0.dev45"
+        },
+        {
+          "health": {
+            "local": true,
+            "peer": "ready",
+            "state_compatible": true,
+            "version": "v0.22.0.dev45"
+          },
+          "id": "b9d27e985df541098ebce1bbeaa7efc7",
+          "status": "verified",
+          "version": "v0.22.0.dev45"
+        }
+      ]
+    },
+    {
+      "order": [
+        "spoke",
+        "hub"
+      ],
+      "status": "passed",
+      "queued_status": "waiting_for_time",
+      "message_delivery": "submitted",
+      "reply_delivery": "submitted",
+      "correlated_reply_visible": true,
+      "mixed_management": {
+        "status": "passed",
+        "management": "saved view created and deleted"
+      },
+      "final_management": {
+        "status": "passed",
+        "management": "saved view created and deleted"
+      },
+      "final_verifications": [
+        {
+          "health": {
+            "local": true,
+            "peer": "pending",
+            "state_compatible": true,
+            "version": "v0.22.0.dev45"
+          },
+          "id": "bdea34a7779d46378bb8f6338d0dedd6",
+          "status": "remote_verification_pending",
+          "version": "v0.22.0.dev45"
+        },
+        {
+          "health": {
+            "local": true,
+            "peer": "ready",
+            "state_compatible": true,
+            "version": "v0.22.0.dev45"
+          },
+          "id": "adf3731daf75462b8f55a53fb9f20094",
+          "status": "verified",
+          "version": "v0.22.0.dev45"
+        }
+      ]
+    }
+  ],
+  "commands_run": 50,
+  "application_failures": [],
+  "delivery_counts": [
+    {
+      "order": [
+        "hub",
+        "spoke"
+      ],
+      "kind": "message",
+      "id": "bb219ae1-9d07-4110-b07d-1bb9f83a13b9",
+      "delivery_count": 1
+    },
+    {
+      "order": [
+        "hub",
+        "spoke"
+      ],
+      "kind": "reply",
+      "id": "c52ed03a-6dc5-4441-819b-340a7fe3e982",
+      "delivery_count": 1
+    },
+    {
+      "order": [
+        "spoke",
+        "hub"
+      ],
+      "kind": "message",
+      "id": "da4d474c-02ac-4f1b-a7ac-4cc0196b9f1a",
+      "delivery_count": 1
+    },
+    {
+      "order": [
+        "spoke",
+        "hub"
+      ],
+      "kind": "reply",
+      "id": "d266980d-94df-4777-91fc-9d323dfc7b20",
+      "delivery_count": 1
+    }
+  ],
+  "oauth": {
+    "status": "passed",
+    "retained_grant_reused": true,
+    "identity_provider": "synthetic loopback HTTP IdP; actual configured connector identity route",
+    "tls": true,
+    "oauth_pkce": true,
+    "reversible_operation_count": 2
+  },
+  "containment": {
+    "status": "contained",
+    "owned_uid_processes": [],
+    "primary_uid_processes": [
+      " 1106     176       1  8180 /usr/lib/systemd/systemd --user",
+      " 1106     186     176  1452 (sd-pam)",
+      " 1106   21626     176  4592 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only",
+      " 1106   24357     176 111876 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint connectors serve --config /home/wake/.config/codex-wake/hub.json",
+      " 1106   24361     176 48780 /home/wake/.local/share/codex-wake/current/python/bin/python3 -I -B -m codex_wake.entrypoint wake-network-spoke --config /home/wake/.config/codex-wake/spoke.json run"
+    ],
+    "units": {
+      "user@1108.service": "inactive",
+      "user@1109.service": "inactive",
+      "wake811-final45-idp-root.service": "inactive",
+      "wake811-final45-idp.service": "failed"
+    },
+    "linger": {
+      "1108": "",
+      "1109": ""
+    },
+    "primary_current": "/home/wake/.local/share/codex-wake/releases/v809.resume2",
+    "primary_automatic_apply": false,
+    "task_nginx_pidfile_exists": false,
+    "runtime_scope": "Only task-owned peer services/managers and new fixture IdP/nginx stopped; UID1106 preserved; synthetic data and stages retained.",
+    "linger_file_exists": {
+      "wake811hub": false,
+      "wake811spoke": false
+    },
+    "remaining_task_fixture_processes": []
+  },
+  "first_setup_failure_preserved": "final45-first-setup-failure.json",
+  "historical_failure_preserved": "container /opt/wake811-peer/spoke-first-management-failure.json unchanged; prior failure remains distinct from this candidate pass",
+  "scope_limit": "Installed network transport with retained synthetic pinned receive owner and synthetic identity; no production model/provider or published-catalog acceptance",
+  "memory_disposition": "forbidden by delegated task",
+  "replay_command": "docker exec 2167aa2db027 python3 -B /opt/wake811-peer/final45-replay.py",
+  "artifacts_sha256": {
+    "final45-replay.py": "5087dbafa8230313271c08e1bb8c861fb22aaffac71ecb802e86f11c2cda1b57",
+    "final45-preflight.json": "6dabb68af9c83e29478ae81dfa69660db1aa6b589dbbd8dd928b0115ebb1d102",
+    "final45-startup.json": "bfe6a49ef9c9b511edb61fa3e75d62bef05126586bf5e83da025a26c7cea2411",
+    "final45-first-setup-failure.json": "8cd28eb93039609e71a6d9ebcddd78bfa8f75f8f85e62f3d4280e43d69a72f7c",
+    "final45-initial-oauth.json": "129844fbcc119983315caa315e069bdcf26a12c0c6f1a6e2ffb7f48e5e924955",
+    "final45-progress.json": "9ecb4d215be1ae652b1dd93d0aa12f22c195d88025443ad9a22a26969b553c7e",
+    "final45-result.json": "322e018a43a08a0535d45a3c3caa495449103d5237fc6e3d9b5ffbe42f5d4df6",
+    "final45-identity.json": "3793a94caed5b77cad1e753b3d4f1acc258d3ae85a0da93d1937a44a82189bbf",
+    "final45-delivery-counts.json": "b27bee96e19d66c69d32bede4f99ce5db409b6ce788c35891e6d9f5492d77bba",
+    "final45-oauth-summary.json": "afd015b530113a085343e2d4901423197551069291a846bfc6da5b21a3ce77ba",
+    "final45-cleanup.json": "df9a3bd516a022b1a7c5bf5d7c9a491c96580bf6c39edbb11ac989e05bd7e4cc",
+    "final45-census.json": "3631d4a8ceb81a2bdcec4d92f8cad3855794a1bd641bbcc404bb328ba2f1353d"
+  },
+  "claim_reconciliation": {
+    "incorrect_prior_claim": "both peers final lifecycle verified/ready",
+    "correction": "Both orders hub final lifecycle remote_verification_pending with peer=pending; spoke verified with peer=ready. Transport/reply/counts and scoped management passed independently. Full both-peer lifecycle-ready claim is not supported.",
+    "source_contract": "linux_release_services.LinuxServices.peer_verify returns pending when spoke not in roles",
+    "expected_hub_configuration_roles": [
+      "hub"
+    ],
+    "scope": "No rerun; existing raw payloads preserved unchanged. Hub-only expected pending remains explicit, not promoted to ready.",
+    "original_receipt_sha256": "435bdb6fa108639a34bb3fe34ba685cd11eaffba080a852e5839df31c7c8fdba"
+  }
+}

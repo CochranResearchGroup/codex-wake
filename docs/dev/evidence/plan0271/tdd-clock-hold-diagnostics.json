@@ -1,0 +1,46 @@
+{
+  "ticket": 811,
+  "scope": "Explicit TDD follow-up: diagnose clock holds at public authentication boundary",
+  "base_commit": "2195eaf4333b603b64e5beff2db52d6f79529a81",
+  "seam": "OAuthAuthority.authenticate with token issued through public PKCE APIs, real default clock/measurement chain, only external TLS context and HTTP open mocked",
+  "red": {
+    "command": "PYTHONPATH=src:tests /home/ecochran76/.local/state/codex-wake/qualification/808-resume-20261206/venv/bin/python -m unittest test_controller_auth.OAuthTests.test_clock_transport_hold_logs_reason_without_private_transport_details",
+    "exit": 1,
+    "failure": "no logs of level WARNING or higher triggered on codex_wake.controller_auth",
+    "tests": 1,
+    "seconds": 0.152
+  },
+  "green": {
+    "command": "PYTHONPATH=src:tests /home/ecochran76/.local/state/codex-wake/qualification/808-resume-20261206/venv/bin/python -m unittest test_controller_auth.OAuthTests.test_clock_transport_hold_logs_reason_without_private_transport_details",
+    "exit": 0,
+    "tests": 1,
+    "seconds": 0.125
+  },
+  "affected": {
+    "command": "PYTHONPATH=src:tests /home/ecochran76/.local/state/codex-wake/qualification/808-resume-20261206/venv/bin/python -m unittest test_controller_auth test_controller_runtime test_native_clock test_measurements",
+    "exit": 0,
+    "tests": 47,
+    "seconds": 5.799
+  },
+  "lint": {
+    "command": "ruff==0.14.2 check --select F821,F822,F823 src/codex_wake/controller_auth.py tests/test_controller_auth.py",
+    "result": "passed"
+  },
+  "diff_check": "passed",
+  "behavior": "Authentication preserves qualified_time_unavailable refusal and emits the controlled TimeUnavailable reason to its named warning logger. Private underlying TLS/HTTP exception text is not emitted.",
+  "unchanged": [
+    "clock source",
+    "qualification requirements",
+    "request timeout",
+    "retry policy",
+    "public AuthError code",
+    "production runtime/installations"
+  ],
+  "limitations": [
+    "Source-only change; frozen315 package/native runtime receipts do not qualify or include this new log",
+    "Transport regression itself remains covered by the prior native network/MCP diagnosis; this test protects diagnostic observability",
+    "No blanket claim for token issuance paths; this slice covers default authentication/controller time guard"
+  ],
+  "final_parent_review_remediation": "still reserved until parent ticket closure; this is the newly explicitly requested TDD slice",
+  "memory_disposition": "forbidden: no memory update requested"
+}

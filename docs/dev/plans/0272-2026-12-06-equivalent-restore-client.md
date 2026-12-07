@@ -1,6 +1,8 @@
 # P272 | Equivalent client image rejected during restore
 
-State: CLOSED. Local work item; owner primary. Priority high. Branch fix/restore-equivalent-client, base fc085703. No dependency beyond deployed restore.
+State: CLOSED
+
+Local work item; owner primary. Priority high. Branch fix/restore-equivalent-client, base fc085703. No dependency beyond deployed restore.
 
 The installed read-only preview holds the live wake tab with native_attachment_scope_changed. Its socket, cwd, owner, account/endpoint and attachment-generation checks pass. The standalone client and app-server package contain identical SHA-256 images at separate inodes; samefile incorrectly rejects the client.
 

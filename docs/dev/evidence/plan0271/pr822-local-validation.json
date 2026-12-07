@@ -1,0 +1,57 @@
+{
+  "source": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+  "comprehensive": {
+    "tests": 3070,
+    "failures": 10,
+    "errors": 14,
+    "skipped": 14,
+    "result": "failed_preserved",
+    "duration_seconds": 1663.221
+  },
+  "adjudication": [
+    {
+      "family": "release build/driver/qualification/remediation/resume/workflow",
+      "cause": "Cargo Signal process PATH omitted installed rustc; preparation failed before package work",
+      "correction": "explicit installed ~/.cargo/bin in PATH",
+      "followup": "23 tests passed132.964s through same synthetic-clock runner",
+      "product_change": false
+    },
+    {
+      "family": "service parser",
+      "cause": "Cargo Signal lacked XDG_RUNTIME_DIR; systemd-analyze user manager could notinitialize",
+      "correction": "proper existing owned user runtime directory",
+      "followup": "normal environment passes; isolatedonly-runtime-variable probe passes",
+      "product_change": false
+    },
+    {
+      "family": "planning audit",
+      "cause": "activeplan271 used unsupported IN_PROGRESS; newly mergedplan272 State:CLOSED had appendedsentence",
+      "correction": "canonical OPEN and CLOSED standalone header lines; CurrentState section",
+      "followup": "4 tests pass36.717s on committed correctedheaders",
+      "product_change": false
+    },
+    {
+      "family": "native feed burst",
+      "cause": "one100ms poll is bounded; queued WebSocket batches can require subsequent polls without event loss",
+      "correction": "existingtest accumulates polls within original2s latency budget; retains100distinctsequence assertions and malformedstatus checks",
+      "followup": "27 service/feed tests passed5.388s",
+      "product_change": false
+    }
+  ],
+  "main_integration": {
+    "base": "68d8aea8b54091ed038e03afda38c45a7b957bda",
+    "change": "preserve main824 byte-identical native restore client acceptance",
+    "followup": "16 restore/lifecycle/auth tests passed30.825s"
+  },
+  "local_checks": {
+    "ruff": "0.14.2 F821/F822/F823 allpass",
+    "policy_wiring": "PASS",
+    "expiry_provenance": "PASS",
+    "diff_check": "PASS"
+  },
+  "claim": "Original comprehensive result remains failed; every reported failure has a diagnosed cause and passing affected followup. This is not a second comprehensive pass.",
+  "hosted_ci": "skipped by operator cost policy",
+  "review_count": 1,
+  "review_remediation_count": 1,
+  "deployment_policy": "one production installation at a time; CooperWSL first; no reboot"
+}

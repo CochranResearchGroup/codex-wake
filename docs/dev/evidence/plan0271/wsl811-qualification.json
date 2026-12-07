@@ -1,0 +1,332 @@
+{
+  "artifacts": {
+    "baseline": {
+      "manifest": {
+        "artifacts": [
+          {
+            "component": "codex-modded",
+            "name": "codex-modded-linux-x86_64.tar.gz",
+            "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+            "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+            "size": 191751038,
+            "target": "linux-x86_64"
+          },
+          {
+            "component": "wake",
+            "name": "wake-linux-x86_64.tar.gz",
+            "revision": "2bd7797bf578b90841b7f2dfd344ec0c193d1d39",
+            "sha256": "6db746deea1ad92418a087a9f86ea25fe0da62e3bd5976c7b1fa7b6a2ef4f594",
+            "size": 54917147,
+            "target": "linux-x86_64"
+          }
+        ],
+        "schema_version": 1,
+        "version": "v809.resume2"
+      },
+      "manifest_sha256": "8d1ff5bce959394ca50bbf6fc8e6f3203ff7fa53091d266b6e61acce1f38c247"
+    },
+    "candidate3": {
+      "manifest": {
+        "artifacts": [
+          {
+            "component": "codex-modded",
+            "name": "codex-modded-linux-x86_64.tar.gz",
+            "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+            "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+            "size": 191751038,
+            "target": "linux-x86_64"
+          },
+          {
+            "component": "wake",
+            "name": "wake-linux-x86_64.tar.gz",
+            "revision": "6f8af70deaa6ea59a28009fe82a621f629a86c2d",
+            "sha256": "404ce20056945b73d3f93d209b85a9a778b8a91d8d24e0ec67525540cd765a0d",
+            "size": 54925798,
+            "target": "linux-x86_64"
+          }
+        ],
+        "schema_version": 1,
+        "version": "v804.integrated-linux3"
+      },
+      "manifest_sha256": "8bcec9003a8d027bea64a959d6e9600d7892a100f9037f7ada397e05fb9c6d09"
+    },
+    "candidate4": {
+      "manifest": {
+        "artifacts": [
+          {
+            "component": "codex-modded",
+            "name": "codex-modded-linux-x86_64.tar.gz",
+            "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+            "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+            "size": 191751038,
+            "target": "linux-x86_64"
+          },
+          {
+            "component": "wake",
+            "name": "wake-linux-x86_64.tar.gz",
+            "revision": "dd3ed46d6adf57d21573367bc8a40f150555f728",
+            "sha256": "ca2cf1080e896140453c9c7fffbfa2e9d97a8726ebc1e341c0ccebdfa0fb22da",
+            "size": 54925805,
+            "target": "linux-x86_64"
+          }
+        ],
+        "schema_version": 1,
+        "version": "v804.integrated-linux4"
+      },
+      "manifest_sha256": "a213085d8370238fc464f3b5e820fcf082f74c6e6d4751b045b93245b330dad2"
+    }
+  },
+  "authority": {
+    "no_distro_shutdown": true,
+    "no_pilot_or_publication": true,
+    "no_reboot": true,
+    "no_regularizer_test": true,
+    "no_source_writes_by_worker": true,
+    "operator_scope_end_utc": "2026-12-06T05:00:00Z",
+    "stop_deadline_utc": "2026-12-06T03:50:00Z"
+  },
+  "cleanup": {
+    "final_owned_processes": [],
+    "initial_remaining_owned_processes": [
+      {
+        "comm": "bash",
+        "pid": 20088,
+        "uid": 2003
+      }
+    ],
+    "linger": "no",
+    "new_windows_tasks": 0,
+    "policy_restored": {
+      "automatic_apply": false,
+      "checks_enabled": true
+    },
+    "post_census_probe": "First subsequent wsl.exe process inspection failed Wsl/Service/WSAETIMEDOUT; one bounded later native guest probe succeeded. No distro recovery action attempted.",
+    "preserved": "new UID private config/journal/database/role/enrollment, signed assets, receipts, stopped native unit files",
+    "process_zero_verified": true,
+    "task_drvfs_mount_absent": true,
+    "terminal_census_evidence": "terminal-cleanup.stdout",
+    "terminal_shell_inspection": {
+      "argv": [
+        "-bash"
+      ],
+      "children": [],
+      "cwd": "/home/wake811wsl",
+      "pid": 20088,
+      "uid": 2003
+    },
+    "terminal_signals": {
+      "ownership_revalidated": true,
+      "pid": 20088,
+      "reason": "exact task-owned login shell survived manager stop and TERM; no children; terminated only this UID2003 PID",
+      "signals": [
+        "SIGTERM",
+        "SIGKILL"
+      ]
+    },
+    "units_disabled_inactive": [
+      "codex-wake-spoke.service",
+      "codex-wake-update.timer",
+      "codex-wake-update-startup.service"
+    ],
+    "update_unit_inactive": true,
+    "user_manager_inactive": true
+  },
+  "closure_authorized": false,
+  "environment": {
+    "configuration": "/home/wake811wsl/.config/codex-wake",
+    "distribution": "wsl-test",
+    "journal": "/home/wake811wsl/config/journal",
+    "owner": "wake811wsl",
+    "owner_database": "wake811wsl",
+    "owner_db_role": "wake811wsl",
+    "peer_id": "peer811wsl",
+    "prefix": "/home/wake811wsl/.local/share/codex-wake",
+    "stable_time": "existing fixture client setup privately copied; authenticated_utc from existing service; no guest fallback or new bridge",
+    "uid": 2003,
+    "windows_ssh": "cooper-winadmin",
+    "windows_task_created": false
+  },
+  "evidence_files": [
+    "baseline-delta.stdout",
+    "baseline-install.stdout",
+    "baseline-reinstall.stdout",
+    "baseline-snapshot.stdout",
+    "clock-debug.stdout",
+    "clock-ready.stdout",
+    "configure.stdout",
+    "copy.stdout",
+    "copy2.stdout",
+    "default-apply-held.stdout",
+    "default-apply-held2.stdout",
+    "default-native-check-evidence.stdout",
+    "failed-start-retry.stdout",
+    "final-guest-probe.stdout",
+    "final-install.stdout",
+    "final-native-apply-rollback.stdout",
+    "final-state-cleanup.stdout",
+    "interrupted-recovery.stdout",
+    "metadata-delta.stdout",
+    "normalized-baseline-install.stdout",
+    "remaining-shell-inspection.stdout",
+    "rollback-candidate3.stdout",
+    "root-cleanup.stdout",
+    "scheduled-apply.stdout",
+    "shared-census.stdout",
+    "stage.stdout",
+    "terminal-cleanup.stdout",
+    "windows-after-wsl-timeout.stdout",
+    "windows-task-census.stdout",
+    "baseline-delta.command.sh",
+    "baseline-install.command.sh",
+    "baseline-reinstall.command.sh",
+    "baseline-snapshot.command.sh",
+    "clock-debug.command.sh",
+    "clock-ready.command.sh",
+    "configure.command.sh",
+    "copy.command.sh",
+    "copy2.command.sh",
+    "default-apply-held.command.sh",
+    "default-apply-held2.command.sh",
+    "default-native-check-evidence.command.sh",
+    "failed-start-retry.command.sh",
+    "final-install.command.sh",
+    "final-native-apply-rollback.command.sh",
+    "final-state-cleanup.command.sh",
+    "interrupted-recovery.command.sh",
+    "metadata-delta.command.sh",
+    "normalized-baseline-install.command.sh",
+    "rollback-candidate3.command.sh",
+    "root-cleanup.command.sh",
+    "scheduled-apply.command.sh",
+    "stage.command.sh",
+    "terminal-cleanup.command.py"
+  ],
+  "gaps": [
+    "Windows no-login reboot remains unproved; no reboot or distro shutdown attempted",
+    "production publication and public production key acceptance not claimed",
+    "native timer default check observed; candidate automatic application proved by native user one-shot, not autonomous published-catalog selection"
+  ],
+  "issue": 811,
+  "lane": "standalone-wsl-installed-updater",
+  "memory_disposition": "not_durable",
+  "memory_reason": "delegated synthetic qualification packet; primary owns final cross-platform acceptance and qualified durable memory reconciliation",
+  "original808": {
+    "after_cleanup_initial": {
+      "active": "active",
+      "invocation": "b48b409033394f85892bfaa177c9e270",
+      "pid": 303,
+      "service_start_utc": "2026-12-05T22:16:48Z",
+      "uid": 2002
+    },
+    "before": {
+      "invocation": "b48b409033394f85892bfaa177c9e270",
+      "pid": 303,
+      "service_start_utc": "2026-12-05T22:16:48Z",
+      "uid": 2002
+    },
+    "not_stopped_or_altered": true,
+    "task_last_result": 267009,
+    "task_last_run_utc": "2026-12-05T22:16:21Z",
+    "task_state": "Running",
+    "terminal_after_targeted_shell_cleanup": {
+      "active": "active",
+      "invocation": "b48b409033394f85892bfaa177c9e270",
+      "pid": 303,
+      "service_start_utc": "2026-12-05T22:16:48Z"
+    },
+    "windows_runner_children_unchanged": [
+      31288,
+      31116
+    ],
+    "windows_task": "CodexWake-WSL-wsl-test-wake808"
+  },
+  "proof": {
+    "candidate2_missing_helpers": "preserved failed artifact inspection; no activation or installed-tree patch",
+    "default_policy": {
+      "automatic_apply": false,
+      "checks_enabled": true,
+      "disabled_apply_hold_receipt": "1dfb492ec35d44589b9f1f71fb5b67b9",
+      "native_check_receipt": "e79997310a7d4e738383f87136f58a28",
+      "native_check_result": "check_rejected invalid Wake release signature for public v0.22.0.dev44 under synthetic test trust pin; not production trust acceptance",
+      "native_timer_enabled_and_active": true,
+      "timer": "OnStartupSec30; OnUnitActiveSec15min; jitter2min"
+    },
+    "explicit_rollback": {
+      "baseline_pid": 21770,
+      "peer_ready_receipt": "966f4d8fa6cb44a2a35a4a37dda610a9",
+      "receipt": "078a8d92a90a4010883c58684327905d"
+    },
+    "failed_start_retry": {
+      "fault": "task-owned systemd drop-in ExecStartPre rejects only candidate4; no signed-tree mutation",
+      "fault_override_removed": true,
+      "final_baseline_pid": 22015,
+      "final_peer_ready_receipt": "0bddb2368f284800ba2a428c8eb91670",
+      "final_rollback_receipt": "7b806006d86c43bb9465331e7a8735f8",
+      "hold_receipt": "73309b73727346be84e5bd95342a7158",
+      "invocation": "7a9dd5d8a8a14d6489558f552282c0ae",
+      "native_unit": "wake811-wsl-failed-start4.service",
+      "peer_ready_retry_receipt": "5707524dfd6e49d59d748d643f2d3cd4",
+      "restored_receipt": "ed865f5c60cb4b0091ec5a36ee0c6669",
+      "retry_receipt": "f3b055ff295146a0871725c6df3f829e"
+    },
+    "final_installer_correction": "candidate4 helper installs original source metadata mode700 as installed600; exact baseline and candidate staging pass",
+    "final_integrity": {
+      "attempt": null,
+      "codex_cli_version": "0.171.0",
+      "failed": {},
+      "selected": "v809.resume2",
+      "spoke_config_sha256": "49a500b75dd4b865a9e51ad59b044fb10adae8ecf01fbafa61e25473bb2c1b16",
+      "v804.integrated-linux3": true,
+      "v804.integrated-linux4": true,
+      "v809.resume2": true
+    },
+    "final_stage": {
+      "baseline_receipt": "ff1b77535add411a817fc32e519a0f5b",
+      "candidate_receipt": "e51cc1c09ad74a9193b8c6b1152659f8"
+    },
+    "interrupted_recovery": {
+      "attempt": "7963c131152945c09a5e94810fc68e1c",
+      "failed_holds": {},
+      "invocation": "9c1bba84eef545109ba3edc7960dd795",
+      "native_unit": "wake811-wsl-interrupted.service",
+      "reason": "interrupted_before_activation",
+      "reconcile_receipt": "c8bb068927b8424c87ed449b23ff4d6a",
+      "remaining_attempt": null,
+      "signal": "SIGKILL only exact owned updater unit during quiescing",
+      "spoke_pid_after": 21500,
+      "spoke_pid_before": 21500
+    },
+    "native_apply": {
+      "attempt": "61e95557cb744953bd6494c89e068342",
+      "candidate_pid": 21704,
+      "command": "stable codex-wake-lifecycle apply --version v804.integrated-linux4; no --manual",
+      "native_service_runtime_seconds": 9.925,
+      "native_unit": "wake811-wsl-native-apply4.service",
+      "native_unit_result": "success exit0",
+      "peer_ready_receipt": "9191a3a51486422b8fdce5e84e4b0320",
+      "policy": {
+        "automatic_apply": true,
+        "maintenance_utc": [
+          0,
+          24
+        ]
+      },
+      "receipt": "25b9350dea0b4302970147720097d289",
+      "timer_discovery_activation": "not claimed; test invokes native one-shot directly against signed locally staged candidate"
+    },
+    "windows_metadata_700_failure": "installer copied mode700 source manifest/signature; updater required600; zero other package inventory differences; first/second installed snapshots retained"
+  },
+  "shared_fixture": {
+    "hub_invocation": "662977d78b1b42579ab7059015452924",
+    "hub_pid": 850937,
+    "not_stopped_or_reconfigured": true,
+    "postgres_container": "c4d4acfe132e0b40c865f0fc96965583e0fe53c00abc47b6384e9be96ba463bb",
+    "proxy_invocation": "6e4df33336e1484f9ed2155692bb9250",
+    "proxy_pid": 842444,
+    "running": true
+  },
+  "source_checkout": "/home/ecochran76/workspace.local/.worktrees/codex-wake/wake-release-lifecycle-design",
+  "source_commit": "dd3ed46d6adf57d21573367bc8a40f150555f728",
+  "spec": 804,
+  "status": "qualified_installed_wsl_updater_with_explicit_gaps"
+}

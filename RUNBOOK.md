@@ -10957,6 +10957,129 @@ records closed tickets #795–#798, one broad review, two test-first fixes,
 The published integration branch retains both worker commits. Working-host
 activation and main integration were outside this turn.
 
+## Turn P271 | 2026-12-05 | Standalone lifecycle implementation checkpoint
+
+Plan0271 records closed Linux installer806 and native Windows installer807.
+Linux809 native upgrade, rollback, receipt-bound recovery and automatic
+container-boot reconciliation passed, with an exact source/package audit.
+Windows809 implementation is integrated; its real limited-context activation
+held safely on in-flight work, so809 remains open. WSL808 passed actual distro
+loss/recovery and still needs full Windows reboot proof.810/811 remain blocked.
+Owned809 Windows tasks are disabled with zero remaining processes; worker
+checkouts are removed and source custody verified. Final broad review and
+remediation are reserved until ticket completion. See the plan and structured
+qualification receipts for exact commits, hashes, states and remaining gates.
+
+
+## Turn P271 resume | 2026-12-05 through11pm CST
+
+Operator renewed execution through2026-12-06T05:00Z. Resumed clean remote-equal
+a00bcd22. Implemented qualified-time bounded admission draining at35f1cd51.
+Focused red command used the repo Python environment after plain Python lacked
+cryptography: PYTHONPATH=src /home/ecochran76/workspace.local/codex-wake/.venv/bin/python -m unittest discover -s tests -p test_release_lifecycle.py.
+Red: old updater cleared its attempt before finite work could drain. Green:
+5 lifecycle tests and1 Windows quiescence test passed. Pinnedruff0.14.2
+F821/F822/F823 passed on changed Python files. No broad review has run.
+
+New signed disposable Linux candidate v809.resume1 identifies exact35f1cd51
+source; all399 Python modules match the archive source. Native upgrade and
+connected verification passed. During native rollback the updater kept its
+journal quiescing while existing work held admission, refused new work, then
+completed after the holder finished normally. Selected base4 verified with
+peer ready; automatic application remains off and timer resumed. Receipt:
+docs/dev/evidence/plan0271/linux809-resumption.json.
+
+WSL808 worker reconciled actual intervening Windows boot and restored only
+the shared synthetic hub/PostgreSQL test fixture lost with/tmp. Startup task
+is independently observed but service completed after logon; no-login recovery
+remains open. Primary rejected worker closure recommendation on that gap.
+Receipt docs/dev/evidence/plan0271/wsl808-resumption.json. Worker adoption810
+starts independent implementation while formal dependency acceptance remains
+open. Native Windows809 E/F package upgrade is now running in S4U/Limited
+context; no working-host reboot, live installation or publication.
+
+
+### P271 updater acceptance and adoption integration
+
+Committed2bd7797b fixes interrupted admission draining without service stops.
+Focused5 lifecycle tests passed after observed red; packaged native Linux
+recovery receipt a706157ccecf4fc69de20eb01d395795 retained hub/spoke PIDs3607/3611.
+Native Windows recovery bfef24da97f94f45b62f025662dde52e retained wrapper12452
+and worker58592 with the original holder alive, actual S4U/Limited/result0.
+Windows E/F upgrade/rollback and connected verification had already passed;
+actual periodic source check bda34978541241b39f36091449c82d2f safely rejected
+unmatched disposable trust/result3. Source receipts in plan0271 evidence.
+
+The original first Windows holder helper failed startup observation before any
+activation; a bounded helper retry/status change (outside product) then
+qualified the actual interruption. No product/provider cause is asserted.
+OAuth regression10 passed using the packaged runtime after root env lacked
+msgspec and the copied harness first lacked its existing shared test helper.
+Release-set4 and portable-spoke2 passed; changed-file pinnedruff passed.
+No unqualified environment failures were reported as code passes.
+
+Worker adoption810 returned18ac25ea; fresh bounded merger fast-forwarded it
+after exact origin custody verification. Root routed public adoption CLI and
+verified its help and4 tests. Native worker receipts qualify both synthetic
+pilot shapes and failed-start reconciliation under dedicated UID1107.
+Formal810 closure remains blocked808; no broad review or final TDD pass ran.
+
+
+### P271 candidate qualification and metadata corrections
+
+The primary cache-based assembler first retained old launchers without-B and
+then omitted helper files absent in the old cache. Those failed assets and
+first receipts are retained. Fresh tags regenerate current launchers and ship
+the full maintained platform helper lists with byte audits. Source fixes
+6f8af70d prevent configure/check/verify from writing bytecode; dd3ed46d sets
+installed signed metadata mode600 even when DrvFS input mode is700. Native
+WSL candidate4 installation/upgrade/rollback/retry passed those exact paths.
+
+Adoption810 installed CLI qualification passed and stayed immutable. Peer811
+both upgrade-order transports passed; final scoped management is not clean
+because qualified_time_unavailable remains unattributed. A later20-sample
+read-only clock diagnosis passed and did not resolve the historical failure.
+No test failure or candidate omission was rewritten as a whole-release pass.
+Five aggregate receipts are in docs/dev/evidence/plan0271. Dedicated1107,
+1108/1109 and WSL2003 final process counts are zero; shared fixtures preserved.
+
+6277673b prepares unpublished development version0.22.0.dev45 in both version
+authorities. Fresh wheel SHA298e5cd902c192bbe4bcd201242c222d0dfa4e0d0478f0d3664b2f447bedb299.
+Linux/Windows source-to-package audits each cover400 Python files with no
+mismatch/extras and complete maintained platform helper payloads. Exact
+modified Codex0.171.0 archives reused, no Rust rebuild. Production signing and
+publication remain separately authorized; no new release is public.
+
+
+### P271 final dev45 native preparation
+
+Root integrated eded2ece Windows bootstrap metadata fix after native red/green. Repacked Windows only; Linuxbfd and both exact Codex archives reused. Selected63 local tests, pinned Ruff0.14.2, policy wiring, expiry provenance and diff checks passed. FinalLinux activation+connectedverify and rollback+connectedverify passed; Windows activation+connectedverify and rollback+connectedverify passed. Pending exact canonical Windows fresh bootstrap/stage and complete-candidate peer-order checks are retained as pending. No production signature/publication/livepilot effects. See final45-preparation.json;808/810/811 remain open.
+
+
+### P271 current-main packages and explicit peer qualification failure
+
+Merged current main into31543d9b, rebuilt both complete Wake bundles using the same fresh wheel and retained runtimes/Codex archives. Exact current-main Linux and Windows native apply/connectedverify/rollback/connectedverify passed. Windows test tasks are all disabled with zero owned processes; Linux baseline and automatic_apply=false timer were restored. Selected63 package/auth and46 main-integration tests plus pinned Ruff and canonical checks passed. Native receipts linux811-main-package.json and windows811-main-package.json retain IDs and first helper failures.
+
+Current-main peer replay remains incomplete: expired-grant initialize failure was separately diagnosed, then one fresh-valid-grant replay returned structured qualified_time_unavailable on normal MCP environment_snapshot. No source repair or publication is claimed. Raw failures, qualified expiry evidence and containment receipt peer811-main-qualification-incomplete.json are preserved. Draft PR822 remains open;808/810/811 and the final review/remediation pair remain unfinished. Root retains integration checkout and shared808 fixture until the actual gates resolve.
+
+
+### P271 closeout of the bounded clock diagnostic
+
+Twelve read-only same-server MCP calls/176 clock observations were healthy; original clock hold did not reproduce and its cause remains unknown. Originalunit restored, override/wrapper removed, zero ownpeerprocesses, primarybaseline/timerunchanged. Original808 Windows task/wrapper/WSL PID identities remain unchanged; newWSLUID2003 zero. No further acceptance retry or production effect. See peer811-bounded-clock-diagnosis.json. Checkpoint before user11pmCST ceiling; finalreview/remediation0/0 and804/808/810/811 remainopen.
+
+
+### P271 | 2026-12-06 | Docker clock transport diagnosis resolved
+
+User renewed diagnosis with no time limit. Captured the actual clock error under the normal MCP call: stable_time_client_transport_failed caused by TLS handshake timeout; the older baseline also reproduces. Clock-only timed probe exited2/call226, and direct Docker-to-host TCP bypass also timed out. Native WSL control360 reads stayed qualified concurrently, max host-counter sample gap0.5381s, excluding a global authority outage for the captured event.
+
+For this disposable Docker Desktop fixture, replace direct host-loopback time forwarding during qualification with an owned WSL SSH tunnel: `ssh -N -T -o BatchMode=yes -o ExitOnForwardFailure=yes -L 127.0.0.1:47773:127.0.0.1:47770 cooper-winadmin`; a task-owned container TCP relay forwards localhost47773 to host.docker.internal47773. Only the two private peer client URLs change to HTTPSlocalhost47773; CA/credential and signed package bytes stay unchanged. Native real Linux needs no StableTime when its kernel authority qualifies. This is a temporary test transport, not a new counter service or product dependency. Restore fixture config before-images and stop both forwarding processes after the run.
+
+The alternative route passed360 clock reads, then the original native315 two-order peer workflow passed queued delivery, correlated replies and normal retained-grant OAuth/MCP scoped management. Receipt peer811-clock-transport-resolution.json preserves proof and the hub-only pending-verifier limit. All temporary listeners/instrumentation are gone, owned peer UIDs zero and original shared fixture services preserved. No product code/build/signing/publication changes. Clock gate cleared; published-asset/no-login gates remain. New main fc085703/#823 requires its own release integration packet before a claim about current-main packages.
+
+
+### P271 | Explicit TDD clock-hold diagnostic follow-up
+
+Public OAuthAuthority.authenticate regression follows the actual default time-client/measurement path, substituting only external TLS/HTTP boundaries. Red: one test failed because no warning log retained the TimeUnavailable reason. Minimal change adds one warning at the existing default qualified-time guard, preserving public qualified_time_unavailable and refusal behavior. Green: the same test passed in0.125s;47 affected auth/controller/native-clock/measurement tests passed in5.799s; pinnedRuff and diff checks passed. The test also proves private underlying transport text is not logged. No retries, time fallback or authentication-policy changes, and no refactoring. Receipt tdd-clock-hold-diagnostics.json records exact commands. This source addition is not included in frozen315 candidate archives and was not installed/deployed; rebuild/qualification belongs to the pending integration packet.
 ## Turn P270 | 2026-12-05 | Manual recovery implementation
 
 The [execution ledger](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
@@ -10983,3 +11106,8 @@ P271 closeout: isolated comprehensive Python 3.12 discovery at 1952737a89450b89b
 ## Turn P272 | 2026-12-06 | Equivalent executable restore diagnosis
 
 Read-only production preview held 26 native bindings. The one-tab wake probe isolated identical standalone/app-server content at different inodes. A real separate-executable regression failed before a bounded saved-build digest comparison repaired the binding guard. Source preview clears all executable-scope holds; independent identity/SSH refusals remain. Plan 0272 owns evidence and corrective deployment.
+
+
+## Turn P271 | 2026-12-07 | Review and sequential deployment preparation
+
+One Standards/Spec review found one blocking interrupted health-rollback drain defect; one TDD remediation fixed it at a28c320e. Exacta28 Linux, WindowsLimited/S4U and WSL nativeactivation/connectedverify/rollback/connectedverify passed. Bothpeerupgradeorders passed retainedOAuth/MCPmanagement and queuedcorrelatedmessages. Temporaryroute restored and zeroownedpeerprocesses confirmed. Currentmain824 restorationfix integrated,16 affectedtests passed. Initial3070-test comprehensive failure is preserved; allreportedfailures diagnosed andaffectedfollowups pass after rustcPATH/user-runtime environment correction, canonicalplanheaders and bounded-feed test correction. Receipt pr822-local-validation.json. Latest operator directs CooperWSL first and oneinstallation atatime; no productioneffect at this checkpoint.

@@ -1,0 +1,15 @@
+[Unit]
+Description=Codex Wake network hub and MCP connector
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/codex-wake/current/bin/codex-wake connectors serve --config %h/.config/codex-wake/hub.json
+UMask=0077
+KillMode=process
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

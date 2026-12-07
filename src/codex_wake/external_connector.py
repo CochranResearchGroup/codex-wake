@@ -302,7 +302,7 @@ def create_app(config, root, *, identify=None, operations=None):
         network_routes += management_routes(management, verifier, url.netloc)
         from .wake_network_messages_http import message_routes
         network_routes += message_routes(network_messages, verifier, url.netloc)
-    return Starlette(routes=network_routes + [Route('/register', guarded(consent.register), methods=['POST']),
+    app = Starlette(routes=network_routes + [Route('/register', guarded(consent.register), methods=['POST']),
         Route('/token', guarded(consent.token), methods=['POST']),
         Route('/revoke', guarded(consent.revoke), methods=['POST']),
         Route('/authorize', guarded(consent.authorize), methods=['GET','POST']),
@@ -310,6 +310,9 @@ def create_app(config, root, *, identify=None, operations=None):
         Route('/.well-known/oauth-protected-resource', guarded(metadata)),
         Route('/.well-known/oauth-protected-resource/mcp', guarded(metadata)),
         Route('/.well-known/oauth-authorization-server', guarded(metadata))], lifespan=lifespan)
+    from .release_admission import AdmissionMiddleware
+    app.add_middleware(AdmissionMiddleware)
+    return app
 
 
 def load_config(path):

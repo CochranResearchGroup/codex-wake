@@ -1,0 +1,88 @@
+{
+  "release": "v0.22.0.dev45",
+  "source_commit": "31543d9b9908773825e3d6378046d3c4ec68987e",
+  "pull_request": "https://github.com/CochranResearchGroup/codex-wake/pull/822",
+  "manifest": {
+    "artifacts": [
+      {
+        "component": "codex-modded",
+        "name": "codex-modded-linux-x86_64.tar.gz",
+        "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+        "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+        "size": 191751038,
+        "target": "linux-x86_64"
+      },
+      {
+        "component": "wake",
+        "name": "wake-linux-x86_64.tar.gz",
+        "revision": "31543d9b9908773825e3d6378046d3c4ec68987e",
+        "sha256": "13fe15986de51684e92990937208a7ac73a19d7255492b0a180462f73f6836b1",
+        "size": 54926809,
+        "target": "linux-x86_64"
+      },
+      {
+        "component": "codex-modded",
+        "name": "codex-modded-windows-x86_64.tar.gz",
+        "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+        "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+        "size": 212314785,
+        "target": "windows-x86_64"
+      },
+      {
+        "component": "wake",
+        "name": "wake-windows-x86_64.tar.gz",
+        "revision": "31543d9b9908773825e3d6378046d3c4ec68987e",
+        "sha256": "8f8c4a74aa00a7abfca798427fcf72c0feb34660cff4f5e1b1ec0d108fdf93b9",
+        "size": 43918161,
+        "target": "windows-x86_64"
+      }
+    ],
+    "schema_version": 1,
+    "version": "v0.22.0.dev45"
+  },
+  "production_public_key_raw_sha256": "f437e0f57a83106d1a0da3c046136c8999cca81cde2f333233c0dd3852e5fe39",
+  "production_private_key_read": false,
+  "production_signature_created": false,
+  "publication_performed": false,
+  "live_installation_performed": false,
+  "source_audits": {
+    "linux": {
+      "files": 400,
+      "mismatches": [],
+      "extra_python_files": []
+    },
+    "windows": {
+      "files": 400,
+      "mismatches": [],
+      "extra_python_files": []
+    }
+  },
+  "wheel_sha256": "f250e197c83cfe48deda833ee342e32cb304c53d14bcfabd76faa125e27bbc8a",
+  "checks": {
+    "focused_existing": "63 tests,22.262s,passed",
+    "main_integration": "46 tests,25.477s,passed",
+    "ruff": "0.14.2,passed",
+    "hosted_ci": "autoqueuedPR runs cancelled under operator cost policy"
+  },
+  "gates": [
+    "Exact-main peer management clock hold unresolved; do not claim release acceptance",
+    "Separate merge/publication authority required; no main merge performed",
+    "Actual published-catalog acceptance pending",
+    "No-login Windows reboot unproved; VM authorization unanswered"
+  ],
+  "reused_evidence": {
+    "prior_package_lifecycle": "bfd/nativeWindows6f; exactlifecyclemodules/helpersunchanged",
+    "peer_orders": "bfd complete package bothtransport/managementpassed; hub-only lifecycleverifier remains pending by design, spokeready",
+    "codex_archives": "unchanged ca0782cf/version0.171.0; no Rustrebuild"
+  },
+  "preserved_first_failures": [
+    "buildtool namespace unavailable in existingruntimevenv; built using isolated build/setuptools/wheel toolenv",
+    "Main-tests first invocation omitted tests fromPYTHONPATH; corrected invocation passed46",
+    "Windows main-stage first invocation omitted required --version; stopped beforeactivation, corrected invocationpending",
+    "Earlier historical scoped-management time failure remains unattributed; newerfreshgrant run passed independently"
+  ],
+  "native_linux_receipt": "linux811-main-package.json",
+  "native_windows_receipt": "windows811-main-package.json",
+  "native_status": "both exact main-source package apply/connectedverify/rollback/connectedverify passed; baseline restored",
+  "exact_main_peer_replay": "INCOMPLETE: expired grant diagnosed separately; one fresh-valid normal PKCE/MCP replay returned structured qualified_time_unavailable at environment_snapshot; underlying reason not yet exposed"
+}

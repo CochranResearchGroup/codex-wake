@@ -10,7 +10,7 @@ import re
 from jsonschema import Draft202012Validator
 
 from .controller_auth import AuthError
-from .managed_inventory import InventoryError
+from .errors import InventoryError
 from .message_policy import stable_micros
 from .native_clock import snapshot
 from .unified_connectors import check_action

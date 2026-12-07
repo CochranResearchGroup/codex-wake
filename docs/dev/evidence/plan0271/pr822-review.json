@@ -1,0 +1,35 @@
+{
+  "base": "fc085703ca25dcda8efde18b9d9931d2bc249f42",
+  "review_head": "009bb4a3e088cf090d91e5415e0eb8c999238746",
+  "review_count": 1,
+  "standards": {
+    "accepted": 0,
+    "highest_severity": null,
+    "rejected": [
+      {
+        "candidate": "Windows previous-worker readiness log survives activation",
+        "evidence": "wake_windows_lifecycle.ps1 Start-Process RedirectStandardOutput truncates the log before publishing invocation"
+      }
+    ]
+  },
+  "spec": {
+    "accepted": 1,
+    "highest_severity": "blocking",
+    "findings": [
+      {
+        "id": "R822-1",
+        "disposition": "blocking",
+        "requirement": "ADR0011 active-turn and in-flight custody preservation",
+        "defect": "verify journals health_recovery before drain, reconcile restores without draining after updater interruption",
+        "remediation": "persist health_quiescing until drain and adapter quiescence; reconcile repeats those gates before health_recovery",
+        "validation": "extended existing public Lifecycle/admission regression; red reason interrupted_activation instead of request_or_delivery_in_flight; green 6 tests1.315s"
+      }
+    ]
+  },
+  "remaining_acceptance": [
+    "new exact native packages",
+    "published-asset checks",
+    "Windows to WSL no-login boot proof remains open"
+  ],
+  "tdd_remediation_count": 1
+}

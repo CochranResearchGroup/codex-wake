@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -30,7 +31,8 @@ class AuthError(ValueError):
 def _qualified_upper():
     try:
         return measurements.utc_bounds()[1]
-    except measurements.TimeUnavailable:
+    except measurements.TimeUnavailable as error:
+        logging.getLogger(__name__).warning('qualified_time_unavailable: %s', error)
         raise AuthError('qualified_time_unavailable') from None
 
 

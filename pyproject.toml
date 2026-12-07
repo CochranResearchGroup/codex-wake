@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "codex-wake"
-version = "0.22.0.dev44"
+version = "0.22.0.dev45"
 description = "Durable Codex follow-ups, tracked agent exchanges and MCP tools"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -34,6 +34,7 @@ codex-wake-mcp = "codex_wake.mcp_server:main"
 postgres = ["psycopg[binary]>=3.2,<4"]
 mcp = ["mcp>=2.2,<2.3"]
 dev = ["ruff==0.14.2"]
+release = ["cryptography>=44,<49"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

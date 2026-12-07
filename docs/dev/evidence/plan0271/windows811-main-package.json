@@ -1,0 +1,77 @@
+{
+  "verdict": "PASS exact-main Windows native Limited/S4U apply/verify/rollback/verify",
+  "source_commit": "31543d9b9908773825e3d6378046d3c4ec68987e",
+  "test_manifest_version": "v0.22.0.dev45-main1",
+  "wake_archive_sha256": "8f8c4a74aa00a7abfca798427fcf72c0feb34660cff4f5e1b1ec0d108fdf93b9",
+  "principal": "existing Limited/S4U Wake809-LimitedProof3",
+  "stage_receipt": "d2ec92c1ed29428e8cbe2b62175c4edc",
+  "phases": [
+    {
+      "phase": "apply",
+      "receipt": "b4bdbdc18752488fb11df261f72d71c0",
+      "attempt": "0577263a50964b7fa0f2b37ec4bd7752",
+      "status": "remote_verification_pending",
+      "task_result": 0,
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true
+      }
+    },
+    {
+      "phase": "verify",
+      "receipt": "39be48b303504ab09a3d0983bf60132d",
+      "status": "verified",
+      "task_result": 0,
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true
+      }
+    },
+    {
+      "phase": "rollback-preflight-verify",
+      "receipt": "043abf4d677742e989e754a59eaa1f41",
+      "status": "verified"
+    },
+    {
+      "phase": "rollback",
+      "receipt": "c2de4ad850e44f91a920f4f9c41e1d01",
+      "attempt": "9a5ca5b546354304ac696dede4b3046d",
+      "status": "remote_verification_pending",
+      "task_result": 0,
+      "health": {
+        "local": true,
+        "peer": "pending",
+        "state_compatible": true
+      }
+    },
+    {
+      "phase": "rollback-verify",
+      "receipt": "0ede3d784a5942f58d5dc16869664e5b",
+      "status": "verified",
+      "task_result": 0,
+      "health": {
+        "local": true,
+        "peer": "ready",
+        "state_compatible": true
+      }
+    }
+  ],
+  "cleanup": {
+    "runner_beforeimage_restored_hash_equal": true,
+    "tasks_disabled": [
+      "Wake809-Spoke3",
+      "Wake809-Update3",
+      "Wake809-Update3-Startup",
+      "Wake809-LimitedProof3"
+    ],
+    "role_stopped": true,
+    "fresh_os_install3_processes": 0,
+    "current": "v804.integrated-win2",
+    "attempt": null,
+    "active_history_retained": true
+  },
+  "failures": [],
+  "scope": "existing isolated install3 only; no original808/sharedhub/credentials changes; all archives retained; no publication or reboot"
+}

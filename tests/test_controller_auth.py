@@ -6,6 +6,43 @@ from pathlib import Path
 
 
 class OAuthTests(unittest.TestCase):
+    def test_clock_transport_hold_logs_reason_without_private_transport_details(self):
+        import json
+        import os
+        from unittest.mock import patch
+        from urllib.error import URLError
+        from codex_wake.controller_auth import OAuthAuthority, AuthError
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            issued = OAuthAuthority(root / 'auth.sqlite', issuer='https://wake.test',
+                resource='https://wake.test/controller', now=lambda: 100)
+            client = issued.register({'redirect_uris': ['http://localhost/callback']})
+            verifier = 'x' * 43
+            challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
+            code = issued.authorize(subject='owner', principal_kind='owner',
+                client_id=client['client_id'], redirect_uri=client['redirect_uris'][0],
+                resource=issued.resource, scopes=['observe'], targets=[{'host': 'fixture'}],
+                code_challenge=challenge)
+            token = issued.token(dict(grant_type='authorization_code', code=code,
+                code_verifier=verifier, redirect_uri=client['redirect_uris'][0],
+                resource=issued.resource, client_id=client['client_id']))['access_token']
+            authority = OAuthAuthority(root / 'auth.sqlite', issuer=issued.issuer, resource=issued.resource)
+            (root / 'clock-token').write_text('a' * 64)
+            config = root / 'clock.json'
+            config.write_text(json.dumps(dict(url='https://localhost:47770',
+                token_file=str(root / 'clock-token'), ca_file=str(root / 'ca.pem'))))
+            with patch.dict(os.environ, CODEX_WAKE_STABLE_TIME_CONFIG=str(config)), \
+                    patch('ssl.SSLContext'), \
+                    patch('urllib.request.OpenerDirector.open',
+                        side_effect=URLError(TimeoutError('PRIVATE transport detail'))):
+                with self.assertLogs('codex_wake.controller_auth', level='WARNING') as logs:
+                    with self.assertRaises(AuthError) as held:
+                        authority.authenticate(token)
+            self.assertEqual(held.exception.code, 'qualified_time_unavailable')
+            self.assertIn('stable_time_client_transport_failed', '\n'.join(logs.output))
+            self.assertNotIn('PRIVATE transport detail', '\n'.join(logs.output))
+
     def test_default_oauth_lifetimes_use_lower_issue_bound_and_upper_expiry_guard(self):
         from unittest.mock import patch
         from codex_wake.controller_auth import OAuthAuthority,AuthError

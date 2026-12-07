@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "issue": 808,
+  "status": "partial_verified",
+  "observed_utc": "2026-12-05T19:22:05.1098525Z",
+  "timestamp_authority": "Windows host UTC observation",
+  "implementation": {
+    "commit": "9cdf3d2a24b6863060d0106e321e95f334400601",
+    "shared_process_helper_commit": "f70845ed",
+    "source_sha256": {
+      "scripts/install_wsl_release.sh": "1638394089652c31b926ddc0f6c9bbd0a6aa24a3fbaab2c69bf4f2fa09636027",
+      "scripts/start_wsl_release.sh": "cdf7cdd5dc4fd4badd30075cf67963dfb0bab62b00210290304069f5ad4e5169",
+      "scripts/register_wsl_release_startup.ps1": "72a0a3d8b6478b09e72557fa71d58349fcf23b5cc49f2f1bd5242e1b6eea5da6",
+      "scripts/run_wsl_release.ps1": "99e4b4c21519f960617c06fc17bcea725bf34b4c1316ca878518e6cc52dca1da"
+    }
+  },
+  "environment": {
+    "kind": "disposable_wsl_distribution",
+    "distribution": "wsl-test",
+    "service_user": "wake808",
+    "uid": 2002,
+    "systemd": true,
+    "linger": true,
+    "shared_wsl_kernel": true,
+    "production_host_rebooted": false
+  },
+  "release": {
+    "version": "v0.22.0.dev44",
+    "url": "https://github.com/CochranResearchGroup/codex-wake/releases/tag/v0.22.0.dev44",
+    "signed_pair_verified_at_install": true,
+    "artifacts": [
+      {
+        "component": "codex-modded",
+        "name": "codex-modded-linux-x86_64.tar.gz",
+        "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+        "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+        "size": 191751038,
+        "target": "linux-x86_64"
+      },
+      {
+        "component": "wake",
+        "name": "wake-linux-x86_64.tar.gz",
+        "revision": "3772decf8d42bf940e12fe223de3f111f8edbf34",
+        "sha256": "303010f4ce164c8007fa888fd0cf07ef407af7d93dc27c23e1855d5e28bfa4aa",
+        "size": 61251945,
+        "target": "linux-x86_64"
+      }
+    ],
+    "modified_codex_version": "0.171.0"
+  },
+  "installation": {
+    "separate_linux_home_prefix": true,
+    "separate_postgresql_owner_database": true,
+    "separate_private_journal": true,
+    "postgresql_query": "passed",
+    "connected_peer": "synthetic disposable fixture",
+    "fleet_required": false
+  },
+  "task": {
+    "name": "CodexWake-WSL-wsl-test-wake808",
+    "trigger": "MSFT_TaskBootTrigger",
+    "logon_type": "S4U",
+    "run_level": "Limited",
+    "startup_verified": true,
+    "windows_reboot_verified": false
+  },
+  "loss_recovery": {
+    "command": "wsl.exe --terminate wsl-test",
+    "termination_exit_code": 0,
+    "other_distributions_terminated": false,
+    "runner_pid_before": 25780,
+    "runner_pid_after": 25780,
+    "wsl_child_pid_before": 12572,
+    "wsl_child_pid_after": 15040,
+    "task_state_after": "Running",
+    "runner_state_after": "running",
+    "distribution_running_before_direct_guest_probe": true,
+    "pre_probe_check": "wsl.exe --list --running --quiet",
+    "service_pid_before": 403,
+    "service_pid_after": 373,
+    "service_invocation_after": "53734c9e361d4ea294804993cb3a6289",
+    "runtime_sha256": "4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d",
+    "role_health_after": {
+      "status": "ready",
+      "failures": {}
+    }
+  },
+  "final_native_process_census": {
+    "task_state": "Running",
+    "runner_pid": 25780,
+    "owned_wsl_processes": [
+      {
+        "pid": 15040,
+        "parent_pid": 25780
+      },
+      {
+        "pid": 73708,
+        "parent_pid": 15040
+      }
+    ],
+    "installed_spoke_worker_count": 1,
+    "installed_spoke_pid": 373,
+    "startup_shell_count": 1,
+    "startup_shell_pid": 461,
+    "additional_observed_linux_processes": [
+      "user systemd",
+      "sd-pam",
+      "WSL login shell",
+      "startup sleep"
+    ]
+  },
+  "prior_failures_preserved": [
+    {
+      "observation": "Original Task Scheduler restart policy did not recover manually started task after distribution loss",
+      "resolution": "Windows foreground runner retains custody and retries ended WSL invocation"
+    },
+    {
+      "observation": "Quoted Start-Process distribution arguments returned WSL_E_DISTRO_NOT_FOUND both through SSH without Job and through scheduled task",
+      "resolution": "Validate safe tokens and pass unquoted native WSL arguments; same S4U context succeeds"
+    },
+    {
+      "observation": "Pre-Job runner left two owned Windows WSL clients after stop",
+      "resolution": "Removed exact old clients; unchanged shared kill-on-close Job helper gives zero owned WSL clients after final corrected task stop"
+    }
+  ],
+  "focused_checks": [
+    "bash -n scripts/*wsl*.sh",
+    "native Windows PowerShell Parser.ParseFile for both WSL PowerShell scripts and shared helper",
+    "installed release verification and PostgreSQL query",
+    "native task stop/start with zero owned Windows WSL clients after stop",
+    "actual disposable distribution loss and automatic task recovery",
+    "installed exact runtime identity plus connected spoke tick",
+    "git diff --check"
+  ],
+  "remaining_acceptance_gaps": [
+    "Full disposable Windows reboot with pre-login WSL startup has not run. Distribution-loss recovery is separate evidence.",
+    "Optional password-backed task logon has not been exercised; no credentials were collected."
+  ],
+  "issue_closure_authorized_by_this_receipt": false
+}

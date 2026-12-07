@@ -18,7 +18,7 @@ import stat
 import tempfile
 from uuid import uuid4
 
-from .records import WakeError
+from .errors import InventoryError as InventoryError
 from . import measurements
 
 VERSION = 1
@@ -26,12 +26,6 @@ MAX_BYTES = 4 * 1024 * 1024
 MAX_AGE_SECONDS = 30
 MODES = ('self_enrollment', 'operator_only', 'operator_selected')
 STATES = ('ready', 'unavailable', 'ambiguous', 'stale', 'not_qualified')
-
-
-class InventoryError(WakeError):
-    def __init__(self, code, message):
-        super().__init__(message)
-        self.code = code
 
 
 def _text(value, name, *, limit=1024):
