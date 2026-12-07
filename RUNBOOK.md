@@ -11106,3 +11106,8 @@ P271 closeout: isolated comprehensive Python 3.12 discovery at 1952737a89450b89b
 ## Turn P272 | 2026-12-06 | Equivalent executable restore diagnosis
 
 Read-only production preview held 26 native bindings. The one-tab wake probe isolated identical standalone/app-server content at different inodes. A real separate-executable regression failed before a bounded saved-build digest comparison repaired the binding guard. Source preview clears all executable-scope holds; independent identity/SSH refusals remain. Plan 0272 owns evidence and corrective deployment.
+
+
+## Turn P271 | 2026-12-07 | Review and sequential deployment preparation
+
+One Standards/Spec review found one blocking interrupted health-rollback drain defect; one TDD remediation fixed it at a28c320e. Exacta28 Linux, WindowsLimited/S4U and WSL nativeactivation/connectedverify/rollback/connectedverify passed. Bothpeerupgradeorders passed retainedOAuth/MCPmanagement and queuedcorrelatedmessages. Temporaryroute restored and zeroownedpeerprocesses confirmed. Currentmain824 restorationfix integrated,16 affectedtests passed. Initial3070-test comprehensive failure is preserved; allreportedfailures diagnosed andaffectedfollowups pass after rustcPATH/user-runtime environment correction, canonicalplanheaders and bounded-feed test correction. Receipt pr822-local-validation.json. Latest operator directs CooperWSL first and oneinstallation atatime; no productioneffect at this checkpoint.
