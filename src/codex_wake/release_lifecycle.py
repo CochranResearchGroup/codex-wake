@@ -475,7 +475,7 @@ class Lifecycle:
                     raise ValueError('local verification failed without a qualified rollback predecessor') from error
                 identifier = uuid4().hex
                 state['attempt'] = dict(id=identifier, version=version, previous=active['previous'],
-                                        lease=identifier, phase='health_recovery',
+                                        lease=identifier, phase='health_quiescing',
                                         previous_active=active.get('previous_active'))
                 self._persist(state)
                 try:
@@ -492,6 +492,8 @@ class Lifecycle:
                     state['attempt'] = None
                     self._persist(state)
                     return self._held(version, 'session_or_custody_busy')
+                state['attempt']['phase'] = 'health_recovery'
+                self._persist(state)
                 return self._restore(state, 'running_local_verification_failed')
 
     def reconcile(self, *, retry_receipt=None):
@@ -500,6 +502,19 @@ class Lifecycle:
             attempt = state['attempt']
             if not attempt:
                 return {'status': 'clean'}
+            if attempt.get('phase') == 'health_quiescing' and not attempt.get('terminal_receipt'):
+                try:
+                    with admission(self.prefix, drain=True, clock=self.clock,
+                                   timeout=self.config.get('drain_timeout_seconds', 30)):
+                        pass
+                except UpdateHeld:
+                    return self._held(attempt['version'], 'request_or_delivery_in_flight', attempt=attempt['id'])
+                lease = self.adapter.quiesce(attempt['lease'])
+                if lease.get('status') != 'quiescent' or lease.get('lease') != attempt['lease']:
+                    self.adapter.resume(attempt['lease'])
+                    return self._held(attempt['version'], 'session_or_custody_busy', attempt=attempt['id'])
+                attempt['phase'] = 'health_recovery'
+                self._persist(state)
             if attempt.get('phase') == 'quiescing' and not attempt.get('terminal_receipt'):
                 # No service effect is permitted before the prepared journal.
                 # Existing work may still own admission: never stop it merely

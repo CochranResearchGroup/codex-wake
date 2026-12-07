@@ -142,7 +142,18 @@ class ReleaseLifecycleTests(unittest.TestCase):
             self.assertEqual(restarted.apply('v1.2.0')['status'], 'rolled_back')
             self.assertEqual(restarted.status()['active']['previous'], 'v1.0.0')
             restarted.adapter.failed_version = 'v1.1.0'
-            self.assertEqual(restarted.verify()['status'], 'rolled_back')
+            # A health rollback interrupted during draining must still respect
+            # the admitted work when a new updater reconciles its journal.
+            restarted.config['drain_timeout_seconds'] = 5
+            restarted.clock = interrupted_drain_clock
+            with admission(restarted.prefix):
+                with self.assertRaises(KeyboardInterrupt):
+                    restarted.verify()
+                restarted.clock = lambda: (1000, 1001)
+                restarted.config['drain_timeout_seconds'] = 0
+                self.assertEqual(restarted.reconcile()['reason'], 'request_or_delivery_in_flight')
+                self.assertEqual(Path(restarted.status()['current']).name, 'v1.1.0')
+            self.assertEqual(restarted.reconcile()['status'], 'rolled_back')
             self.assertEqual(restarted.status()['current'], str(service.prefix / 'releases/v1.0.0'))
             restarted.adapter.healthy_candidate = True
             restarted.apply('v1.1.0', retry_receipt=restarted.status()['failed']['v1.1.0'])

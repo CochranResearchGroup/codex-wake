@@ -5,8 +5,8 @@ Spec: https://github.com/CochranResearchGroup/codex-wake/issues/804
 Integration branch: feat/spec804-wake-release-lifecycle
 Base: 5f70b32bb5c0ec67d368b8638b4e98e5c2d38f5a
 Previous allocation: checkpointed before its three-hour ceiling.
-Resumed by operator through 11pm CST, 2026-12-05.
-Current absolute ceiling: 2026-12-06T05:00:00Z; checkpoint before expiry.
+Prior 11pm allocation superseded by explicit renewed diagnosis without a time limit.
+Current action: operator authorized PR review, merge and deployment on 2026-12-06.
 
 Wake owns standalone lifecycle operations. Fleet can invoke the same
 operations. ADR 0011 records the accepted packaging and update decisions.
@@ -815,3 +815,10 @@ The clock transport blocker is resolved for qualification, not the whole program
 User explicitly invoked TDD after the transport diagnosis. Stable seam: public OAuthAuthority.authenticate with a normally issued token and the actual default time-client/measurement chain; only the external TLS context and HTTP open boundary are substituted. It catches a real transport timeout becoming a qualified-time hold whose underlying reason disappears from service logs; it does not simulate or claim to repair Docker Desktop forwarding. One regression first asserts the unchanged public refusal plus a sanitized service log reason. Then add the smallest production logging change. No retries, fallback time, policy relaxation, extra fixture framework or structural refactoring. Frozen315 package/native proofs do not qualify this later source change. Parent final review/remediation pair remains pending ticket closure; this is the newly requested TDD slice.
 
 TDD outcome: observed red (missing service diagnostic), added the minimal default authentication time-guard warning, then observed green plus47 affected tests. The external exception detail remains absent from logs; public refusal is unchanged. No vocabulary, time-authority contract, retry/fallback or structural changes. See tdd-clock-hold-diagnostics.json.
+
+
+## PR822 review, merge and deployment packet
+
+Operator explicitly authorized PR review, merge and deployment. Current main fc085703 was merged into frozen review source009bb4a3; only append-only RUNBOOK and active-lane catalog conflicts required resolution, preserving both lanes. Review fixed point is fc085703ca25dcda8efde18b9d9931d2bc249f42 with git diff BASE...HEAD. Standards and Spec axes run independently once; findings require primary adjudication before merge. Focused63 lifecycle/auth/clock/spoke tests passed in20.153s; policy wiring and expiry provenance passed. Existing315 candidate evidence does not qualify the new source; fresh platform packages and native acceptance remain required. No reboot or entry into the unanswered Hyper-V VM is implied.
+
+Single two-axis review at009bb4a3: Standards0 accepted findings; Spec1 blocking finding R822-1. Primary reproduced interrupted health-recovery drain dropping into immediate rollback while admitted work remained. One TDD remediation pass extends the existing public Lifecycle/admission regression: red reason interrupted_activation, green6 tests1.315s after introducing durable health_quiescing and repeating drain/quiescence on reconciliation. PinnedRuff0.14.2 all configured undefined-name checks passed; initial venv checker absence was tooling-only, resolved with pinneduvx. Review receipt pr822-review.json preserves adjudication, rejected Windows-log candidate and remaining acceptance gaps. No second broad review is implied by targeted fix verification.
