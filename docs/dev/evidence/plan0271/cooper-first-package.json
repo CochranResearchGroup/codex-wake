@@ -1,0 +1,277 @@
+{
+  "build_source": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+  "assembly": {
+    "source_commit": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+    "version": "0.22.0.dev45",
+    "test_manifest_tag": "v0.22.0.dev45-cooper-first",
+    "method": "cached runtimes/deps/Codex plus fresh wheel; noRust",
+    "supersedes": "release45-review822-fixed",
+    "codex_source": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+    "wheel_sha256": "e9b8cf38020cea74e86b17d0588b4891f77dd1993e47986b70db6d12e6910949",
+    "source_tar_sha256": "75f0594b2279028c0e289997647fab2b400619d32626fb0771154db0ca06aea2",
+    "platforms": {
+      "linux": {
+        "wake": {
+          "component": "wake",
+          "name": "wake-linux-x86_64.tar.gz",
+          "revision": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+          "sha256": "4229cf5447e786a1e8ecc20f44a25b0170cc70c34fd110e9f27f6ecbecf1f311",
+          "size": 54983641,
+          "target": "linux-x86_64"
+        },
+        "codex": {
+          "component": "codex-modded",
+          "name": "codex-modded-linux-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+          "size": 191751038,
+          "target": "linux-x86_64"
+        },
+        "source_audit": {
+          "files": 417,
+          "mismatches": [],
+          "extra_python_files": []
+        },
+        "archive_members": 6665,
+        "bytecode_members": [],
+        "receipt": "/home/ecochran76/.local/state/codex-wake/qualification/plan0271-resume-20261205/release45-cooper-first/linux-build-receipt.json"
+      },
+      "windows": {
+        "wake": {
+          "component": "wake",
+          "name": "wake-windows-x86_64.tar.gz",
+          "revision": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+          "sha256": "46bc5dc614fb42fa582f592a6f9c68e9a00113e08677f4dfbf84454b12e55dfe",
+          "size": 43973137,
+          "target": "windows-x86_64"
+        },
+        "codex": {
+          "component": "codex-modded",
+          "name": "codex-modded-windows-x86_64.tar.gz",
+          "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+          "sha256": "bec9799946f302179df9c124eeb2a2f6ea213fb5b186f6f8c65b857b7fb6d416",
+          "size": 212314785,
+          "target": "windows-x86_64"
+        },
+        "source_audit": {
+          "files": 417,
+          "mismatches": [],
+          "extra_python_files": []
+        },
+        "archive_members": 6254,
+        "bytecode_members": [],
+        "receipt": "/home/ecochran76/.local/state/codex-wake/qualification/plan0271-resume-20261205/release45-cooper-first/windows-build-receipt.json"
+      }
+    },
+    "effects": {
+      "rust_rebuilt": false,
+      "production_signed": false,
+      "published": false,
+      "activated_by_assembly": false
+    },
+    "native_windows_qualification": "not executed on fresh455 archive by this worker; native LinuxWSL separate wsl-cooper-first/receipt.json"
+  },
+  "wsl_native": {
+    "status": "qualified_installed_wsl_first_attempt_pass",
+    "source_commit": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+    "environment": {
+      "distribution": "wsl-test",
+      "uid": 2003,
+      "user": "wake811wsl",
+      "prefix": "/home/wake811wsl/.local/share/codex-wake"
+    },
+    "artifacts": {
+      "version": "v0.22.0.dev45-cooper-first",
+      "wake_sha256": "4229cf5447e786a1e8ecc20f44a25b0170cc70c34fd110e9f27f6ecbecf1f311",
+      "codex_sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+      "test_pin_sha256": "3c20d38b6942526d4ff5b759b6fa8699b9752d6304c21ca521d3dcfeaa1dd8a2",
+      "test_pin_unchanged": true,
+      "assembly_receipt": "/home/ecochran76/.local/state/codex-wake/qualification/plan0271-resume-20261205/release45-cooper-first/assembly-receipt.json"
+    },
+    "native_apply": {
+      "unit": "wake-cooper-first-wsl-apply.service",
+      "runtime_seconds": 12.858,
+      "result": "success exit0",
+      "receipt": "05bec8dd17a4473994332382ce54cd07",
+      "connected_verify_receipt": "fec9eccec2c442cc843ec6fbeac87deb",
+      "candidate_pid": 141579
+    },
+    "rollback": {
+      "version": "v809.resume2",
+      "receipt": "c985a95b4fe943c7b7aa0a5977f00de6",
+      "connected_verify_receipt": "d8c2322114a049ce89ea2e1eb7562318",
+      "baseline_pid": 141642
+    },
+    "first_failures": [],
+    "command_receipt": "/home/ecochran76/.local/state/codex-wake/qualification/plan0271-resume-20261205/wsl-cooper-first/cargo/job-20261207T222906Z-d295a0a08ecd/20261207T222907Z-f3b6763d4759/receipt.json",
+    "command_exit": 0,
+    "duration_seconds": 84.479,
+    "final_outputs": [
+      {
+        "status": "running",
+        "unit": "codex-wake-spoke.service",
+        "pid": 141328,
+        "release": "/home/wake811wsl/.local/share/codex-wake/releases/v809.resume2",
+        "runtime_sha256": "4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d",
+        "role": "spoke"
+      },
+      {
+        "status": "staged",
+        "version": "v0.22.0.dev45-cooper-first",
+        "target": "linux-x86_64",
+        "directory": "/home/wake811wsl/.local/share/codex-wake/releases/v0.22.0.dev45-cooper-first"
+      },
+      {
+        "status": "installed",
+        "platform": "wsl",
+        "distribution": "wsl-test",
+        "user": "wake811wsl",
+        "installation_root": "/home/wake811wsl/.local/share/codex-wake",
+        "startup_entrypoint": "/home/wake811wsl/.local/lib/codex-wake/start_wsl_release.sh"
+      },
+      {
+        "artifacts": [
+          {
+            "component": "codex-modded",
+            "name": "codex-modded-linux-x86_64.tar.gz",
+            "revision": "ca0782cfc0d8a0f2008b2f6d8eb727557e5ed664",
+            "sha256": "e1a657cb4ba2a5db8def4d59be0f97737e0bfb88475d0bf47b7b195593dbf48e",
+            "size": 191751038,
+            "target": "linux-x86_64"
+          },
+          {
+            "component": "wake",
+            "name": "wake-linux-x86_64.tar.gz",
+            "revision": "455d2ddeea30139f7ff3e59a7bb22f543bc80fe6",
+            "sha256": "4229cf5447e786a1e8ecc20f44a25b0170cc70c34fd110e9f27f6ecbecf1f311",
+            "size": 54983641,
+            "target": "linux-x86_64"
+          }
+        ],
+        "id": "f92758da79ee453bb5a1fcb432f76723",
+        "release": "/home/wake811wsl/.local/share/codex-wake/releases/v0.22.0.dev45-cooper-first",
+        "status": "staged",
+        "version": "v0.22.0.dev45-cooper-first"
+      },
+      {
+        "attempt": "fc7ef1ca986448a588371eb21111a367",
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v0.22.0.dev45-cooper-first"
+        },
+        "id": "05bec8dd17a4473994332382ce54cd07",
+        "previous": "v809.resume2",
+        "status": "remote_verification_pending",
+        "version": "v0.22.0.dev45-cooper-first"
+      },
+      {
+        "status": "running",
+        "unit": "codex-wake-spoke.service",
+        "pid": 141579,
+        "release": "/home/wake811wsl/.local/share/codex-wake/releases/v0.22.0.dev45-cooper-first",
+        "runtime_sha256": "4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d",
+        "role": "spoke"
+      },
+      {
+        "failures": {},
+        "status": "ready"
+      },
+      {
+        "health": {
+          "local": true,
+          "peer": "ready",
+          "state_compatible": true,
+          "version": "v0.22.0.dev45-cooper-first"
+        },
+        "id": "fec9eccec2c442cc843ec6fbeac87deb",
+        "status": "verified",
+        "version": "v0.22.0.dev45-cooper-first"
+      },
+      {
+        "attempt": "287b8779034447d49a0978a217ec0d65",
+        "health": {
+          "local": true,
+          "peer": "pending",
+          "state_compatible": true,
+          "version": "v809.resume2"
+        },
+        "id": "c985a95b4fe943c7b7aa0a5977f00de6",
+        "previous": "v0.22.0.dev45-cooper-first",
+        "status": "remote_verification_pending",
+        "version": "v809.resume2"
+      },
+      {
+        "failures": {},
+        "status": "ready"
+      },
+      {
+        "health": {
+          "local": true,
+          "peer": "ready",
+          "state_compatible": true,
+          "version": "v809.resume2"
+        },
+        "id": "d8c2322114a049ce89ea2e1eb7562318",
+        "status": "verified",
+        "version": "v809.resume2"
+      },
+      {
+        "status": "running",
+        "unit": "codex-wake-spoke.service",
+        "pid": 141642,
+        "release": "/home/wake811wsl/.local/share/codex-wake/releases/v809.resume2",
+        "runtime_sha256": "4a1fe4df3f608f79f79d2f18693ba4440eca4998cf9806b480e48c84a6fc5b6d",
+        "role": "spoke"
+      }
+    ],
+    "cleanup": [
+      {
+        "current": "/home/wake811wsl/.local/share/codex-wake/releases/v809.resume2",
+        "attempt": null,
+        "failed": {},
+        "automatic_apply": false,
+        "checks_enabled": true,
+        "trust_sha256": "3c20d38b6942526d4ff5b759b6fa8699b9752d6304c21ca521d3dcfeaa1dd8a2",
+        "spoke_sha256": "49a500b75dd4b865a9e51ad59b044fb10adae8ecf01fbafa61e25473bb2c1b16"
+      },
+      {
+        "owned_processes": [],
+        "linger_exists": false,
+        "temporary_drvfs_mount_exists": false
+      }
+    ],
+    "windows_final": {
+      "owned_tasks": 0,
+      "original_task": "CodexWake-WSL-wsl-test-wake808",
+      "original_state": "Running",
+      "original_last_run_utc": "2026-12-05T22:16:21.0000000Z",
+      "original_last_result": 267009
+    },
+    "original808": {
+      "pid": 303,
+      "active": "active",
+      "invocation": "b48b409033394f85892bfaa177c9e270",
+      "unchanged": true
+    },
+    "gaps": [
+      "Windows no-login reboot recovery remains unproved; no reboot/distro shutdown performed",
+      "Production publication and production trust acceptance not qualified",
+      "Native Windows exact455 activation not performed by this worker; previousa28 result separate"
+    ],
+    "effects": {
+      "host_reboot": false,
+      "distro_shutdown": false,
+      "hyperv_guest": false,
+      "original808_changed": false,
+      "production_signed": false,
+      "published": false,
+      "source_edited": false
+    },
+    "memory_disposition": {
+      "disposition": "forbidden",
+      "reason": "No user request to update memory; delegated qualification only"
+    }
+  }
+}
