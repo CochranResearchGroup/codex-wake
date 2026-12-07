@@ -155,6 +155,10 @@ class TabMonitor:
         self.clock_provider=(clock_provider if clock_provider is not None else
                              _stable_time_observation if clock is None else None)
         self.monotonic=monotonic
+        from .roster_siblings import RosterSiblings
+        self.roster_siblings = RosterSiblings(self.root)
+        self._recovery_stores = None
+        self._recovery_frame = None
         self._published_revision=None
         self._published_at=-float('inf')
 
@@ -218,13 +222,13 @@ class TabMonitor:
             snapshot['age_seconds']=max(0,age) if age is not None else None
             snapshot['freshness_basis']=('stable_time_counter' if age is not None else 'clock_continuity_unavailable') if self.clock_provider is not None else 'injected_clock'
             if not fresh:
-                for key in ('projection_revision','evidence_revision','projection_valid_until'):
+                for key in ('projection_revision','evidence_revision','projection_valid_until','window_projection_revision'):
                     snapshot.pop(key,None)
             for row in snapshot.get('resources',[]):
                 row_age=age if self.clock_provider is not None else now-row.get('monitor_observed_at',0)
                 row['monitor_freshness']='fresh' if fresh and row_age is not None and 0<=row_age<=settings['stale_after'] and not row.get('monitor_unavailable') else 'stale'
                 if row['monitor_freshness']=='stale':
-                    for key in ('projection_revision','evidence_revision','projection_valid_until'):
+                    for key in ('projection_revision','evidence_revision','projection_valid_until','window_projection_revision'):
                         snapshot.pop(key,None);row.pop(key,None)
                     def mark(value):
                         if isinstance(value,dict):
@@ -376,8 +380,8 @@ class TabMonitor:
                           unavailable=unavailable,workspaces=names,cursor=(cursor+attempted)%len(names) if names else 0,
                           discovery=known.get('discovery'),observation_scope=known.get('observation_scope'),
                           status='partial' if unavailable else 'complete' if names else 'not_found')
-            _save(self.directory/'snapshot.json',snapshot)
             self._remember_former_tabs(snapshot, resources)
+            _save(self.directory/'snapshot.json',snapshot)
         return self.status()
 
     def _policy_tick(self,record):
@@ -410,12 +414,52 @@ class TabMonitor:
             raise InventoryError('observation_unavailable','Routing requires observed resource rows.')
         return TerminalRouting(self.root,tabs=owner).tick(snapshot,deadline=deadline)
 
+    @staticmethod
+    def _store_versions(paths):
+        versions = []
+        for path in paths:
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                versions.append(None)
+            else:
+                versions.append((info.st_dev, info.st_ino, info.st_ctime_ns))
+        return tuple(versions)
+
     def _remember_former_tabs(self, snapshot, resources):
         from .former_tabs import FormerTabs
+        from .environment_roster import EnvironmentRoster
         import sqlite3
 
         try:
-            FormerTabs(self.root).observe(snapshot, resources)
+            from .environment_roster import _saved_row, _digest
+            siblings = self.roster_siblings.observe(snapshot, resources)
+            if self._recovery_stores is None:
+                self._recovery_stores = EnvironmentRoster(self.root), FormerTabs(self.root)
+            roster, former = self._recovery_stores
+            revision = snapshot.get('projection_revision') if snapshot.get('origin') == 'daemon' else None
+            qualified = isinstance(revision, str) and 0 < len(revision) <= 128
+            scope = snapshot.get('observation_scope') or {}
+            frame = (revision, scope.get('host'), scope.get('environment'),
+                     os.environ.get('CODEX_WAKE_FORMER_TAB_RETENTION_LIMIT'))
+            paths = (roster.directory/'latest.json', former.path)
+            if qualified and not siblings and self._recovery_frame == (frame, self._store_versions(paths)):
+                return True
+            self._recovery_frame = None
+            roster.observe(snapshot, [*resources, *siblings], trusted_revisions=qualified)
+            # Keep sibling identities in the local operator store. The monitor
+            # snapshot exposes only a revision that a local listing can join.
+            local_view = sorted(_digest(row) for item in siblings if (row := _saved_row(item)))
+            if local_view:
+                from .shortcut_store import write
+                key = _digest(local_view)
+                path = roster.directory / 'live' / (key + '.json')
+                if not path.exists():
+                    write(path, local_view)
+                snapshot['roster_sibling_revision'] = key
+            former.observe(snapshot, resources, trusted_revisions=qualified)
+            if qualified and not siblings:
+                self._recovery_frame = frame, self._store_versions(paths)
         except (OSError, ValueError, sqlite3.Error):
             return False
         return True
@@ -454,6 +498,12 @@ class TabMonitor:
         now=self.monotonic()
         publish=(not qualified or revision!=self._published_revision or now-self._published_at>=heartbeat)
         if publish:
+            if resources_loader is not None and resources_serializer is None:
+                resources_loader()
+            historic_rows = history_resources() if history_resources is not None else snapshot.get('resources')
+            if historic_rows is not None:
+                record['former_tab_history'] = ('ready' if self._remember_former_tabs(snapshot, historic_rows)
+                                                else 'unavailable')
             if resources_serializer is not None:
                 metadata={key:value for key,value in snapshot.items() if key!='resources'}
                 encoded=json.dumps(metadata,allow_nan=False,separators=(',',':'))
@@ -462,14 +512,9 @@ class TabMonitor:
                 _save_bytes(self.directory/'snapshot.json',
                     (encoded[:-1]+separator+'"resources":'+rows+'}').encode())
             else:
-                if resources_loader is not None:resources_loader()
                 if not isinstance(snapshot.get('resources'),list):
                     raise InventoryError('observation_unavailable','Metadata-only frames cannot be persisted as inventory.')
                 _save(self.directory/'snapshot.json',snapshot)
-            historic_rows = history_resources() if history_resources is not None else snapshot.get('resources')
-            if historic_rows is not None:
-                record['former_tab_history'] = ('ready' if self._remember_former_tabs(snapshot, historic_rows)
-                                                else 'unavailable')
             self._published_revision=revision if qualified else None
             self._published_at=now
         record['last_snapshot_published_at']=self.clock() if publish else record.get('last_snapshot_published_at')
@@ -479,13 +524,16 @@ class TabMonitor:
         stop=threading.Event()
         signal.signal(signal.SIGTERM,lambda signum,frame:stop.set())
         signal.signal(signal.SIGINT,lambda signum,frame:stop.set())
-        with _lock(self.directory/'owner.lock'):
+        from .direct_ssh_observation import observations
+        from .tab_tmux_launcher import TmuxCommandLauncher
+        with _lock(self.directory/'owner.lock'), observations.background(), TmuxCommandLauncher(resource_gate=observations.launch_gate) as launcher:
             record=dict(schema_version=1,state='running',generation=uuid4().hex,process=_identity(os.getpid()),started_at=self.clock(),
                         capabilities=['tab-formatting-v1','tab-routing-v1','tab-observer-events-v1'])
             _save(self.directory/'owner.json',record)
             from .tab_observer import TabObserver
             settings=self._settings()
-            observer=TabObserver(self.root,settings=settings,fallback_probe=self._probe)
+            observer=TabObserver(self.root,settings=settings,fallback_probe=self._probe,tmux_launcher=launcher)
+            self.roster_siblings.feeds = getattr(observer, 'tmux', {})
             try:
                 while not stop.is_set():
                     started=time.monotonic()
@@ -555,6 +603,7 @@ def main(argv=None):
             result=dict(status='unavailable',reason='workspace_disappeared')
         else:
             scoped=ControllerTabs(args.probe,workspaces={args.workspace:owner.workspaces[args.workspace]},host=owner.host,environment=owner.environment)
+            scoped.observation_cache.direct_ssh_observe = True
             result=dict(status='completed',result=scoped.execute('tabs.list',{}))
         raw=json.dumps(result)
         if len(raw.encode())>MAX_STATE:return 2

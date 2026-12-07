@@ -27,6 +27,19 @@ lanes:
     overlaps: []
     updated_at: 2026-12-05
     disposition: Primary owns unfinished808/810/811 acceptance and unpublished dev45 package; clock fixture transport diagnosed and peer run passed; newer-main integration, no-login recovery and published-catalog gates remain; integration checkout retained for that work.
+  - id: P270
+    owner: primary / ecochran76
+    objective: Manually restore the tracked terminal environment after restart
+    work_items: ['#813', '#814', '#815', '#816', '#817', '#818', '#819', '#820']
+    plan: docs/dev/plans/0270-2026-12-05-manual-environment-restore.md
+    branch: feat/spec813-manual-restore
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: REMOTE_PRESERVED
+    dependencies: []
+    overlaps: [P209, P264, P267]
+    updated_at: 2026-12-06
+    disposition: Spec and seven tickets closed after installed acceptance, one review/TDD pass and sustained resource qualification. Published branch preserves source and evidence; default-branch integration pending.
   - id: WAKE-NETWORK-0268
     owner: primary / ecochran76
     objective: Deliver the private Bastion HTTPS Wake hub and Cooper spoke

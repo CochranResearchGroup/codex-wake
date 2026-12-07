@@ -199,6 +199,19 @@ Commands show readable tables and details by default. Add `--json` to the leaf
 command for scripts, for example `codex-wake accounts list --json`. See
 [CLI output](docs/agents/cli-output.md) for compatibility and protocol exceptions.
 
+## Resume conversations after a restart
+
+Start the tab monitor before a restart so Wake has a saved roster. After you
+restore your Byobu layout, run `codex-wake restore` to list the saved windows.
+Preview recovery with `codex-wake restore --all --preview`, or recover a
+selection such as `codex-wake restore --session default '1-5,9'`. Each outcome
+identifies the recovered conversation, its actual placement, or what held it.
+
+For monitor setup, interrupted recovery and app-created sessions, see the
+[terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment-after-reboot).
+For destination registration and remote conversation discovery, see
+[direct SSH recovery](docs/agents/direct-ssh-restore.md).
+
 ## Accounts and native daemons
 
 Use Wake to create isolated accounts, explain shared configuration, manage exact
@@ -855,16 +868,16 @@ pending or firing wakes; cancel those wakes first.
 Run the unit test suite:
 
 ```bash
-cw_test_root=$(mktemp -d)
-XDG_CONFIG_HOME="$cw_test_root/config" XDG_STATE_HOME="$cw_test_root/state" \
-  CODEX_WAKE_STABLE_TIME_CONFIG='' PYTHONPATH=src \
-  python -m unittest discover -s tests -p 'test_*.py'
+python -m pip install '.[dev,mcp]'
+PYTHONPATH=src python tests/run_unit_tests.py discover -s tests -p 'test_*.py'
 ```
 
-The unit-test command isolates Wake registry/mailbox discovery from installed user
-state and disables automatic use of a user-installed StableTime client
-configuration so host services do not override fixture time or pending-work inventory. Keep the configured trusted
-clock enabled for opt-in installed/native qualification scripts.
+The runner isolates Wake registry/mailbox discovery and provides an explicit
+synthetic StableTime HTTPS fixture shared with test subprocesses. It uses OpenSSL
+to create a temporary loopback certificate and removes the fixture on exit.
+Tests that disable time configuration continue to exercise unavailable-clock
+admission. Opt-in installed/native qualification scripts use the configured
+trusted clock.
 
 Run the CLIs from source:
 

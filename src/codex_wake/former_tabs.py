@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import sqlite3
 import stat
@@ -12,11 +13,12 @@ from uuid import UUID
 from .shortcut_store import private_directory
 
 
+_CONTROL_CHARACTER = re.compile(r'[\x00-\x1f]')
 _RETENTION_SETTING = 'CODEX_WAKE_FORMER_TAB_RETENTION_LIMIT'
 
 
 def bounded_tab_text(value, limit=4096):
-    return isinstance(value, str) and 0 < len(value) <= limit and not any(ord(c) < 32 for c in value)
+    return isinstance(value, str) and 0 < len(value) <= limit and _CONTROL_CHARACTER.search(value) is None
 
 
 def _binding(resource, observed_at, basis):
@@ -71,6 +73,7 @@ class FormerTabs:
     def __init__(self, root):
         self.directory = Path(root) / 'former-tabs'
         self.path = self.directory / 'bindings.sqlite'
+        self._projection_bindings = {}
 
     @contextmanager
     def _connection(self, *, create=False):
@@ -99,7 +102,7 @@ class FormerTabs:
         finally:
             os.close(fd)
 
-    def observe(self, snapshot, resources):
+    def observe(self, snapshot, resources, *, trusted_revisions=False):
         """Only a complete presentation observation can mark a tab absent."""
         observed_at = snapshot.get('observed_at')
         if type(observed_at) not in (float, int) or not math.isfinite(observed_at):
@@ -110,6 +113,7 @@ class FormerTabs:
         unavailable = {r.get('workspace') for r in snapshot.get('unavailable', [])}
         complete = set(snapshot.get('workspaces', [])) - unavailable if None not in unavailable else set()
         bindings, visible, verified = {}, set(), set()
+        retained = {}
         for resource in resources:
             target = resource.get('target') or {}
             window = resource.get('window') or {}
@@ -122,10 +126,18 @@ class FormerTabs:
             captured_at = resource.get('monitor_observed_at', observed_at)
             if type(captured_at) not in (int, float) or not math.isfinite(captured_at):
                 continue
-            row = _binding(resource, captured_at, basis)
+            revision = resource.get('window_projection_revision', resource.get('projection_revision')) if trusted_revisions else None
+            if revision and revision in self._projection_bindings:
+                cached = self._projection_bindings[revision]
+                row = dict(cached, last_observed_at=captured_at, observed_at_time_basis=basis) if cached else None
+            else:
+                row = _binding(resource, captured_at, basis)
+            if revision:
+                retained[revision] = row
             if row:
                 bindings[row['binding_id']] = row
                 verified.add((workspace, row['window_id'], row['name'], row['position']))
+        self._projection_bindings = retained
         if not bindings and not self.path.exists():
             return
         configured = os.environ.get(_RETENTION_SETTING)
@@ -139,6 +151,15 @@ class FormerTabs:
             for binding_id, payload in db.execute('''SELECT binding_id, payload FROM bindings
                     WHERE present=1 AND host=? AND environment=?''', (host, environment)):
                 row = json.loads(payload)
+                current = bindings.get(binding_id)
+                if current is not None:
+                    # Heartbeats advance the monitor clock even when the
+                    # binding and its last verified location are unchanged.
+                    # The binding ID already covers the target, title, index,
+                    # home and process generation. Only cwd can change in place.
+                    if row['last_observed_cwd'] == current['last_observed_cwd']:
+                        del bindings[binding_id]
+                    continue
                 appearance = (row['workspace'], row['window_id'], row['name'], row['position'])
                 if (row['workspace'] in complete and binding_id not in bindings
                         and (appearance not in visible or appearance in verified)):

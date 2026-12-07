@@ -1945,3 +1945,12 @@ by explicit outcome disposition are listed in P255 evidence; historical parent-
 open language below describes earlier workflow boundaries. P221 catalog status
 now matches its CLOSED plan. No current enablement, qualification or service
 readiness is inferred from a historical deployment paragraph.
+
+### P270 | Manual terminal environment recovery
+
+[Plan 0270](docs/dev/plans/0270-2026-12-05-manual-environment-restore.md)
+records closed spec #813 and tickets #814–#820 on the published feature branch. Local, historical, SSH and app-owned recovery passed installed acceptance. The predeclared sustained fifty-tab comparison passed every frozen resource limit. Integration into the default branch remains pending.
+
+### P271 | Recorded suite failure diagnosis
+
+[Plan 0271](docs/dev/plans/0271-2026-12-06-recorded-suite-failures.md) is CLOSED. Schema, receipt admission, cross-process clock fixtures and a cancellation-test timing race are repaired on fix/restore-suite-failures. Comprehensive local validation passes 3,044 tests with 16 environment skips at 1952737a. Default-branch integration remains pending.

@@ -12,9 +12,6 @@ import subprocess
 import tempfile
 import time
 
-import httpx2 as httpx
-from mcp import ClientSession
-from mcp.client.streamable_http import streamable_http_client
 from codex_wake.controller_auth import OAuthAuthority
 from codex_wake.local_sessions import discover
 from codex_wake.shared_app_server import SharedAppServerReader, locate_shared_endpoint
@@ -34,6 +31,10 @@ async def main(options):
     with output.open('x'):
         pass
     output.chmod(0o600)
+    import httpx2 as httpx
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
     config=json.loads((Path.home()/'.config/codex-wake/external-connector.json').read_text())
     root=Path(config['wake_root']);issuer=config['issuer'];endpoint=locate_shared_endpoint(timeout=10)
     authority=OAuthAuthority(root/'external-oauth/authority.sqlite',issuer=issuer,resource=issuer+'/mcp')

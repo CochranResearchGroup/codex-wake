@@ -1,0 +1,74 @@
+{
+  "integration": {
+    "status": "PASS",
+    "source_commit": "c2b88f9991f930684beb03b3f8258ff0671c9401",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 24.605
+  },
+  "worker-stock": {
+    "status": "PASS",
+    "source_commit": "4e3bd806e4582ad2e4983d3a38129778711a99d5",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 25.437
+  },
+  "worker-modded": {
+    "status": "PASS",
+    "source_commit": "4e3bd806e4582ad2e4983d3a38129778711a99d5",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "native_sha256": "56a10d48e6ab8a40e5a623456b3b041387ef02af0a863cd2707ca70b6d15b92c",
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 33.994
+  }
+}

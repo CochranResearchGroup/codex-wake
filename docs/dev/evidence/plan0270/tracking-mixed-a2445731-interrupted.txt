@@ -1,0 +1,18 @@
+enabled idle 1.7062034457044335 57548800
+enabled changes 3.4136827749836 57978880
+Traceback (most recent call last):
+  File "/tmp/wake820-cpu.tqJiY8/final-source/scripts/tracking_overhead.py", line 340, in <module>
+    main()
+  File "/tmp/wake820-cpu.tqJiY8/final-source/scripts/tracking_overhead.py", line 316, in main
+    result=run(Path(directory),args.mode,args.seconds,args.outage_seconds, identities)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/wake820-cpu.tqJiY8/final-source/scripts/tracking_overhead.py", line 252, in run
+    reading = sample_tree(monitor.pid, identities)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/wake820-cpu.tqJiY8/final-source/scripts/tracking_overhead.py", line 58, in sample_tree
+    name = (proc / 'comm').read_text().strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ecochran76/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+ProcessLookupError: [Errno 3] No such process

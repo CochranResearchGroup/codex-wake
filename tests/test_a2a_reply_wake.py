@@ -14,9 +14,15 @@ from tests import test_a2a_delivery as delivery_fixture
 
 class ReplyWakeTests(unittest.TestCase):
     namespace = delivery_fixture.OwningClientDeliveryTests.namespace
-    setUp = delivery_fixture.OwningClientDeliveryTests.setUp
     serve = delivery_fixture.OwningClientDeliveryTests.serve
     close = delivery_fixture.OwningClientDeliveryTests.close
+
+    def setUp(self):
+        delivery_fixture.OwningClientDeliveryTests.setUp(self)
+        health_clock = patch('codex_wake.monitor.measurements.utc_bounds',
+                             side_effect=lambda: (self.wall_clock, self.wall_clock))
+        health_clock.start()
+        self.addCleanup(health_clock.stop)
 
     def prepare(self):
         self.wake_root = self.root / 'wake'

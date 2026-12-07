@@ -1,0 +1,454 @@
+{
+  "runtime_source": "1f856ce04099b6b49de7b8c5ce8a95c1d5d1505a",
+  "installed_package_source_sha256": "a2efba6d4ee4cf957e476e13dae22eb8c49075af232a8e714825b1eb5ba00beb",
+  "installed_sources_compared": 410,
+  "focused_tests": 51,
+  "focused_result": "PASS",
+  "undefined_names": "PASS",
+  "policy_wiring": "PASS",
+  "review_runs": 1,
+  "tdd_runs": 1,
+  "review_and_remediation": "remediation.json",
+  "stock": {
+    "status": "PASS",
+    "source_commit": "1f856ce04099b6b49de7b8c5ce8a95c1d5d1505a",
+    "prefix": "/tmp/spec813-final-qa",
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "checks": [
+      "forty-windows-five-restored-two-new-one-closed-second-reboot",
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "provider_turns": 0,
+    "production_touched": false,
+    "tier": "focused",
+    "budget_seconds": 360,
+    "installed_files": {
+      "cli.py": "8509894099426f957e5477f176de664d9546b778d8af25a1b955a2e5abff48c9",
+      "restore_cli.py": "64056248c0b36d19ce7132df39c646699233d2cfec2643b7cbba2f5cefd867d2",
+      "restore_local.py": "59ea01da0c7dc39dbce1bdc13ccd4d09338e90d815e722b0d52726923083e320",
+      "restore_selection.py": "627712cb2c9a4b685e659f322ef6d8864bf492d0bf2ec54a87465ea01aab19e0",
+      "tab_recovery.py": "9ccc7882e081c4738a1bdc8791bff2835058a6629116622d606f8d2c0a312a3a",
+      "wake_restore_placement.py": "52eea7266d7707b4b5cb70c3f42327563adc1568e02890ed7f273ee5e061a7b3",
+      "environment_roster.py": "86ac367b10c68ccf24a71f15cc681ef931509423ec02883c2ed9fd50dd470e69",
+      "restore_batch.py": "b674e770afb8f39ff21778cf85b8d858c332860638cb985ce08e913aba8b3bdf",
+      "restore_history.py": "6c7275469f295b90dcc00c7f7886a2245ad928c6dd025d349a72c063c3f798e9",
+      "controller_tabs.py": "fa5fb0d5171dc164ddfbfe04c27c153172575b2e0033de225489313a8d8a1744",
+      "tab_lifecycle.py": "59f844640400c12429d7ad732fd446e1898352b32cf5f83bec3c0773ba2cb824",
+      "tab_workspace_discovery.py": "bd0fcf7b2e4d887ab76fbde4a7f79b1d5ee148579ebd42f6fe722afeb640d7d6"
+    },
+    "history": {
+      "original_state": "d434280dab127ca457ce09c1ab9215e87516ba902733b5ed55e13fa5606cf07e",
+      "restored_shell_state": "eeb9653650baa25b5e822be99924a4fe1a27e33ceb51d0329c23ccd5e1095921",
+      "second_shell_state": "75b7e2fee9d4e5badbdf23d779b8039e2a3cbe7052ac63b7dc02a52e40d277ac",
+      "original_tabs": 40,
+      "native_conversations": 6,
+      "ordinary_shells": 34,
+      "first_restored": 5,
+      "newer_windows_preserved": 2,
+      "deliberate_close_receipt": "receipt_b078e3e6e3414270a4319bb577b8463d",
+      "two_terminal_servers_stopped": [
+        {
+          "pid": 1728423,
+          "start_ticks": 1830157
+        },
+        {
+          "pid": 1736749,
+          "start_ticks": 1832506
+        }
+      ],
+      "bulk_outcomes": {
+        "resumed": 5,
+        "skipped_closed": 1,
+        "layout_present": 34
+      },
+      "explicit_closed_restored": 1,
+      "final_exact_client_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "read_only_store_unchanged": true,
+      "focus_and_draft_preserved": true
+    },
+    "actual_outcomes": [
+      {
+        "account": "codex-test",
+        "actual": {
+          "evidence": "native_metadata_and_client_generation",
+          "index": 1,
+          "pane_id": "%3",
+          "server_generation": "a1e36f9521d5912d529555907499353543497239683525002d72a1fbd42e2bb7",
+          "session": "moved",
+          "state": "ready",
+          "title": "native-0",
+          "window_id": "@3"
+        },
+        "conversation_id": "dbc07e7a-a8fc-4357-a6d5-d6666149ab5e",
+        "cwd": "/tmp/wake815-aw9yu9j2/work",
+        "harness": "codex",
+        "index": 1,
+        "session": "fixture",
+        "status": "already_attached",
+        "title": "native-0"
+      },
+      {
+        "account": "codex-test",
+        "actual": {
+          "evidence": "native_metadata_and_client_generation",
+          "index": 2,
+          "pane_id": "%11",
+          "server_generation": "a1e36f9521d5912d529555907499353543497239683525002d72a1fbd42e2bb7",
+          "session": "fixture",
+          "state": "ready",
+          "title": "native-1-restored",
+          "window_id": "@11"
+        },
+        "conversation_id": "f376bdbc-abe1-429c-8976-f27face1ee06",
+        "cwd": "/tmp/wake815-aw9yu9j2/work",
+        "harness": "codex",
+        "index": 2,
+        "preserved_shell": {
+          "index": 4,
+          "pane_id": "%9",
+          "window_id": "@9"
+        },
+        "session": "fixture",
+        "status": "resumed",
+        "title": "native-1"
+      },
+      {
+        "account": "codex-test",
+        "actual": {
+          "evidence": "native_metadata_and_client_generation",
+          "index": 5,
+          "pane_id": "%12",
+          "server_generation": "a1e36f9521d5912d529555907499353543497239683525002d72a1fbd42e2bb7",
+          "session": "fixture",
+          "state": "ready",
+          "title": "native-2-restored",
+          "window_id": "@12"
+        },
+        "conversation_id": "1fca316c-583b-424a-ba36-3576e9a1558a",
+        "cwd": "/tmp/wake815-aw9yu9j2/work",
+        "harness": "codex",
+        "index": 3,
+        "preserved_shell": null,
+        "session": "fixture",
+        "status": "resumed",
+        "title": "native-2"
+      }
+    ],
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 129.986,
+    "budget_breach": false,
+    "owned_namespace_removed": true
+  },
+  "modded": {
+    "status": "PASS",
+    "source_commit": "1f856ce04099b6b49de7b8c5ce8a95c1d5d1505a",
+    "prefix": "/tmp/spec813-final-qa",
+    "native_sha256": "56a10d48e6ab8a40e5a623456b3b041387ef02af0a863cd2707ca70b6d15b92c",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "server-all-and-session-narrowing",
+      "ambiguous-title-refused",
+      "real-SSH-shared-session-default",
+      "attached-numeric-selector-and-explicit-override",
+      "native-shell-preview-range",
+      "supported-byobu-layout-restored",
+      "moved-conversation-reused",
+      "occupied-slot-preserved-new-tab",
+      "shell-draft-pid-and-focus-preserved",
+      "repeat-single-native-client",
+      "replaced-account-generation-held"
+    ],
+    "provider_turns": 0,
+    "production_touched": false,
+    "tier": "focused",
+    "budget_seconds": 180,
+    "installed_files": {
+      "cli.py": "8509894099426f957e5477f176de664d9546b778d8af25a1b955a2e5abff48c9",
+      "restore_cli.py": "64056248c0b36d19ce7132df39c646699233d2cfec2643b7cbba2f5cefd867d2",
+      "restore_local.py": "59ea01da0c7dc39dbce1bdc13ccd4d09338e90d815e722b0d52726923083e320",
+      "restore_selection.py": "627712cb2c9a4b685e659f322ef6d8864bf492d0bf2ec54a87465ea01aab19e0",
+      "tab_recovery.py": "9ccc7882e081c4738a1bdc8791bff2835058a6629116622d606f8d2c0a312a3a",
+      "wake_restore_placement.py": "52eea7266d7707b4b5cb70c3f42327563adc1568e02890ed7f273ee5e061a7b3"
+    },
+    "recovery_attempts": [
+      {
+        "current_session": null,
+        "default_session": "fixture",
+        "freshness": "stale",
+        "host": "cooper",
+        "latest_state": "67b138ed87b6bb9d22255ff03cd276aceb62bdf7b6c4ec17c7ded32515831975",
+        "mode": "restore",
+        "observation_status": "complete",
+        "observed_at": 1796527071.671151,
+        "outcomes": [
+          {
+            "account": "codex-test",
+            "actual": {
+              "evidence": "native_metadata_and_client_generation",
+              "index": 1,
+              "pane_id": "%3",
+              "server_generation": "0ade902a365a9f0f3cb2979eea039e8e73d13552803f8c7e84737f19e3a4dac3",
+              "session": "moved",
+              "state": "ready",
+              "title": "native-0",
+              "window_id": "@3"
+            },
+            "conversation_id": "f9aca2fd-c272-4ad0-950a-07a005f80c4d",
+            "cwd": "/tmp/wake815-cyc4rbdi/work",
+            "harness": "codex",
+            "index": 1,
+            "session": "fixture",
+            "status": "already_attached",
+            "title": "native-0"
+          },
+          {
+            "account": "codex-test",
+            "actual": {
+              "evidence": "native_metadata_and_client_generation",
+              "index": 2,
+              "pane_id": "%11",
+              "server_generation": "0ade902a365a9f0f3cb2979eea039e8e73d13552803f8c7e84737f19e3a4dac3",
+              "session": "fixture",
+              "state": "ready",
+              "title": "native-1-restored",
+              "window_id": "@11"
+            },
+            "conversation_id": "ea6b6382-94cd-48a4-bb47-d9b12af6d5e2",
+            "cwd": "/tmp/wake815-cyc4rbdi/work",
+            "harness": "codex",
+            "index": 2,
+            "preserved_shell": {
+              "index": 4,
+              "pane_id": "%9",
+              "window_id": "@9"
+            },
+            "session": "fixture",
+            "status": "resumed",
+            "title": "native-1"
+          },
+          {
+            "account": "codex-test",
+            "actual": {
+              "evidence": "native_metadata_and_client_generation",
+              "index": 5,
+              "pane_id": "%12",
+              "server_generation": "0ade902a365a9f0f3cb2979eea039e8e73d13552803f8c7e84737f19e3a4dac3",
+              "session": "fixture",
+              "state": "ready",
+              "title": "native-2-restored",
+              "window_id": "@12"
+            },
+            "conversation_id": "0610c1df-1a77-47fc-9402-d6fd52979d48",
+            "cwd": "/tmp/wake815-cyc4rbdi/work",
+            "harness": "codex",
+            "index": 3,
+            "preserved_shell": null,
+            "session": "fixture",
+            "status": "resumed",
+            "title": "native-2"
+          }
+        ],
+        "pinned_state": "67b138ed87b6bb9d22255ff03cd276aceb62bdf7b6c4ec17c7ded32515831975",
+        "recovery_complete": false,
+        "selected_state": "67b138ed87b6bb9d22255ff03cd276aceb62bdf7b6c4ec17c7ded32515831975",
+        "server": "/tmp/wake815-cyc4rbdi/tmux-1000/default",
+        "status": "completed",
+        "unavailable": []
+      }
+    ],
+    "actual_outcomes": [
+      {
+        "account": "codex-test",
+        "actual": {
+          "evidence": "native_metadata_and_client_generation",
+          "index": 1,
+          "pane_id": "%3",
+          "server_generation": "0ade902a365a9f0f3cb2979eea039e8e73d13552803f8c7e84737f19e3a4dac3",
+          "session": "moved",
+          "state": "ready",
+          "title": "native-0",
+          "window_id": "@3"
+        },
+        "conversation_id": "f9aca2fd-c272-4ad0-950a-07a005f80c4d",
+        "cwd": "/tmp/wake815-cyc4rbdi/work",
+        "harness": "codex",
+        "index": 1,
+        "session": "fixture",
+        "status": "already_attached",
+        "title": "native-0"
+      },
+      {
+        "account": "codex-test",
+        "actual": {
+          "evidence": "native_metadata_and_client_generation",
+          "index": 2,
+          "pane_id": "%11",
+          "server_generation": "0ade902a365a9f0f3cb2979eea039e8e73d13552803f8c7e84737f19e3a4dac3",
+          "session": "fixture",
+          "state": "ready",
+          "title": "native-1-restored",
+          "window_id": "@11"
+        },
+        "conversation_id": "ea6b6382-94cd-48a4-bb47-d9b12af6d5e2",
+        "cwd": "/tmp/wake815-cyc4rbdi/work",
+        "harness": "codex",
+        "index": 2,
+        "preserved_shell": {
+          "index": 4,
+          "pane_id": "%9",
+          "window_id": "@9"
+        },
+        "session": "fixture",
+        "status": "resumed",
+        "title": "native-1"
+      },
+      {
+        "account": "codex-test",
+        "actual": {
+          "evidence": "native_metadata_and_client_generation",
+          "index": 5,
+          "pane_id": "%12",
+          "server_generation": "0ade902a365a9f0f3cb2979eea039e8e73d13552803f8c7e84737f19e3a4dac3",
+          "session": "fixture",
+          "state": "ready",
+          "title": "native-2-restored",
+          "window_id": "@12"
+        },
+        "conversation_id": "0610c1df-1a77-47fc-9402-d6fd52979d48",
+        "cwd": "/tmp/wake815-cyc4rbdi/work",
+        "harness": "codex",
+        "index": 3,
+        "preserved_shell": null,
+        "session": "fixture",
+        "status": "resumed",
+        "title": "native-2"
+      }
+    ],
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 54.059,
+    "budget_breach": false,
+    "owned_namespace_removed": true
+  },
+  "direct_native": {
+    "after_outage": [
+      "layout_present",
+      "held",
+      "held",
+      "held",
+      "held"
+    ],
+    "conversation_ids": [
+      "78fe6c00-40fb-46e1-98ec-9c7182c1d3bc",
+      "8fd04761-17ab-4656-a447-14f7c99c071d"
+    ],
+    "destination_ttys": [
+      "/dev/pts/64",
+      "/dev/pts/66"
+    ],
+    "fixture_native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "harness": "native Codex",
+    "installed_cli": "/tmp/spec813-final-qa/bin/codex-wake",
+    "installed_files": {
+      "direct_ssh.py": "6f45b592a9045ece8f9e16c6c442b48bee2973b98bc054e5decbad4228cee1fe",
+      "direct_ssh_observation.py": "26f1a1f14c2954a0ec66bfba5e3b725affeacc2b702a6c89d779a90ffc9d50ab",
+      "direct_ssh_receiver.py": "24f9419ebf9ee696e2485fafc99081019a8bc43aad51e4394291feaff6bfe07d",
+      "entrypoint.py": "bbb13f5c3c49c9e643827b5fd23a2039249ad89a50905e29e2fb7ccf0b16e36a",
+      "environment_roster.py": "86ac367b10c68ccf24a71f15cc681ef931509423ec02883c2ed9fd50dd470e69",
+      "restore_batch.py": "b674e770afb8f39ff21778cf85b8d858c332860638cb985ce08e913aba8b3bdf",
+      "restore_direct_ssh.py": "c48350bac1ddf6edf4ecdcbf749aa3fd6956d428e17482a33c8fe42a62f34736",
+      "tab_monitor.py": "bbfa0e6e38ebf6dfca8fd7d0542c225489687536f463327f6db35831b2f6ef3c",
+      "tab_observation.py": "4879abf0622580b5c03f61e245e9fa6f8810458e199ef35876d2e3bfb93125ce",
+      "tab_observer.py": "0d3864af8bc7d3be37b60683a5ec407f62ebbee0e9248e478438c960365482c2",
+      "tab_traits.py": "054a4ba4833d145dcc137f4255050281812e9e9768014bd33e039e116be3f09b"
+    },
+    "manually_moved_source_index": 6,
+    "missing_view_action": "reconnect",
+    "native_methods": [],
+    "provider_requests": [],
+    "recovered": {
+      "destination_tty": "/dev/pts/68",
+      "index": 7,
+      "pane_id": "%6",
+      "server_generation": "f03c738355355dc59638d629c394efcf63017449b7e34b1a57872f58141c14f8",
+      "session": "direct",
+      "title": "view1",
+      "window_id": "@6"
+    },
+    "shared_retry_seconds": 60,
+    "source_commit": "1f856ce04099b6b49de7b8c5ce8a95c1d5d1505a",
+    "ssh": "isolated real OpenSSH",
+    "stale_binding_retained": true,
+    "status": "PASS"
+  },
+  "partial_listing": {
+    "status": "PASS",
+    "json": {
+      "current_session": null,
+      "default_session": "default",
+      "freshness": "stale",
+      "host": "cooper",
+      "latest_state": null,
+      "observation_status": "partial",
+      "observed_at": 1796527075.1554456,
+      "pinned_state": null,
+      "selected_state": null,
+      "server": null,
+      "sessions": [],
+      "unavailable": [
+        {
+          "reason": "probe_deadline",
+          "workspace": "fixture"
+        }
+      ]
+    },
+    "text": "Host cooper   Server \u2014   Saved state \u2014   Default session default\nUnavailable workspace fixture   probe_deadline\n"
+  },
+  "benchmark": "tracking-sustained-final.json",
+  "measurement_decision": "One predeclared sustained experiment with 130-second healthy phases, unchanged five-second rename cadence, 125-second outage and all frozen limits. Failed shorter measurements are retained.",
+  "limitations": [
+    "Cold probes can report partial evidence. The installed listing now exposes observation_status and unavailable reasons.",
+    "The repository-wide suite has historical schema/permission failures. Original transient full-suite logs were lost across the environment interruption; the recorded summaries remain in Plan 0270."
+  ],
+  "validation_commands": {
+    "focused": "PYTHONPATH=src:tests python -m unittest test_environment_roster test_restore_history test_manual_restore_placement test_direct_ssh test_direct_ssh_mux test_tab_observer_mixed test_tab_observer test_tab_observer_identity test_tab_observation test_tab_tmux_launch test_tracking_overhead_sampling test_tracking_overhead_lifecycle",
+    "undefined_names": "python -m ruff check --select F821,F822,F823 src scripts tests .codex/hooks",
+    "policy_wiring": "python scripts/check_policy_wiring.py",
+    "planning": "python .codex/skills/repo-policy-selector/scripts/audit_planning_contract.py --repo-root . --active-only --json",
+    "benchmark": "python scripts/tracking_overhead_report.py --verify docs/dev/evidence/plan0270/tracking-sustained-final.json"
+  },
+  "local_environment": "WSL Linux, private same-user installed prefixes and isolated terminal/SSH fixtures. Final focused checks ran on Python 3.11 and 3.12. Installed native and sustained benchmark acceptance used Python 3.12. Hosted GitHub CI and full hosted matrix were skipped under repository policy.",
+  "focused_python_versions": {
+    "3.11": {
+      "tests": 51,
+      "result": "PASS"
+    },
+    "3.12": {
+      "tests": 51,
+      "result": "PASS"
+    }
+  }
+}

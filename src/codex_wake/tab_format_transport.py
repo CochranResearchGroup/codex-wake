@@ -166,7 +166,9 @@ def _command_batch(transport,commands,deadline):
         if argv:argv.append(';')
         argv.extend(command)
         argv.extend((';','display-message','-p',marker+str(index)))
-    raw=transport.command(deadline,*argv)
+    launcher=getattr(transport, '_finite_tmux_launcher', None)
+    raw=(transport.command(deadline,*argv,launcher=launcher) if launcher is not None
+         else transport.command(deadline,*argv))
     results=[]
     for index in range(len(commands)):
         boundary=marker+str(index)+'\n'

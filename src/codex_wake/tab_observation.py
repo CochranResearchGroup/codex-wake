@@ -22,6 +22,7 @@ class ObservationCache:
         from .tab_observation_checks import TieredChecks
         self.checks=TieredChecks(monotonic=monotonic)
         self.activity_enabled=True
+        self.direct_ssh_observe = False
         self.health_probe=health_probe
         self.session_reader = session_reader
         self.process_probe = process_probe
@@ -81,29 +82,44 @@ class ObservationCache:
             for row in rows:
                 if time.monotonic()>=deadline:
                     return False
-                current=row['process']['pid'];base=Path('/proc')/str(current)
-                if os.readlink(base/'exe')!=row['executable'] or os.readlink(base/'cwd')!=row['cwd']:
+                current = row['process']['pid']
+                base = f'/proc/{current}'
+                if os.readlink(base + '/exe') != row['executable'] or os.readlink(base + '/cwd') != row['cwd']:
                     return False
-                if (base/'cmdline').read_bytes()[:16384].decode(errors='replace').split('\0')!=row['argv']:
-                    return False
-                children.update(int(value) for value in (base/'task'/str(current)/'children').read_text().split())
+                with open(base + '/cmdline', 'rb') as stream:
+                    if stream.read(16384).decode(errors='replace').split('\0') != row['argv']:
+                        return False
+                with open(f'{base}/task/{current}/children', 'rb') as stream:
+                    children.update(map(int, stream.read().split()))
             return children=={row['process']['pid'] for row in rows}-{pid}
         except (OSError,ValueError,KeyError,TypeError):
             return False
 
+    def unchanged_processes(self, pid, deadline):
+        """Return read-only retained rows only while their complete live tree agrees."""
+        previous = self._processes.get(pid)
+        if not previous or self.monotonic() >= previous[1] or time.monotonic() >= deadline:
+            return None
+        root_birth = self._birth(pid)
+        if not root_birth or previous[0] != root_birth:
+            return None
+        rows, complete = previous[2]
+        if not complete:
+            return None
+        for row in rows:
+            identity = row['process']
+            live = root_birth if identity['pid'] == pid else self._birth(identity['pid'])
+            if time.monotonic() >= deadline or live != (identity['pid'], identity['boot_id'], str(identity['start_ticks'])):
+                return None
+        return rows if self._tree_matches(pid, rows, deadline) else None
+
     def processes(self, pid, deadline):
         from .tab_traits import _processes
+        rows = self.unchanged_processes(pid, deadline)
+        if rows is not None:
+            return deepcopy(rows), True
         birth = self._birth(pid)
         now = self.monotonic()
-        previous = self._processes.get(pid)
-        if birth is not None and previous and previous[0] == birth and now < previous[1]:
-            # Validate all retained descendants, not just the pane's shell.
-            rows, complete = previous[2]
-            valid = all(time.monotonic()<deadline and (birth if row['process']['pid']==pid else self._birth(row['process']['pid'])) ==
-                        (row['process']['pid'],row['process']['boot_id'],str(row['process']['start_ticks']))
-                        for row in rows)
-            if valid and self._tree_matches(pid,rows,deadline):
-                return deepcopy((rows, complete))
         result = (self.process_probe or _processes)(pid, deadline)
         if birth is not None and result[1]:
             self._put(self._processes, pid, (birth, now+self.process_ttl, deepcopy(result)))
@@ -116,10 +132,17 @@ class ObservationCache:
         deadline=deadline or time.monotonic()+2
         dirty_panes=set(dirty_panes)|self._pending_dirty(workspace)
         generation = digest(snapshot)
-        if self._generations.get(workspace) != generation:
-            self._processes.clear()
+        socket_identity = tuple(snapshot.get('socket_identity') or ())
+        source = (socket_path, socket_identity, snapshot.get('server'), snapshot.get('session_id'))
+        previous = self._generations.get(workspace)
+        if previous != (generation, source):
+            # An accepted same-epoch event may change every presentation row
+            # without changing the host process trees. Each reuse still checks
+            # birth, executable, cwd, argv and the complete live descendant set.
+            if previous != (None, source) or not all(source):
+                self._processes.clear()
             self._observations.pop(workspace, None)
-            self._put(self._generations,workspace,generation)
+            self._put(self._generations, workspace, (generation, source))
         panes = [p for w in snapshot['windows'] for p in w.get('panes', [])]
         # Controller inventory already captured these same-user pane births.
         # Reuse that host-owned evidence here; processes() independently checks
@@ -166,7 +189,7 @@ class ObservationCache:
         traits = TabTraits(self.root,sessions=rows['sessions'],process_probe=lambda pid,limit: investigated.get(pid,([],False)),
                            health_probe=self.health_probe,check_scheduler=self.checks,
                            check_namespace=namespace,
-                           explicit_checks=explicit_checks,dirty_panes=dirty_panes)
+                           explicit_checks=explicit_checks,dirty_panes=dirty_panes,direct_ssh_observe=self.direct_ssh_observe)
         observed = {w['window_id']:traits.observe_window(w,transport=screen_transport,privacy=privacy,deadline=deadline)
                     for w in snapshot['windows']}
         if not self.activity_enabled:
@@ -192,7 +215,12 @@ class ObservationCache:
 
     def invalidate(self, workspace=None, *, preserve_dirty=False):
         """Fence retained evidence when a feed disconnects or changes epoch."""
-        self._processes.clear()
+        previous = self._generations.get(workspace)
+        if preserve_dirty and previous and all(previous[1]) and self.process_probe is None:
+            self._generations[workspace] = (None, previous[1])
+        else:
+            self._processes.clear()
+            self._generations.pop(workspace, None)
         for key in list(self._dirty_panes):
             if not preserve_dirty and (workspace is None or key[0]==workspace):
                 self._dirty_panes.pop(key,None)
@@ -201,4 +229,3 @@ class ObservationCache:
             self._generations.clear()
         else:
             self._observations.pop(workspace,None)
-            self._generations.pop(workspace,None)

@@ -13,6 +13,7 @@ import subprocess
 import time
 import uuid
 
+from .restore_app_owner import OWNER_FIELDS, window_owner
 from .tab_organization import TabError, TmuxTransport
 
 
@@ -22,7 +23,7 @@ class TmuxMetadataFeed:
     SNAPSHOT_INTERVAL = 1.0
     FORMAT = '\t'.join('#{' + name + '}' for name in (
         'pid', 'session_id', 'window_id', 'window_index', 'window_name',
-        'window_active', 'pane_id', 'pane_pid', 'pane_title', 'pane_current_path', 'pane_tty', 'pane_current_command'))
+        'window_active', 'pane_id', 'pane_pid', 'pane_title', 'pane_current_path', 'pane_tty', 'pane_current_command', 'session_name', *OWNER_FIELDS))
     CHANGES = frozenset(('%window-add', '%window-close', '%window-renamed',
         '%unlinked-window-add', '%unlinked-window-close', '%unlinked-window-renamed',
         '%layout-change', '%session-window-changed', '%sessions-changed',
@@ -43,6 +44,7 @@ class TmuxMetadataFeed:
         self.dirty = False
         self.snapshot = None
         self.identity = None
+        self.observed_sessions = frozenset()
         self.state, self.reason = 'disconnected', None
         self.retry_at = 0.
         self.closed = False
@@ -117,25 +119,28 @@ class TmuxMetadataFeed:
         rows = []
         for line in lines:
             values = line.split('\t')
-            if len(values) != 12:
+            if len(values) != 16:
                 raise ValueError('ambiguous_inventory_metadata')
-            server, session, window, index, name, active, pane, pid, title, path, tty, command = values
+            server, session, window, index, name, active, pane, pid, title, path, tty, command, session_name, *owner = values
             if not (server.isdecimal() and re.fullmatch(r'\$\d+', session)
                     and re.fullmatch(r'@\d+', window) and re.fullmatch(r'%\d+', pane)
                     and index.isdecimal() and pid.isdecimal() and active in ('0', '1')):
                 raise ValueError('invalid_inventory_metadata')
-            rows.append((server, session, window, int(index), name, active, pane, int(pid), title, path, tty, command))
+            rows.append((server, session, window, int(index), name, active, pane, int(pid), title, path, tty, command, session_name, window_owner(*owner)))
         selected = [row for row in rows if row[1] == self.session]
         if not selected:
             raise ValueError('session_unavailable')
         windows = {}
-        for server, session, window, index, name, active, pane, pid, title, path, tty, command in selected:
+        for server, session, window, index, name, active, pane, pid, title, path, tty, command, session_name, owner in selected:
             item = windows.setdefault(window, dict(window_id=window, index=index,
                 name=name, focused=active == '1',
                 linked=len({r[1] for r in rows if r[2] == window}) > 1, panes=[]))
+            if owner:
+                item['app_owner'] = owner
             item['panes'].append(dict(pane_id=pane, pid=pid, pane_title=title,
                                       pane_current_path=path, pane_tty=tty,pane_current_command=command))
-        return dict(server=selected[0][0], session_id=self.session,
+        self.observed_sessions = frozenset(row[1] for row in rows)
+        return dict(server=selected[0][0], session_id=self.session, session_name=selected[0][12],
                     socket_identity=self.identity,
                     windows=sorted(windows.values(), key=lambda w: w['index']))
 

@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "source_commit": "2c5cc7d3",
+  "prefix": "/tmp/spec813-candidate-prefix",
+  "wheel_sha256": null,
+  "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+  "python_members_verified": null,
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "tier": "focused",
+  "budget_seconds": 180,
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "trap_requests": [],
+  "elapsed_seconds": 4.215,
+  "budget_breach": false,
+  "owned_namespace_removed": true
+}

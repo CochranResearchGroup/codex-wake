@@ -1,0 +1,32 @@
+{
+  "source_commit": "4443df02df87563aa1f93cf7e99e2eb74fde7908",
+  "status": "PASS",
+  "native": "controlled executable and read-only native metadata fixture",
+  "transport": "real OpenSSH and tmux",
+  "native_client_counts": {
+    "surviving": {
+      "d7460fb8-62bd-4608-aee2-1ae6c3fca68b": 1,
+      "d58482b4-bd13-4c89-b4dc-f7447131fd58": 1
+    },
+    "direct": {
+      "d7460fb8-62bd-4608-aee2-1ae6c3fca68b": 1,
+      "d58482b4-bd13-4c89-b4dc-f7447131fd58": 1
+    },
+    "rebuilt": {
+      "d7460fb8-62bd-4608-aee2-1ae6c3fca68b": 1,
+      "d58482b4-bd13-4c89-b4dc-f7447131fd58": 1
+    }
+  },
+  "initial_grouped_sessions": 2,
+  "surviving_physical_sessions": 1,
+  "manual_index": 8,
+  "additional_source_windows": 1,
+  "pinned_through_restart": true,
+  "independent_input_output": true,
+  "resized_rendered_window": true,
+  "focus_and_draft_preserved": true,
+  "rendered_source_closed_and_reopened": true,
+  "after_rebuild_physical_sessions": 1,
+  "provider_requests": 0,
+  "surviving_owned_processes": 0
+}

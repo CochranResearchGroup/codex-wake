@@ -1,0 +1,106 @@
+{
+  "before": {
+    "format_window_batch": {
+      "calls": 30,
+      "arguments": 905,
+      "bytes": 11537,
+      "shell_user_ticks": 31,
+      "shell_system_ticks": 21,
+      "child_user_ticks": 5,
+      "child_system_ticks": 4,
+      "issuer_cpu_seconds": 0.030736525999999986,
+      "elapsed_seconds": 0.6560621319804341,
+      "ticks_per_second": 100
+    },
+    "session_lease_batch": {
+      "calls": 30,
+      "arguments": 67,
+      "bytes": 1123,
+      "shell_user_ticks": 5,
+      "shell_system_ticks": 2,
+      "child_user_ticks": 3,
+      "child_system_ticks": 3,
+      "issuer_cpu_seconds": 0.01773815599999999,
+      "elapsed_seconds": 0.15649866999592632,
+      "ticks_per_second": 100
+    }
+  },
+  "after": {
+    "format_window_batch": {
+      "calls": 30,
+      "arguments": 905,
+      "bytes": 11537,
+      "shell_user_ticks": 1,
+      "shell_system_ticks": 1,
+      "child_user_ticks": 4,
+      "child_system_ticks": 4,
+      "issuer_cpu_seconds": 0.027433702000000004,
+      "elapsed_seconds": 0.153899154975079,
+      "ticks_per_second": 100
+    },
+    "session_lease_batch": {
+      "calls": 30,
+      "arguments": 67,
+      "bytes": 1123,
+      "shell_user_ticks": 0,
+      "shell_system_ticks": 2,
+      "child_user_ticks": 3,
+      "child_system_ticks": 2,
+      "issuer_cpu_seconds": 0.014389839000000001,
+      "elapsed_seconds": 0.0804132969933562,
+      "ticks_per_second": 100
+    }
+  },
+  "candidate": "65d0831abd98fb3c7a02e18c060d991002d381f1",
+  "launcher_input": "Captured four-window formatting argv and session lease argv. Replaced executable with /bin/true to isolate argument delivery cost.",
+  "process_qualification": {
+    "population": "2500 equivalent complete /proc validations of the same real sleeping child per repetition",
+    "metric": "issuer CPU seconds",
+    "ordered_repeats": [
+      [
+        "before",
+        [
+          0.291346393,
+          0.3123158,
+          0.27010809
+        ]
+      ],
+      [
+        "after",
+        [
+          0.159567907,
+          0.162185007,
+          0.185705838
+        ]
+      ],
+      [
+        "after",
+        [
+          0.147838555,
+          0.155146391,
+          0.172377135
+        ]
+      ],
+      [
+        "before",
+        [
+          0.3122413,
+          0.298873694,
+          0.34628579
+        ]
+      ]
+    ]
+  },
+  "buffered_only_diagnostic": {
+    "enabled": [
+      "enabled idle 1.6902147032570545 64643072",
+      "enabled changes 3.3967639356272223 65167360",
+      "enabled outage 1.731286441699564 55365632"
+    ],
+    "disabled": [
+      "disabled idle 1.9518098716152732 54878208",
+      "disabled changes 2.6580941005580896 54001664",
+      "disabled outage 1.8616739719838329 52289536"
+    ]
+  }
+}

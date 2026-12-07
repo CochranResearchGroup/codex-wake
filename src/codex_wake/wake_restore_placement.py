@@ -88,7 +88,7 @@ def _idle_shell(row):
         return False
 
 
-def _candidate(rows, saved, cwd):
+def _candidate(rows, saved, cwd, *, require_title=False):
     windows = {}
     for row in rows:
         windows.setdefault(row['window_id'], []).append(row)
@@ -97,7 +97,9 @@ def _candidate(rows, saved, cwd):
         row = panes[0]
         title_match = row['window_name'] == saved['title']
         index_match = int(row['window_index']) == saved['index']
-        if (len(panes) == 1 and row['pane_current_path'] == cwd and (title_match or index_match)
+        if not index_match and not saved.get('unique_saved_title', True):
+            continue
+        if (len(panes) == 1 and row['pane_current_path'] == cwd and (title_match or (index_match and not require_title))
                 and _idle_shell(row)):
             ranked.append((title_match + index_match, row))
     ranked.sort(key=lambda candidate: candidate[0], reverse=True)
@@ -119,18 +121,23 @@ def _title(rows, desired):
         index += 1
 
 
-def launch_placed(terminal, runtime, saved, cwd, launch):
+def plan_placement(rows, saved, cwd, reserved_indices=(), *, require_title=False):
+    candidate = _candidate(rows, saved, cwd, require_title=require_title)
+    name = _title(rows, saved['title'])
+    occupied = {int(row['window_index']) for row in rows}
+    destination = max(occupied.union(reserved_indices)) + 1
+    if saved['index'] not in occupied and candidate is None:
+        destination = saved['index']
+    return candidate, name, destination
+
+
+def launch_placed(terminal, runtime, saved, cwd, launch, *, reserved_indices=(), require_title=False):
     from .process import process_identity
 
     rows = _panes(terminal, runtime, '=' + saved['session'])
     session = rows[0]['session_id']
-    candidate = _candidate(rows, saved, cwd)
+    candidate, name, destination = plan_placement(rows, saved, cwd, reserved_indices, require_title=require_title)
     generation = process_identity(int(candidate['pane_pid'])) if candidate else None
-    name = _title(rows, saved['title'])
-    occupied = {int(row['window_index']) for row in rows}
-    destination = max(occupied) + 1
-    if saved['index'] not in occupied and candidate is None:
-        destination = saved['index']
     target = session + ':' + str(destination)
     result = launch(name, target)
     ids = result.split('\t')
@@ -158,8 +165,16 @@ def launch_placed(terminal, runtime, saved, cwd, launch):
             condition = '1'
             for field, expected in checks.items():
                 condition = '#{&&:' + condition + ',#{==:#{' + field + '},' + expected + '}}'
+            focused = terminal(runtime, 'display-message', '-p', '-t', session + ':', '#{window_id}')
+            if not re.fullmatch(r'@\d+', focused):
+                raise WakeError('live_restore_focus_unverified')
+            # A detached swap can still select its destination in tmux. Keep the
+            # focus check, swap and restoration on the server's command queue.
+            focus_target = session + ':' + focused
+            swap = f"swap-window -d -s {window} -t {candidate['window_id']}"
             terminal(runtime, 'if-shell', '-F', '-t', candidate['pane_id'], condition,
-                     f"swap-window -d -s {window} -t {candidate['window_id']}")
+                     f"if-shell -F -t '{focus_target}' '#{{window_active}}' "
+                     f'\"{swap} ; select-window -t {focus_target}\"')
             current = _panes(terminal, runtime, session)
             shell = [row for row in current if row['pane_id'] == candidate['pane_id']]
             if len(shell) == 1 and shell[0]['window_id'] == candidate['window_id']:

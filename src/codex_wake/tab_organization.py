@@ -39,24 +39,33 @@ class TmuxTransport:
         self.socket, self.session = str(path), session_id
         self.socket_identity = [info.st_dev, info.st_ino]
 
-    def command(self, deadline, *args):
+    def command(self, deadline, *args, launcher=None):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TabError('workspace_timeout', 'operation deadline exhausted')
-        info = Path(self.socket).lstat()
-        if [info.st_dev, info.st_ino] != self.socket_identity:
-            raise TabError('workspace_changed', 'tmux socket generation changed')
-        result = subprocess.run(['tmux', '-S', self.socket, *args], capture_output=True,
-                                text=True, timeout=remaining, check=True)
+        def validate():
+            info = Path(self.socket).lstat()
+            if [info.st_dev, info.st_ino] != self.socket_identity:
+                raise TabError('workspace_changed', 'tmux socket generation changed')
+        validate()
+        argv = ['-S', self.socket, *args]
+        result = launcher.run(argv, deadline, validate=validate) if launcher is not None else None
+        if result is None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TabError('workspace_timeout', 'operation deadline exhausted')
+            result = subprocess.run(['tmux', *argv], capture_output=True,
+                                    text=True, timeout=remaining, check=True)
         if len(result.stdout) > 1048576:
             raise TabError('workspace_unavailable', 'inventory exceeds bounded output')
         return result.stdout
 
     def snapshot(self, deadline):
         from .tab_restore_marker import PENDING, PROVENANCE, describe_restoration
+        from .restore_app_owner import OWNER_FIELDS, window_owner
 
         fields = ('session_id', 'window_id', 'window_index', 'window_name', 'window_active',
-                  'pane_id', 'pane_pid', 'pane_current_path', 'pane_title', 'pane_tty', 'pane_current_command', PROVENANCE, PENDING)
+                  'pane_id', 'pane_pid', 'pane_current_path', 'pane_title', 'pane_tty', 'pane_current_command', PROVENANCE, PENDING, 'session_name', *OWNER_FIELDS)
         raw = self.command(deadline, 'list-panes', '-a', '-F', '\t'.join('#{' + x + '}' for x in fields))
         lines = raw.splitlines()
         if len(lines) > 4096:
@@ -83,6 +92,8 @@ class TmuxTransport:
             appearances = appearances_by_window[wid]
             window = windows.setdefault(wid, dict(window_id=wid, index=int(row['window_index']),
                 name=row['window_name'], focused=False, linked=len(appearances) > 1, panes=[]))
+            if owner := window_owner(*(row[key] for key in OWNER_FIELDS)):
+                window['app_owner'] = owner
             window['focused'] |= row['window_active'] == '1'
             provenance = describe_restoration(row[PROVENANCE], row[PENDING], wid)
             if provenance is not None:
@@ -100,7 +111,7 @@ class TmuxTransport:
                 pane_title=row['pane_title'],pane_current_path=row['pane_current_path'],pane_tty=row['pane_tty'],pane_current_command=row['pane_current_command']))
         self.focused = next(w['window_id'] for w in windows.values() if w['focused'])
         return dict(server=self.command(deadline, 'display-message', '-p', '#{pid}').strip(),
-                    session_id=self.session, socket_identity=self.socket_identity,
+                    session_id=self.session, session_name=rows[0]['session_name'], socket_identity=self.socket_identity,
                     windows=sorted(windows.values(), key=lambda w: w['index']))
 
     def swap(self, first, second, deadline):
