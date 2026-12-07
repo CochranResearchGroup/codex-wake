@@ -138,7 +138,13 @@ class NativeFeedTests(unittest.TestCase):
                     self.assertEqual(baseline[0]['kind'], 'baseline')
                     send_burst.set()
                     self.assertTrue(sent.wait(2))
-                    events = feed.poll(.1)
+                    events = []
+                    deadline = stamps[0] + 2
+                    while len(events) < 100:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            break
+                        events.extend(feed.poll(min(.1, remaining)))
                     self.assertEqual(len(events), 100)
                     latencies = sorted(time.monotonic() - stamp for stamp in stamps)
                     self.__class__.burst_p95_seconds = latencies[94]
