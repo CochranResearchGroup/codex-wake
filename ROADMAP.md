@@ -1954,3 +1954,7 @@ records closed spec #813 and tickets #814–#820 on the published feature branch
 ### P271 | Recorded suite failure diagnosis
 
 [Plan 0271](docs/dev/plans/0271-2026-12-06-recorded-suite-failures.md) is CLOSED. Schema, receipt admission, cross-process clock fixtures and a cancellation-test timing race are repaired on fix/restore-suite-failures. Comprehensive local validation passes 3,044 tests with 16 environment skips at 1952737a. Default-branch integration remains pending.
+
+### P272 | Equivalent restore client image
+
+[Plan 0272](docs/dev/plans/0272-2026-12-06-equivalent-restore-client.md) repairs inode-only client comparison for separately packaged identical Codex binaries. CLOSED after source regression and live read-only preview pass. PR #824 records corrective integration and deployment.

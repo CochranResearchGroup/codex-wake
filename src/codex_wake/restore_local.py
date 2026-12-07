@@ -92,6 +92,7 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
 
     def binding(self, record, context):
         from .sessions import observe, revalidate_attachment
+        from .tab_traits import _image_digest
 
         profile = record['profile']
         identity = record['identity']
@@ -125,7 +126,8 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
         process = Path('/proc') / str(pane.get('client_pid'))
         if (pane.get('socket') != context['socket_path'] or pane.get('pane_current_path') != identity['root']
                 or process.stat().st_uid != os.geteuid()
-                or not (process / 'exe').samefile(profile['codex_path'])):
+                or (not (process / 'exe').samefile(profile['codex_path'])
+                    and _image_digest(process / 'exe', time.monotonic()+2) != record['native']['build_sha256'])):
             return dict(state='unknown', reason='native_attachment_scope_changed')
         if not _client_scope(process, profile, identity['conversation_id']) or not revalidate_attachment(pane):
             return dict(state='unknown', reason='native_attachment_scope_changed')
