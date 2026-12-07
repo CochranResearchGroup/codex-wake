@@ -1,6 +1,6 @@
 # Plan 0271 | Standalone Wake release lifecycle
 
-State: IN_PROGRESS
+State: OPEN
 Spec: https://github.com/CochranResearchGroup/codex-wake/issues/804
 Integration branch: feat/spec804-wake-release-lifecycle
 Base: 5f70b32bb5c0ec67d368b8638b4e98e5c2d38f5a
@@ -27,6 +27,10 @@ the Bastion and Cooper pilot deployments requires separate approval.
 
 Done means all seven tickets have verified acceptance and are closed, and
 one two-axis review and one TDD remediation pass are recorded.
+
+## Current State
+
+Implementation and disposable Linux/Windows/WSL update, verification and rollback are qualified. One broad review and its TDD remediation are recorded. Current packet resolves comprehensive local-check failures, integrates current main and deploys Cooper WSL first. No-login Windows recovery and parent acceptance remain open; production installations advance one at a time.
 
 ## #805 checkpoint
 
