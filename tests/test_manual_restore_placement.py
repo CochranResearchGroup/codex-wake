@@ -135,3 +135,56 @@ Path(__file__).with_name('result.json').write_text(json.dumps(value))
                 self.assertEqual(before, tmux_command(runtime, 'list-panes', '-s', '-t', '=fixture', '-F', '#{window_id}:#{pane_id}:#{pane_pid}'))
             finally:
                 tmux_command(runtime, 'kill-server')
+
+
+    def test_current_tab_selection_pairs_duplicate_saved_conversations_in_current_order(self):
+        import json
+        import sys
+        import threading
+        from websockets.sync.server import unix_serve
+        from codex_wake.process import process_identity
+        from codex_wake.restore_batch import select_current
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp); server=str(root/'tmux'); home=root/'account';home.mkdir()
+            def tmux(*args):
+                return subprocess.check_output(['tmux','-S',server,*args],text=True).strip()
+            tmux('new-session','-d','-s','fixture','-n','anchor','-c',tmp)
+            endpoint='unix://'+str(root/'native')
+            threads=['11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222']
+            def handler(connection):
+                try:
+                    for raw in connection:
+                        value=json.loads(raw);method=value.get('method')
+                        if method=='initialized':continue
+                        if method=='initialize':result=dict(codexHome=str(home),userAgent='fixture')
+                        elif method=='thread/loaded/list':result=dict(data=threads,nextCursor=None)
+                        elif method=='thread/list':result=dict(data=[],nextCursor=None)
+                        elif method=='thread/read':
+                            result=dict(thread=dict(id=value['params']['threadId'],cwd=tmp,name='Common',modelProvider='fixture',status=dict(type='idle')))
+                        else:raise AssertionError(method)
+                        connection.send(json.dumps(dict(id=value['id'],result=result)))
+                except Exception:pass
+            with unix_serve(handler,path=endpoint[7:]) as native:
+                thread=threading.Thread(target=native.serve_forever,daemon=True);thread.start()
+                try:
+                    current=[]
+                    for index in (5,8):
+                        window,pane,pid=tmux('new-window','-dP','-F','#{window_id}\t#{pane_id}\t#{pane_pid}',
+                            '-t','fixture:'+str(index),'-n','Common','-c',tmp).split('\t')
+                        birth=process_identity(int(pid))
+                        current.append(dict(server=server,session='fixture',session_id=tmux('display-message','-p','-t',pane,'#{session_id}'),
+                            window_id=window,pane_id=pane,index=index,title='Common',pane_pid=int(pid),
+                            pane_start_ticks=str(birth['start_time_ticks']),boot_id=birth['boot_id']))
+                    tabs=[]
+                    for index,identifier in zip((6,9),threads):
+                        binding=dict(account='account',home=str(home),home_generation='fixture',endpoint=endpoint,
+                            executable=sys.executable,build_sha256='a'*64,model_provider='fixture',conversation_id=identifier,
+                            root=tmp,runtime='codex',source='native_metadata')
+                        tabs.append(dict(index=index,title='Common',host=socket.gethostname(),session='fixture',workspace='fixture',
+                            server=server,presentation='tmux',panes=[dict(cwd=tmp,harness='codex',account='account',binding=binding)]))
+                    sessions=[dict(workspace='fixture',tabs=tabs)]
+                    self.assertEqual(threads[0],select_current(root,sessions,current[0])['panes'][0]['binding']['conversation_id'])
+                    self.assertEqual(threads[1],select_current(root,sessions,current[1])['panes'][0]['binding']['conversation_id'])
+                    self.assertEqual(3,len(tmux('list-windows','-t','=fixture','-F','#{window_id}').splitlines()))
+                finally:
+                    native.shutdown();thread.join(2);tmux('kill-server')
