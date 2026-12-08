@@ -1,5 +1,8 @@
 """Current-tab cases for the existing installed, provider-free restore journey."""
 import json
+import os
+import shutil
+import sys
 from pathlib import Path
 import shlex
 import subprocess
@@ -97,5 +100,42 @@ def here_case(root, env, prefix, wake, workspace, tmux, identifiers, windows, bi
         'TTY restore did not finish durable receipt')
     assert tmux('list-windows', '-a', '-F', '#{session_id}:#{window_id}:#{window_index}:#{window_name}') == tty_before
     checks.append('real-tty-hangup-completes-journal-without-extra-window')
+    # Interrupt the actual CLI at its external terminal boundary after staging
+    # has launched but before swap. No product fault-injection hook is needed.
+    crash_window = windows[0]
+    tmux('respawn-pane', '-k', '-t', crash_window, '-c', str(workspace), '/bin/bash --noprofile --norc')
+    wait_for(lambda: not bindings().get(identifiers[0]), 'crash-case native client remained attached')
+    crash_before = tmux('list-windows', '-a', '-F', '#{session_id}:#{window_id}:#{window_index}:#{window_name}')
+    shim_dir = root / 'crash-tool'
+    shim_dir.mkdir()
+    interrupted = root / 'swap-interrupted'
+    real_tmux = shutil.which('tmux')
+    shim = shim_dir / 'tmux'
+    shim.write_text('#!' + sys.executable + '\nimport os,sys,signal\nfrom pathlib import Path\n'
+                    + 'marker=Path(' + repr(str(interrupted)) + ')\n'
+                    + "if 'swap-pane' in sys.argv[1:] and not marker.exists():\n"
+                    + ' marker.touch(); os.kill(os.getppid(),signal.SIGKILL); sys.exit(1)\n'
+                    + 'os.execv(' + repr(real_tmux) + ',[' + repr(real_tmux) + ',*sys.argv[1:]])\n')
+    shim.chmod(0o700)
+    crash_output = root / 'crash-output.json'
+    command = shlex.join(['env', 'PATH=' + str(shim_dir) + os.pathsep + env['PATH'],
+                         str(prefix/'bin/codex-wake'), '--wake-root', str(wake),
+                         'restore', '--here', '--json']) + ' > ' + shlex.quote(str(crash_output))
+    tmux('send-keys', '-t', crash_window, '-l', command)
+    tmux('send-keys', '-t', crash_window, 'Enter')
+    wait_for(interrupted.exists, 'CLI did not reach journaled staging/swap boundary')
+    stage_pane = wait_for(lambda: (bindings().get(identifiers[0]) or [None])[0], 'staged client did not attach')
+    stage_pid = tmux('display-message', '-p', '-t', stage_pane, '#{pane_pid}')
+    stage_count = len(tmux('list-windows', '-a', '-F', '#{window_id}').splitlines())
+    assert stage_count == len(crash_before.splitlines()) + 1
+    wait_for(lambda: tmux('display-message', '-p', '-t', crash_window, '#{pane_current_command}') == 'bash',
+             'original invoking shell did not recover from interrupted command')
+    recovered = inside(crash_window)
+    assert recovered.get('outcomes', [{}])[0].get('status') in ('resumed', 'already_attached'), recovered
+    assert recovered['outcomes'][0]['actual']['window_id'] == crash_window, recovered
+    assert tmux('display-message', '-p', '-t', crash_window, '#{pane_pid}') == stage_pid
+    assert tmux('list-windows', '-a', '-F', '#{session_id}:#{window_id}:#{window_index}:#{window_name}') == crash_before
+    assert len(bindings()[identifiers[0]]) == 1
+    checks.append('killed-cli-after-staging-reconciles-same-native-client-in-place')
     return dict(checks=checks, restored=applied['outcomes'], redirected_json_valid=True,
                 final_bindings={identifier: len(bindings().get(identifier, [])) for identifier in identifiers})
