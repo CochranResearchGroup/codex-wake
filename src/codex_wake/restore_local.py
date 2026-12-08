@@ -206,6 +206,10 @@ class LocalRecovery:
     def _reconcile(self, tab, saved, runtime, preview, reserved_indices):
         workspace = tab['workspace']
         context = runtime.context(workspace)
+        target = tab.get('restore_target')
+        if target and (target['server'] != tab['server'] or target['session'] != tab['session']
+                       or target['session_id'] != context.get('session_id')):
+            return dict(status='held', reason='restore_target_changed')
         if any(window.get('app_owner') for window in context.get('windows', [])):
             # Historical rows may predate ownership capture. A newly owned
             # destination cannot receive a generic exact-resume launch.
@@ -220,6 +224,10 @@ class LocalRecovery:
         pending = prior and prior['status'] != 'completed'
         if binding['state'] == 'ready':
             if not preview and pending:
+                placement = prior['rows'][0].get('placement') or {}
+                if placement.get('pending_cleanup'):
+                    from .wake_restore_placement import cleanup_manual_placeholder
+                    cleanup_manual_placeholder(runtime.terminal, None, placement)
                 _save(receipt, dict(prior, status='completed',
                                     rows=[dict(prior['rows'][0], status='resumed', actual=binding)]))
             return dict(status='already_attached', actual=binding)
@@ -235,10 +243,10 @@ class LocalRecovery:
             return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
         terminal = runtime.terminal
         placement = dict(session=tab['session'], title=saved['name'], index=saved['index'],
-                         unique_saved_title=tab.get('unique_saved_title', True))
+                         unique_saved_title=tab.get('unique_saved_title', True), restore_target=target)
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])
-        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True)
+        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True, manual=True)
         if preview:
             return dict(status='restoreable', preserve_shell=bool(candidate),
                         expected=dict(session=tab['session'], title=name,
@@ -263,7 +271,11 @@ class LocalRecovery:
                     raise InventoryError('stale_target', 'Byobu replaced the selected destination')
                 return runtime.saved.launch(saved['identity'], runtime._profile(saved, context), guard,
                                             name, window_target=target)
-            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices, require_title=True)
+            def journal_placement(value):
+                row['placement'] = value
+                _save(receipt, attempt)
+            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices,
+                                      require_title=True, manual=True, on_placement=journal_placement)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored
