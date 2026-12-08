@@ -17,6 +17,14 @@ from .tab_organization import TmuxTransport
 from .tab_recovery import WorkspaceRecoveryRuntime, _load, pending_recovery
 
 
+def _restore_context(context):
+    # Pane display titles include live progress spinners. They do not identify
+    # placement; retain all window, pane and process fields in the guard.
+    return dict(context, windows=[dict(window, panes=[
+        {key: value for key, value in pane.items() if key != 'pane_title'}
+        for pane in window.get('panes', [])]) for window in context.get('windows', [])])
+
+
 def capture_record(tab):
     if len(tab['panes']) != 1:
         return None, 'multiple_or_unknown_panes'
@@ -238,7 +246,7 @@ class LocalRecovery:
 
         def guard():
             fresh = runtime.context(workspace)
-            if (fresh != context or runtime.identity(saved, fresh) != saved['identity']
+            if (_restore_context(fresh) != _restore_context(context) or runtime.identity(saved, fresh) != saved['identity']
                     or runtime.binding(saved, fresh)['state'] != 'absent'):
                 raise InventoryError('stale_target', 'Terminal or exact conversation changed')
 

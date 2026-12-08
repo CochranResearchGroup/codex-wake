@@ -1958,3 +1958,7 @@ records closed spec #813 and tickets #814–#820 on the published feature branch
 ### P272 | Equivalent restore client image
 
 [Plan 0272](docs/dev/plans/0272-2026-12-06-equivalent-restore-client.md) repairs inode-only client comparison for separately packaged identical Codex binaries. CLOSED after source regression and live read-only preview pass. PR #824 records corrective integration and deployment.
+
+### P273 | Restore spinner guard
+
+[Plan 0273](docs/dev/plans/0273-2026-12-07-restore-spinner-guard.md) removes display-only pane titles from the pre-launch context comparison. Source validated by red/green regression and full live launch-blocked replay. Publication and standalone deployment are separate gates.
