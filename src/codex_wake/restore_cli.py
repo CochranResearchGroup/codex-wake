@@ -220,7 +220,7 @@ def _recover(root, args, result, history, roster):
             previous = progress['states'][state]
             verified_tabs = list(tabs)
             verified = list(outcomes)
-            if others and all(outcome['status'] in SETTLED or outcome['status'] == 'skipped_closed'
+            if not getattr(args, 'here', False) and others and all(outcome['status'] in SETTLED or outcome['status'] == 'skipped_closed'
                               for outcome in outcomes) and all(
                     previous.get(tab_key(tab), {}).get('status') in SETTLED or history.closed(progress, tab)
                     for tab in others):

@@ -204,7 +204,11 @@ command for scripts, for example `codex-wake accounts list --json`. See
 Start the tab monitor before a restart so Wake has a saved roster. After you
 restore your Byobu layout, run `codex-wake restore` to list the saved windows.
 Preview recovery with `codex-wake restore --all --preview`, or recover a
-selection such as `codex-wake restore --session default '1-5,9'`. Each outcome
+selection such as `codex-wake restore --session default '1-5,9'`.
+From the shell in the tab you want back, use `codex-wake restore --here`.
+Add `--preview` to inspect its saved conversation and exact current destination first.
+The shortcut reuses that tab and leaves busy or ambiguous destinations untouched.
+Each outcome
 identifies the recovered conversation, its actual placement, or what held it.
 
 For monitor setup, interrupted recovery and app-created sessions, see the
