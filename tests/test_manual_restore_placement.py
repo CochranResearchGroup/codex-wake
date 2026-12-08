@@ -29,36 +29,28 @@ class SavedPlacementTests(unittest.TestCase):
                 tmux('kill-server')
 
 
-    def test_manual_reuses_original_window_without_leaving_shell_or_suffix(self):
+    def test_idle_shell_draft_is_preserved_without_exact_invocation_proof(self):
         from types import SimpleNamespace
-        import time
         from codex_wake.session_lifecycle import tmux_command
         from codex_wake.wake_restore_placement import _idle_shell, _panes, launch_placed
+        from codex_wake.errors import InventoryError
+        import time
         with TemporaryDirectory() as tmp:
-            runtime = SimpleNamespace(tmux_socket=str(Path(tmp) / 'socket'), timeout=3)
-            tmux_command(runtime, 'new-session', '-d', '-s', 'fixture', '-n', 'anchor', '-c', tmp)
+            runtime=SimpleNamespace(tmux_socket=str(Path(tmp)/'socket'),timeout=3)
+            tmux_command(runtime,'new-session','-d','-s','fixture','-n','saved','-c',tmp,'/bin/bash --noprofile --norc')
             try:
-                window, pane = tmux_command(runtime, 'new-window', '-dP', '-F', '#{window_id}\t#{pane_id}',
-                    '-t', 'fixture:5', '-n', 'saved', '-c', tmp, '/bin/bash --noprofile --norc').split('\t')
-                deadline = time.monotonic() + 2
-                while True:
-                    row = next(r for r in _panes(tmux_command, runtime, '=fixture') if r['pane_id'] == pane)
-                    if _idle_shell(row): break
-                    self.assertLess(time.monotonic(), deadline)
-                def launch(title, target):
-                    return tmux_command(runtime, 'new-window', '-dP', '-F', '#{window_id}\t#{pane_id}',
-                        '-t', target, '-n', title, '-c', tmp, 'sleep 60')
-                result = launch_placed(tmux_command, runtime, dict(session='fixture', title='saved', index=6),
-                    tmp, launch, require_title=True, manual=True)
-                windows = tmux_command(runtime, 'list-windows', '-t', '=fixture', '-F', '#{window_id}:#{window_index}:#{window_name}').splitlines()
-                self.assertEqual(2, len(windows))
-                self.assertIn(window + ':5:saved', windows)
-                self.assertEqual(window, result['window_id'])
-                self.assertEqual('saved', result['title'])
-                self.assertIsNone(result['placeholder'])
-                self.assertNotIn(pane, {r['pane_id'] for r in _panes(tmux_command, runtime, '=fixture')})
-            finally:
-                tmux_command(runtime, 'kill-server')
+                deadline=time.monotonic()+2
+                while not _idle_shell(_panes(tmux_command,runtime,'=fixture')[0]):
+                    self.assertLess(time.monotonic(),deadline)
+                tmux_command(runtime,'send-keys','-t','=fixture:','-l','SAVED_DRAFT_MUST_REMAIN')
+                before=tmux_command(runtime,'list-panes','-s','-t','=fixture','-F','#{window_id}:#{pane_id}:#{pane_pid}')
+                def launch(title,target):self.fail('An idle shell is not proof of an empty prompt.')
+                with self.assertRaises(InventoryError) as held:
+                    launch_placed(tmux_command,runtime,dict(session='fixture',title='saved',index=0),tmp,launch,manual=True)
+                self.assertEqual('restore_invoker_unqualified',held.exception.code)
+                self.assertEqual(before,tmux_command(runtime,'list-panes','-s','-t','=fixture','-F','#{window_id}:#{pane_id}:#{pane_pid}'))
+                self.assertIn('SAVED_DRAFT_MUST_REMAIN',tmux_command(runtime,'capture-pane','-p','-t','=fixture:'))
+            finally:tmux_command(runtime,'kill-server')
 
 
     def test_invoking_restore_can_finish_journal_after_replacing_its_shell(self):
