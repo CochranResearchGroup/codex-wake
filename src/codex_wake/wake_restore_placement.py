@@ -185,6 +185,10 @@ def _manual_candidate(rows, saved, cwd):
     if (candidate['pane_in_mode'] != '0' or candidate['alternate_on'] != '0' or candidate['window_linked'] != '0'
             or not (_idle_shell(candidate) or _invocation_shell(candidate, target))):
         raise InventoryError('restore_target_busy', 'restore_target_busy')
+    if not _invocation_shell(candidate, target):
+        # An idle readline process may still own an unsent draft. Only the
+        # explicit invoking command proves that its own prompt was submitted.
+        raise InventoryError('restore_invoker_unqualified', 'Only the invoking restore command may replace this shell.')
     return candidate
 
 

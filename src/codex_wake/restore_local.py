@@ -207,6 +207,9 @@ class LocalRecovery:
         workspace = tab['workspace']
         context = runtime.context(workspace)
         target = tab.get('restore_target')
+        in_place = bool(target and target.get('invoker_pid') == os.getpid())
+        if target and not in_place:
+            return dict(status='held', reason='restore_invoker_unqualified')
         if target and (target['server'] != tab['server'] or target['session'] != tab['session']
                        or target['session_id'] != context.get('session_id')):
             return dict(status='held', reason='restore_target_changed')
@@ -246,7 +249,7 @@ class LocalRecovery:
                          unique_saved_title=tab.get('unique_saved_title', True), restore_target=target)
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])
-        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True, manual=True)
+        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True, manual=in_place)
         if preview:
             return dict(status='restoreable', preserve_shell=bool(candidate),
                         expected=dict(session=tab['session'], title=name,
@@ -275,7 +278,7 @@ class LocalRecovery:
                 row['placement'] = value
                 _save(receipt, attempt)
             placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices,
-                                      require_title=True, manual=True, on_placement=journal_placement)
+                                      require_title=True, manual=in_place, on_placement=journal_placement)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored

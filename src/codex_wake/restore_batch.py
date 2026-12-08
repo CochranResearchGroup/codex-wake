@@ -96,9 +96,6 @@ def select_current(root, sessions, target):
 
 
 def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
-    from .restore_history import tab_key
-    needs_assignment = any(not tab.get('restore_target') for tab in tabs)
-    assignments = _assign_current(root, sessions) if needs_assignment else {}
     local = LocalRecovery(root)
     local.rebuild_nested = rebuild_nested
     indices = {session['workspace']: [tab['index'] for tab in session['tabs']] for session in sessions}
@@ -106,7 +103,7 @@ def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
     from .restore_app_owner import reconcile_owner
     outcomes = []
     for tab in tabs:
-        target = tab.get('restore_target') or assignments.get(tab_key(tab))
+        target = tab.get('restore_target')
         tab = dict(tab, unique_saved_title=titles[tab['workspace'], tab['title']] == 1, **({'restore_target': target} if target else {}))
         if tab.get('app_owner'):
             outcome = reconcile_owner(local, tab, preview=preview)
