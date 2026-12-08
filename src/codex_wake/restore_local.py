@@ -225,7 +225,33 @@ class LocalRecovery:
         receipt = self.directory / ('restore-' + fingerprint(intent) + '.json')
         prior = _load(receipt) if receipt.exists() else None
         pending = prior and prior['status'] != 'completed'
-        if binding['state'] == 'ready':
+        resume_stage = None
+        original_target = prior.get('target', {}).get('restore_target') if pending else None
+        if original_target:
+            previous_placement = prior['rows'][0].get('placement') or {}
+            if binding['state'] != 'ready':
+                return dict(status='uncertain', reason='previous_launch_not_observed', intent=intent,
+                            previous_placement=previous_placement)
+            if previous_placement.get('pending_cleanup'):
+                if not preview:
+                    from .wake_restore_placement import cleanup_manual_placeholder
+                    cleanup_manual_placeholder(runtime.terminal, None, previous_placement, target)
+                return dict(status='held', reason='restore_interrupted_cleanup_requires_original_invoker',
+                            intent=intent, previous_placement=previous_placement)
+            stage = previous_placement.get('staging')
+            if previous_placement.get('phase') != 'staged' or not stage:
+                return dict(status='uncertain', reason='restore_launch_identity_unjournaled', intent=intent,
+                            previous_placement=previous_placement)
+            if (not in_place or any(target.get(key) != original_target.get(key) for key in
+                    ('server', 'session', 'session_id', 'window_id', 'pane_id', 'index', 'title',
+                     'pane_pid', 'pane_start_ticks', 'boot_id'))):
+                return dict(status='held', reason='restore_resume_from_original_tab_required', intent=intent,
+                            previous_placement=previous_placement)
+            if binding.get('window_id') != stage['window_id'] or binding.get('pane_id') != stage['pane_id']:
+                return dict(status='held', reason='restore_interrupted_placement_requires_reconciliation',
+                            intent=intent, previous_placement=previous_placement)
+            resume_stage = stage
+        if binding['state'] == 'ready' and resume_stage is None:
             if not preview and pending:
                 placement = prior['rows'][0].get('placement') or {}
                 if placement.get('pending_cleanup'):
@@ -234,10 +260,10 @@ class LocalRecovery:
                 _save(receipt, dict(prior, status='completed',
                                     rows=[dict(prior['rows'][0], status='resumed', actual=binding)]))
             return dict(status='already_attached', actual=binding)
-        if pending:
+        if pending and resume_stage is None:
             return dict(status='uncertain', reason='previous_launch_not_observed', intent=intent,
                         previous_placement=prior['rows'][0].get('placement'))
-        if binding['state'] != 'absent':
+        if binding['state'] != 'absent' and resume_stage is None:
             return dict(status='held', reason=binding.get('reason', 'ambiguous_attachment'))
         if not context['session_id']:
             return dict(status='held', reason='saved_session_unavailable')
@@ -258,7 +284,7 @@ class LocalRecovery:
         def guard():
             fresh = runtime.context(workspace)
             if (_restore_context(fresh) != _restore_context(context) or runtime.identity(saved, fresh) != saved['identity']
-                    or runtime.binding(saved, fresh)['state'] != 'absent'):
+                    or runtime.binding(saved, fresh) != binding):
                 raise InventoryError('stale_target', 'Terminal or exact conversation changed')
 
         guard()
@@ -266,7 +292,7 @@ class LocalRecovery:
                    conversation_id=identity['conversation_id'], status='starting', effects_attempted=1)
         attempt = dict(schema_version=1, intent=intent, status='running',
                        selection=dict(source='manual_environment', workspace=workspace),
-                       target=dict(workspace_identity=context['identity']), rows=[row])
+                       target=dict(workspace_identity=context['identity'], **({'restore_target': target} if in_place else {})), rows=[row])
         _save(receipt, attempt)
         try:
             def launch(name, target):
@@ -278,7 +304,7 @@ class LocalRecovery:
                 row['placement'] = value
                 _save(receipt, attempt)
             placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices,
-                                      require_title=True, manual=in_place, on_placement=journal_placement)
+                                      require_title=True, manual=in_place, on_placement=journal_placement, resume_stage=resume_stage)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored

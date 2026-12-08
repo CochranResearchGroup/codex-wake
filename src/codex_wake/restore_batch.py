@@ -20,7 +20,7 @@ def _assign_current(root, sessions):
     from .restore_local import capture_record
     from .process import process_identity
     local = LocalRecovery(root)
-    assigned, claimed = {}, set()
+    assigned, claimed, pending_rows = {}, set(), set()
     for session in sessions:
         tabs = [tab for tab in session['tabs'] if not tab.get('app_owner') and
                 not any(p.get('direct_ssh') or p.get('remote_host') for p in tab.get('panes', [])) and
@@ -50,8 +50,36 @@ def _assign_current(root, sessions):
                 pane_start_ticks=str(identity['start_time_ticks']), boot_id=identity['boot_id'])
             claimed.add(key)
 
+        # An interrupted explicit placement remains assigned to its original
+        # tab even when its exact native client is alive in staging.
+        from .agent_resume import fingerprint
+        from .tab_recovery import _load
+        for tab in tabs:
+            saved, _ = capture_record(tab)
+            intent = 'manual-' + fingerprint(saved['identity'])
+            path = local.directory / ('restore-' + fingerprint(intent) + '.json')
+            if not path.is_file():
+                continue
+            prior = _load(path)
+            target = prior.get('target', {}).get('restore_target')
+            if prior.get('status') == 'completed' or not target:
+                continue
+            pending_rows.add(tab_key(tab))
+            stage = (prior['rows'][0].get('placement') or {}).get('staging')
+            if stage:
+                claimed.add((tab['server'], stage['window_id']))
+            members = windows.get(target['window_id'], [])
+            pane = next((p for p in members if p['pane_id'] == target['pane_id']), None)
+            if pane is not None:
+                birth = process_identity(int(pane['pane_pid']))
+                if (birth and int(pane['pane_pid']) == target['pane_pid']
+                        and str(birth['start_time_ticks']) == str(target['pane_start_ticks'])
+                        and birth.get('boot_id') == target.get('boot_id')):
+                    claim(tab, pane)
         # Surviving exact native attachments reserve their destinations first.
         for tab in tabs:
+            if tab_key(tab) in pending_rows:
+                continue
             saved, _ = capture_record(tab)
             binding = runtime.binding(saved, context)
             if binding['state'] == 'ready':
@@ -59,7 +87,7 @@ def _assign_current(root, sessions):
                 pane = next((p for p in members if p['pane_id'] == binding['pane_id']), None)
                 if pane is not None:
                     claim(tab, pane)
-        remaining = [tab for tab in tabs if tab_key(tab) not in assigned]
+        remaining = [tab for tab in tabs if tab_key(tab) not in assigned and tab_key(tab) not in pending_rows]
         for tab in remaining:
             if tab.get('server_generation') == context.get('server_generation'):
                 members = windows.get(tab.get('window_id'), [])
