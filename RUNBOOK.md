@@ -11111,3 +11111,7 @@ Read-only production preview held 26 native bindings. The one-tab wake probe iso
 ## Turn P271 | 2026-12-07 | Review and sequential deployment preparation
 
 One Standards/Spec review found one blocking interrupted health-rollback drain defect; one TDD remediation fixed it at a28c320e. Exacta28 Linux, WindowsLimited/S4U and WSL nativeactivation/connectedverify/rollback/connectedverify passed. Bothpeerupgradeorders passed retainedOAuth/MCPmanagement and queuedcorrelatedmessages. Temporaryroute restored and zeroownedpeerprocesses confirmed. Currentmain824 restorationfix integrated,16 affectedtests passed. Initial3070-test comprehensive failure is preserved; allreportedfailures diagnosed andaffectedfollowups pass after rustcPATH/user-runtime environment correction, canonicalplanheaders and bounded-feed test correction. Receipt pr822-local-validation.json. Latest operator directs CooperWSL first and oneinstallation atatime; no productioneffect at this checkpoint.
+
+## P273 | 2026-12-07 | Restore launch blocker reproduced
+
+Pinned-layout resume rehearsal reproduced23stale_target holds caused by unrelated animated pane titles changing in whole-context equality. Excluding only pane_title lets all25qualifying absent conversations reach the launch boundary; changed window identity remains rejected. Sixteen related checks and Python3.11/3.12 regression pass. No live launch or receipt write. Historical local_evidence_unavailable remains unconfirmed. Plan0273 records source validation; installed release unchanged pending signed lifecycle deployment.
