@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: RESTORE-HERE-0275
+    owner: primary / ecochran76
+    objective: Restore exact saved conversation in the invoking terminal tab
+    work_items: ['#829', '#826']
+    plan: docs/dev/plans/0275-2026-12-08-restore-here.md
+    branch: feat/issue829-restore-here
+    target: origin/main
+    plan_state: OPEN
+    custody_state: LOCAL
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-08
+    disposition: Invoker selection and required in-place placement prerequisite; installed acceptance pending.
   - id: NATIVE-BOOTSTRAP-0274
     owner: primary / ecochran76
     objective: Respect existing caller allowance during native metadata bootstrap

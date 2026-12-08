@@ -1,5 +1,7 @@
 """Operator-facing recovery inventory for the selected tmux server."""
 import os
+import errno
+import sys
 from pathlib import Path
 import subprocess
 
@@ -41,6 +43,7 @@ def terminal_context():
 
 def command(args):
     root = default_root(args.wake_root)
+    args.restore_output_tty = sys.stdout.isatty()
     snapshot = None
     if (root / 'tab-monitor' / 'snapshot.json').is_file():
         from .tab_monitor import TabMonitor
@@ -50,6 +53,12 @@ def command(args):
     from .restore_selection import selected_server
     from .restore_history import RecoveryHistory, tab_key
     try:
+        if getattr(args, 'here', False):
+            if args.selectors or args.title or args.all or args.session or args.history or args.abandon:
+                raise ValueError('--here cannot be combined with other tab/session selectors, --history or --abandon.')
+            from .restore_here import current_target
+            args.restore_target = current_target()
+            server, session, attached = args.restore_target['server'], args.restore_target['session'], True
         latest = roster.inventory(snapshot)
         requested = args.state if args.state != 'latest' else latest['selected_state']
         result = roster.inventory(snapshot, state=requested) if requested else latest
@@ -67,7 +76,7 @@ def command(args):
             result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
         result.update(default_session=session, current_session=session if attached else None, server=server,
                       latest_state=latest['selected_state'], pinned_state=progress['active'])
-        if getattr(args, 'rebuild_nested', False) and (args.history or args.abandon or not (args.all or args.selectors or args.title)):
+        if getattr(args, 'rebuild_nested', False) and (args.history or args.abandon or not (args.all or args.selectors or args.title or getattr(args, 'here', False))):
             raise ValueError('--rebuild-nested requires an explicit tab selection or --all.')
         if args.history:
             if args.selectors or args.title or args.all or args.preview or args.abandon:
@@ -85,11 +94,15 @@ def command(args):
                 history.abandon(state, candidate)
             emit(dict(status='abandoned', selected_state=state, server=server), args)
             return 0
-        if args.selectors or args.title or args.all or args.preview:
+        if args.selectors or args.title or args.all or args.preview or getattr(args, 'here', False):
             _recover(root, args, result, history, roster)
             return 0
     except ValueError as error:
-        emit(dict(status='invalid_selection', reason=str(error)), args)
+        failure = dict(status='invalid_selection', reason=str(error))
+        if getattr(args, 'restore_target', None):
+            failure['current_target'] = {key: args.restore_target[key] for key in
+                                         ('server', 'session', 'session_id', 'window_id', 'pane_id', 'index', 'title')}
+        emit(failure, args)
         return 2
     if result['selected_state'] != latest['selected_state']:
         result['latest_sessions'] = [s for s in latest['sessions'] if not server or s['server'] == server]
@@ -167,10 +180,16 @@ def _recover(root, args, result, history, roster):
     from .restore_selection import select
 
     sessions = result['sessions']
-    tabs = select(sessions, args, result['default_session'])
+    if getattr(args, 'here', False):
+        from .restore_batch import select_current
+        tabs = [select_current(root, sessions, args.restore_target)]
+        result['current_target'] = {key: args.restore_target[key] for key in
+                                    ('server', 'session', 'session_id', 'window_id', 'pane_id', 'index', 'title')}
+    else:
+        tabs = select(sessions, args, result['default_session'])
     state = result['selected_state']
     all_tabs = [tab for group in sessions for tab in group['tabs']]
-    explicit = bool(args.selectors or args.title)
+    explicit = bool(args.selectors or args.title or getattr(args, 'here', False))
     with nullcontext() if args.preview else locked(history.directory / 'dispatch'):
         if not args.preview:
             history.start(state)
@@ -187,7 +206,9 @@ def _recover(root, args, result, history, roster):
                 else:
                     selected.append(tab)
             options = {'rebuild_nested': True} if getattr(args, 'rebuild_nested', False) else {}
-            observed = reconcile_selection(root, selected, sessions, preview=preview, **options) if selected else []
+            destinations = [dict(tab, restore_target=args.restore_target) for tab in selected] if getattr(
+                args, 'here', False) else selected
+            observed = reconcile_selection(root, destinations, sessions, preview=preview, **options) if selected else []
             results = {tab_key(tab): outcome for tab, outcome in zip(selected, observed, strict=True)}
             results.update(skipped)
             return [results[tab_key(tab)] for tab in rows]
@@ -214,4 +235,17 @@ def _recover(root, args, result, history, roster):
         expected = expected | {'restoreable'}
     result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
                   status='completed' if all(o['status'] in expected for o in outcomes) else 'partial')
-    emit(result, args)
+    try:
+        emit(result, args)
+        sys.stdout.flush()
+    except OSError as error:
+        # Successful in-place restore removes the invoking shell's old PTY.
+        # Redirected JSON output still has a live descriptor and must never be
+        # suppressed. The durable recovery journal owns the outcome after effect.
+        placed = any(row.get('status') in ('resumed', 'already_attached') or row.get('previous_placement')
+                     for row in outcomes)
+        if (not getattr(args, 'here', False) or not args.restore_output_tty or not placed
+                or args.preview or error.errno not in (errno.EIO, errno.EPIPE, errno.ENXIO)):
+            raise
+        with open(os.devnull, 'w') as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
