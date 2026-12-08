@@ -1,0 +1,81 @@
+{
+  "issue": 811,
+  "base": "2cad662db90e3669ea282dbb4b927e1522f6dbe8",
+  "symptom": "native observer bootstrap_TimeoutError",
+  "installed_red": {
+    "exit": 1,
+    "seconds": 0.5485282870067749,
+    "baseline_threads": 0
+  },
+  "method_timing": [
+    {
+      "budget": 0.5,
+      "state": "connected",
+      "reason": null,
+      "total": 0.24191685797995888,
+      "connect": 0.004406285006552935,
+      "initialize": 0.001293556997552514,
+      "list": 0.001938248984515667,
+      "reads": 47,
+      "read_total": 0.228482566162711,
+      "read_max": 0.015832325007067993,
+      "threads": 47
+    },
+    {
+      "budget": 2,
+      "state": "connected",
+      "reason": null,
+      "total": 0.25260584498755634,
+      "connect": 0.0037407080235425383,
+      "initialize": 0.000775032996898517,
+      "list": 0.003028633975191042,
+      "reads": 47,
+      "read_total": 0.24013112508691847,
+      "read_max": 0.01451667700894177,
+      "threads": 47
+    }
+  ],
+  "external_latency_probe": [
+    {
+      "budget": 0.5,
+      "state": "unavailable",
+      "reason": "bootstrap_TimeoutError",
+      "total": 0.5172465519863181,
+      "connect": 0.005872207984793931,
+      "initialize": 0.0011894349881913513,
+      "list": 0.002189641003496945,
+      "reads": 20,
+      "read_total": 0.49828768003499135,
+      "read_max": 0.05101107998052612,
+      "threads": 0
+    },
+    {
+      "budget": 2,
+      "state": "connected",
+      "reason": null,
+      "total": 1.2981395070091821,
+      "connect": 0.017904222011566162,
+      "initialize": 0.013427630008663982,
+      "list": 0.0008736710005905479,
+      "reads": 47,
+      "read_total": 1.2508704369247425,
+      "read_max": 0.054262315010419115,
+      "threads": 47
+    }
+  ],
+  "cause": "Native observer applies hidden500ms total deadline to initialize plus sequential read-only metadata reads; aggregate latency exceeds it, completed partial baseline discarded, backoff retries repeat same underbudget operation.",
+  "fix": "Retained native feed uses caller remaining timeout bounded by existing2s metadata-discovery maximum instead of500ms cap. Smaller caller allowances preserved; bounded failure and peer/source identity checks unchanged.",
+  "test": "Existing publicTabObserver realUnixWebSocket regression now delays one external metadata reply600ms within caller allowance; red activity source_availableFalse, greenTrue. No private session content retained.",
+  "checks": {
+    "focused": "1 test0.899s passed after observed1test0.901s failure",
+    "affected": "11 tests11.268s passed",
+    "ruff": "0.14.2 F821/F822/F823 passed",
+    "diff_check": "passed"
+  },
+  "limits": [
+    "WSLperf_counter timings measure existing I/O budget, not independent trusted-clock proof",
+    "Two seconds remains bounded: larger/slower populations can still exceed it; incremental/pipelined discovery is a separate architectural improvement",
+    "No live installation or service restart in this slice"
+  ],
+  "memory_disposition": "forbidden"
+}

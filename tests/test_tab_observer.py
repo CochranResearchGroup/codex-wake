@@ -97,6 +97,7 @@ class ObserverTests(unittest.TestCase):
             path.write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(
                 kind='tmux',socket_path=str(root/'tmux.sock'),session_id='$0')))));path.chmod(0o600)
             connections=[]
+            delay_baseline = threading.Event()
             def handler(connection):
                 connections.append(connection)
                 try:
@@ -106,6 +107,11 @@ class ObserverTests(unittest.TestCase):
                         if method=='initialize':result=dict(codexHome=str(home),userAgent='fixture')
                         elif method=='thread/loaded/list':result=dict(data=['t1','t2'],nextCursor=None)
                         elif method=='thread/read':
+                            if not delay_baseline.is_set():
+                                delay_baseline.set()
+                                # One real external metadata reply exceeds the
+                                # former hidden .5s cap, within the caller budget.
+                                time.sleep(.6)
                             tid=value['params']['threadId']
                             result=dict(thread=dict(id=tid,name='native-fixture' if tid=='t1' else 'other-fixture',cwd=str(root),status=dict(type='idle')))
                         else:raise AssertionError(method)
