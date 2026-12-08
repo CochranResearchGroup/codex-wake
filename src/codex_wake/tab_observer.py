@@ -104,7 +104,7 @@ class _NativeReader:
                 self.owner.native.pop(retired).close()
                 self.owner.native_state.pop(retired,None)
             factory = self.owner.native_factory or NativeStatusFeed
-            feed = self.owner.native[self.endpoint] = factory(self.endpoint, timeout=min(.5, self.timeout))
+            feed = self.owner.native[self.endpoint] = factory(self.endpoint, timeout=min(2., self.timeout))
         self.owner._native_events(self.endpoint, feed.poll())
         state = self.owner.native_state.get(self.endpoint)
         if feed.status()['state'] != 'connected' or state is None:

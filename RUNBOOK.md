@@ -11115,3 +11115,8 @@ One Standards/Spec review found one blocking interrupted health-rollback drain d
 ## P273 | 2026-12-07 | Restore launch blocker reproduced
 
 Pinned-layout resume rehearsal reproduced23stale_target holds caused by unrelated animated pane titles changing in whole-context equality. Excluding only pane_title lets all25qualifying absent conversations reach the launch boundary; changed window identity remains rejected. Sixteen related checks and Python3.11/3.12 regression pass. No live launch or receipt write. Historical local_evidence_unavailable remains unconfirmed. Plan0273 records source validation; installed release unchanged pending signed lifecycle deployment.
+
+
+## Turn P274 | 2026-12-07 | Native metadata bootstrap diagnosis
+
+Installedfeed red bootstrap_TimeoutError0.5485s. ExternalRPC timing isolated cumulative sequential metadata reads, with connect/initialize only milliseconds. Added12ms externalreadlatency reproduces500ms failure after20of47reads; existing2sallowance completes47. Removed hidden500ms cap for retainedfeed in favorof caller allowance cappedatexisting2s discoverymaximum. Existingpublicobserver realWebSocket regression delayed600ms observedredactivityunavailable then green;11affectedtests/pinnedRuff/diffpassed. No productionchanges; exactreceipt native-bootstrap-budget.json andP274.

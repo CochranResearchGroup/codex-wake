@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: NATIVE-BOOTSTRAP-0274
+    owner: primary / ecochran76
+    objective: Respect existing caller allowance during native metadata bootstrap
+    work_items: ['#811']
+    plan: docs/dev/plans/0274-2026-12-07-native-bootstrap-budget.md
+    branch: fix/native-bootstrap-budget
+    target: origin/main
+    plan_state: OPEN
+    custody_state: REMOTE_PRESERVED
+    dependencies: []
+    overlaps: [WAKE-LIFECYCLE-0271]
+    updated_at: 2026-12-07
+    disposition: Reproduced hidden500ms cap; tested bounded caller-budget correction; production unchanged.
   - id: WAKE-WINDOWS-UPDATER-0809
     owner: primary / ecochran76; worker windows807
     objective: Native Windows service adapter and updater startup for ticket 809
