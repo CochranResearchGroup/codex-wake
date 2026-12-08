@@ -378,6 +378,12 @@ class TabFormatting:
         if 'session_original' not in record:
             record['session_original']=current
             self.save(state)
+        pending = record.get('session_pending')
+        if pending and all(current[key]['value'] == value for key, value in pending.items()):
+            # Exact readback reconciles our durable intent after a lost response.
+            record['session_last_applied'] = pending
+            record.pop('session_pending', None)
+            self.save(state)
         if not resume_manual and not record.get('session_restored') and record.get('session_last_applied'):
             if any(current[k]['value']!=v for k,v in record['session_last_applied'].items()):
                 record['paused']=True;record['pause_reason']='manual_session_style';self.save(state)
@@ -393,19 +399,22 @@ class TabFormatting:
         updates={k:v for k,v in values.items() if record.get('session_last_applied',{}).get(k)!=v or record.get('session_restored')}
         return current,values,updates
 
-    @staticmethod
-    def commit_session(record,transport,deadline,plan):
+    def commit_session(self,state,record,transport,deadline,plan):
         current,values,updates=plan
+        if updates:
+            record['session_pending'] = values
+            self.save(state)
         actual=transport.formatting('write-session',dict(values=updates),deadline) if updates else current
         if any(actual[k]['value']!=v for k,v in values.items()):
             raise InventoryError('formatting_mismatch','Session formatting readback differs from policy.')
         record['session_last_applied']=values
+        record.pop('session_pending', None)
         record['session_restored']=False
 
     def renew_session(self,state,record,transport,deadline,*,resume_manual=False):
         """Renew an unchanged qualified source after checking session custody."""
         try:
-            self.commit_session(record,transport,deadline,self.session_plan(
+            self.commit_session(state,record,transport,deadline,self.session_plan(
                 state,record,transport,deadline,resume_manual=resume_manual))
             return []
         except Exception as error:
@@ -535,7 +544,7 @@ class TabFormatting:
             if saved.get('last_applied') and (wid not in prepared or prepared[wid][1]!=saved['last_applied']):
                 lease_safe=False;break
         if lease_safe:
-            try:self.commit_session(record,transport,deadline,session)
+            try:self.commit_session(state,record,transport,deadline,session)
             except Exception as error:failures.append(dict(code=getattr(error,'code','session_formatting_failed')))
         self.save(state)
         try:

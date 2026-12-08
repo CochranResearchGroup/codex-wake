@@ -11120,3 +11120,7 @@ Pinned-layout resume rehearsal reproduced23stale_target holds caused by unrelate
 ## Turn P274 | 2026-12-07 | Native metadata bootstrap diagnosis
 
 Installedfeed red bootstrap_TimeoutError0.5485s. ExternalRPC timing isolated cumulative sequential metadata reads, with connect/initialize only milliseconds. Added12ms externalreadlatency reproduces500ms failure after20of47reads; existing2sallowance completes47. Removed hidden500ms cap for retainedfeed in favorof caller allowance cappedatexisting2s discoverymaximum. Existingpublicobserver realWebSocket regression delayed600ms observedredactivityunavailable then green;11affectedtests/pinnedRuff/diffpassed. No productionchanges; exactreceipt native-bootstrap-budget.json andP274.
+
+## P274 | Formatting activity recurrence diagnosis
+
+A disposable public formatting-refresh loop reproduces permanent manual_session_style after a native sessionclock write takes effect but its response is lost. Durable exact pendingvalues now permit readback reconciliation. A divergent manual statusinterval stillpauses. Python3.11/3.12focused checks and broaderformatting validationpass. No installedruntimechange; original historicinterruption not attributed.

@@ -26,6 +26,41 @@ class FormattingTests(unittest.TestCase):
     def call(self,verb,**arguments):
         return self.tabs.execute('tabs.format.'+verb,dict(workspace='work',**arguments))
 
+    def interrupted_session_refresh(self, *, manual_change=False):
+        import time
+        from unittest.mock import patch
+        from codex_wake.tab_format_monitor import refresh_formatting
+        self.call('enable')
+        original = self.transport.formatting
+        failed = []
+        def uncertain(action, arguments, deadline):
+            result = original(action, arguments, deadline)
+            if action == 'write-session' and not failed:
+                failed.append(True)
+                raise TimeoutError('readback lost after native write')
+            return result
+        now = time.time() + 10
+        with patch('codex_wake.tab_formatting.time.time', return_value=now):
+            with patch.object(self.transport, 'formatting', side_effect=uncertain):
+                refresh_formatting(self.root, self.tabs.execute('tabs.list', {}), tabs=self.tabs)
+            self.assertTrue(failed)
+            if manual_change:
+                self.tmux('set-option', '-t', '$0', 'status-interval', '7')
+            refresh_formatting(self.root, self.tabs.execute('tabs.list', {}), tabs=self.tabs)
+        return self.call('status')['record']
+
+    def test_session_lease_applied_before_readback_failure_does_not_pause_refresh(self):
+        record = self.interrupted_session_refresh()
+        self.assertFalse(record.get('paused'), record.get('pause_reason'))
+        self.assertEqual(record['session_last_applied']['@wake-format-clock'],
+                         self.tmux('show-options', '-v', '-t', '$0', '@wake-format-clock').strip())
+
+    def test_pending_session_lease_does_not_adopt_manual_option_change(self):
+        record = self.interrupted_session_refresh(manual_change=True)
+        self.assertTrue(record.get('paused'))
+        self.assertEqual(record.get('pause_reason'), 'manual_session_style')
+        self.assertEqual(self.tmux('show-options', '-v', '-t', '$0', 'status-interval').strip(), '7')
+
     def test_background_tab_override_survives_automatic_formatting_and_can_be_cleared(self):
         from codex_wake.tab_format_monitor import refresh_formatting
 
