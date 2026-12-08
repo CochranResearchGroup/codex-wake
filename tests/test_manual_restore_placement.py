@@ -102,6 +102,7 @@ Path(__file__).with_name('result.json').write_text(json.dumps(value))
                 journal = json.loads((Path(tmp) / 'journal.json').read_text())
                 self.assertIn('pending_cleanup', journal)
                 journal.pop('pending_cleanup')
+                journal.pop('phase')
                 self.assertEqual(result, journal)
                 self.assertEqual(window + ':saved', tmux_command(runtime, 'list-windows', '-t', '=fixture', '-F', '#{window_id}:#{window_name}'))
             finally:
@@ -180,3 +181,31 @@ Path(__file__).with_name('result.json').write_text(json.dumps(value))
                     self.assertEqual(3,len(tmux('list-windows','-t','=fixture','-F','#{window_id}').splitlines()))
                 finally:
                     native.shutdown();thread.join(2);tmux('kill-server')
+
+
+    def test_interrupted_cleanup_never_discards_idle_shell_with_new_draft(self):
+        import time
+        from types import SimpleNamespace
+        from codex_wake.process import process_identity
+        from codex_wake.session_lifecycle import tmux_command
+        from codex_wake.wake_restore_placement import _idle_shell, _panes, cleanup_manual_placeholder
+        from codex_wake.errors import InventoryError
+        with TemporaryDirectory() as tmp:
+            runtime=SimpleNamespace(tmux_socket=str(Path(tmp)/'socket'),timeout=3)
+            tmux_command(runtime,'new-session','-d','-s','fixture','-n','restored','sleep 60')
+            try:
+                window,pane,pid=tmux_command(runtime,'new-window','-dP','-F','#{window_id}\t#{pane_id}\t#{pane_pid}',
+                    '-t','fixture:1','-n','old-shell','/bin/bash --noprofile --norc').split('\t')
+                deadline=time.monotonic()+2
+                while not _idle_shell(next(r for r in _panes(tmux_command,runtime,'=fixture') if r['pane_id']==pane)):
+                    self.assertLess(time.monotonic(),deadline)
+                tmux_command(runtime,'send-keys','-t',pane,'-l','NEW_DRAFT_AFTER_INTERRUPTION')
+                birth=process_identity(int(pid));session=tmux_command(runtime,'display-message','-p','-t',pane,'#{session_id}')
+                placement=dict(session_id=session,pending_cleanup=dict(window_id=window,pane_id=pane,pane_pid=int(pid),
+                    start_ticks=str(birth['start_time_ticks']),boot_id=birth['boot_id']))
+                with self.assertRaises(InventoryError) as held:
+                    cleanup_manual_placeholder(tmux_command,runtime,placement)
+                self.assertEqual('restore_placeholder_changed',held.exception.code)
+                self.assertIn('NEW_DRAFT_AFTER_INTERRUPTION',tmux_command(runtime,'capture-pane','-p','-t',pane))
+                self.assertEqual(2,len(tmux_command(runtime,'list-windows','-t','=fixture','-F','#{window_id}').splitlines()))
+            finally:tmux_command(runtime,'kill-server')

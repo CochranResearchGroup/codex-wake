@@ -209,7 +209,7 @@ def cleanup_manual_placeholder(terminal, runtime, placement, target=None):
     birth = process_identity(int(row['pane_pid']))
     if (row['pane_id'] != old['pane_id'] or int(row['pane_pid']) != old['pane_pid'] or not birth
             or str(birth['start_time_ticks']) != str(old['start_ticks']) or birth.get('boot_id') != old['boot_id']
-            or not (_idle_shell(row) or _invocation_shell(row, target))):
+            or not _invocation_shell(row, target)):
         raise InventoryError('restore_placeholder_changed', 'Displaced placeholder is not the same eligible shell.')
     checks = dict(window_id=old['window_id'], pane_id=old['pane_id'], pane_pid=str(old['pane_pid']),
                   window_panes='1', pane_current_command=row['pane_current_command'], pane_in_mode='0', alternate_on='0')
@@ -222,7 +222,7 @@ def cleanup_manual_placeholder(terminal, runtime, placement, target=None):
         raise InventoryError('restore_placeholder_cleanup_unverified', 'Displaced placeholder cleanup was not observed.')
 
 
-def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices, on_placement):
+def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices, on_placement, resume_stage=None):
     import signal
     from .process import process_identity
     candidate, name, destination = plan_placement(rows, saved, cwd, reserved_indices, manual=True)
@@ -231,16 +231,37 @@ def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices
     if invoking:
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
     try:
-        result = launch(name, rows[0]['session_id'] + ':' + str(destination))
-        ids = result.split('\t')
-        if len(ids) != 2 or not re.fullmatch(r'@\d+', ids[0]) or not re.fullmatch(r'%\d+', ids[1]):
-            raise WakeError('live_restore_launch_identity_unverified')
-        window, pane = ids
+        if resume_stage is None:
+            result = launch(name, rows[0]['session_id'] + ':' + str(destination))
+            ids = result.split('\t')
+            if len(ids) != 2 or not re.fullmatch(r'@\d+', ids[0]) or not re.fullmatch(r'%\d+', ids[1]):
+                raise WakeError('live_restore_launch_identity_unverified')
+            window, pane = ids
+        else:
+            window, pane = resume_stage['window_id'], resume_stage['pane_id']
         current = _panes(terminal, runtime, rows[0]['session_id'])
+        stage_rows = [row for row in current if row['window_id'] == window]
+        if len(stage_rows) != 1 or stage_rows[0]['pane_id'] != pane:
+            raise InventoryError('restore_staging_changed', 'Journaled staging window changed.')
+        staged = stage_rows[0]
+        birth = process_identity(int(staged['pane_pid']))
+        if not birth:
+            raise InventoryError('restore_staging_changed', 'Journaled staging process exited.')
+        stage = dict(window_id=window, pane_id=pane, pane_pid=int(staged['pane_pid']),
+                     start_ticks=str(birth['start_time_ticks']), boot_id=birth.get('boot_id'))
+        if resume_stage is not None and stage != resume_stage:
+            raise InventoryError('restore_staging_changed', 'Journaled staging process changed.')
+        # This identity is durable before any move. An interrupted caller can
+        # reuse this exact client; it never gets authority to launch another.
+        staged_placement = dict(phase='staged', session=saved['session'], session_id=staged['session_id'],
+            window_id=window, pane_id=pane, index=int(staged['window_index']), title=staged['window_name'],
+            restore_target=saved.get('restore_target'), staging=stage, placeholder=None)
+        if on_placement is not None:
+            on_placement(staged_placement)
         if candidate:
-            # Only the new staging window is allowed to differ before swapping.
             original = [row for row in current if row['window_id'] != window]
-            if original != rows or _manual_candidate(original, saved, cwd) != candidate:
+            baseline = rows if resume_stage is None else [row for row in rows if row['window_id'] != window]
+            if original != baseline or _manual_candidate(original, saved, cwd) != candidate:
                 raise InventoryError('restore_target_changed', 'restore_target_changed')
             terminal(runtime, 'swap-pane', '-d', '-s', pane, '-t', candidate['pane_id'])
             current = _panes(terminal, runtime, rows[0]['session_id'])
@@ -250,15 +271,12 @@ def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices
                     len(displaced) != 1 or displaced[0]['window_id'] != window or
                     displaced[0]['pane_pid'] != candidate['pane_pid']):
                 raise InventoryError('restore_placement_unverified', 'restore_placement_unverified')
-            if not (_idle_shell(displaced[0]) or _invocation_shell(displaced[0], saved.get('restore_target'))):
+            if not _invocation_shell(displaced[0], saved.get('restore_target')):
                 raise InventoryError('restore_placeholder_changed', 'restore_placeholder_changed')
             row = actual[0]
         else:
-            actual = [row for row in current if row['pane_id'] == pane and row['window_id'] == window]
-            if len(actual) != 1:
-                raise InventoryError('restore_placement_unverified', 'restore_placement_unverified')
-            row = actual[0]
-        placement = dict(session=saved['session'], session_id=row['session_id'], window_id=row['window_id'],
+            row = staged
+        placement = dict(phase='swapped', session=saved['session'], session_id=row['session_id'], window_id=row['window_id'],
                          pane_id=row['pane_id'], index=int(row['window_index']), title=row['window_name'], placeholder=None)
         if candidate:
             birth = process_identity(int(candidate['pane_pid']))
@@ -270,6 +288,7 @@ def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices
             on_placement(placement)
         cleanup_manual_placeholder(terminal, runtime, placement, saved.get('restore_target'))
         placement.pop('pending_cleanup', None)
+        placement.pop('phase', None)
         return placement
     finally:
         if invoking:
@@ -286,14 +305,14 @@ def plan_placement(rows, saved, cwd, reserved_indices=(), *, require_title=False
     return candidate, name, destination
 
 
-def launch_placed(terminal, runtime, saved, cwd, launch, *, reserved_indices=(), require_title=False, manual=False, on_placement=None):
+def launch_placed(terminal, runtime, saved, cwd, launch, *, reserved_indices=(), require_title=False, manual=False, on_placement=None, resume_stage=None):
     from .process import process_identity
 
     rows = _panes(terminal, runtime, '=' + saved['session'])
     session = rows[0]['session_id']
     candidate, name, destination = plan_placement(rows, saved, cwd, reserved_indices, require_title=require_title)
     if manual:
-        return _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices, on_placement)
+        return _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices, on_placement, resume_stage)
     generation = process_identity(int(candidate['pane_pid'])) if candidate else None
     target = session + ':' + str(destination)
     result = launch(name, target)
