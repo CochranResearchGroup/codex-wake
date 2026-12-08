@@ -1962,3 +1962,7 @@ records closed spec #813 and tickets #814–#820 on the published feature branch
 ### P273 | Restore spinner guard
 
 [Plan 0273](docs/dev/plans/0273-2026-12-07-restore-spinner-guard.md) removes display-only pane titles from the pre-launch context comparison. Source validated by red/green regression and full live launch-blocked replay. Publication and standalone deployment are separate gates.
+
+### P274 | Formatting lease reconciliation
+
+[Plan0274](docs/dev/plans/0274-2026-12-08-formatting-lease-reconciliation.md) closes a lost-readback gap that misclassifies Wake clock renewals as manual edits. Source regression passes while genuine manual options remain protected.
