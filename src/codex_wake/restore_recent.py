@@ -107,8 +107,8 @@ def resolve(roster, sessions):
             if len(named) == 1:
                 for i in contenders:
                     if i != named[0]:
-                        options[i] = [value for value in options[i] if value != identifier]
-            elif len({tabs[i]['title'] for i in contenders}) > 1:
+                        tabs[i]['binding_resolution_error'] = 'recent_session_assignment_ambiguous'
+            else:
                 for i in contenders:
                     tabs[i]['binding_resolution_error'] = 'recent_session_assignment_ambiguous'
         used = set()
@@ -117,7 +117,7 @@ def resolve(roster, sessions):
             tab = tabs[i]
             if tab.get('binding_resolution_error'):
                 continue
-            selected = next((value for value in options[i] if value not in used), None)
+            selected = options[i][0] if options[i] and options[i][0] not in used else None
             if selected is None:
                 tab['binding_resolution_error'] = 'recent_session_assignment_ambiguous'
                 continue

@@ -77,3 +77,42 @@ def single_pin_case(tmux, ids, windows, workspace, report, cli, env, prefix, wak
     preview=restore('--title','native-0','--preview')['outcomes'][0]
     assert preview['conversation_id']==ids[0] and preview['actual']['window_id']==windows[0],preview
     report['checks'].append('historical-single-tab-pin-cannot-claim-newer-current-shared-cwd-peer')
+
+
+def overlap_case(tmux, bindings, ids, windows, workspace, report, cli, env, prefix, wake, seed):
+    """Shared historical ownership cannot be resolved by numeric tab order."""
+    from codex_wake.environment_roster import EnvironmentRoster
+    for window in windows[:2]:
+        tmux('rename-window','-t',window,'Common')
+    cli('monitor-refresh')
+    def restore(*argv):
+        return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),
+            'restore','--session','fixture',*argv,'--json'],env=env,text=True))
+    state=restore('--state','latest')['selected_state']
+    pinned=restore('--state',state,'1')
+    generation=pinned['outcomes'][0]['actual']['server_generation']
+    new,_=seed('newer-shared')
+    ids.append(new)
+    sample=cli('monitor-status')['snapshot']
+    changed=0
+    for resource in sample['resources']:
+        for pane in resource.get('traits',{}).get('panes',[]):
+            binding=pane.get('binding') or {}
+            if binding.get('conversation_id') in ids[:2]:
+                resource['server_generation']=generation
+                binding['conversation_id']=new
+                changed+=1
+    assert changed==2
+    EnvironmentRoster(wake).observe(sample,sample['resources'])
+    for window in windows[:2]:
+        tmux('respawn-pane','-k','-t',window,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
+    until=time.monotonic()+10
+    while any(bindings().get(identifier) for identifier in ids[:2]):
+        assert time.monotonic()<until
+        time.sleep(.05)
+    outcomes=restore('--all','--preview')['outcomes']
+    common=[row for row in outcomes if row['title']=='Common']
+    assert len(common)==2 and all(row['status']=='held' and row.get('reason')=='recent_session_assignment_ambiguous'
+                                 for row in common),common
+    assert next(row for row in outcomes if row['title']=='native-2')['conversation_id']==ids[2]
+    report['checks'].append('overlapping-same-title-lineages-held-without-assigning-new-session-by-tab-order')
