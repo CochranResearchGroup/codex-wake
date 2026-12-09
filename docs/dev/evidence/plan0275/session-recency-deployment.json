@@ -1,0 +1,27 @@
+{
+  "status": "deployed",
+  "source": "463fb0865186c96c661d5c22b8d7a32d63de1976",
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-463fb086",
+  "previous_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-09d2fe3e",
+  "python_sources": 421,
+  "wheel_sha256": "b61a22f5d98d95b6bcf4af4fd370b9f24e8eb8989d94ec28532187190f12e57f",
+  "launcher_count": 9,
+  "preview_summary": "Preview: 8 held, 3 already attached, 18 to restore, 1 uncertain, 5 layouts present.",
+  "pane_processes_unchanged": true,
+  "removed_or_changed_panes": [],
+  "added_or_changed_panes": [],
+  "monitor_unchanged": true,
+  "service_restarts": 0,
+  "native_lifecycle_calls": 0,
+  "provider_calls": 0,
+  "live_restores": 0,
+  "rollback": "rollback-links.json",
+  "installed_tests": {
+    "native_journey": "PASS",
+    "source_parity": 421
+  },
+  "installed_native_seconds": 12.28,
+  "real_tab_preview": "Correct newer stored conversation selected; busy obsolete client preserved",
+  "hosted_ci": "skipped by policy",
+  "memory_disposition": "unavailable: no reviewed qualified Wake cloud route; no write attempted"
+}

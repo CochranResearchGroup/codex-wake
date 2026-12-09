@@ -11188,3 +11188,11 @@ exact session/client in the existing journal.43focused checks and six installed
 native journeys pass; zero providers/owned leftovers. See session-recency.json
 and plan0275 for review, first failures, source and qualification boundaries.
 Source97be14fb; awaiting merge/deployment. Main and codex-util dirty work preserved.
+
+P275 current-store correction deployed: PR835/463fb086, immutable CLI
+prefix0.22.0.dev45-463fb086,421sourcefiles verified and9links switched. Installed
+native acceptance PASS12.280s, zero providers/leftovers. Actual newer conversation
+selected in read-only preview; older busy client preserved. Pane processes and
+monitor unchanged, no live restore. Localplan CLOSED; parent826 broader scope
+open. Curatedsession-recency-deployment.json; memory unavailable (no qualified
+Wake route), no write attempted. Dirty primary/codex-util work retained.

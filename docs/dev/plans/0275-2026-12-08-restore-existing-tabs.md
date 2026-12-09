@@ -1,18 +1,19 @@
 # Issue826 | Restore existing terminal tabs
 
-State: OPEN
+State: CLOSED
 Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
 
 ## Current State
 
-Store-authority correction merged PR833 at09d2fe3e and deployed. All420Pythonfiles
-match exact source/wheel/install;9CLIlinks resolve to immutable09d2fe3e prefix.
-Installed native regression PASS9.323s with zero provider calls and no leftovers;
-original exact saved-tab preview now qualifies in its original index/title.
-Pane processes and monitor unchanged, no live recovery dispatched. Device/inode
-and provider login changes do not disqualify sessions in the selected store;
-exact current-store proof and process/draft/placement guards remain. Bounded
-local delivery complete; parent826 remote scope remains open.
+Current-store correction merged PR835 at463fb086 and deployed immutable CLI
+prefix0.22.0.dev45-463fb086. All421Pythonfiles match source/wheel/install and9CLI
+links resolve correctly. Installed native acceptance PASS12.280s, zero provider
+calls/owned leftovers. Default restore selects current usage with per-tab affinity;
+shared-cwd ambiguity holds, explicit --state remains historical, interrupted
+choice retries reuse the same client. Exact real-tab preview selects expected
+newer work and preserves the busy obsolete client. Pane processes and monitor
+unchanged; no production recovery launched. Bounded local delivery complete;
+parent826 remote/app-owner scope remains open. Dirty main/codex-util preserved.
 
 ## Scope and acceptance
 
@@ -246,3 +247,22 @@ comprehensive/Windows claim. Newer-lineage fixture records a real native session
 through the public roster observation seam; direct duplicate-native-name launch
 readiness was not qualified. Hosted CI skipped. Awaiting merge and CLI deployment;
 production old client must be exited manually before exact newer resume.
+
+
+### Current-store deployment and custody
+
+PR835 merged463fb0865186c96c661d5c22b8d7a32d63de1976. Wheel
+b61a22f5d98d95b6bcf4af4fd370b9f24e8eb8989d94ec28532187190f12e57f,
+all421Pythonfiles compare equal to exact source and immutable installation.
+Installed native newer/peer/reboot/idempotence acceptance PASS12.280s. All9CLI
+links switched; rollback prefix/link manifest retained. Production preview selects
+expected newer stored work and holds the active older client. Fleet preview:
+8held,3alreadyattached,18to restore,1uncertain,5layouts present. No live restores,
+provider requests, native lifecycle calls or service restarts. Monitor and pane
+processes unchanged. Curatedsession-recency-deployment.json records the boundary.
+
+Source branch custody verified at4c72cb7c and remote main463fb086. Task checkout
+cleanup follows deployment-documentation custody; generated codex-util graph
+removed while user modifications remain. Memory disposition unavailable: no
+reviewed qualified Wake cloud route/connector available; machine-readable
+non-write receipt retained privately. Hosted CI skipped; local checks qualify.
