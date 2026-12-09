@@ -109,7 +109,7 @@ def _pending(roster):
         if attempt.get('status') == 'completed' or not trace.get('logical_tab_key'):
             continue
         panes = selection.get('selected_panes')
-        record = _native(dict(panes=panes)) if isinstance(panes, list) else None
+        record = _native(dict(panes=panes, title="pending", index=0)) if isinstance(panes, list) else None
         rows = attempt.get('rows', [])
         if (not record or len(rows) != 1 or record['identity']['conversation_id'] != rows[0].get('conversation_id')
                 or trace.get('selected_conversation_id') != rows[0].get('conversation_id')):
