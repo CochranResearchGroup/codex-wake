@@ -160,6 +160,25 @@ def _print_sessions(sessions, current):
                   f"  {_text(tab['observation'])}  {_text(status)}".rstrip())
 
 
+def _print_recovery(result):
+    from collections import Counter
+    counts = Counter(row['status'] for row in result['outcomes'])
+    labels = {'resumed': 'resumed', 'already_attached': 'already attached',
+              'restoreable': 'to restore', 'layout_present': 'layouts present',
+              'held': 'held', 'uncertain': 'uncertain', 'skipped_closed': 'previously closed'}
+    summary = ', '.join(f'{count} {labels.get(status, status)}' for status, count in counts.items())
+    print(('Preview: ' if result['mode'] == 'preview' else 'Restore: ') + (summary or 'nothing selected') + '.')
+    for row in result['outcomes']:
+        if row['status'] in ('held', 'uncertain'):
+            print(f"  {_text(row['session'])}:{row['index']} {_text(row['title'])}: {_text(row.get('reason'))}")
+        elif result['mode'] == 'preview' and row['status'] == 'restoreable':
+            target = row['expected']
+            action = 'reuse' if row.get('preserve_shell') else 'create'
+            print(f"  {action} {_text(target['session'])}:{target['index']} {_text(target['title'])}")
+    if any(row['status'] in ('held', 'uncertain') for row in result['outcomes']):
+        print('Unresolved tabs were preserved. Use --json for full details.')
+
+
 def _recover(root, args, result, history, roster):
     from contextlib import nullcontext
     from .restore_batch import reconcile_selection
@@ -214,4 +233,7 @@ def _recover(root, args, result, history, roster):
         expected = expected | {'restoreable'}
     result.update(mode='preview' if args.preview else 'restore', outcomes=outcomes,
                   status='completed' if all(o['status'] in expected for o in outcomes) else 'partial')
-    emit(result, args)
+    if args.as_json:
+        emit(result, args)
+    else:
+        _print_recovery(result)

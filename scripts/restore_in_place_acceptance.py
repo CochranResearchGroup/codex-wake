@@ -152,3 +152,9 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
     assert len(bindings()[ids[2]]) == 1
     report['checks'].append('sigkill-after-staging-retry-rehomes-original-client-without-relaunch')
+
+    human = subprocess.check_output([str(prefix / 'bin/codex-wake'), '--wake-root', str(wake),
+                                     'restore', '--state', state, '--title', 'native-2'], env=env, text=True)
+    assert human.splitlines()[0] == 'Restore: 1 already attached.', human
+    assert len(human.splitlines()) <= 3 and ids[2] not in human, human
+    report['checks'].append('human-restore-summarizes-result-json-retains-full-details')
