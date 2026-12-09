@@ -1,6 +1,6 @@
 # Issue826 | Restore existing terminal tabs
 
-State: CLOSED
+State: OPEN
 Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
 
 ## Current State
@@ -133,3 +133,22 @@ cutover and rollback receipts: qualification/issue826 under user Wake state.
 Task worktree is removed after final docs PR remote custody verification. All
 unrelated dirty main files and unrelated worktrees are preserved. Memory
 unavailable: liveGraphitihealthy, but reviewed Wake cloud routing unqualified.
+
+## Reboot/store followup | 2026-12-09
+
+Owner primary; branch fix/issue826-reboot-home basedd963653f. Reused bounded local
+lane checkout for this demonstrated issue826 continuation; remove after remote
+custody. Installed5a4a1e07 holds exactfd1 with recovery_home_changed. Read-only
+red-preview.json reproduces the exact user symptom. Saved device2096/inode44549,
+currentdevice2112/inode44549; operator confirms reboot. Direct native thread read
+returns the identical namespace, conversation and project root. Latest roster
+has shell-only evidence, so selecting latest would lose the exact saved binding.
+
+Operator clarified authority: the exact session in the selected home's store is
+sufficient; changing provider login or replacing/moving filesystem storage must
+not invalidate stored conversations. Remove the filesystem-generation veto from
+exact recovery; retain native thread/namespace/root and immutable-client checks,
+and all process/draft/placement guards. Do not rewrite historical rosters or
+rebind accounts. Public regression seam: installed native fixture --home-store-only
+captures old device+inode values and verifies exact in-place resume/repeat via
+current store. Production proof is original savedfd1 preview before any effect.
