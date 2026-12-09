@@ -68,7 +68,9 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     while not here_output.exists() or not here_output.stat().st_size:
         assert time.monotonic() < deadline, 'invoking-tab preview unavailable'
         time.sleep(.05)
-    here = json.loads(here_output.read_text())['outcomes'][0]
+    here_result = json.loads(here_output.read_text())
+    assert 'outcomes' in here_result, here_result
+    here = here_result['outcomes'][0]
     assert here['conversation_id'] == expected_ids[0], (here, common_preview)
     assert here['expected']['index'] == 2, here
     report['checks'].append('here-batch-subset-share-rebuilt-duplicate-title-assignment')

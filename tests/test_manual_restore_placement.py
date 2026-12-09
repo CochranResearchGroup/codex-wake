@@ -65,7 +65,7 @@ class SavedPlacementTests(unittest.TestCase):
             runtime = SimpleNamespace(tmux_socket=str(Path(tmp) / 'socket'), timeout=3)
             output = Path(tmp) / 'result.json'
             script = Path(tmp) / 'invoke.py'
-            script.write_text("""import json,os,time
+            script.write_text("""import json,os,time,signal
 from pathlib import Path
 from types import SimpleNamespace
 from codex_wake.session_lifecycle import tmux_command
@@ -83,6 +83,8 @@ def launch(title,destination):
 def journal(value):
  Path(__file__).with_name('journal.json').write_text(json.dumps(value))
 value=launch_placed(tmux_command,runtime,dict(session='fixture',index=5,title='saved',restore_target=target),str(Path(__file__).parent),launch,manual=True,on_placement=journal)
+# The PTY hangup may reach the foreground process after cleanup returns.
+os.kill(os.getpid(), signal.SIGHUP)
 Path(__file__).with_name('result.json').write_text(json.dumps(value))
 """)
             tmux_command(runtime, 'new-session', '-d', '-s', 'fixture', '-n', 'saved', '-c', tmp,

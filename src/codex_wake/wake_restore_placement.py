@@ -228,6 +228,7 @@ def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices
     candidate, name, destination = plan_placement(rows, saved, cwd, reserved_indices, manual=True)
     invoking = bool(candidate and _invocation_shell(candidate, saved.get('restore_target')))
     previous = signal.getsignal(signal.SIGHUP) if invoking else None
+    detached = False
     if invoking:
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
     try:
@@ -264,6 +265,7 @@ def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices
             if original != baseline or _manual_candidate(original, saved, cwd) != candidate:
                 raise InventoryError('restore_target_changed', 'restore_target_changed')
             terminal(runtime, 'swap-pane', '-d', '-s', pane, '-t', candidate['pane_id'])
+            detached = True
             current = _panes(terminal, runtime, rows[0]['session_id'])
             actual = [row for row in current if row['pane_id'] == pane]
             displaced = [row for row in current if row['pane_id'] == candidate['pane_id']]
@@ -291,7 +293,9 @@ def _launch_manual(terminal, runtime, rows, saved, cwd, launch, reserved_indices
         placement.pop('phase', None)
         return placement
     finally:
-        if invoking:
+        # Once detached, a delayed PTY hangup may still arrive. This dedicated
+        # restore process must finish its durable result after retiring its shell.
+        if invoking and not detached:
             signal.signal(signal.SIGHUP, previous)
 
 

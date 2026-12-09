@@ -22,7 +22,9 @@ def _assign_current(root, sessions):
     from .process import process_identity
     from .wake_restore_placement import _panes
     local = LocalRecovery(root)
-    planned = assign(local, [tab for session in sessions for tab in session['tabs']])
+    tabs = [tab for session in sessions for tab in session['tabs']]
+    source_keys = {(tab['server'], tab['session'], tab['index']): tab_key(tab) for tab in tabs}
+    planned = assign(local, tabs)
     assigned = {}
     for tab in planned:
         if tab.get('assignment_reason') or not tab.get('destination_window'):
@@ -38,7 +40,8 @@ def _assign_current(root, sessions):
             birth = process_identity(int(pane['pane_pid']))
             if not birth or not birth.get('boot_id'):
                 continue
-            assigned[tab_key(tab)] = dict(server=tab['server'], session=tab['session'],
+            key = source_keys[(tab['server'], tab['session'], tab['index'])]
+            assigned[key] = dict(server=tab['server'], session=tab['session'],
                 session_id=pane['session_id'], window_id=pane['window_id'], pane_id=pane['pane_id'],
                 index=int(pane['window_index']), title=pane['window_name'], pane_pid=int(pane['pane_pid']),
                 pane_start_ticks=str(birth['start_time_ticks']), boot_id=birth['boot_id'])
