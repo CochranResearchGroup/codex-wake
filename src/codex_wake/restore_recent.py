@@ -55,6 +55,25 @@ def _slot(tab):
         return tab['server'], tab['session'], tab['server_generation'], tab['window_id']
 
 
+def _terminal_rows(server):
+    fields = ('session_name', 'window_id', 'window_index', 'window_name', 'pane_current_path')
+    value = subprocess.run(['tmux', '-S', server, 'list-panes', '-a', '-F',
+                            '\t'.join('#{' + field + '}' for field in fields)],
+                           text=True, capture_output=True, timeout=2)
+    if value.returncode or len(value.stdout) > 1048576:
+        raise ValueError('Current terminal layout is unavailable')
+    windows = {}
+    for line in value.stdout.splitlines():
+        row = dict(zip(fields, line.split('\t'), strict=True))
+        if not row['window_index'].isdigit():
+            raise ValueError('Current terminal index is invalid')
+        key = row['session_name'], row['window_id']
+        window = windows.setdefault(key, dict(server=server, session=row['session_name'],
+            index=int(row['window_index']), title=row['window_name'], panes=[]))
+        window['panes'].append(dict(cwd=row['pane_current_path']))
+    return list(windows.values())
+
+
 def _roles(rows, home, cwd, host):
     positions, names = set(), defaultdict(set)
     for tab in rows:
@@ -77,6 +96,12 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
     native = {i: record for i, tab in enumerate(tabs) if (record := _native(tab))}
     if not native:
         return result
+    try:
+        current = [*current, *(row for server in {tabs[i]['server'] for i in native}
+                               for row in _terminal_rows(server))]
+        current_complete = True
+    except (ValueError, OSError, TypeError, subprocess.SubprocessError):
+        current_complete = False
     try:
         history = roster.binding_history([tabs[i] for i in native])
     except (ValueError, OSError, KeyError):

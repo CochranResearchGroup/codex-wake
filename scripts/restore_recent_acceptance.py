@@ -182,3 +182,33 @@ def overlap_case(tmux, bindings, ids, windows, workspace, report, cli, env, pref
                                  for row in common),common
     assert next(row for row in outcomes if row['title']=='native-2')['conversation_id']==ids[2]
     report['checks'].append('overlapping-same-title-lineages-held-without-assigning-new-session-by-tab-order')
+
+
+def stale_context_case(tmux, bindings, ids, windows, workspace, report, cli, env, prefix, wake):
+    """A peer created after the cached snapshot invalidates cwd-only selection."""
+    sample=cli('monitor-status')['snapshot']
+    native=next(p['binding']['native_source'] for r in sample['resources']
+                for p in r.get('traits',{}).get('panes',[]) if (p.get('binding') or {}).get('conversation_id')==ids[2])
+    for window in windows[1:]:
+        tmux('kill-window','-t',window)
+    until=time.monotonic()+10
+    while any(bindings().get(identifier) for identifier in ids[1:]):
+        assert time.monotonic()<until
+        time.sleep(.05)
+    cli('monitor-refresh')
+    def restore(*argv):
+        return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),
+            'restore','--session','fixture',*argv,'--json'],env=env,text=True))
+    state=restore('--state','latest')['selected_state']
+    assert restore('--state',state,'--title','native-0')['outcomes'][0]['conversation_id']==ids[0]
+    command=shlex.join([native['executable'],'--remote',native['endpoint'],'resume',ids[2],'--no-alt-screen'])
+    peer=tmux('new-window','-d','-P','-F','#{window_id}','-t','fixture:','-n','new-peer','-c',str(workspace),command)
+    until=time.monotonic()+15
+    while not bindings().get(ids[2]):
+        assert time.monotonic()<until
+        time.sleep(.05)
+    preview=restore('--title','native-0','--preview')['outcomes'][0]
+    assert preview['conversation_id']!=ids[2] and preview['status']=='held',preview
+    assert preview['reason']=='recent_session_assignment_ambiguous',preview
+    assert tmux('display-message','-p','-t',peer,'#{pane_current_command}')=='codex'
+    report['checks'].append('new-peer-after-cached-snapshot-prevents-false-cwd-uniqueness')

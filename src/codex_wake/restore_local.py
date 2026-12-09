@@ -51,6 +51,26 @@ def capture_record(tab):
                              codex_home=binding['home'], cwd=cwd, timeout=3)), None
 
 
+def _binding_in_tab(tab, context, binding, prior, cwd):
+    target = tab.get('restore_target')
+    if target:
+        return binding['window_id'] == target['window_id']
+    placement = ((prior or {}).get('rows') or [{}])[0].get('placement') or {}
+    if ((prior or {}).get('target', {}).get('workspace_identity') == context.get('identity')
+            and placement.get('window_id') == binding['window_id']
+            and placement.get('pane_id') == binding['pane_id']):
+        return True
+    windows = context['windows']
+    if (tab.get('server_generation') and tab['server_generation'] == context.get('server_generation')
+            and any(window['window_id'] == tab.get('window_id') for window in windows)):
+        return binding['window_id'] == tab['window_id']
+    candidates = [window for window in windows if window['name'] == tab['title'] and
+                  [pane['pane_current_path'] for pane in window['panes']] == [cwd]]
+    exact = [window for window in candidates if window['index'] == tab['index']]
+    candidates = exact or candidates
+    return len(candidates) == 1 and candidates[0]['window_id'] == binding['window_id']
+
+
 def _client_scope(process, profile, conversation_id):
     # Only compare the process account and endpoint. Neither environment nor
     # command-line contents belong in the result or recovery journal.
@@ -226,6 +246,13 @@ class LocalRecovery:
         if runtime.identity(saved, context) != saved['identity']:
             return dict(status='held', reason='native_identity_changed')
         binding = runtime.binding(saved, context)
+        selection = tab.get('binding_selection') or {}
+        if selection.get('evidence') == 'current_single_tab_cwd':
+            current = [window for window in context['windows'] if any(
+                pane['pane_current_path'] == saved['identity']['root'] for pane in window['panes'])]
+            if (len(current) > 1 or binding['state'] == 'ready'
+                    and binding['window_id'] not in {window['window_id'] for window in current}):
+                return dict(status='held', reason='recent_session_assignment_ambiguous')
         identity = saved['identity']
         intent = 'manual-' + fingerprint(identity)
         receipt = self.directory / ('restore-' + fingerprint(intent) + '.json')
@@ -269,6 +296,9 @@ class LocalRecovery:
                                   staged, staged['destination'])
                 _save(receipt, dict(prior, status='completed', rows=[dict(prior['rows'][0], status='resumed', actual=actual)]))
                 return dict(status='resumed', actual=actual)
+            if (selection and selection.get('selected_conversation_id') != selection.get('previous_conversation_id')
+                    and not _binding_in_tab(tab, context, binding, prior, saved['identity']['root'])):
+                return dict(status='held', reason='recent_session_attached_elsewhere', actual=binding)
             if not preview and pending:
                 placement = prior['rows'][0].get('placement') or {}
                 if placement.get('pending_cleanup'):
