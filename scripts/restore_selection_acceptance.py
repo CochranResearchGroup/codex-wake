@@ -15,6 +15,10 @@ import time
 import uuid
 
 
+class InPlaceComplete(Exception):
+    pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
@@ -22,6 +26,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
+    parser.add_argument('--in-place', action='store_true', help='Test existing-tab recovery only')
     args = parser.parse_args()
     os.umask(0o077)
     import codex_wake
@@ -181,6 +186,10 @@ def main():
             def restore(*argv, extra=None):
                 args = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', *argv, '--json']
                 return json.loads(subprocess.check_output(args, text=True, env=env | (extra or {}), cwd=root))
+            if args.in_place:
+                from restore_in_place_acceptance import run_case
+                run_case(tmux, restore, bindings, ids, windows, workspace, report)
+                raise InPlaceComplete()
             before = {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in wake.rglob('*') if p.is_file()}
             assert {group['name'] for group in restore()['sessions']} == {'fixture', 'other'}
             assert len(restore('--all', '--dry-run')['outcomes']) == 6
@@ -282,6 +291,8 @@ def main():
                 home.rmdir()
                 archived.rename(home)
             report['checks'].append('replaced-account-generation-held')
+            report['status'] = 'PASS'
+        except InPlaceComplete:
             report['status'] = 'PASS'
         except BaseException as error:
             report.update(status='FAIL', error=str(error)[:3000])

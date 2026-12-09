@@ -1,0 +1,85 @@
+"""Manual recovery placement in an existing idle terminal window."""
+import hashlib
+import re
+
+from .records import WakeError
+from .process import process_identity
+from .wake_restore_placement import _idle_shell, _panes
+
+
+def input_proof(terminal, row):
+    """Qualify an empty visible shell prompt without retaining terminal text."""
+    cursor = terminal(None, 'display-message', '-p', '-t', row['pane_id'], '#{cursor_x}\t#{cursor_y}').strip()
+    x, y = cursor.split('\t')
+    if not x.isdigit() or not y.isdigit():
+        return None
+    text = terminal(None, 'capture-pane', '-p', '-J', '-t', row['pane_id'], '-S', '0', '-E', y)
+    if len(text) > 65536:
+        return None
+    lines = text.rstrip('\n').splitlines()
+    prompt = lines[-1].rstrip() if lines else ''
+    # A command draft after the prompt prevents this match. Multiple prompt
+    # delimiters are ambiguous, so do not guess from the final character alone.
+    if not re.search(r'[$%#❯]$', prompt) or len(re.findall(r'[$%#❯](?: |$)', prompt)) != 1:
+        return None
+    return dict(cursor_x=x, cursor_y=y, digest=hashlib.sha256(prompt.encode()).hexdigest())
+
+
+def plan(rows, saved, cwd, terminal):
+    windows = {}
+    for row in rows:
+        windows.setdefault(row['window_id'], []).append(row)
+    assigned = saved.get('window_id')
+    candidates = [panes for wid, panes in windows.items() if wid == assigned] if assigned else []
+    if not candidates:
+        candidates = [panes for panes in windows.values() if panes[0]['window_name'] == saved['title']]
+    if not candidates:
+        return None
+    exact = [panes for panes in candidates if int(panes[0]['window_index']) == saved['index']]
+    if len(candidates) > 1:
+        candidates = exact
+    if len(candidates) != 1:
+        raise WakeError('restore_destination_ambiguous')
+    panes = candidates[0]
+    row = panes[0]
+    if len(panes) != 1 or row['pane_current_path'] != cwd or not _idle_shell(dict(row, alternate_on='0')):
+        raise WakeError('restore_destination_busy')
+    proof = input_proof(terminal, row)
+    if proof is None:
+        raise WakeError('restore_destination_input_unqualified')
+    return dict(row=row, process=process_identity(int(row['pane_pid'])), input=proof)
+
+
+def transfer(terminal, saved, staged, destination):
+    row = destination['row']
+    current = _panes(terminal, None, row['session_id'])
+    if (row not in current or process_identity(int(row['pane_pid'])) != destination['process']
+            or not _idle_shell(dict(row, alternate_on='0')) or input_proof(terminal, row) != destination['input']):
+        raise WakeError('restore_destination_changed')
+    if not any(p['window_id'] == staged['window_id'] and p['pane_id'] == staged['pane_id'] for p in current):
+        raise WakeError('restore_staged_client_changed')
+    terminal(None, 'swap-pane', '-d', '-s', staged['pane_id'], '-t', row['pane_id'])
+    # The staged window now contains the exact, qualified placeholder shell.
+    current = _panes(terminal, None, row['session_id'])
+    displaced = [p for p in current if p['window_id'] == staged['window_id']]
+    if (len(displaced) != 1 or displaced[0]['pane_id'] != row['pane_id']
+            or process_identity(int(displaced[0]['pane_pid'])) != destination['process']
+            or not _idle_shell(dict(displaced[0], alternate_on='0'))):
+        raise WakeError('restore_placeholder_cleanup_changed')
+    terminal(None, 'kill-window', '-t', staged['window_id'])
+    actual = next(p for p in _panes(terminal, None, row['session_id']) if p['pane_id'] == staged['pane_id'])
+    return dict(session=saved['session'], session_id=row['session_id'], window_id=actual['window_id'],
+                pane_id=actual['pane_id'], index=int(actual['window_index']), title=actual['window_name'], placeholder=None)
+
+
+def launch(terminal, saved, cwd, start, destination, reserved_indices=()):
+    rows = _panes(terminal, None, '=' + saved['session'])
+    occupied = {int(p['window_index']) for p in rows}
+    index = max(occupied.union(reserved_indices)) + 1
+    if destination is None and saved['index'] not in occupied:
+        index = saved['index']
+    name = destination['row']['window_name'] if destination else saved['title']
+    window, pane = start(name, rows[0]['session_id'] + ':' + str(index)).split('\t')
+    staged = dict(session=saved['session'], session_id=rows[0]['session_id'], window_id=window, pane_id=pane,
+                  index=index, title=name, placeholder=None)
+    return transfer(terminal, saved, staged, destination) if destination else staged

@@ -9,7 +9,7 @@ from pathlib import Path
 from .agent_resume import fingerprint
 from .managed_inventory import InventoryError
 from .runtime_identity_key import codex_identity
-from .wake_restore_placement import _panes, launch_placed, plan_placement
+from .wake_restore_placement import _panes
 from .goal_supervision import _save
 from .shortcut_store import private_directory
 from .tab_monitor import _lock
@@ -234,11 +234,16 @@ class LocalRecovery:
         if other:
             return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
         terminal = runtime.terminal
-        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'],
+        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'], window_id=tab.get('window_id'),
                          unique_saved_title=tab.get('unique_saved_title', True))
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])
-        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True)
+        from .restore_in_place import plan as plan_in_place
+        assigned = plan_in_place(panes, placement, cwd, lambda unused, *a: terminal(None, *a))
+        occupied = {int(p['window_index']) for p in panes}
+        destination = saved['index'] if saved['index'] not in occupied else max(occupied.union(reserved_indices)) + 1
+        candidate = assigned['row'] if assigned else None
+        name = candidate['window_name'] if candidate else saved['name']
         if preview:
             return dict(status='restoreable', preserve_shell=bool(candidate),
                         expected=dict(session=tab['session'], title=name,
@@ -263,7 +268,9 @@ class LocalRecovery:
                     raise InventoryError('stale_target', 'Byobu replaced the selected destination')
                 return runtime.saved.launch(saved['identity'], runtime._profile(saved, context), guard,
                                             name, window_target=target)
-            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices, require_title=True)
+            from .restore_in_place import launch as launch_in_place
+            placement = launch_in_place(lambda unused, *a: terminal(None, *a), placement, cwd, launch,
+                                        assigned, reserved_indices)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored
