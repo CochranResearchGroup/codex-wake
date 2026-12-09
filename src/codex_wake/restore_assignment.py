@@ -29,8 +29,19 @@ def assign(local, tabs):
             if binding['state'] == 'ready':
                 tab['destination_window'] = binding['window_id']
                 used.add(binding['window_id'])
-        for index, tab, record in pending:
+        for index, tab, record in sorted(pending, key=lambda item: not bool(item[1].get('requested_destination'))):
             if 'destination_window' in tab:
+                continue
+            requested = tab.get('requested_destination')
+            if requested:
+                matches = [panes[0] for panes in windows.values() if
+                           int(panes[0]['window_index']) == requested['index'] and
+                           panes[0]['window_name'] == requested['title']]
+                if len(matches) != 1 or matches[0]['window_id'] in used:
+                    tab['assignment_reason'] = 'restore_explicit_destination_unavailable'
+                    continue
+                tab['destination_window'] = matches[0]['window_id']
+                used.add(matches[0]['window_id'])
                 continue
             stable = (tab.get('window_id') if tab.get('server_generation') == context.get('server_generation')
                       and tab.get('server_generation') else None)

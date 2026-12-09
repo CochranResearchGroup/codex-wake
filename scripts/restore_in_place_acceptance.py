@@ -20,6 +20,8 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     preview = restore('--title', 'native-0', '--preview')['outcomes'][0]
     assert preview['status'] == 'restoreable', preview
     assert preview['expected'] == dict(session='fixture', index=7, title='native-0'), preview
+    explicit = restore('7:native-0', '--preview')['outcomes'][0]
+    assert explicit['expected'] == preview['expected'], explicit
     result = restore('--title', 'native-0')['outcomes'][0]
     assert result['status'] == 'resumed', result
     actual = result['actual']

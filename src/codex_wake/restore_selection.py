@@ -7,7 +7,7 @@ def register(parser):
     parser.add_argument('--state', help='Select a saved layout by full ID, or latest')
     parser.add_argument('--abandon', action='store_true', help='Release the selected recovery without launching')
     parser.add_argument('selectors', nargs='*', metavar='TAB',
-                        help='Saved window number, inclusive range, or exact title')
+                        help='Saved number/range/title, or current INDEX:TITLE target')
     parser.add_argument('--title', action='append', default=[], help='Exact title, including numeric titles')
     parser.add_argument('--session', help='Exact saved terminal session')
     parser.add_argument('--all', action='store_true', help='Select all saved windows on this server')
@@ -47,7 +47,16 @@ def select(sessions, args, default_session):
     if not tokens:
         return rows
     selected = set()
+    targets = {}
     for token, literal in tokens:
+        destination = None if literal else re.fullmatch(r'([0-9]+):(.+)', token)
+        if destination:
+            matches = [i for i, tab in enumerate(rows) if tab['title'] == destination[2]]
+            if len(matches) != 1:
+                raise ValueError('Current INDEX:TITLE requires one saved conversation with that title; use saved numbers for duplicate titles.')
+            targets[matches[0]] = dict(index=int(destination[1]), title=destination[2])
+            selected.update(matches)
+            continue
         numbers = None if literal else re.fullmatch(r'([0-9]+)(?:-([0-9]+))?', token)
         if numbers:
             lo = int(numbers[1])
@@ -62,4 +71,5 @@ def select(sessions, args, default_session):
         if not matches:
             raise ValueError(f'No saved windows match {token!r}')
         selected.update(matches)
-    return [tab for i, tab in enumerate(rows) if i in selected]
+    return [dict(tab, requested_destination=targets[i]) if i in targets else tab
+            for i, tab in enumerate(rows) if i in selected]

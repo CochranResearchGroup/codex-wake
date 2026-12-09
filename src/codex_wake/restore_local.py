@@ -186,6 +186,8 @@ class LocalRecovery:
     def reconcile(self, tab, *, preview, reserved_indices=()):
         result = dict(session=tab['session'], index=tab['index'], title=tab['title'])
         try:
+            if tab.get('assignment_reason'):
+                return dict(result, status='held', reason=tab['assignment_reason'])
             saved, reason = capture_record(tab)
             if reason:
                 if reason == 'no_exact_local_conversation' and not any(

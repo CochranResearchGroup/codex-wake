@@ -21,6 +21,10 @@ def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
     scopes = {(tab['server'], tab['session']) for tab in tabs}
     layout = [tab for session in sessions for tab in session['tabs']
               if (tab['server'], tab['session']) in scopes]
+    requests = {(tab['server'], tab['session'], tab['index']): tab['requested_destination']
+                for tab in tabs if 'requested_destination' in tab}
+    layout = [dict(tab, requested_destination=requests[(tab['server'], tab['session'], tab['index'])])
+              if (tab['server'], tab['session'], tab['index']) in requests else tab for tab in layout]
     planned = assign(local, layout)
     tabs = [tab for tab in planned if (tab['server'], tab['session'], tab['index']) in selected]
     indices = {session['workspace']: [tab['index'] for tab in session['tabs']] for session in sessions}
