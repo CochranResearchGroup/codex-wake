@@ -3,6 +3,8 @@ from collections import defaultdict
 import subprocess
 
 from .restore_local import capture_record
+from .agent_resume import fingerprint
+from .tab_recovery import _load
 from .wake_restore_placement import _panes
 
 
@@ -36,6 +38,17 @@ def assign(local, tabs):
         # Surviving exact conversations always reserve their own attachments.
         for index, tab, record in pending:
             try:
+                intent = 'manual-' + fingerprint(record['identity'])
+                receipt = local.directory / ('restore-' + fingerprint(intent) + '.json')
+                prior = _load(receipt) if receipt.is_file() else None
+                target = prior.get('target', {}).get('restore_target') if prior and prior['status'] != 'completed' else None
+                if target:
+                    tab['destination_window'] = target['window_id']
+                    used.add(target['window_id'])
+                    stage = (prior['rows'][0].get('placement') or {}).get('staging')
+                    if stage:
+                        used.add(stage['window_id'])
+                    continue
                 binding = runtime.binding(record, context)
             except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
                 tab['assignment_reason'] = getattr(error, 'code', 'local_evidence_unavailable')

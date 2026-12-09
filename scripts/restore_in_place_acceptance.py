@@ -1,5 +1,6 @@
 """One-to-one in-place restoration assertions on the existing native fixture."""
 import time
+import json
 import os
 from pathlib import Path
 import shlex
@@ -46,7 +47,7 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     tmux('kill-window', '-t', windows[1])
     destinations = [tmux('new-window', '-d', '-P', '-F', '#{window_id}', '-t', 'fixture:' + str(index),
                          '-n', 'Common', '-c', str(workspace),
-                         "env PS1='fixture$ ' bash --noprofile --norc -i") for index in (8, 9)]
+                         "env PS1='fixture$ ' bash --noprofile --norc -i") for index in (1, 2)]
     deadline = time.monotonic() + 5
     while any(bindings().get(identifier) for identifier in expected_ids):
         assert time.monotonic() < deadline
@@ -55,14 +56,27 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     preview = restore('--state', state, '--all', '--session', 'fixture', '--preview')
     common_preview = [r for r in preview['outcomes'] if r['title'] == 'Common']
     assert [r['status'] for r in common_preview] == ['restoreable', 'restoreable'], common_preview
-    assert [r['expected']['index'] for r in common_preview] == [8, 9], common_preview
+    assert [r['expected']['index'] for r in common_preview] == [2, 1], common_preview
     subset = restore('--state', state, str(common[1]['index']), '--preview')['outcomes'][0]
-    assert subset['expected']['index'] == 9, subset
+    assert subset['expected']['index'] == 1, subset
+    here_output = root / 'duplicate-here-preview.json'
+    here_command = shlex.join([str(prefix/'bin/codex-wake'), '--wake-root', str(wake),
+                               'restore', '--state', state, '--here', '--preview', '--json'])
+    tmux('send-keys', '-t', destinations[1], '-l', here_command + ' > ' + shlex.quote(str(here_output)))
+    tmux('send-keys', '-t', destinations[1], 'Enter')
+    deadline = time.monotonic() + 10
+    while not here_output.exists() or not here_output.stat().st_size:
+        assert time.monotonic() < deadline, 'invoking-tab preview unavailable'
+        time.sleep(.05)
+    here = json.loads(here_output.read_text())['outcomes'][0]
+    assert here['conversation_id'] == expected_ids[0], (here, common_preview)
+    assert here['expected']['index'] == 2, here
+    report['checks'].append('here-batch-subset-share-rebuilt-duplicate-title-assignment')
     applied = restore('--state', state, '--all', '--session', 'fixture')
     common_results = [r for r in applied['outcomes'] if r['title'] == 'Common']
     assert [r['status'] for r in common_results] == ['resumed', 'resumed'], common_results
     assert [r['conversation_id'] for r in common_results] == expected_ids
-    assert [r['actual']['window_id'] for r in common_results] == destinations
+    assert [r['actual']['window_id'] for r in common_results] == list(reversed(destinations))
     assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
     again = restore('--state', state, '--all', '--session', 'fixture')
     assert all(r['status'] == 'already_attached' for r in again['outcomes'] if r['title'] == 'Common'), again
