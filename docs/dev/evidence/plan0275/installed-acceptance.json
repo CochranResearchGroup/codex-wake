@@ -1,0 +1,46 @@
+{
+  "package": {
+    "source": "8646f1e4d9b4c41cd180a697a14bb16c5addda8f",
+    "wheel_sha256": "54936e61cdf0300bae68e57600f692d59c9c09d90bd138afacea45e5e83cff1c",
+    "python_files": 409,
+    "mismatches": []
+  },
+  "native": {
+    "status": "PASS",
+    "source_commit": "8646f1e4d9b4c41cd180a697a14bb16c5addda8f",
+    "native_sha256": "1d14597f810f0f79fca5da2bcd715c965e71b24be183d5ee03f4e47ca074d153",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "preview-invoking-tab-after-renumber-no-layout-or-recovery-effects",
+      "background-job-held-with-no-extra-window",
+      "split-pane-held-with-sibling-intact",
+      "calling-shell-replaced-in-place-exact-native-no-suffix-no-staging",
+      "same-recovery-journal-retry-keeps-single-native-client",
+      "real-tty-hangup-completes-journal-without-extra-window",
+      "killed-cli-after-staging-reconciles-same-native-client-in-place"
+    ],
+    "provider_turns": 0,
+    "production_touched": false,
+    "tier": "focused",
+    "budget_seconds": 180,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 21.122,
+    "budget_breach": false,
+    "owned_namespace_removed": true
+  },
+  "focused_tests": {
+    "source": 34,
+    "installed": 34,
+    "compatibility": 30
+  },
+  "review": {
+    "broad_passes": 1,
+    "remediation_passes": 1,
+    "R829-S1": "fixed: cleanup requires exact invoking process ownership",
+    "R829-P1": "fixed: durable staged identity and original destination; killed CLI retries same client"
+  },
+  "hosted_ci": "skipped per no-paid-CI policy"
+}

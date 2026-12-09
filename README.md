@@ -210,6 +210,12 @@ Use `--json` for complete conversation and placement details. Local native
 conversations reuse compatible existing tabs without changing their names;
 only missing tabs are recreated. `codex-wake restore 5:scrapaper` targets current
 tab 5 named scrapaper when that saved title identifies one conversation.
+selection such as `codex-wake restore --session default '1-5,9'`.
+From the shell in the tab you want back, use `codex-wake restore --here`.
+Add `--preview` to inspect its saved conversation and exact current destination first.
+The shortcut reuses that tab and leaves busy or ambiguous destinations untouched.
+Each outcome
+identifies the recovered conversation, its actual placement, or what held it.
 
 For monitor setup, interrupted recovery and app-created sessions, see the
 [terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment-after-reboot).

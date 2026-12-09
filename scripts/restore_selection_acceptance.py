@@ -15,19 +15,18 @@ import time
 import uuid
 
 
-class InPlaceComplete(Exception):
-    pass
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--in-place', action='store_true', help='Qualify normal existing-tab recovery')
+    parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
-    parser.add_argument('--in-place', action='store_true', help='Test existing-tab recovery only')
     args = parser.parse_args()
+    if sum((args.here_only, args.partial_history, args.in_place)) > 1:
+        parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
     from restore_loopback_ssh import endpoint as loopback_ssh
@@ -49,9 +48,9 @@ def main():
                                      text=True,cwd=repository).strip()
     report['source_commit'] = commit
     report['installed_files'] = {}
-    modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement']
-    if args.in_place:
-        modules.extend(['restore_in_place', 'restore_batch', 'restore_assignment'])
+    modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement', 'restore_batch', 'restore_assignment', 'restore_history', 'restore_in_place']
+    if args.here_only:
+        modules.append('restore_here')
     if args.partial_history:
         modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle', 'tab_workspace_discovery'])
     for name in modules:
@@ -164,7 +163,7 @@ def main():
             for i in range(3):
                 identifier, command = seed_native('native-'+str(i))
                 ids.append(identifier)
-                windows.append(tmux('new-window', '-d', '-P', '-F', '#{window_id}', '-t', 'fixture:', '-n', 'native-'+str(i),
+                windows.append(tmux('new-window', '-d', '-P', '-F', '#{window_id}', '-t', 'fixture:', '-n', 'Common' if args.here_only and i else 'native-'+str(i),
                                     '-c', str(workspace), command))
             tmux('select-window', '-t', windows[0])
             until = time.monotonic() + 20
@@ -181,120 +180,129 @@ def main():
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            shared = root/'byobu-state'
-            shared.mkdir(exist_ok=True)
-            (shared/'shared-session').write_text('fixture\n')
-            Path(env['HOME']).mkdir(exist_ok=True)
-            def restore(*argv, extra=None):
-                args = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', *argv, '--json']
-                return json.loads(subprocess.check_output(args, text=True, env=env | (extra or {}), cwd=root))
             if args.in_place:
+                shared = root/'byobu-state'
+                shared.mkdir(exist_ok=True)
+                (shared/'shared-session').write_text('fixture\n')
+                Path(env['HOME']).mkdir(exist_ok=True)
+                def restore(*argv, extra=None):
+                    command = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', *argv, '--json']
+                    return json.loads(subprocess.check_output(command, text=True, env=env | (extra or {}), cwd=root))
                 from restore_in_place_acceptance import run_case
                 run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake)
-                raise InPlaceComplete()
-            before = {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in wake.rglob('*') if p.is_file()}
-            assert {group['name'] for group in restore()['sessions']} == {'fixture', 'other'}
-            assert len(restore('--all', '--dry-run')['outcomes']) == 6
-            assert len(restore('--all', '--session', 'other', '--dry-run')['outcomes']) == 2
-            assert not list((wake/'tab-recovery').glob('restore-*.json'))
-            assert before == {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in wake.rglob('*') if p.is_file()}
-            ambiguous = subprocess.run([str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore',
-                                        '--session','other','--title','duplicate','--json'], env=env,
-                                       cwd=root, text=True, capture_output=True, timeout=10)
-            assert ambiguous.returncode == 2 and json.loads(ambiguous.stdout)['status'] == 'invalid_selection'
-            receiver = root/'ssh-receiver'
-            argv = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', '--dry-run',
-                    '--title', 'native-0', '--json']
-            receiver.write_text('#!/bin/sh\ntest -n "$SSH_CONNECTION" || exit 1\n'
-                                + 'exec env -i SSH_CONNECTION="$SSH_CONNECTION" SSH_TTY="$SSH_TTY" ' + shlex.join([f'{k}={v}' for k,v in env.items()] + argv) + '\n')
-            receiver.chmod(0o700)
-            with loopback_ssh(receiver) as ssh_config:
-                ssh = subprocess.run(['ssh','-tt','-F',str(ssh_config),'fixture','restore'],
-                                     stdin=subprocess.DEVNULL, capture_output=True,text=True,timeout=20,check=True)
-            ssh_result = json.loads(ssh.stdout)
-            assert ssh_result['default_session'] == 'fixture' and ssh_result['current_session'] is None
-            assert ssh_result['outcomes'][0]['conversation_id'] == ids[0], ssh_result
-            # Run inside an actual Byobu/tmux pane; let tmux set both containing-session variables.
-            inside = root/'inside.json'
-            override = root/'override.json'
-            base = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', '--preview', '--json']
-            script = shlex.join(base+['1'])+' > '+shlex.quote(str(inside))+ ' && '+shlex.join(
-                base+['--session','fixture','1'])+' > '+shlex.quote(str(override))
-            tmux('new-window','-d','-t','other:','-n','inspector',script)
-            until = time.monotonic()+15
-            while not override.exists() or override.stat().st_size == 0:
-                assert time.monotonic() < until, 'Attached shell inspection failed'
-                time.sleep(.05)
-            assert json.loads(inside.read_text())['current_session']=='other'
-            assert json.loads(inside.read_text())['outcomes'][0]['session']=='other'
-            assert json.loads(override.read_text())['outcomes'][0]['conversation_id']==ids[0]
-            report['checks'] += ['server-all-and-session-narrowing','ambiguous-title-refused',
-                                 'real-SSH-shared-session-default','attached-numeric-selector-and-explicit-override']
-            initial = restore('--preview','1-3')
-            assert [o['status'] for o in initial['outcomes']]==['already_attached']*3, initial
-            assert all(o['actual']['session']=='fixture' for o in initial['outcomes']), initial
-            report['checks'].append('native-shell-preview-range')
-            subprocess.run(['byobu-session-state','save','test','fixture'], check=True, env=env, cwd=root)
-            tmux('rename-session','-t','fixture','moved')
-            moved_only = restore('--dry-run','1')
-            assert moved_only['outcomes'][0]['actual']['session'] == 'moved', moved_only
-            tmux('kill-window','-t',windows[1])
-            tmux('kill-window','-t',windows[2])
-            subprocess.run(['byobu-session-state','restore','--no-restart-processes','test','fixture'], check=True, env=env, cwd=root)
-            tmux('set-option','-g','automatic-rename','off')
-            target = 'fixture:2'
-            fmt = '#{window_id} #{pane_id} #{pane_pid}'
-            original = tmux('display-message','-p','-t',target,fmt)
-            pane = original.split()[1]
-            draft='SAVED815_UNSENT'
-            tmux('send-keys','-l','-t',pane,draft)
-            tmux('respawn-pane','-k','-t','fixture:3','exec sleep 100')
-            busy = tmux('display-message','-p','-t','fixture:3',fmt)
-            focus = tmux('display-message','-p','-t','fixture:','#{window_id}')
-            preview = restore('--preview','--session','fixture','1-3')
-            assert [o['status'] for o in preview['outcomes']]==['already_attached','restoreable','restoreable'], preview
-            assert preview['outcomes'][0]['actual']['session']=='moved'
-            assert preview['outcomes'][2]['expected']['index'] > 3
-            applied = restore('--session','fixture','1-3')
-            attempts = [applied]
-            until = time.monotonic() + 20
-            while any(o['status'] in ('uncertain', 'held') for o in applied['outcomes']):
-                assert time.monotonic() < until, attempts
-                assert all(o['status'] in ('already_attached', 'resumed', 'uncertain', 'held')
-                           for o in applied['outcomes']), applied
-                time.sleep(.2)
+            elif args.here_only:
+                from restore_here_acceptance import here_case
+                report['here'] = here_case(root, env, prefix, wake, workspace, tmux, ids, windows, bindings, cli)
+                report['checks'].extend(report['here']['checks'])
+            else:
+                shared = root/'byobu-state'
+                shared.mkdir(exist_ok=True)
+                (shared/'shared-session').write_text('fixture\n')
+                Path(env['HOME']).mkdir(exist_ok=True)
+                def restore(*argv, extra=None):
+                    args = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', *argv, '--json']
+                    return json.loads(subprocess.check_output(args, text=True, env=env | (extra or {}), cwd=root))
+                before = {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in wake.rglob('*') if p.is_file()}
+                assert {group['name'] for group in restore()['sessions']} == {'fixture', 'other'}
+                assert len(restore('--all', '--dry-run')['outcomes']) == 6
+                assert len(restore('--all', '--session', 'other', '--dry-run')['outcomes']) == 2
+                assert not list((wake/'tab-recovery').glob('restore-*.json'))
+                assert before == {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in wake.rglob('*') if p.is_file()}
+                ambiguous = subprocess.run([str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore',
+                                            '--session','other','--title','duplicate','--json'], env=env,
+                                           cwd=root, text=True, capture_output=True, timeout=10)
+                assert ambiguous.returncode == 2 and json.loads(ambiguous.stdout)['status'] == 'invalid_selection'
+                receiver = root/'ssh-receiver'
+                argv = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', '--dry-run',
+                        '--title', 'native-0', '--json']
+                receiver.write_text('#!/bin/sh\ntest -n "$SSH_CONNECTION" || exit 1\n'
+                                    + 'exec env -i SSH_CONNECTION="$SSH_CONNECTION" SSH_TTY="$SSH_TTY" ' + shlex.join([f'{k}={v}' for k,v in env.items()] + argv) + '\n')
+                receiver.chmod(0o700)
+                with loopback_ssh(receiver) as ssh_config:
+                    ssh = subprocess.run(['ssh','-tt','-F',str(ssh_config),'fixture','restore'],
+                                         stdin=subprocess.DEVNULL, capture_output=True,text=True,timeout=20,check=True)
+                ssh_result = json.loads(ssh.stdout)
+                assert ssh_result['default_session'] == 'fixture' and ssh_result['current_session'] is None
+                assert ssh_result['outcomes'][0]['conversation_id'] == ids[0], ssh_result
+                # Run inside an actual Byobu/tmux pane; let tmux set both containing-session variables.
+                inside = root/'inside.json'
+                override = root/'override.json'
+                base = [str(prefix/'bin/codex-wake'), '--wake-root', str(wake), 'restore', '--preview', '--json']
+                script = shlex.join(base+['1'])+' > '+shlex.quote(str(inside))+ ' && '+shlex.join(
+                    base+['--session','fixture','1'])+' > '+shlex.quote(str(override))
+                tmux('new-window','-d','-t','other:','-n','inspector',script)
+                until = time.monotonic()+15
+                while not override.exists() or override.stat().st_size == 0:
+                    assert time.monotonic() < until, 'Attached shell inspection failed'
+                    time.sleep(.05)
+                assert json.loads(inside.read_text())['current_session']=='other'
+                assert json.loads(inside.read_text())['outcomes'][0]['session']=='other'
+                assert json.loads(override.read_text())['outcomes'][0]['conversation_id']==ids[0]
+                report['checks'] += ['server-all-and-session-narrowing','ambiguous-title-refused',
+                                     'real-SSH-shared-session-default','attached-numeric-selector-and-explicit-override']
+                initial = restore('--preview','1-3')
+                assert [o['status'] for o in initial['outcomes']]==['already_attached']*3, initial
+                assert all(o['actual']['session']=='fixture' for o in initial['outcomes']), initial
+                report['checks'].append('native-shell-preview-range')
+                subprocess.run(['byobu-session-state','save','test','fixture'], check=True, env=env, cwd=root)
+                tmux('rename-session','-t','fixture','moved')
+                moved_only = restore('--dry-run','1')
+                assert moved_only['outcomes'][0]['actual']['session'] == 'moved', moved_only
+                tmux('kill-window','-t',windows[1])
+                tmux('kill-window','-t',windows[2])
+                subprocess.run(['byobu-session-state','restore','--no-restart-processes','test','fixture'], check=True, env=env, cwd=root)
+                tmux('set-option','-g','automatic-rename','off')
+                target = 'fixture:2'
+                fmt = '#{window_id} #{pane_id} #{pane_pid}'
+                original = tmux('display-message','-p','-t',target,fmt)
+                pane = original.split()[1]
+                draft='SAVED815_UNSENT'
+                tmux('send-keys','-l','-t',pane,draft)
+                tmux('respawn-pane','-k','-t','fixture:3','exec sleep 100')
+                busy = tmux('display-message','-p','-t','fixture:3',fmt)
+                focus = tmux('display-message','-p','-t','fixture:','#{window_id}')
+                preview = restore('--preview','--session','fixture','1-3')
+                assert [o['status'] for o in preview['outcomes']]==['already_attached','restoreable','restoreable'], preview
+                assert preview['outcomes'][0]['actual']['session']=='moved'
+                assert preview['outcomes'][2]['expected']['index'] > 3
                 applied = restore('--session','fixture','1-3')
-                attempts.append(applied)
-            assert applied['outcomes'][0]['status'] == 'already_attached', applied
-            assert all(o['status'] in ('already_attached', 'resumed') for o in applied['outcomes']), applied
-            report['recovery_attempts'] = attempts
-            assert applied['outcomes'][2]['actual']['index'] > 3
-            assert applied['outcomes'][2]['actual']['title'] == 'native-2-restored'
-            assert tmux('display-message','-p','-t','fixture:3',fmt) == busy
-            assert tmux('display-message','-p','-t','fixture:3','#{pane_current_command}') == 'sleep'
-            again = restore('--session','fixture','1-3')
-            assert [o['status'] for o in again['outcomes']]==['already_attached']*3,again
-            assert tmux('display-message','-p','-t',pane,fmt)==original
-            assert draft in tmux('capture-pane','-p','-t',pane)
-            assert tmux('display-message','-p','-t','fixture:','#{window_id}') == focus, (focus,tmux('list-windows','-t','fixture','-F','#{window_index}:#{window_id} #{window_active} #{window_name}'))
-            final_bindings = bindings()
-            assert final_bindings[ids[0]] == initial_bindings[ids[0]] and all(len(final_bindings[i]) == 1 for i in ids)
-            report['actual_outcomes'] = applied['outcomes']
-            report['checks'] += ['supported-byobu-layout-restored','moved-conversation-reused','occupied-slot-preserved-new-tab','shell-draft-pid-and-focus-preserved','repeat-single-native-client']
-            daemon.terminate()
-            daemon.wait(timeout=10)
-            archived = home.with_name('original-account')
-            home.rename(archived)
-            home.mkdir(mode=0o700)
-            try:
-                stale = restore('--preview', '1')['outcomes'][0]
-                assert stale['status'] == 'held' and stale['reason'] == 'recovery_home_changed', stale
-            finally:
-                home.rmdir()
-                archived.rename(home)
-            report['checks'].append('replaced-account-generation-held')
-            report['status'] = 'PASS'
-        except InPlaceComplete:
+                attempts = [applied]
+                until = time.monotonic() + 20
+                while any(o['status'] in ('uncertain', 'held') for o in applied['outcomes']):
+                    assert time.monotonic() < until, attempts
+                    assert all(o['status'] in ('already_attached', 'resumed', 'uncertain', 'held')
+                               for o in applied['outcomes']), applied
+                    time.sleep(.2)
+                    applied = restore('--session','fixture','1-3')
+                    attempts.append(applied)
+                assert applied['outcomes'][0]['status'] == 'already_attached', applied
+                assert all(o['status'] in ('already_attached', 'resumed') for o in applied['outcomes']), applied
+                report['recovery_attempts'] = attempts
+                assert applied['outcomes'][2]['actual']['index'] > 3
+                assert applied['outcomes'][2]['actual']['title'] == 'native-2-restored'
+                assert tmux('display-message','-p','-t','fixture:3',fmt) == busy
+                assert tmux('display-message','-p','-t','fixture:3','#{pane_current_command}') == 'sleep'
+                again = restore('--session','fixture','1-3')
+                assert [o['status'] for o in again['outcomes']]==['already_attached']*3,again
+                assert tmux('display-message','-p','-t',pane,fmt)==original
+                assert draft in tmux('capture-pane','-p','-t',pane)
+                assert tmux('display-message','-p','-t','fixture:','#{window_id}') == focus, (focus,tmux('list-windows','-t','fixture','-F','#{window_index}:#{window_id} #{window_active} #{window_name}'))
+                final_bindings = bindings()
+                assert final_bindings[ids[0]] == initial_bindings[ids[0]] and all(len(final_bindings[i]) == 1 for i in ids)
+                report['actual_outcomes'] = applied['outcomes']
+                report['checks'] += ['supported-byobu-layout-restored','moved-conversation-reused','occupied-slot-preserved-new-tab','shell-draft-pid-and-focus-preserved','repeat-single-native-client']
+                daemon.terminate()
+                daemon.wait(timeout=10)
+                archived = home.with_name('original-account')
+                home.rename(archived)
+                home.mkdir(mode=0o700)
+                try:
+                    stale = restore('--preview', '1')['outcomes'][0]
+                    assert stale['status'] == 'held' and stale['reason'] == 'recovery_home_changed', stale
+                finally:
+                    home.rmdir()
+                    archived.rename(home)
+                report['checks'].append('replaced-account-generation-held')
             report['status'] = 'PASS'
         except BaseException as error:
             report.update(status='FAIL', error=str(error)[:3000])

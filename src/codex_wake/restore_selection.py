@@ -3,6 +3,7 @@ import re
 
 
 def register(parser):
+    parser.add_argument('--here', action='store_true', help='Restore the saved conversation in this invoking tab')
     parser.add_argument('--history', action='store_true', help='List complete saved layouts')
     parser.add_argument('--state', help='Select a saved layout by full ID, or latest')
     parser.add_argument('--abandon', action='store_true', help='Release the selected recovery without launching')
