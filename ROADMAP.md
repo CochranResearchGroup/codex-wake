@@ -1974,3 +1974,8 @@ recreates only absent tabs, pairs duplicate titles one-to-one and reconciles
 interrupted staging without another client. Focused installed native acceptance
 passes without provider calls or production changes. Plan0275 remains OPEN;
 integration with overlapping PR830, broader remote scope and deployment remain.
+
+P275 local delivery complete: PR831 merged5a4a1e07 and deployed immutable CLI
+prefix0.22.0.dev45-5a4a1e07; PR830superseded,829closed. Shared --here/batch mapping,
+native red-green acceptance and deployed read-only roster qualify local behavior.
+No services or pane processes changed. Parent826 retains broader remote scope.

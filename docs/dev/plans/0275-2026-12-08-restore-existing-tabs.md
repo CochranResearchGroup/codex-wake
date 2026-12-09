@@ -1,17 +1,19 @@
 # Issue826 | Restore existing terminal tabs
 
-State: OPEN
+State: CLOSED
 Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
 
 ## Current State
 
-Combined PR830/831 source at99942cec passes normal in-place and --here native
-acceptance. The two entry paths share destination assignment and pending-target
-reservations. One integration review and one bounded remediation resolved both
-Spec findings, plus deterministic late-hangup diagnosis. Operator authorized
-review/merge/deploy. Production remains unchanged at this premerge checkpoint;
-merge the accepted PR831 head, then deploy only that exact origin/main commit.
-Parent #826 remains OPEN for broader SSH/application-owner placement acceptance.
+Merged and deployed through PR831 at5a4a1e074126685944689881beb318c528323684.
+PR830 closed as superseded; issue829 closed. Exact merged package420Pythonfiles
+verified in immutable prefix0.22.0.dev45-5a4a1e07. Both native journeys and local
+checks pass; deployed15focusedchecks pass. All9CLI launchers now resolve to that
+prefix. Production read-only preview:19attached,5restoreable,1uncertain,5held,
+5layout-only. All pane process identities and existing tabmonitor are unchanged;
+no service restart, native daemon change, provider call or live batch restore.
+Rollback prefix and manifest retained outsideGit. Local placement delivery is
+complete; parent826 remains open for broader remote/application-owner scope.
 
 ## Scope and acceptance
 
@@ -111,3 +113,23 @@ and /tmp/issue826-combined-focused312.log. Native invocation is the earlier exac
 command with --in-place or --here-only, --source99942cec and integration final
 receipt filename. Pinned lint, policy wiring and diff checks pass. Hosted CI
 skipped. Curated summary docs/dev/evidence/plan0275/in-place-integration.json.
+
+## Deployed closeout
+
+Source and installed identity:5a4a1e074126685944689881beb318c528323684,
+/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-5a4a1e07.
+Wheel SHA2569e1a9a0f80b3cecfa12efe8fb53ce39924f2c7ef4703bd0002e264ac5560b44f.
+Exact source/wheel/install comparison420files; preserved prior dependency pins.
+15installedfocusedtests PASS1.862s, pip dependency validation PASS. `restore --all
+--preview --json` before cutover and readable preview after cutover confirm the
+current roster and compact result. Qualified native source is byte-identical to
+the merged source, as confirmed by `git diff origin/main 99942cec -- src scripts
+tests pyproject.toml` (empty). No repeat comprehensive/native suites needed for
+an identical code/dependency environment. Hosted CI skipped. Current monitor
+keeps09c3d26b because formatting and monitor modules are unchanged in this slice.
+
+Curated receipt: docs/dev/evidence/plan0275/deployment.json. Private staging,
+cutover and rollback receipts: qualification/issue826 under user Wake state.
+Task worktree is removed after final docs PR remote custody verification. All
+unrelated dirty main files and unrelated worktrees are preserved. Memory
+unavailable: liveGraphitihealthy, but reviewed Wake cloud routing unqualified.

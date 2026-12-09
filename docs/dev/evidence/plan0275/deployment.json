@@ -1,0 +1,27 @@
+{
+  "status": "deployed",
+  "source": "5a4a1e074126685944689881beb318c528323684",
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-5a4a1e07",
+  "previous_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-09c3d26b",
+  "python_sources": 420,
+  "wheel_sha256": "9e1a9a0f80b3cecfa12efe8fb53ce39924f2c7ef4703bd0002e264ac5560b44f",
+  "launcher_count": 9,
+  "preview_summary": "Preview: 5 to restore, 19 already attached, 1 uncertain, 5 held, 5 layouts present.",
+  "pane_processes_unchanged": true,
+  "monitor_unchanged": true,
+  "service_restarts": 0,
+  "native_lifecycle_calls": 0,
+  "provider_calls": 0,
+  "live_restores": 0,
+  "installed_tests": {
+    "count": 15,
+    "seconds": 1.862,
+    "status": "PASS"
+  },
+  "pr": "https://github.com/CochranResearchGroup/codex-wake/pull/831",
+  "superseded_pr": 830,
+  "closed_issue": 829,
+  "parent_issue_826": "open: remote/application-owner placement outside local slice",
+  "hosted_ci": "skipped by policy",
+  "rollback": "Previous immutable prefix retained; launcher rollback manifest in user-scoped qualification evidence."
+}
