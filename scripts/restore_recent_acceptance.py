@@ -1,6 +1,7 @@
 """Stored recency plus tab lineage through real restore/native/tmux and codex-recent."""
 import json
 import os
+import sys
 from pathlib import Path
 import shutil
 import shlex
@@ -104,11 +105,18 @@ def single_pin_case(tmux, ids, windows, workspace, report, cli, env, prefix, wak
     """A historical one-tab layout cannot claim a newer same-cwd peer."""
     from codex_wake.environment_roster import EnvironmentRoster
     sample=cli('monitor-status')['snapshot']
-    from codex_wake.native_protocol import native_request
-    native=next(p['binding']['native_source'] for r in sample['resources']
-                for p in r.get('traits',{}).get('panes',[]) if (p.get('binding') or {}).get('conversation_id')==ids[2])
-    native_request(native['endpoint'],native['executable'],'thread/name/set',
-                   dict(threadId=ids[2],name='native-0'),5)
+    # Exercise duplicate labels at the public utility boundary without
+    # altering the native observer's own session-name state.
+    real_recent=shutil.which('codex-recent')
+    tool_dir=wake.parent/'recent-tool'
+    tool_dir.mkdir()
+    tool=tool_dir/'codex-recent'
+    tool.write_text('#!'+sys.executable+'\nimport json,subprocess,sys\n'
+        +'rows=json.loads(subprocess.check_output(['+repr(real_recent)+',*sys.argv[1:]],text=True))\n'
+        +'for row in rows:\n if row["id"]=='+repr(ids[2])+': row["name"]="native-0"\n'
+        +'print(json.dumps(rows))\n')
+    tool.chmod(0o700)
+    env['PATH']=str(tool_dir)+os.pathsep+env['PATH']
     tmux('rename-window','-t',windows[2],'native-0')
     cli('monitor-refresh')
     sample=cli('monitor-status')['snapshot']
@@ -121,7 +129,7 @@ def single_pin_case(tmux, ids, windows, workspace, report, cli, env, prefix, wak
             'restore','--session','fixture',*argv,'--json'],env=env,text=True))
     state=restore('--state','latest')['selected_state']
     pinned=restore('--state',state,'--title','native-0')
-    assert pinned['outcomes'][0]['conversation_id']==ids[0]
+    assert pinned['outcomes'][0].get('conversation_id')==ids[0],pinned
     preview=restore('--title','native-0','--preview')['outcomes'][0]
     assert preview['conversation_id']==ids[0] and preview['actual']['window_id']==windows[0],preview
     report['checks'].append('historical-single-tab-pin-cannot-claim-newer-current-shared-cwd-peer')

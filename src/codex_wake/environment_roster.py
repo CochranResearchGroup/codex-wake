@@ -233,6 +233,8 @@ class EnvironmentRoster:
             if count >= 10000:
                 raise ValueError('Saved binding history exceeds bounded recovery capacity')
             row = read(path)
+            if not isinstance(row, dict):
+                raise ValueError('Saved binding record is not an object')
             if slot(row) in wanted:
                 result.append(row)
         return result

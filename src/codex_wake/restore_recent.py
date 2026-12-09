@@ -41,7 +41,7 @@ def _catalog(home, cwd):
     seen = set()
     for row in rows:
         identifier = row['id']
-        if (str(UUID(identifier)) != identifier or identifier in seen or row['cwd'] != cwd
+        if (not isinstance(identifier, str) or str(UUID(identifier)) != identifier or identifier in seen or row['cwd'] != cwd
                 or row.get('archived') not in (0, False) or row.get('name') is not None and not isinstance(row.get('name'), str)):
             raise ValueError('ambiguous codex-recent metadata')
         seen.add(identifier)
