@@ -131,7 +131,7 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     pidfile = root / 'restore-pid'
     script = intercept / 'tmux'
     script.write_text('#!/bin/sh\nfor arg in "$@"; do\n'
-                      'if [ "$arg" = swap-pane ]; then kill -KILL "$(cat ' + shlex.quote(str(pidfile)) + ')"; exit 99; fi\n'
+                      'case "$arg" in *swap-pane*) kill -KILL "$(cat ' + shlex.quote(str(pidfile)) + ')"; exit 99 ;; esac\n'
                       'done\nexec ' + shlex.quote(shutil.which('tmux')) + ' "$@"\n')
     script.chmod(0o700)
     with (root / 'interrupted.log').open('w') as log:
@@ -154,6 +154,40 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
     assert len(bindings()[ids[2]]) == 1
     report['checks'].append('sigkill-after-staging-retry-rehomes-original-client-without-relaunch')
+
+    # An input race at the final native boundary must not move the draft.
+    tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
+         "env PS1='fixture$ ' bash --noprofile --norc -i")
+    deadline = time.monotonic() + 5
+    while bindings().get(ids[2]):
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    placeholder = tmux('display-message', '-p', '-t', target, '#{pane_id}')
+    race = root / 'input-race'
+    race.mkdir()
+    once = root / 'input-injected'
+    real = shlex.quote(shutil.which('tmux'))
+    script = race / 'tmux'
+    script.write_text('#!/bin/sh\nfor arg in "$@"; do\ncase "$arg" in *swap-pane*)\n'
+                      'if [ ! -e ' + shlex.quote(str(once)) + ' ]; then\n'
+                      + real + ' send-keys -t ' + shlex.quote(placeholder) + ' -l LATE_DRAFT\n'
+                      'touch ' + shlex.quote(str(once)) + '\nfi ;; esac\ndone\nexec '
+                      + real + ' "$@"\n')
+    script.chmod(0o700)
+    raced = restore('--state', state, '--title', 'native-2',
+                    extra=dict(PATH=str(race) + os.pathsep + env['PATH']))['outcomes'][0]
+    assert once.exists(), 'input race was not exercised'
+    assert tmux('display-message', '-p', '-t', target, '#{pane_id}') == placeholder, raced
+    assert 'LATE_DRAFT' in tmux('capture-pane', '-p', '-t', target)
+    assert raced['status'] == 'uncertain', raced
+    staged_pane = bindings()[ids[2]][0]
+    staged_pid = tmux('display-message', '-p', '-t', staged_pane, '#{pane_pid}')
+    tmux('send-keys', '-t', placeholder, 'C-u')
+    retried = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert retried['status'] == 'resumed' and retried['actual']['window_id'] == target, retried
+    assert tmux('display-message', '-p', '-t', staged_pane, '#{pane_pid}') == staged_pid
+    assert len(bindings()[ids[2]]) == 1
+    report['checks'].append('draft-arriving-at-swap-keeps-original-tab-and-retry-reuses-staged-client')
 
     human = subprocess.check_output([str(prefix / 'bin/codex-wake'), '--wake-root', str(wake),
                                      'restore', '--state', state, '--title', 'native-2'], env=env, text=True)

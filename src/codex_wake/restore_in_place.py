@@ -50,6 +50,18 @@ def plan(rows, saved, cwd, terminal):
     return dict(row=row, process=process_identity(int(row['pane_pid'])), input=proof)
 
 
+def _native_condition(row, proof):
+    checks = {key: row[key] for key in ('session_id', 'window_id', 'pane_id', 'pane_pid', 'pane_current_command')}
+    checks.update(window_panes='1', window_linked='0', pane_in_mode='0',
+                  cursor_x=proof['cursor_x'], cursor_y=proof['cursor_y'])
+    condition = '1'
+    for key, value in checks.items():
+        if not re.fullmatch(r'[a-zA-Z0-9_$@%.-]+', str(value)):
+            raise PlacementError('restore_destination_changed')
+        condition = '#{&&:' + condition + ',#{==:#{' + key + '},' + str(value) + '}}'
+    return condition
+
+
 def transfer(terminal, saved, staged, destination):
     row = destination['row']
     current = _panes(terminal, None, row['session_id'])
@@ -60,7 +72,11 @@ def transfer(terminal, saved, staged, destination):
         if (row not in current or process_identity(int(row['pane_pid'])) != destination['process']
                 or not _idle_shell(dict(row, alternate_on='0')) or input_proof(terminal, row) != destination['input']):
             raise PlacementError('restore_destination_changed')
-        terminal(None, 'swap-pane', '-d', '-s', staged['pane_id'], '-t', row['pane_id'])
+        terminal(None, 'if-shell', '-F', '-t', row['pane_id'], _native_condition(row, destination['input']),
+                 f"swap-pane -d -s {staged['pane_id']} -t {row['pane_id']}")
+        swapped = [p for p in _panes(terminal, None, row['session_id']) if p['pane_id'] == staged['pane_id']]
+        if len(swapped) != 1 or swapped[0]['window_id'] != row['window_id']:
+            raise PlacementError('restore_destination_changed')
     elif locations[0]['window_id'] != row['window_id']:
         raise PlacementError('restore_staged_client_changed')
     # The staged window now contains the exact, qualified placeholder shell.
@@ -72,7 +88,10 @@ def transfer(terminal, saved, staged, destination):
             or input_proof(terminal, displaced[0]) != destination['input']):
         raise PlacementError('restore_placeholder_cleanup_changed')
     if displaced:
-        terminal(None, 'kill-window', '-t', staged['window_id'])
+        terminal(None, 'if-shell', '-F', '-t', row['pane_id'], _native_condition(displaced[0], destination['input']),
+                 f"kill-pane -t {row['pane_id']}")
+        if any(p['pane_id'] == row['pane_id'] for p in _panes(terminal, None, row['session_id'])):
+            raise PlacementError('restore_placeholder_cleanup_changed')
     actual = next(p for p in _panes(terminal, None, row['session_id']) if p['pane_id'] == staged['pane_id'])
     return dict(session=saved['session'], session_id=row['session_id'], window_id=actual['window_id'],
                 pane_id=actual['pane_id'], index=int(actual['window_index']), title=actual['window_name'], placeholder=None)
@@ -86,6 +105,8 @@ def launch(terminal, saved, cwd, start, destination, reserved_indices=(), retain
         index = saved['index']
     name = destination['row']['window_name'] if destination else saved['title']
     window, pane = start(name, rows[0]['session_id'] + ':' + str(index)).split('\t')
+    if not re.fullmatch(r'@\d+', window) or not re.fullmatch(r'%\d+', pane):
+        raise PlacementError('live_restore_launch_identity_unverified')
     staged = dict(session=saved['session'], session_id=rows[0]['session_id'], window_id=window, pane_id=pane,
                   index=index, title=name, placeholder=None)
     if retain:
