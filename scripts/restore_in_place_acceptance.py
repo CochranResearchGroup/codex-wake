@@ -49,6 +49,8 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli):
     common_preview = [r for r in preview['outcomes'] if r['title'] == 'Common']
     assert [r['status'] for r in common_preview] == ['restoreable', 'restoreable'], common_preview
     assert [r['expected']['index'] for r in common_preview] == [8, 9], common_preview
+    subset = restore('--state', state, str(common[1]['index']), '--preview')['outcomes'][0]
+    assert subset['expected']['index'] == 9, subset
     applied = restore('--state', state, '--all', '--session', 'fixture')
     common_results = [r for r in applied['outcomes'] if r['title'] == 'Common']
     assert [r['status'] for r in common_results] == ['resumed', 'resumed'], common_results

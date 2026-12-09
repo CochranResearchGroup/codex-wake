@@ -17,7 +17,12 @@ def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
     local = LocalRecovery(root)
     local.rebuild_nested = rebuild_nested
     from .restore_assignment import assign
-    tabs = assign(local, tabs)
+    selected = {(tab['server'], tab['session'], tab['index']) for tab in tabs}
+    scopes = {(tab['server'], tab['session']) for tab in tabs}
+    layout = [tab for session in sessions for tab in session['tabs']
+              if (tab['server'], tab['session']) in scopes]
+    planned = assign(local, layout)
+    tabs = [tab for tab in planned if (tab['server'], tab['session'], tab['index']) in selected]
     indices = {session['workspace']: [tab['index'] for tab in session['tabs']] for session in sessions}
     titles = Counter((session['workspace'], tab['title']) for session in sessions for tab in session['tabs'])
     from .restore_app_owner import reconcile_owner
