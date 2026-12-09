@@ -9,11 +9,11 @@ lanes:
     branch: fix/issue826-in-place-restore
     target: origin/main
     plan_state: OPEN
-    custody_state: LOCAL_ONLY
+    custody_state: REMOTE_PRESERVED
     dependencies: []
     overlaps: ['PR830 --here']
     updated_at: 2026-12-08
-    disposition: Source accepted; production unchanged; integration and remote placement remain.
+    disposition: PR831 draft preserves accepted source; checkout released after exact remote readback; PR830 integration and remote placement remain.
   - id: NATIVE-BOOTSTRAP-0274
     owner: primary / ecochran76
     objective: Respect existing caller allowance during native metadata bootstrap

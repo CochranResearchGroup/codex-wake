@@ -71,3 +71,13 @@ Pinned Ruff0.14.2 `check --select F821,F822,F823 src scripts tests .codex/hooks`
 `python scripts/check_policy_wiring.py` and `git diff --check` PASS.
 Remote origin/main readback remains base09c3d26b. Memory disposition unavailable:
 reviewed project-cloud routing was unqualified, not a Graphiti service outage.
+
+## Review handoff and custody
+
+Draft PR https://github.com/CochranResearchGroup/codex-wake/pull/831 owns this
+local placement slice. Remote branch fix/issue826-in-place-restore verified at
+7feb639ae889ab73456e844e954e67f9b5dd5ff5 before this custody-only checkpoint.
+Task checkout released after clean status, final remote SHA verification and
+registered inventory readback. Branch retained unmerged. Main dirty work and all
+unrelated checkouts remain untouched. Next action: reconcile PR830 overlap and
+review PR831 before any merge/deployment. Plan and parent issue remain OPEN.
