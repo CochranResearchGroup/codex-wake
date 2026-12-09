@@ -219,6 +219,17 @@ class LocalRecovery:
         prior = _load(receipt) if receipt.exists() else None
         pending = prior and prior['status'] != 'completed'
         if binding['state'] == 'ready':
+            staged = prior['rows'][0].get('placement') if pending else None
+            if (staged and staged.get('destination') and binding.get('pane_id') == staged['pane_id']):
+                row = staged['destination']['row']
+                if preview:
+                    return dict(status='restoreable', reason='staged_client_relocation_pending', preserve_shell=True,
+                                expected=dict(session=tab['session'], index=int(row['window_index']), title=row['window_name']))
+                from .restore_in_place import transfer
+                actual = transfer(lambda unused, *a: runtime.terminal(None, *a), dict(session=tab['session']),
+                                  staged, staged['destination'])
+                _save(receipt, dict(prior, status='completed', rows=[dict(prior['rows'][0], status='resumed', actual=actual)]))
+                return dict(status='resumed', actual=actual)
             if not preview and pending:
                 _save(receipt, dict(prior, status='completed',
                                     rows=[dict(prior['rows'][0], status='resumed', actual=binding)]))
@@ -270,9 +281,12 @@ class LocalRecovery:
                     raise InventoryError('stale_target', 'Byobu replaced the selected destination')
                 return runtime.saved.launch(saved['identity'], runtime._profile(saved, context), guard,
                                             name, window_target=target)
+            def retain(staged):
+                row['placement'] = staged
+                _save(receipt, attempt)
             from .restore_in_place import launch as launch_in_place
             placement = launch_in_place(lambda unused, *a: terminal(None, *a), placement, cwd, launch,
-                                        assigned, reserved_indices)
+                                        assigned, reserved_indices, retain=retain)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored

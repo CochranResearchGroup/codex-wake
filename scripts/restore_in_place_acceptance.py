@@ -1,8 +1,13 @@
 """One-to-one in-place restoration assertions on the existing native fixture."""
 import time
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
 
 
-def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli):
+def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake):
     target = windows[0]
     tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
          "env PS1='fixture$ ' bash --noprofile --norc -i")
@@ -110,3 +115,40 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli):
     repeated = restore('--state', state, '--title', 'native-2')['outcomes'][0]
     assert repeated['status'] == 'already_attached' and repeated['actual']['pane_id'] == restored['actual']['pane_id'], repeated
     report['checks'].append('only-missing-tab-created-with-exact-title-repeat-reuses-client')
+
+    target = restored['actual']['window_id']
+    tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
+         "env PS1='fixture$ ' bash --noprofile --norc -i")
+    deadline = time.monotonic() + 5
+    while bindings().get(ids[2]):
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    before = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines()
+    intercept = root / 'intercept'
+    intercept.mkdir()
+    pidfile = root / 'restore-pid'
+    script = intercept / 'tmux'
+    script.write_text('#!/bin/sh\nfor arg in "$@"; do\n'
+                      'if [ "$arg" = swap-pane ]; then kill -KILL "$(cat ' + shlex.quote(str(pidfile)) + ')"; exit 99; fi\n'
+                      'done\nexec ' + shlex.quote(shutil.which('tmux')) + ' "$@"\n')
+    script.chmod(0o700)
+    with (root / 'interrupted.log').open('w') as log:
+        process = subprocess.Popen([str(prefix / 'bin/codex-wake'), '--wake-root', str(wake),
+                                    'restore', '--state', state, '--title', 'native-2', '--json'],
+                                   env=env | dict(PATH=str(intercept) + os.pathsep + env['PATH']),
+                                   stdout=log, stderr=log)
+        pidfile.write_text(str(process.pid))
+        assert process.wait(timeout=30) == -9, 'fixture did not kill the original restorer'
+    deadline = time.monotonic() + 15
+    while not bindings().get(ids[2]):
+        assert time.monotonic() < deadline, 'staged exact client did not attach'
+        time.sleep(.1)
+    staged_pane = bindings()[ids[2]][0]
+    staged_pid = tmux('display-message', '-p', '-t', staged_pane, '#{pane_pid}')
+    retried = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert retried['status'] in ('resumed', 'already_attached'), retried
+    assert retried['actual']['window_id'] == target, retried
+    assert tmux('display-message', '-p', '-t', staged_pane, '#{pane_pid}') == staged_pid
+    assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
+    assert len(bindings()[ids[2]]) == 1
+    report['checks'].append('sigkill-after-staging-retry-rehomes-original-client-without-relaunch')
