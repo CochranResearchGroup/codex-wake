@@ -156,6 +156,27 @@ that saved layout. You can open other windows and reboot again while finishing
 the same recovery. The inventory also shows the latest observed layout when
 the two differ.
 
+The pin retains layout, not an obsolete conversation choice. Default recovery
+uses `codex-recent --json --here -n 128` on PATH with the selected `CODEX_HOME`
+and project directory. It consumes the utility's usage ordering and compares
+recorded bindings for each tab. Several tabs can share a project: each must have
+its own lineage or independently qualified session-name match. A newer session
+without a defensible tab assignment holds recovery rather than falling back to
+an older session. A genuinely single-tab project can use its newest session.
+Fresh terminal discovery includes peers opened since the last monitor snapshot.
+
+The utility is read-only, bounded to three seconds per home/project and called
+once per distinct home/project per manual command. Historical binding reads are
+bounded to10,000 records; pending recovery reads to1,024 receipts. No periodic
+store scan or provider call is added. Missing utility, unavailable metadata and
+ambiguous assignments produce held outcomes. JSON includes selection evidence
+and bounded candidate IDs. An interrupted launch retains its chosen session in
+the existing recovery journal so retries reuse that same client.
+
+`--state STATE_ID` (including `--state latest`) explicitly requests that exact
+historical snapshot and bypasses this current-store selection. Busy clients and
+shell drafts remain protected; exit an obsolete client before restoring its tab.
+
 The listing reports unavailable workspaces and their observation failure reasons.
 JSON includes `observation_status` and `unavailable`. A fresh snapshot can contain
 partial observations when a workspace probe reaches its deadline.

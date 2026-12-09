@@ -1,6 +1,6 @@
 # Issue826 | Restore existing terminal tabs
 
-State: CLOSED
+State: OPEN
 Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
 
 ## Current State
@@ -183,3 +183,66 @@ private qualification/restore-home-20261209 preserves first failures and readbac
 Source/mock/Windows/comprehensive boundaries remain explicit. Task checkout
 removed after final documentation custody; dirty main/unrelated worktrees kept.
 Memory unavailable: no qualified reviewed Wake project route in this session.
+
+## Session-recency correction | 2026-12-09
+
+Owner primary; branch fix/issue826-session-recency basedd6b10211, same bounded
+local lane checkout retained for actual implementation then removed after remote
+custody. Preserve dirty main and dirty ../codex-util; consume codex-recent as a
+read-only CLI, do not duplicate its database query or edit that repository.
+Original red-pinned-selection.json proves default restore selects the Dec6
+conversation despite239recorded states containing the intended Dec8binding.
+Pinned historical snapshot outranks subsequent per-tab observations. Separately,
+--here could not map renamed codex to savedssvps after a new server generation.
+
+Operator clarifies the session store's actual recent usage must inform the right
+session, and several tabs share soylei-website. The current codex-recent --json
+contract returns metadata in most-recently-updated order for the selected
+CODEX_HOME/cwd. Consume that order; do not sort roster guest-wall timestamps.
+
+Default selection will overlay historical geometry with a current-store candidate
+chosen using that tab's same-generation/window binding lineage and exact distinct
+session-name evidence. A directory with one logical tab can use its newest
+interactive session; shared directories require tab-specific evidence and distinct
+one-to-one session assignments. Unresolved evidence/ties hold with explicit reason;
+never silently fall back to a stale pinned conversation. Explicit --state retains
+exact historical semantics. Both --here and batch use the same resolved sessions.
+A changed display title may use an otherwise unique saved index+cwd destination
+only after exact surviving/title assignments reserve their windows. Existing
+process, draft, ownership, missing-thread and immutable-build guards stay in force.
+
+One bounded history/catalog read per command, cached per home/cwd; no periodic
+monitor scan or model/provider request. codex-recent failure or absence holds
+selection rather than guessing; no private session names or transcripts in Git.
+Public seam: existing installed real native/tmux acceptance plus real codex-recent
+for newer same-tab binding despite stale pin, same-cwd peer separation, renamed
+invoking tab, explicit historical override, preview/apply consistency and repeat.
+
+
+### Qualification and review
+
+Source97be14fb. Current-store selection is bounded and manual-only. Fresh actual
+terminal context prevents a historical one-tab pin or stale monitor snapshot
+from claiming another same-directory tab. Independent matching names can qualify
+ownership; conflicting lineages and newer unassigned work hold instead of numeric
+order assignment or stale fallback. The existing recovery journal retains exact
+selected panes and logical tab role before launch; interrupted store-only retry
+reuses its owned staged client. Legacy receipts remain readable.
+
+One bounded Spec review found historical single-tab and overlapping-lineage
+ownership defects. Both reproduced through installed native CLI and now pass;
+primary Standards review has no outstanding blocking findings. Additional
+red/green probes cover stale actual-terminal context, renamed post-reboot --here,
+unassigned newer sessions and interrupted store-only choice. Six focused installed
+journeys pass with zero provider calls and zero owned leftovers;43selected unit
+checks PASS7.564s. Ruff0.14.2 undefined-name checks, policy wiring and diff checks
+pass. A legacy journal unit failure was retained and corrected before final pass.
+Source-parity rejection during the last harness sequence was an integrity gate,
+not a product pass; corrected immutable-source compatibility run passed.
+
+Curated session-recency.json owns exact source/checks/bounds. Private first-failure
+and final receipts remain in qualification/restore-newest-binding-20261209. No
+comprehensive/Windows claim. Newer-lineage fixture records a real native session
+through the public roster observation seam; direct duplicate-native-name launch
+readiness was not qualified. Hosted CI skipped. Awaiting merge and CLI deployment;
+production old client must be exited manually before exact newer resume.

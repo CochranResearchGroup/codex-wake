@@ -221,6 +221,24 @@ class EnvironmentRoster:
         except FileNotFoundError:
             raise ValueError('Saved state does not exist.') from None
 
+    def binding_history(self, tabs):
+        """Read bounded immutable observations for these exact tab lineages."""
+        def slot(tab):
+            return (tab.get('server'), tab['session'], tab.get('server_generation'), tab.get('window_id'))
+        wanted = {slot(tab) for tab in tabs if tab.get('server_generation') and tab.get('window_id')}
+        if not wanted:
+            return []
+        result = []
+        for count, path in enumerate(sorted((self.directory / 'tabs').glob('*.json'))):
+            if count >= 10000:
+                raise ValueError('Saved binding history exceeds bounded recovery capacity')
+            row = read(path)
+            if not isinstance(row, dict):
+                raise ValueError('Saved binding record is not an object')
+            if slot(row) in wanted:
+                result.append(row)
+        return result
+
     def history(self, server=None):
         states = []
         for path in (self.directory / 'states').glob('*.json'):
