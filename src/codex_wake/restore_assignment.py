@@ -1,5 +1,6 @@
 """Freeze one-to-one local destinations before a manual recovery batch."""
 from collections import defaultdict
+import subprocess
 
 from .restore_local import capture_record
 from .wake_restore_placement import _panes
@@ -9,15 +10,24 @@ def assign(local, tabs):
     result = [dict(tab) for tab in tabs]
     groups = defaultdict(list)
     for index, tab in enumerate(result):
-        record, reason = capture_record(tab)
+        try:
+            record, reason = capture_record(tab)
+        except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+            tab['assignment_reason'] = getattr(error, 'code', 'local_evidence_unavailable')
+            continue
         if not reason and not tab.get('app_owner'):
             groups[(tab['server'], tab['session'])].append((index, tab, record))
     for members in groups.values():
-        runtime = local.runtime(members[0][1])
-        context = runtime.context(members[0][1]['workspace'])
-        if not context['session_id']:
+        try:
+            runtime = local.runtime(members[0][1])
+            context = runtime.context(members[0][1]['workspace'])
+            if not context['session_id']:
+                continue
+            rows = _panes(runtime.terminal, None, context['session_id'])
+        except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+            for _, tab, _ in members:
+                tab['assignment_reason'] = getattr(error, 'code', 'local_evidence_unavailable')
             continue
-        rows = _panes(runtime.terminal, None, context['session_id'])
         windows = {}
         for row in rows:
             windows.setdefault(row['window_id'], []).append(row)
@@ -25,12 +35,16 @@ def assign(local, tabs):
         pending = sorted(members, key=lambda item: (item[1]['index'], item[2]['identity']['conversation_id']))
         # Surviving exact conversations always reserve their own attachments.
         for index, tab, record in pending:
-            binding = runtime.binding(record, context)
+            try:
+                binding = runtime.binding(record, context)
+            except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+                tab['assignment_reason'] = getattr(error, 'code', 'local_evidence_unavailable')
+                continue
             if binding['state'] == 'ready':
                 tab['destination_window'] = binding['window_id']
                 used.add(binding['window_id'])
         for index, tab, record in sorted(pending, key=lambda item: not bool(item[1].get('requested_destination'))):
-            if 'destination_window' in tab:
+            if 'destination_window' in tab or tab.get('assignment_reason'):
                 continue
             requested = tab.get('requested_destination')
             if requested:

@@ -180,6 +180,10 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     assert tmux('display-message', '-p', '-t', target, '#{pane_id}') == placeholder, raced
     assert 'LATE_DRAFT' in tmux('capture-pane', '-p', '-t', target)
     assert raced['status'] == 'uncertain', raced
+    deadline = time.monotonic() + 15
+    while not bindings().get(ids[2]):
+        assert time.monotonic() < deadline, 'staged client not yet attached after protected input race'
+        time.sleep(.1)
     staged_pane = bindings()[ids[2]][0]
     staged_pid = tmux('display-message', '-p', '-t', staged_pane, '#{pane_pid}')
     tmux('send-keys', '-t', placeholder, 'C-u')
@@ -194,3 +198,27 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     assert human.splitlines()[0] == 'Restore: 1 already attached.', human
     assert len(human.splitlines()) <= 3 and ids[2] not in human, human
     report['checks'].append('human-restore-summarizes-result-json-retains-full-details')
+
+    # A valid captured native image may disappear after an upgrade. Its failure
+    # must not abort a different selected conversation in the same session.
+    from codex_wake.environment_roster import EnvironmentRoster
+    cli('monitor-refresh')
+    sample = cli('monitor-status')['snapshot']
+    retired = root / 'retired-native-image'
+    changed = False
+    for resource in sample['resources']:
+        for pane in resource.get('traits', {}).get('panes', []):
+            binding = pane.get('binding') or {}
+            if binding.get('conversation_id') == ids[1]:
+                native = binding['native_source']
+                os.link(native['executable'], retired)
+                native['executable'] = str(retired)
+                changed = True
+    assert changed, 'unselected native binding fixture missing'
+    EnvironmentRoster(wake).observe(sample, sample['resources'])
+    state = restore('--state', 'latest')['selected_state']
+    retired.unlink()
+    healthy = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert healthy['status'] == 'already_attached', healthy
+    assert len(bindings()[ids[2]]) == 1
+    report['checks'].append('unselected-stale-native-image-does-not-abort-healthy-selection')
