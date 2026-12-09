@@ -11177,3 +11177,14 @@ regression PASS9.323s; missingID held; zero provider requests and leftovers.
 Original expected session qualifies for original tab in deployed read-only preview.
 Paneprocesses/monitor unchanged; no live restore. Curatedstore-deployment.json,
 localplan closed, parent826 remote scope open. HostedCI skipped, main preserved.
+
+## P275 | 2026-12-09 | Current-store conversation selection
+
+Default restore consumes codex-recent usage ordering with per-tab historical
+bindings and fresh terminal peers. Shared-cwd assignments stay distinct or hold
+ambiguity; an older pin no longer silently wins over unassigned newer work.
+Explicit --state stays historical. Interrupted current-store launch retains its
+exact session/client in the existing journal.43focused checks and six installed
+native journeys pass; zero providers/owned leftovers. See session-recency.json
+and plan0275 for review, first failures, source and qualification boundaries.
+Source97be14fb; awaiting merge/deployment. Main and codex-util dirty work preserved.

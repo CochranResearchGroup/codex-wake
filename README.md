@@ -217,6 +217,11 @@ The shortcut reuses that tab and leaves busy or ambiguous destinations untouched
 Each outcome
 identifies the recovered conversation, its actual placement, or what held it.
 
+Default recovery keeps the saved layout and consults `codex-recent` for current
+session usage in each selected Codex home and project. Tabs sharing a directory
+require distinct per-tab evidence; ambiguous assignments are held. Use
+`--state STATE_ID` when you deliberately want an exact historical snapshot.
+
 For monitor setup, interrupted recovery and app-created sessions, see the
 [terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment-after-reboot).
 For destination registration and remote conversation discovery, see

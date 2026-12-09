@@ -1,0 +1,132 @@
+{
+  "source": "97be14fbe823c15a043398e3e82ad57b6c3927f4",
+  "defect": "Default restore pinned obsolete conversations despite newer native-store usage and per-tab evidence",
+  "contract": "Current-store usage plus independent tab affinity; shared-directory ambiguity holds; exact --state remains historical",
+  "native": [
+    {
+      "receipt": "final-recent-only",
+      "source": "9354ca2ebe83b3273665b45720e4b51778a7db2d",
+      "seconds": 15.943,
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct",
+        "explicit-historical-state-keeps-exact-older-session-without-replacing-active-client",
+        "rebuilt-renamed-invoking-tab-uses-unclaimed-index-cwd-and-newest-own-session"
+      ],
+      "providers": 0,
+      "owned_remaining": []
+    },
+    {
+      "receipt": "final-recent-single-pin-only",
+      "source": "9354ca2ebe83b3273665b45720e4b51778a7db2d",
+      "seconds": 7.404,
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "historical-single-tab-pin-cannot-claim-newer-current-shared-cwd-peer"
+      ],
+      "providers": 0,
+      "owned_remaining": []
+    },
+    {
+      "receipt": "final-recent-overlap-only",
+      "source": "9354ca2ebe83b3273665b45720e4b51778a7db2d",
+      "seconds": 7.38,
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "unassigned-newer-shared-cwd-session-prevents-silent-older-pin-fallback",
+        "overlapping-same-title-lineages-held-without-assigning-new-session-by-tab-order"
+      ],
+      "providers": 0,
+      "owned_remaining": []
+    },
+    {
+      "receipt": "final-recent-stale-context-only",
+      "source": "9354ca2ebe83b3273665b45720e4b51778a7db2d",
+      "seconds": 7.852,
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "new-peer-after-cached-snapshot-prevents-false-cwd-uniqueness"
+      ],
+      "providers": 0,
+      "owned_remaining": []
+    },
+    {
+      "receipt": "final97-here-only",
+      "source": "97be14fbe823c15a043398e3e82ad57b6c3927f4",
+      "seconds": 16.108,
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "preview-invoking-tab-after-renumber-no-layout-or-recovery-effects",
+        "background-job-held-with-no-extra-window",
+        "split-pane-held-with-sibling-intact",
+        "calling-shell-replaced-in-place-exact-native-no-suffix-no-staging",
+        "same-recovery-journal-retry-keeps-single-native-client",
+        "real-tty-hangup-completes-journal-without-extra-window",
+        "killed-cli-after-staging-reconciles-same-native-client-in-place"
+      ],
+      "providers": 0,
+      "owned_remaining": []
+    },
+    {
+      "receipt": "final97-recent-pending-only",
+      "source": "97be14fbe823c15a043398e3e82ad57b6c3927f4",
+      "seconds": 7.915,
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "interrupted-store-only-choice-reuses-owned-client-in-original-tab"
+      ],
+      "providers": 0,
+      "owned_remaining": []
+    }
+  ],
+  "focused": {
+    "tests": 43,
+    "seconds": 7.564,
+    "status": "PASS",
+    "tier": "focused",
+    "python": "3.12"
+  },
+  "review": {
+    "base": "d6b10211",
+    "spec_findings": [
+      {
+        "finding": "Historical single-tab pin claimed a newer current peer",
+        "resolution": "Fresh terminal context fences single-tab and exact-name claims",
+        "evidence": "final-recent-single-pin-only; final-recent-stale-context-only"
+      },
+      {
+        "finding": "Overlapping same-title lineages assigned by numeric order",
+        "resolution": "Hold overlapping claims without independent ownership proof",
+        "evidence": "final-recent-overlap-only"
+      }
+    ],
+    "standards_blocking": 0,
+    "primary_followups": [
+      "hold unassigned newer work instead of older fallback",
+      "journal current-store choice across interrupted launch",
+      "legacy journal caller compatibility"
+    ]
+  },
+  "bounds": {
+    "catalog_rows": 128,
+    "catalog_seconds": 3,
+    "terminal_seconds": 2,
+    "history_records": 10000,
+    "pending_receipts": 1024,
+    "monitor_scans_added": 0
+  },
+  "limitations": [
+    "Linux native tmux acceptance only; no Windows/comprehensive claim",
+    "Newer lineage fixture uses public roster observation with a real native stored session",
+    "Identical native-session-name replacement is not qualified; ambiguous assignments hold"
+  ],
+  "retained_failures": "Private qualification/restore-newest-binding-20261209 retains original reds and fixture readiness/source-parity failures",
+  "hosted_ci": "skipped by policy",
+  "production_effects": "Read-only preview only at source qualification"
+}

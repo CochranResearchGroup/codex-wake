@@ -217,3 +217,32 @@ selection rather than guessing; no private session names or transcripts in Git.
 Public seam: existing installed real native/tmux acceptance plus real codex-recent
 for newer same-tab binding despite stale pin, same-cwd peer separation, renamed
 invoking tab, explicit historical override, preview/apply consistency and repeat.
+
+
+### Qualification and review
+
+Source97be14fb. Current-store selection is bounded and manual-only. Fresh actual
+terminal context prevents a historical one-tab pin or stale monitor snapshot
+from claiming another same-directory tab. Independent matching names can qualify
+ownership; conflicting lineages and newer unassigned work hold instead of numeric
+order assignment or stale fallback. The existing recovery journal retains exact
+selected panes and logical tab role before launch; interrupted store-only retry
+reuses its owned staged client. Legacy receipts remain readable.
+
+One bounded Spec review found historical single-tab and overlapping-lineage
+ownership defects. Both reproduced through installed native CLI and now pass;
+primary Standards review has no outstanding blocking findings. Additional
+red/green probes cover stale actual-terminal context, renamed post-reboot --here,
+unassigned newer sessions and interrupted store-only choice. Six focused installed
+journeys pass with zero provider calls and zero owned leftovers;43selected unit
+checks PASS7.564s. Ruff0.14.2 undefined-name checks, policy wiring and diff checks
+pass. A legacy journal unit failure was retained and corrected before final pass.
+Source-parity rejection during the last harness sequence was an integrity gate,
+not a product pass; corrected immutable-source compatibility run passed.
+
+Curated session-recency.json owns exact source/checks/bounds. Private first-failure
+and final receipts remain in qualification/restore-newest-binding-20261209. No
+comprehensive/Windows claim. Newer-lineage fixture records a real native session
+through the public roster observation seam; direct duplicate-native-name launch
+readiness was not qualified. Hosted CI skipped. Awaiting merge and CLI deployment;
+production old client must be exited manually before exact newer resume.
