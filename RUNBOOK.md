@@ -11135,3 +11135,13 @@ scoped. Selection conflict and stable-history regressions also repaired. Final
 native receipt at8fc04b38 passes39.797s with zero provider calls and fixture
 leftovers. Source-only; production and dirty main preserved. See plan0275 for
 commands, first failures, limitations and custody checkpoint. Hosted CI skipped.
+
+## P275 | 2026-12-08 | Combined restore integration
+
+Operator authorized review/merge/deploy. PR830 incorporated into PR831 by intent.
+One review found2Spec assignment blockers, repaired through the shared resolver;
+real same-name native red proved mismatch. A retained intermittent shell cleanup
+exit was minimized to explicit delayedSIGHUP and repaired without erasing first
+failures. Native normal47.151s and --here22.322s PASS at99942cec; selected33/46tests
+pass on3.11/3.12 (one opt-in PostgreSQL skip). No production changes yet. Evidence
+and premerge gate are in plan0275 and in-place-integration.json. Hosted CI skipped.

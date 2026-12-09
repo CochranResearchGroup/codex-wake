@@ -5,13 +5,13 @@ Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https:
 
 ## Current State
 
-Local native in-place source acceptance passes at 8fc04b38. Existing compatible
-empty-shell windows keep their identities and exact titles; missing windows alone
-are created. Batch duplicate-title assignment, subset consistency, protected
-input/processes, interruption retry and concise output are qualified. Production
-installation remains unchanged. Parent #826 remains open for integration and
-broader SSH/application-owner placement acceptance. Concurrent PR830 owns --here;
-resolve its overlapping restore modules explicitly before integration.
+Combined PR830/831 source at99942cec passes normal in-place and --here native
+acceptance. The two entry paths share destination assignment and pending-target
+reservations. One integration review and one bounded remediation resolved both
+Spec findings, plus deterministic late-hangup diagnosis. Operator authorized
+review/merge/deploy. Production remains unchanged at this premerge checkpoint;
+merge the accepted PR831 head, then deploy only that exact origin/main commit.
+Parent #826 remains OPEN for broader SSH/application-owner placement acceptance.
 
 ## Scope and acceptance
 
@@ -81,3 +81,33 @@ Task checkout released after clean status, final remote SHA verification and
 registered inventory readback. Branch retained unmerged. Main dirty work and all
 unrelated checkouts remain untouched. Next action: reconcile PR830 overlap and
 review PR831 before any merge/deployment. Plan and parent issue remain OPEN.
+
+## Integrated review and TDD | 2026-12-08
+
+PR830 source65c646ce merged by intent into PR831; preserved invoking-process
+qualification, staged journal, split/job holds and TTY output recovery while
+normal manual restore keeps exact existing names/counts. No favor-side merge.
+Read-only reviewer /root/restore_integration_review reviewed a663961e against
+09c3d26b. Standards0hard findings, duplicate-assignment smell nonblocking;
+Spec2medium blockers accepted: --here assignment differed from batch and its
+unrelated evidence exceptions escaped. Removed the duplicate resolver, retained
+journaled original destination/staging reservations and per-tab evidence holds.
+Native red-combined-assignment.json proves wrong conversation for current2;
+green-combined-assignment.json retains a failed identity-key followup, corrected
+at e558c9b5. Final normal fixture also verifies --here ignores the unrelated
+retired executable. Integration-native-final.json PASS47.151s and
+integration-here-final.json PASS22.322s, source99942cec. Both zero provider calls,
+no owned processes/environment leftovers and fixture namespaces removed.
+
+The first combined 3.11 suite exposed intermittent post-swap exit. Isolated
+3.11/3.12 passed, but retained12-case diagnosis failed1 with swapped journal and
+missing final result. Explicit post-cleanup SIGHUP makes the existing real tmux
+placement regression deterministically fail (red-late-hangup.log), then pass
+(green-late-hangup.log) after detached invoking recovery keeps SIGHUP ignored.
+This corrects the race; pass-on-retry was not used to erase the first failure.
+Final selected33 Python3.11 tests PASS10.208s. Selected46 Python3.12 PASS12.743s,
+1opt-in PostgreSQL/network acceptance skip. Logs /tmp/issue826-combined-focused311.log
+and /tmp/issue826-combined-focused312.log. Native invocation is the earlier exact
+command with --in-place or --here-only, --source99942cec and integration final
+receipt filename. Pinned lint, policy wiring and diff checks pass. Hosted CI
+skipped. Curated summary docs/dev/evidence/plan0275/in-place-integration.json.

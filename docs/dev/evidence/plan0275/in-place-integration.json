@@ -1,0 +1,55 @@
+{
+  "source": "99942cecadbefe4d17403dc330382ed2acd0b9f7",
+  "normal_native": {
+    "status": "PASS",
+    "seconds": 47.151,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "moved-existing-tab-name-and-count-retained-idempotent",
+      "here-batch-subset-share-rebuilt-duplicate-title-assignment",
+      "rebuilt-duplicate-titles-pair-one-to-one-without-creating-tabs",
+      "draft-and-busy-targets-held-without-fallback-stale-alternate-shell-reused",
+      "only-missing-tab-created-with-exact-title-repeat-reuses-client",
+      "sigkill-after-staging-retry-rehomes-original-client-without-relaunch",
+      "draft-arriving-at-swap-keeps-original-tab-and-retry-reuses-staged-client",
+      "human-restore-summarizes-result-json-retains-full-details",
+      "unselected-stale-native-image-does-not-abort-healthy-selection",
+      "here-skips-unrelated-retired-native-image"
+    ]
+  },
+  "here_native": {
+    "status": "PASS",
+    "seconds": 22.322,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "preview-invoking-tab-after-renumber-no-layout-or-recovery-effects",
+      "background-job-held-with-no-extra-window",
+      "split-pane-held-with-sibling-intact",
+      "calling-shell-replaced-in-place-exact-native-no-suffix-no-staging",
+      "same-recovery-journal-retry-keeps-single-native-client",
+      "real-tty-hangup-completes-journal-without-extra-window",
+      "killed-cli-after-staging-reconciles-same-native-client-in-place"
+    ]
+  },
+  "python311": {
+    "tests": 33,
+    "seconds": 10.208,
+    "status": "PASS"
+  },
+  "python312": {
+    "tests": 46,
+    "skips": 1,
+    "seconds": 12.743,
+    "status": "PASS"
+  },
+  "hosted_ci": "skipped by policy",
+  "review": {
+    "frozen": "a663961e",
+    "standards_blocking": 0,
+    "spec_blocking": 2,
+    "adjudication": "both resolved through shared assignment",
+    "remediation": "one bounded pass; included delayed hangup regression"
+  }
+}
