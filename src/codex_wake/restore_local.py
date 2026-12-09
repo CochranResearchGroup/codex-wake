@@ -349,7 +349,7 @@ class LocalRecovery:
                    conversation_id=identity['conversation_id'], status='starting', effects_attempted=1)
         attempt = dict(schema_version=1, intent=intent, status='running',
                        selection=dict(source='manual_environment', workspace=workspace,
-                                      binding_selection=selection, selected_panes=tab['panes']),
+                                      binding_selection=selection, selected_panes=tab.get('panes', [])),
                        target=dict(workspace_identity=context['identity'], **({'restore_target': target} if in_place else {})), rows=[row])
         _save(receipt, attempt)
         try:
