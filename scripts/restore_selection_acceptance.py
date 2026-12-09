@@ -324,6 +324,8 @@ def main():
             report['status'] = 'PASS'
         except BaseException as error:
             report.update(status='FAIL', error=str(error)[:3000])
+            if isinstance(error, subprocess.CalledProcessError):
+                report['command_stderr'] = (error.stderr or '')[-2000:]
             raise
         finally:
             tmux('kill-server', check=False)

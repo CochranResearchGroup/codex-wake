@@ -55,7 +55,22 @@ def _slot(tab):
         return tab['server'], tab['session'], tab['server_generation'], tab['window_id']
 
 
-def resolve(roster, sessions):
+def _roles(rows, home, cwd, host):
+    positions, names = set(), defaultdict(set)
+    for tab in rows:
+        if (tab.get('host') and host and tab['host'] != host
+                or [pane.get('cwd') for pane in tab.get('panes', [])] != [cwd]):
+            continue
+        record = _native(tab)
+        if record and record['native']['home'] != home:
+            continue
+        position = (tab.get('server'), tab['session'], tab['index'])
+        positions.add(position)
+        names[tab['title']].add(position)
+    return positions, names
+
+
+def resolve(roster, sessions, *, current=(), current_complete=False):
     """Overlay default historical geometry with current-store, per-tab bindings."""
     result = deepcopy(sessions)
     tabs = [tab for session in result for tab in session['tabs']]
@@ -83,6 +98,7 @@ def resolve(roster, sessions):
                 tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
             continue
         names = Counter(tabs[i]['title'] for i in members)
+        positions, current_names = _roles([*tabs, *current], home, cwd, tabs[members[0]].get('host'))
         options, records, evidence = {}, {}, {}
         for i in members:
             tab = tabs[i]
@@ -90,10 +106,15 @@ def resolve(roster, sessions):
             if _slot(tab):
                 own += [(row, record) for row, record in by_slot[_slot(tab)] if _scope(record) == (home, cwd)]
             records[i] = {record['identity']['conversation_id']: row for row, record in own}
-            named = [row['id'] for row in catalog if row['name'] == tab['title']] if names[tab['title']] == 1 else []
-            options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
-            evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
-                           else 'recorded_tab_lineage')
+            unique_name = (current_complete and names[tab['title']] == 1
+                           and len(current_names[tab['title']]) == 1)
+            named = [row['id'] for row in catalog if row['name'] == tab['title']] if unique_name else []
+            if current_complete and len(positions) == 1:
+                options[i], evidence[i] = [row['id'] for row in catalog], 'current_single_tab_cwd'
+            else:
+                options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
+                evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
+                               else 'recorded_tab_lineage')
             if not options[i]:
                 tab['binding_resolution_error'] = 'recent_session_not_identified'
         first = defaultdict(list)

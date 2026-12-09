@@ -1,5 +1,7 @@
 """Stored recency plus tab lineage through real restore/native/tmux and codex-recent."""
 import json
+import os
+from pathlib import Path
 import shutil
 import shlex
 import subprocess
@@ -13,7 +15,7 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
     def wait(read, label):
         until=time.monotonic()+15
         while not read():
-            assert time.monotonic()<until, (label, bindings(), tmux('capture-pane','-p','-t',windows[0])[-1500:])
+            assert time.monotonic()<until, label
             time.sleep(.05)
     old=ids[0]
     pinned=restore('--title','native-0')
@@ -62,7 +64,14 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
 
     # A real replacement tmux server invalidates old window generations. The
     # invoking tab retains its slot/cwd but its display title is now generic.
+    from codex_wake.process import process_identity
+    server=int(tmux('display-message','-p','#{pid}'))
+    birth=process_identity(server)
     tmux('kill-server')
+    wait(lambda: process_identity(server)!=birth,'old private server remained alive')
+    socket=Path(env['TMUX_TMPDIR'])/('tmux-'+str(os.getuid()))/'default'
+    socket.unlink(missing_ok=True)
+    socket.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
     tmux('new-session','-d','-s','fixture','-n','notes','-x','140','-y','45','exec sleep 180')
     tmux('set-option','-g','automatic-rename','off')
     tmux('new-session','-d','-s','other','-n','duplicate','sleep 180')
@@ -94,6 +103,14 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
 def single_pin_case(tmux, ids, windows, workspace, report, cli, env, prefix, wake):
     """A historical one-tab layout cannot claim a newer same-cwd peer."""
     from codex_wake.environment_roster import EnvironmentRoster
+    sample=cli('monitor-status')['snapshot']
+    from codex_wake.native_protocol import native_request
+    native=next(p['binding']['native_source'] for r in sample['resources']
+                for p in r.get('traits',{}).get('panes',[]) if (p.get('binding') or {}).get('conversation_id')==ids[2])
+    native_request(native['endpoint'],native['executable'],'thread/name/set',
+                   dict(threadId=ids[2],name='native-0'),5)
+    tmux('rename-window','-t',windows[2],'native-0')
+    cli('monitor-refresh')
     sample=cli('monitor-status')['snapshot']
     resources=[r for r in sample['resources'] if r.get('window',{}).get('window_id')==windows[0]
                or r.get('terminal_session')=='other']

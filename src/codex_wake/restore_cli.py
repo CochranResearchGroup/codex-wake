@@ -76,7 +76,12 @@ def command(args):
             result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
         if not args.state and not args.history and not args.abandon:
             from .restore_recent import resolve
-            result['sessions'] = resolve(roster, result['sessions'])
+            from .environment_roster import project
+            current = [tab for group in latest['sessions'] for tab in group['tabs']]
+            current.extend(row for resource in (snapshot or {}).get('resources', []) if (row := project(resource)))
+            complete = bool(snapshot and snapshot.get('status') == 'complete'
+                            and snapshot.get('freshness') == 'fresh' and not snapshot.get('unavailable'))
+            result['sessions'] = resolve(roster, result['sessions'], current=current, current_complete=complete)
         result.update(default_session=session, current_session=session if attached else None, server=server,
                       latest_state=latest['selected_state'], pinned_state=progress['active'])
         if getattr(args, 'rebuild_nested', False) and (args.history or args.abandon or not (args.all or args.selectors or args.title or getattr(args, 'here', False))):
