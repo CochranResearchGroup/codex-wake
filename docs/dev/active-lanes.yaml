@@ -1,6 +1,32 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: MANUAL-IN-PLACE-0826
+    owner: primary / ecochran76
+    objective: Reuse existing tabs during local native manual restore
+    work_items: ['#826']
+    plan: docs/dev/plans/0275-2026-12-08-restore-existing-tabs.md
+    branch: fix/issue826-in-place-restore
+    target: origin/main
+    plan_state: OPEN
+    custody_state: REMOTE_PRESERVED
+    dependencies: []
+    overlaps: [RESTORE-HERE-0275]
+    updated_at: 2026-12-08
+    disposition: PR831 combined source accepted; current checkout retained for authorized merge/deploy and then removed.
+  - id: RESTORE-HERE-0275
+    owner: primary / ecochran76
+    objective: Restore exact saved conversation in the invoking terminal tab
+    work_items: ['#829', '#826']
+    plan: docs/dev/plans/0275-2026-12-08-restore-here.md
+    branch: feat/issue829-restore-here
+    target: origin/main
+    plan_state: OPEN
+    custody_state: REMOTE_PRESERVED
+    dependencies: []
+    overlaps: [MANUAL-IN-PLACE-0826]
+    updated_at: 2026-12-08
+    disposition: Integrated and accepted in PR831; PR830 will be superseded after merge.
   - id: NATIVE-BOOTSTRAP-0274
     owner: primary / ecochran76
     objective: Respect existing caller allowance during native metadata bootstrap

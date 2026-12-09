@@ -11124,3 +11124,24 @@ Installedfeed red bootstrap_TimeoutError0.5485s. ExternalRPC timing isolated cum
 ## P274 | Formatting activity recurrence diagnosis
 
 A disposable public formatting-refresh loop reproduces permanent manual_session_style after a native sessionclock write takes effect but its response is lost. Durable exact pendingvalues now permit readback reconciliation. A divergent manual statusinterval stillpauses. Python3.11/3.12focused checks and broaderformatting validationpass. No installedruntimechange; original historicinterruption not attributed.
+
+## P275 | 2026-12-08 | In-place native restore TDD
+
+Public CLI/native tmux red-green slices establish existing-tab reuse without
+suffixes, duplicate-title/subset consistency, busy/draft protection, missing-only
+creation, interrupted/swap-race reconciliation, explicit current INDEX:TITLE and
+compact output. Review's unselected missing executable abort was reproduced and
+scoped. Selection conflict and stable-history regressions also repaired. Final
+native receipt at8fc04b38 passes39.797s with zero provider calls and fixture
+leftovers. Source-only; production and dirty main preserved. See plan0275 for
+commands, first failures, limitations and custody checkpoint. Hosted CI skipped.
+
+## P275 | 2026-12-08 | Combined restore integration
+
+Operator authorized review/merge/deploy. PR830 incorporated into PR831 by intent.
+One review found2Spec assignment blockers, repaired through the shared resolver;
+real same-name native red proved mismatch. A retained intermittent shell cleanup
+exit was minimized to explicit delayedSIGHUP and repaired without erasing first
+failures. Native normal47.151s and --here22.322s PASS at99942cec; selected33/46tests
+pass on3.11/3.12 (one opt-in PostgreSQL skip). No production changes yet. Evidence
+and premerge gate are in plan0275 and in-place-integration.json. Hosted CI skipped.

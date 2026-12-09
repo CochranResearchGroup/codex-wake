@@ -9,7 +9,7 @@ from pathlib import Path
 from .agent_resume import fingerprint
 from .managed_inventory import InventoryError
 from .runtime_identity_key import codex_identity
-from .wake_restore_placement import _panes, launch_placed, plan_placement
+from .wake_restore_placement import _panes, plan_placement, launch_placed
 from .goal_supervision import _save
 from .shortcut_store import private_directory
 from .tab_monitor import _lock
@@ -186,6 +186,8 @@ class LocalRecovery:
     def reconcile(self, tab, *, preview, reserved_indices=()):
         result = dict(session=tab['session'], index=tab['index'], title=tab['title'])
         try:
+            if tab.get('assignment_reason'):
+                return dict(result, status='held', reason=tab['assignment_reason'])
             saved, reason = capture_record(tab)
             if reason:
                 if reason == 'no_exact_local_conversation' and not any(
@@ -206,6 +208,13 @@ class LocalRecovery:
     def _reconcile(self, tab, saved, runtime, preview, reserved_indices):
         workspace = tab['workspace']
         context = runtime.context(workspace)
+        target = tab.get('restore_target')
+        in_place = bool(target and target.get('invoker_pid') == os.getpid())
+        if target and not in_place:
+            return dict(status='held', reason='restore_invoker_unqualified')
+        if target and (target['server'] != tab['server'] or target['session'] != tab['session']
+                       or target['session_id'] != context.get('session_id')):
+            return dict(status='held', reason='restore_target_changed')
         if any(window.get('app_owner') for window in context.get('windows', [])):
             # Historical rows may predate ownership capture. A newly owned
             # destination cannot receive a generic exact-resume launch.
@@ -218,15 +227,56 @@ class LocalRecovery:
         receipt = self.directory / ('restore-' + fingerprint(intent) + '.json')
         prior = _load(receipt) if receipt.exists() else None
         pending = prior and prior['status'] != 'completed'
-        if binding['state'] == 'ready':
+        resume_stage = None
+        original_target = prior.get('target', {}).get('restore_target') if pending else None
+        if original_target:
+            previous_placement = prior['rows'][0].get('placement') or {}
+            if binding['state'] != 'ready':
+                return dict(status='uncertain', reason='previous_launch_not_observed', intent=intent,
+                            previous_placement=previous_placement)
+            if previous_placement.get('pending_cleanup'):
+                if not preview:
+                    from .wake_restore_placement import cleanup_manual_placeholder
+                    cleanup_manual_placeholder(runtime.terminal, None, previous_placement, target)
+                return dict(status='held', reason='restore_interrupted_cleanup_requires_original_invoker',
+                            intent=intent, previous_placement=previous_placement)
+            stage = previous_placement.get('staging')
+            if previous_placement.get('phase') != 'staged' or not stage:
+                return dict(status='uncertain', reason='restore_launch_identity_unjournaled', intent=intent,
+                            previous_placement=previous_placement)
+            if (not in_place or any(target.get(key) != original_target.get(key) for key in
+                    ('server', 'session', 'session_id', 'window_id', 'pane_id', 'index', 'title',
+                     'pane_pid', 'pane_start_ticks', 'boot_id'))):
+                return dict(status='held', reason='restore_resume_from_original_tab_required', intent=intent,
+                            previous_placement=previous_placement)
+            if binding.get('window_id') != stage['window_id'] or binding.get('pane_id') != stage['pane_id']:
+                return dict(status='held', reason='restore_interrupted_placement_requires_reconciliation',
+                            intent=intent, previous_placement=previous_placement)
+            resume_stage = stage
+        if binding['state'] == 'ready' and resume_stage is None:
+            staged = prior['rows'][0].get('placement') if pending else None
+            if (staged and staged.get('destination') and binding.get('pane_id') == staged['pane_id']):
+                row = staged['destination']['row']
+                if preview:
+                    return dict(status='restoreable', reason='staged_client_relocation_pending', preserve_shell=True,
+                                expected=dict(session=tab['session'], index=int(row['window_index']), title=row['window_name']))
+                from .restore_in_place import transfer
+                actual = transfer(lambda unused, *a: runtime.terminal(None, *a), dict(session=tab['session']),
+                                  staged, staged['destination'])
+                _save(receipt, dict(prior, status='completed', rows=[dict(prior['rows'][0], status='resumed', actual=actual)]))
+                return dict(status='resumed', actual=actual)
             if not preview and pending:
+                placement = prior['rows'][0].get('placement') or {}
+                if placement.get('pending_cleanup'):
+                    from .wake_restore_placement import cleanup_manual_placeholder
+                    cleanup_manual_placeholder(runtime.terminal, None, placement)
                 _save(receipt, dict(prior, status='completed',
                                     rows=[dict(prior['rows'][0], status='resumed', actual=binding)]))
             return dict(status='already_attached', actual=binding)
-        if pending:
+        if pending and resume_stage is None:
             return dict(status='uncertain', reason='previous_launch_not_observed', intent=intent,
                         previous_placement=prior['rows'][0].get('placement'))
-        if binding['state'] != 'absent':
+        if binding['state'] != 'absent' and resume_stage is None:
             return dict(status='held', reason=binding.get('reason', 'ambiguous_attachment'))
         if not context['session_id']:
             return dict(status='held', reason='saved_session_unavailable')
@@ -235,10 +285,20 @@ class LocalRecovery:
             return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
         terminal = runtime.terminal
         placement = dict(session=tab['session'], title=saved['name'], index=saved['index'],
-                         unique_saved_title=tab.get('unique_saved_title', True))
+                         assigned='destination_window' in tab, window_id=tab.get('destination_window',
+                         tab.get('window_id') if tab.get('server_generation') == context.get('server_generation') else None),
+                         unique_saved_title=tab.get('unique_saved_title', True), restore_target=target)
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])
-        candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True)
+        if in_place:
+            candidate, name, destination = plan_placement(panes, placement, cwd, reserved_indices, require_title=True, manual=True)
+        else:
+            from .restore_in_place import plan as plan_in_place
+            assigned = plan_in_place(panes, placement, cwd, lambda unused, *a: terminal(None, *a))
+            occupied = {int(p['window_index']) for p in panes}
+            destination = saved['index'] if saved['index'] not in occupied else max(occupied.union(reserved_indices)) + 1
+            candidate = assigned['row'] if assigned else None
+            name = candidate['window_name'] if candidate else saved['name']
         if preview:
             return dict(status='restoreable', preserve_shell=bool(candidate),
                         expected=dict(session=tab['session'], title=name,
@@ -247,7 +307,7 @@ class LocalRecovery:
         def guard():
             fresh = runtime.context(workspace)
             if (_restore_context(fresh) != _restore_context(context) or runtime.identity(saved, fresh) != saved['identity']
-                    or runtime.binding(saved, fresh)['state'] != 'absent'):
+                    or runtime.binding(saved, fresh) != binding):
                 raise InventoryError('stale_target', 'Terminal or exact conversation changed')
 
         guard()
@@ -255,7 +315,7 @@ class LocalRecovery:
                    conversation_id=identity['conversation_id'], status='starting', effects_attempted=1)
         attempt = dict(schema_version=1, intent=intent, status='running',
                        selection=dict(source='manual_environment', workspace=workspace),
-                       target=dict(workspace_identity=context['identity']), rows=[row])
+                       target=dict(workspace_identity=context['identity'], **({'restore_target': target} if in_place else {})), rows=[row])
         _save(receipt, attempt)
         try:
             def launch(name, target):
@@ -263,7 +323,19 @@ class LocalRecovery:
                     raise InventoryError('stale_target', 'Byobu replaced the selected destination')
                 return runtime.saved.launch(saved['identity'], runtime._profile(saved, context), guard,
                                             name, window_target=target)
-            placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices, require_title=True)
+            if in_place:
+                def journal_placement(value):
+                    row['placement'] = value
+                    _save(receipt, attempt)
+                placement = launch_placed(terminal, None, placement, cwd, launch, reserved_indices=reserved_indices,
+                                          require_title=True, manual=in_place, on_placement=journal_placement, resume_stage=resume_stage)
+            else:
+                def retain(staged):
+                    row['placement'] = staged
+                    _save(receipt, attempt)
+                from .restore_in_place import launch as launch_in_place
+                placement = launch_in_place(lambda unused, *a: terminal(None, *a), placement, cwd, launch,
+                                            assigned, reserved_indices, retain=retain)
             row['placement'] = placement
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored

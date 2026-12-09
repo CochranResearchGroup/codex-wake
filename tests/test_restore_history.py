@@ -183,6 +183,16 @@ class HistoryTests(unittest.TestCase):
             self.cli('--state', state, '2')
             self.assertEqual(('third', 'thread-2'), launches[-1])
 
+    def test_explicit_target_keeps_deliberate_close_history_for_the_saved_tab(self):
+        history = RecoveryHistory(self.roster.directory, '/fixture/server')
+        tab = dict(index=1, title='wake', server_generation='old', window_id='@1')
+        targeted = dict(tab, requested_destination=dict(index=7, title='wake'))
+        history.start('saved')
+        history.update('saved', [targeted], [dict(status='resumed', actual=dict(
+            server_generation='new', window_id='@7'))], [tab, dict(index=2)], candidate=None)
+        history.close('new', '@7', 'deliberate-close')
+        self.assertEqual('deliberate-close', history.closed(history.read(), tab))
+
     def test_failed_or_unknown_rows_retain_recovery_and_are_reconciled_on_retry(self):
         state = self.observe('first', [1, 2])
         for status in ('uncertain', 'held', 'unsupported_new_status'):

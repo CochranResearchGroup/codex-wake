@@ -13,15 +13,82 @@ def reconcile_tab(local, tab, *, preview, reserved_indices):
     return local.reconcile(tab, preview=preview, reserved_indices=reserved_indices)
 
 
+
+def _assign_current(root, sessions):
+    """Pin process identities using the same one-to-one mapping as a batch."""
+    import subprocess
+    from .restore_assignment import assign
+    from .restore_history import tab_key
+    from .process import process_identity
+    from .wake_restore_placement import _panes
+    local = LocalRecovery(root)
+    tabs = [tab for session in sessions for tab in session['tabs']]
+    source_keys = {(tab['server'], tab['session'], tab['index']): tab_key(tab) for tab in tabs}
+    planned = assign(local, tabs)
+    assigned = {}
+    for tab in planned:
+        if tab.get('assignment_reason') or not tab.get('destination_window'):
+            continue
+        try:
+            runtime = local.runtime(tab)
+            context = runtime.context(tab['workspace'])
+            panes = _panes(runtime.terminal, None, context['session_id'])
+            members = [row for row in panes if row['window_id'] == tab['destination_window']]
+            if not members:
+                continue
+            pane = members[0]
+            birth = process_identity(int(pane['pane_pid']))
+            if not birth or not birth.get('boot_id'):
+                continue
+            key = source_keys[(tab['server'], tab['session'], tab['index'])]
+            assigned[key] = dict(server=tab['server'], session=tab['session'],
+                session_id=pane['session_id'], window_id=pane['window_id'], pane_id=pane['pane_id'],
+                index=int(pane['window_index']), title=pane['window_name'], pane_pid=int(pane['pane_pid']),
+                pane_start_ticks=str(birth['start_time_ticks']), boot_id=birth['boot_id'])
+        except (ValueError, OSError, KeyError, subprocess.SubprocessError):
+            continue
+    return assigned
+
+
+def select_current(root, sessions, target):
+    """Select the saved row assigned to one exact current terminal window."""
+    from .restore_history import tab_key
+    assignments = _assign_current(root, sessions)
+    matches = []
+    for session in sessions:
+        for tab in session['tabs']:
+            assigned = assignments.get(tab_key(tab))
+            if assigned and assigned['server'] == target['server'] and assigned['window_id'] == target['window_id']:
+                if any(assigned[key] != target.get(key) for key in assigned):
+                    raise ValueError('Invoking tab changed while resolving its saved conversation.')
+                matches.append(tab)
+    if len(matches) != 1:
+        raise ValueError('No unique saved conversation is assigned to the invoking tab.')
+    return matches[0]
+
+
 def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
     local = LocalRecovery(root)
     local.rebuild_nested = rebuild_nested
+    if not any(tab.get('restore_target') for tab in tabs):
+        from .restore_assignment import assign
+        selected = {(tab['server'], tab['session'], tab['index']) for tab in tabs}
+        scopes = {(tab['server'], tab['session']) for tab in tabs}
+        layout = [tab for session in sessions for tab in session['tabs']
+                  if (tab['server'], tab['session']) in scopes]
+        requests = {(tab['server'], tab['session'], tab['index']): tab['requested_destination']
+                    for tab in tabs if 'requested_destination' in tab}
+        layout = [dict(tab, requested_destination=requests[(tab['server'], tab['session'], tab['index'])])
+                  if (tab['server'], tab['session'], tab['index']) in requests else tab for tab in layout]
+        planned = assign(local, layout)
+        tabs = [tab for tab in planned if (tab['server'], tab['session'], tab['index']) in selected]
     indices = {session['workspace']: [tab['index'] for tab in session['tabs']] for session in sessions}
     titles = Counter((session['workspace'], tab['title']) for session in sessions for tab in session['tabs'])
     from .restore_app_owner import reconcile_owner
     outcomes = []
     for tab in tabs:
-        tab = dict(tab, unique_saved_title=titles[tab['workspace'], tab['title']] == 1)
+        target = tab.get('restore_target')
+        tab = dict(tab, unique_saved_title=titles[tab['workspace'], tab['title']] == 1, **({'restore_target': target} if target else {}))
         if tab.get('app_owner'):
             outcome = reconcile_owner(local, tab, preview=preview)
         else:

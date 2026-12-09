@@ -1,6 +1,13 @@
 # P273 | Restore refuses volatile pane titles
 
-State: SOURCE_VALIDATED. Local ticket, primary owner, priority high. Branch fix/restore-volatile-title. Scope: pre-launch terminal-context guard. Acceptance: animated pane-title changes permit qualified restore to reach launch; changed window identity still refuses. No live launch during diagnosis.
+State: OPEN
+Qualification: SOURCE_VALIDATED
+
+Local ticket, primary owner, priority high. Branch fix/restore-volatile-title. Scope: pre-launch terminal-context guard. Acceptance: animated pane-title changes permit qualified restore to reach launch; changed window identity still refuses. No live launch during diagnosis.
+
+## Current State
+
+The source correction is qualified and integrated through PR825. The historical validation and installed-effect limits below are retained.
 
 The user's blanket local_evidence_unavailable was not reproduced on current dev45. The complete launch-blocked pinned-layout replay instead consistently reproduced stale_target for restoreable tabs. Tracing one fd1 attempt isolated another pane changing only its spinner title. Identity and binding stayed stable. Ranked hypotheses were volatile context fields, native identity drift and binding drift. Spinner changes in full-session equality proved the first.
 

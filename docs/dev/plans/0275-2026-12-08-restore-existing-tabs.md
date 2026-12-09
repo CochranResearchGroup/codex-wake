@@ -1,0 +1,113 @@
+# Issue826 | Restore existing terminal tabs
+
+State: OPEN
+Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
+
+## Current State
+
+Combined PR830/831 source at99942cec passes normal in-place and --here native
+acceptance. The two entry paths share destination assignment and pending-target
+reservations. One integration review and one bounded remediation resolved both
+Spec findings, plus deterministic late-hangup diagnosis. Operator authorized
+review/merge/deploy. Production remains unchanged at this premerge checkpoint;
+merge the accepted PR831 head, then deploy only that exact origin/main commit.
+Parent #826 remains OPEN for broader SSH/application-owner placement acceptance.
+
+## Scope and acceptance
+
+Implement normal in-place manual restore using public CLI acceptance on disposable native/tmux fixtures, preserving exact current title and window identity and tab count. Recreate only absent tabs; protect active processes and drafts; deterministic repeated-title assignment; idempotent and uncertain-launch reconciliation. No production batch effects during development. No inference/provider calls. Existing shell-input qualification may hold unsupported prompts explicitly rather than destroy input. Preserve main dirtywork and unrelated worktrees.
+
+## TDD seams
+
+Operator approved public restore command + disposable tmux assertions on exact tab count, titles and conversation placement; preview uses the same mapping. Extend existing provider-free installed native acceptance harness. Vertical1: existing uniquely titled idle shell at movedindex. Vertical2: duplicate title one-to-one. Vertical3: draft/busy conflicts and genuine missing destinations. Vertical4: restart/retry uncertain placement. Add only necessary fixture data; record red before green for each slice.
+
+## Validation and custody
+
+Use local checks, skip hostedCI. Record exact tested source, installed prefix, resource limits, no-provider counters and cleanup. One taskcheckout retained through source acceptance; release after verified clean remote custody. Nextcheckpoint after first red/green.
+
+## TDD evidence checkpoint
+
+Public seam: installed restore CLI, actual disposable tmux and pinned native client.
+Final source 8fc04b38bf81180c442c6569c409115996b69705, installed /tmp/wake826-qa,
+native SHA256 3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f.
+Private evidence: /home/ecochran76/.local/state/codex-wake/qualification/issue826.
+Final receipt final-native.json PASS, 39.797s within180s, zero provider requests,
+zero owned process/environment leftovers and removed fixture namespace. No production effects.
+
+Retained red/green pairs: red-single/green-single; red-duplicates/green-duplicates;
+red-subset/green-subset; red-interrupted/green-interrupted; red-output/green-output;
+red-explicit/green-explicit; red-input-race/green-input-race-ready;
+red-unselected/green-unselected (all JSON in private evidence directory).
+First input-race green attempt failed fixture readiness, retained separately;
+explicit bounded binding readiness corrected the fixture at the same source.
+Review by /root/integration_spec_review found unselected stale image evidence could
+abort the batch. Reproduced FileNotFoundError via captured retired executable;
+2f403e80 scopes expected failures to the affected row/group without weakening guards.
+
+Final additional public selection/history regressions: contradictory INDEX:TITLE
+reproduces missing ValueError, then passes after rejection; targeted placement
+loses deliberate-close history, then passes after excluding ephemeral destination
+from stable saved-tab identity. Exact commands and logs:
+`PYTHONPATH=src /tmp/wake826-qa/bin/python -m unittest discover -s tests -p test_restore_selection.py`
+(`/tmp/issue826-red-conflicting-qualified.log`, `/tmp/issue826-green-conflicting.log`);
+matching `-p test_restore_history.py` uses red/green-history-target logs.
+Initial selection attempt lacked system msgspec; qualified venv run reproduced
+only the intended selector failure. First 3.11 selection named a nonexistent test
+module; corrected list is recorded in final validation. These are harness errors,
+not additional product regressions.
+
+Final native command:
+`CODEX_WAKE_STABLE_TIME_CONFIG=/home/ecochran76/.config/codex-wake/stable-time-client.json /tmp/wake826-qa/bin/python scripts/restore_selection_acceptance.py --in-place --binary /home/ecochran76/.codex/packages/standalone/releases/0.174.0-x86_64-unknown-linux-musl/bin/codex --catalog /home/ecochran76/.local/state/codex-wake/qualification/issue826/catalog.json --source 8fc04b38bf81180c442c6569c409115996b69705 --output /home/ecochran76/.local/state/codex-wake/qualification/issue826/final-native.json`.
+
+Limits: focused Linux/tmux native qualification; no comprehensive suite, Windows,
+SSH placement, application-owner deployment or production batch validation in this
+slice. Hosted CI intentionally skipped. Prompt ambiguity holds conservatively.
+Plan stays OPEN through integration/deployment; this checkout is source-only.
+
+Final focused compatibility: Python3.12 installed/source selection19tests PASS2.792s;
+Python3.11 selected25tests PASS2.722s using
+`PYTHONPATH=src:tests /tmp/wake826-py311/bin/python -m unittest test_restore_selection test_restore_history test_restore_volatile_title test_restore_client_image test_manual_restore_placement test_tab_recovery test_tab_recovery_restored_slots test_environment_roster test_tab_destination_scope`.
+Pinned Ruff0.14.2 `check --select F821,F822,F823 src scripts tests .codex/hooks`,
+`python scripts/check_policy_wiring.py` and `git diff --check` PASS.
+Remote origin/main readback remains base09c3d26b. Memory disposition unavailable:
+reviewed project-cloud routing was unqualified, not a Graphiti service outage.
+
+## Review handoff and custody
+
+Draft PR https://github.com/CochranResearchGroup/codex-wake/pull/831 owns this
+local placement slice. Remote branch fix/issue826-in-place-restore verified at
+7feb639ae889ab73456e844e954e67f9b5dd5ff5 before this custody-only checkpoint.
+Task checkout released after clean status, final remote SHA verification and
+registered inventory readback. Branch retained unmerged. Main dirty work and all
+unrelated checkouts remain untouched. Next action: reconcile PR830 overlap and
+review PR831 before any merge/deployment. Plan and parent issue remain OPEN.
+
+## Integrated review and TDD | 2026-12-08
+
+PR830 source65c646ce merged by intent into PR831; preserved invoking-process
+qualification, staged journal, split/job holds and TTY output recovery while
+normal manual restore keeps exact existing names/counts. No favor-side merge.
+Read-only reviewer /root/restore_integration_review reviewed a663961e against
+09c3d26b. Standards0hard findings, duplicate-assignment smell nonblocking;
+Spec2medium blockers accepted: --here assignment differed from batch and its
+unrelated evidence exceptions escaped. Removed the duplicate resolver, retained
+journaled original destination/staging reservations and per-tab evidence holds.
+Native red-combined-assignment.json proves wrong conversation for current2;
+green-combined-assignment.json retains a failed identity-key followup, corrected
+at e558c9b5. Final normal fixture also verifies --here ignores the unrelated
+retired executable. Integration-native-final.json PASS47.151s and
+integration-here-final.json PASS22.322s, source99942cec. Both zero provider calls,
+no owned processes/environment leftovers and fixture namespaces removed.
+
+The first combined 3.11 suite exposed intermittent post-swap exit. Isolated
+3.11/3.12 passed, but retained12-case diagnosis failed1 with swapped journal and
+missing final result. Explicit post-cleanup SIGHUP makes the existing real tmux
+placement regression deterministically fail (red-late-hangup.log), then pass
+(green-late-hangup.log) after detached invoking recovery keeps SIGHUP ignored.
+This corrects the race; pass-on-retry was not used to erase the first failure.
+Final selected33 Python3.11 tests PASS10.208s. Selected46 Python3.12 PASS12.743s,
+1opt-in PostgreSQL/network acceptance skip. Logs /tmp/issue826-combined-focused311.log
+and /tmp/issue826-combined-focused312.log. Native invocation is the earlier exact
+command with --in-place or --here-only, --source99942cec and integration final
+receipt filename. Pinned lint, policy wiring and diff checks pass. Hosted CI
+skipped. Curated summary docs/dev/evidence/plan0275/in-place-integration.json.
