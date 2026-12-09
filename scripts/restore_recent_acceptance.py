@@ -212,3 +212,49 @@ def stale_context_case(tmux, bindings, ids, windows, workspace, report, cli, env
     assert preview['reason']=='recent_session_assignment_ambiguous',preview
     assert tmux('display-message','-p','-t',peer,'#{pane_current_command}')=='codex'
     report['checks'].append('new-peer-after-cached-snapshot-prevents-false-cwd-uniqueness')
+
+
+def pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed):
+    """A store-only choice remains the same owned client after interruption."""
+    for window in windows[1:]:
+        tmux('kill-window','-t',window)
+    cli('monitor-refresh')
+    def restore(*argv):
+        return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),
+            'restore','--session','fixture',*argv,'--json'],env=env,text=True))
+    state=restore('--state','latest')['selected_state']
+    restore('--state',state,'--title','native-0')
+    new,_=seed('unseen-newest')
+    ids.append(new)
+    tmux('respawn-pane','-k','-t',windows[0],'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
+    until=time.monotonic()+10
+    while bindings().get(ids[0]):
+        assert time.monotonic()<until
+        time.sleep(.05)
+    before=tmux('list-windows','-a','-F','#{window_id} #{window_name}')
+    intercept=root/'pending-intercept'
+    intercept.mkdir()
+    pidfile=root/'pending-cli-pid'
+    real_tmux=shutil.which('tmux')
+    tool=intercept/'tmux'
+    tool.write_text('#!/bin/sh\nfor arg in "$@"; do\ncase "$arg" in *swap-pane*) kill -KILL "$(cat '
+        +shlex.quote(str(pidfile))+')"; exit 99 ;; esac\ndone\nexec '+shlex.quote(real_tmux)+' "$@"\n')
+    tool.chmod(0o700)
+    command=[str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--session','fixture','--title','native-0','--json']
+    with (root/'pending-crash.log').open('w') as log:
+        child=subprocess.Popen(command,env=dict(env,PATH=str(intercept)+os.pathsep+env['PATH']),stdout=log,stderr=log)
+        pidfile.write_text(str(child.pid))
+        assert child.wait(timeout=30)==-9
+    until=time.monotonic()+15
+    while not bindings().get(new):
+        assert time.monotonic()<until
+        time.sleep(.05)
+    pane=bindings()[new][0]
+    original_pid=tmux('display-message','-p','-t',pane,'#{pane_pid}')
+    resumed=restore('--title','native-0')['outcomes'][0]
+    assert resumed['conversation_id']==new and resumed['status']=='resumed',resumed
+    assert resumed['actual']['window_id']==windows[0],resumed
+    assert tmux('display-message','-p','-t',pane,'#{pane_pid}')==original_pid
+    assert tmux('list-windows','-a','-F','#{window_id} #{window_name}')==before
+    assert len(bindings()[new])==1
+    report['checks'].append('interrupted-store-only-choice-reuses-owned-client-in-original-tab')

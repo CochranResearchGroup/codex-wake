@@ -247,17 +247,17 @@ class LocalRecovery:
             return dict(status='held', reason='native_identity_changed')
         binding = runtime.binding(saved, context)
         selection = tab.get('binding_selection') or {}
-        if selection.get('evidence') == 'current_single_tab_cwd':
-            current = [window for window in context['windows'] if any(
-                pane['pane_current_path'] == saved['identity']['root'] for pane in window['panes'])]
-            if (len(current) > 1 or binding['state'] == 'ready'
-                    and binding['window_id'] not in {window['window_id'] for window in current}):
-                return dict(status='held', reason='recent_session_assignment_ambiguous')
         identity = saved['identity']
         intent = 'manual-' + fingerprint(identity)
         receipt = self.directory / ('restore-' + fingerprint(intent) + '.json')
         prior = _load(receipt) if receipt.exists() else None
         pending = prior and prior['status'] != 'completed'
+        if not pending and selection.get('evidence') == 'current_single_tab_cwd':
+            current = [window for window in context['windows'] if any(
+                pane['pane_current_path'] == saved['identity']['root'] for pane in window['panes'])]
+            if (len(current) > 1 or binding['state'] == 'ready'
+                    and binding['window_id'] not in {window['window_id'] for window in current}):
+                return dict(status='held', reason='recent_session_assignment_ambiguous')
         resume_stage = None
         original_target = prior.get('target', {}).get('restore_target') if pending else None
         if original_target:
@@ -348,7 +348,8 @@ class LocalRecovery:
         row = dict(logical_id=saved['logical_id'], namespace=identity['namespace'],
                    conversation_id=identity['conversation_id'], status='starting', effects_attempted=1)
         attempt = dict(schema_version=1, intent=intent, status='running',
-                       selection=dict(source='manual_environment', workspace=workspace),
+                       selection=dict(source='manual_environment', workspace=workspace,
+                                      binding_selection=selection, selected_panes=tab['panes']),
                        target=dict(workspace_identity=context['identity'], **({'restore_target': target} if in_place else {})), rows=[row])
         _save(receipt, attempt)
         try:

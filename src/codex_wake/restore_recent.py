@@ -8,6 +8,8 @@ import subprocess
 from uuid import UUID
 
 from .restore_local import capture_record
+from .agent_resume import fingerprint
+from .tab_recovery import _load
 
 
 _LIMIT = 128
@@ -89,6 +91,33 @@ def _roles(rows, home, cwd, host):
     return positions, names
 
 
+def _logical_key(tab, record):
+    return fingerprint(dict(role={key: tab.get(key) for key in (
+        'host', 'environment', 'server', 'session', 'workspace',
+        'server_generation', 'window_id', 'index', 'title')}, scope=_scope(record)))
+
+
+def _pending(roster):
+    result = defaultdict(list)
+    paths = list((roster.directory.parent / 'tab-recovery').glob('restore-*.json'))
+    if len(paths) > 1024:
+        raise ValueError('Pending restore capacity exceeded')
+    for path in paths:
+        attempt = _load(path)
+        selection = attempt.get('selection', {})
+        trace = selection.get('binding_selection', {})
+        if attempt.get('status') == 'completed' or not trace.get('logical_tab_key'):
+            continue
+        panes = selection.get('selected_panes')
+        record = _native(dict(panes=panes)) if isinstance(panes, list) else None
+        rows = attempt.get('rows', [])
+        if (not record or len(rows) != 1 or record['identity']['conversation_id'] != rows[0].get('conversation_id')
+                or trace.get('selected_conversation_id') != rows[0].get('conversation_id')):
+            raise ValueError('Pending restore selection is invalid')
+        result[trace['logical_tab_key']].append((panes, record))
+    return result
+
+
 def resolve(roster, sessions, *, current=(), current_complete=False):
     """Overlay default historical geometry with current-store, per-tab bindings."""
     result = deepcopy(sessions)
@@ -104,6 +133,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         current_complete = False
     try:
         history = roster.binding_history([tabs[i] for i in native])
+        pending = _pending(roster)
     except (ValueError, OSError, KeyError):
         for i in native:
             tabs[i]['binding_resolution_error'] = 'recent_binding_history_unavailable'
@@ -127,10 +157,15 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         options, records, evidence = {}, {}, {}
         for i in members:
             tab = tabs[i]
+            key = _logical_key(tab, native[i])
+            interrupted = pending.get(key, [])
             own = [(tab, native[i])]
             if _slot(tab):
                 own += [(row, record) for row, record in by_slot[_slot(tab)] if _scope(record) == (home, cwd)]
             records[i] = {record['identity']['conversation_id']: row for row, record in own}
+            for panes, record in interrupted:
+                if _scope(record) == (home, cwd):
+                    records[i][record['identity']['conversation_id']] = dict(panes=panes)
             unique_name = (current_complete and names[tab['title']] == 1
                            and len(current_names[tab['title']]) == 1)
             named = [row['id'] for row in catalog if row['name'] == tab['title']] if unique_name else []
@@ -140,6 +175,12 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
                 evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
                                else 'recorded_tab_lineage')
+            if interrupted:
+                identifier = interrupted[0][1]['identity']['conversation_id']
+                if len(interrupted) != 1 or identifier not in options[i] or options[i][0] != identifier:
+                    tab['binding_resolution_error'] = 'recent_session_restore_pending'
+                else:
+                    evidence[i] = 'interrupted_restore'
             if not options[i]:
                 tab['binding_resolution_error'] = 'recent_session_not_identified'
         known = {identifier for values in records.values() for identifier in values}
@@ -152,7 +193,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         unassigned = [rank[row['id']] for row in catalog if row['id'] not in known]
         for i, choices in options.items():
             if choices and unassigned and min(unassigned) < rank[choices[0]]:
-                tabs[i]['binding_resolution_error'] = 'recent_session_assignment_ambiguous'
+                tabs[i].setdefault('binding_resolution_error', 'recent_session_assignment_ambiguous')
         first = defaultdict(list)
         for i, choices in options.items():
             if choices:
@@ -188,5 +229,6 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 tab['panes'] = deepcopy(source['panes'])
                 tab['panes'][0]['binding']['conversation_id'] = selected
             tab['binding_selection'] = dict(source='codex-recent', evidence=evidence[i],
-                previous_conversation_id=previous, selected_conversation_id=selected)
+                previous_conversation_id=previous, selected_conversation_id=selected,
+                logical_tab_key=_logical_key(tab, native[i]))
     return result

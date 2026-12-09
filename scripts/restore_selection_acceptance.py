@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--recent-pending-only', action='store_true', help='Qualify interrupted current-store selection without prior tab binding')
     parser.add_argument('--recent-stale-context-only', action='store_true', help='Qualify fresh terminal facts over cached layout uniqueness')
     parser.add_argument('--recent-overlap-only', action='store_true', help='Qualify overlapping same-title session lineages')
     parser.add_argument('--recent-single-pin-only', action='store_true', help='Qualify old one-tab pin with newer same-cwd peers')
@@ -30,7 +31,7 @@ def main():
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -54,7 +55,7 @@ def main():
     report['source_commit'] = commit
     report['installed_files'] = {}
     modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement', 'restore_batch', 'restore_assignment', 'restore_history', 'restore_in_place']
-    if args.recent_only or args.recent_single_pin_only or args.recent_overlap_only or args.recent_stale_context_only:
+    if args.recent_only or args.recent_single_pin_only or args.recent_overlap_only or args.recent_stale_context_only or args.recent_pending_only:
         modules.extend(['restore_recent', 'environment_roster'])
     if args.here_only:
         modules.append('restore_here')
@@ -187,7 +188,10 @@ def main():
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            if args.recent_stale_context_only:
+            if args.recent_pending_only:
+                from restore_recent_acceptance import pending_case
+                pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
+            elif args.recent_stale_context_only:
                 from restore_recent_acceptance import stale_context_case
                 stale_context_case(tmux, bindings, ids, windows, workspace, report, cli, env, prefix, wake)
             elif args.recent_overlap_only:
