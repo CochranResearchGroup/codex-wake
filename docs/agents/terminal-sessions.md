@@ -198,3 +198,28 @@ that owner's recovery API and its stable request identity. The owner's backgroun
 supervisor controls ordinary retries. An offline owner, unqualified executable,
 changed thread, missing ownership markers or ambiguous placement can leave
 recovery held. A retry whose result cannot be verified is reported as uncertain.
+
+## Manual local placement
+
+Manual local native recovery keeps the existing window identity and exact title.
+It replaces a qualified empty shell in that tab, and creates a tab only when the
+saved destination is absent. Same-title saved conversations and existing tabs
+are assigned one-to-one in saved order; selecting a subset uses the same mapping
+as a complete batch. Repeating restore leaves verified attached clients in place.
+
+Saved numeric selectors refer to saved indices. `restore 5:scrapaper` instead
+requires current index 5 and title scrapaper together, and one unique saved
+conversation with that title. Duplicate saved titles require saved numeric
+selectors or the complete batch. Use `--title '5:literal'` for a literal title
+containing a colon. Conflicting explicit destinations reject the request.
+
+Busy processes, typed drafts, unsupported prompt evidence and changed placement
+remain held. Interrupted placement retains its original staged client for exact
+retry; it does not start another client. Normal output is a compact summary;
+`--json` retains full outcomes. These local placement rules do not change remote
+SSH or application-owner recovery contracts.
+
+The opt-in installed native fixture is
+`scripts/restore_selection_acceptance.py --in-place`; supply the exact immutable
+`--binary`, metadata `--catalog`, committed `--source` and private `--output`.
+It uses disposable tmux resources and rejects provider requests.

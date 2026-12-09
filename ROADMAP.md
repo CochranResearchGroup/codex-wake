@@ -1966,3 +1966,11 @@ records closed spec #813 and tickets #814–#820 on the published feature branch
 ### P274 | Formatting lease reconciliation
 
 [Plan0274](docs/dev/plans/0274-2026-12-08-formatting-lease-reconciliation.md) closes a lost-readback gap that misclassifies Wake clock renewals as manual edits. Source regression passes while genuine manual options remain protected.
+
+## P275 | In-place manual local restore (#826)
+
+Source acceptance at8fc04b38 preserves compatible existing windows/titles,
+recreates only absent tabs, pairs duplicate titles one-to-one and reconciles
+interrupted staging without another client. Focused installed native acceptance
+passes without provider calls or production changes. Plan0275 remains OPEN;
+integration with overlapping PR830, broader remote scope and deployment remain.
