@@ -150,6 +150,16 @@ def overlap_case(tmux, bindings, ids, windows, workspace, report, cli, env, pref
     new,_=seed('newer-shared')
     ids.append(new)
     sample=cli('monitor-status')['snapshot']
+    for window in windows[:2]:
+        tmux('respawn-pane','-k','-t',window,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
+    until=time.monotonic()+10
+    while any(bindings().get(identifier) for identifier in ids[:2]):
+        assert time.monotonic()<until
+        time.sleep(.05)
+    unassigned=[row for row in restore('--all','--preview')['outcomes'] if row['title']=='Common']
+    assert len(unassigned)==2 and all(row['status']=='held' and row.get('reason')=='recent_session_assignment_ambiguous'
+                                      for row in unassigned),unassigned
+    report['checks'].append('unassigned-newer-shared-cwd-session-prevents-silent-older-pin-fallback')
     changed=0
     for resource in sample['resources']:
         for pane in resource.get('traits',{}).get('panes',[]):

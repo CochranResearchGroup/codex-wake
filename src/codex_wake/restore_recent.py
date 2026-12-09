@@ -117,6 +117,17 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                                else 'recorded_tab_lineage')
             if not options[i]:
                 tab['binding_resolution_error'] = 'recent_session_not_identified'
+        known = {identifier for values in records.values() for identifier in values}
+        known.update(identifier for i in members if evidence[i] == 'exact_session_name' for identifier in options[i])
+        for row in current:
+            record = _native(row)
+            if record and _scope(record) == (home, cwd):
+                known.add(record['identity']['conversation_id'])
+        rank = {row['id']: position for position, row in enumerate(catalog)}
+        unassigned = [rank[row['id']] for row in catalog if row['id'] not in known]
+        for i, choices in options.items():
+            if choices and unassigned and min(unassigned) < rank[choices[0]]:
+                tabs[i]['binding_resolution_error'] = 'recent_session_assignment_ambiguous'
         first = defaultdict(list)
         for i, choices in options.items():
             if choices:
