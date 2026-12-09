@@ -74,6 +74,9 @@ def command(args):
         result = dict(result)
         if server:
             result['sessions'] = [s for s in result['sessions'] if s['server'] == server]
+        if not args.state and not args.history and not args.abandon:
+            from .restore_recent import resolve
+            result['sessions'] = resolve(roster, result['sessions'])
         result.update(default_session=session, current_session=session if attached else None, server=server,
                       latest_state=latest['selected_state'], pinned_state=progress['active'])
         if getattr(args, 'rebuild_nested', False) and (args.history or args.abandon or not (args.all or args.selectors or args.title or getattr(args, 'here', False))):

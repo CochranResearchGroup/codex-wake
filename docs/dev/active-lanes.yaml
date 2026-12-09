@@ -6,14 +6,14 @@ lanes:
     objective: Reuse existing tabs during local native manual restore
     work_items: ['#826']
     plan: docs/dev/plans/0275-2026-12-08-restore-existing-tabs.md
-    branch: fix/issue826-reboot-home
+    branch: fix/issue826-session-recency
     target: origin/main
-    plan_state: CLOSED
-    custody_state: INTEGRATED
+    plan_state: OPEN
+    custody_state: LOCAL_ONLY
     dependencies: []
     overlaps: [RESTORE-HERE-0275]
     updated_at: 2026-12-08
-    disposition: PR833 merged and deployed09d2fe3e; exact selected-store sessions survive reboot/login/storage changes; parent826 remote scope open.
+    disposition: Session-store recency and per-tab lineage correction; original stale pinned selection reproduced; preserve shared-cwd assignments.
   - id: RESTORE-HERE-0275
     owner: primary / ecochran76
     objective: Restore exact saved conversation in the invoking terminal tab

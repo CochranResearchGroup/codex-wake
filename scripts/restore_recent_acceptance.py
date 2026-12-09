@@ -1,0 +1,57 @@
+"""Stored recency plus tab lineage through real restore/native/tmux and codex-recent."""
+import json
+import shutil
+import subprocess
+import time
+
+
+def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed):
+    def restore(*argv):
+        return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'), '--wake-root', str(wake),
+            'restore', '--session', 'fixture', *argv, '--json'], env=env, text=True))
+    def wait(read, label):
+        until=time.monotonic()+15
+        while not read():
+            assert time.monotonic()<until, (label, bindings(), tmux('capture-pane','-p','-t',windows[0])[-1500:])
+            time.sleep(.05)
+    old=ids[0]
+    pinned=restore('--title','native-0')
+    assert pinned['outcomes'][0]['status']=='already_attached'
+    state=pinned['selected_state']
+    new,command=seed('native-0')
+    ids.append(new)
+    # Reproduce the retained former binding through the public observation
+    # store; the exact new session itself is seeded in the real native store.
+    from codex_wake.environment_roster import EnvironmentRoster
+    sample=cli('monitor-status')['snapshot']
+    changed=False
+    for resource in sample['resources']:
+        for pane in resource.get('traits',{}).get('panes',[]):
+            binding=pane.get('binding') or {}
+            if binding.get('conversation_id')==old:
+                binding['conversation_id']=new
+                changed=True
+    assert changed, 'old recorded binding missing'
+    EnvironmentRoster(wake).observe(sample,sample['resources'])
+    recent=shutil.which('codex-recent')
+    assert recent, 'codex-recent must be installed for this acceptance journey'
+    catalog=json.loads(subprocess.check_output([recent,'--json','--here','-n','128'],cwd=workspace,env=env,text=True))
+    assert catalog[0]['id']==new, catalog
+    tmux('respawn-pane','-k','-t',windows[0],'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
+    wait(lambda: not bindings().get(old),'lost native client remained attached')
+    before=tmux('list-windows','-t','fixture','-F','#{window_id} #{window_name}')
+    preview=restore('--title','native-0','--preview')['outcomes'][0]
+    assert preview['conversation_id']==new and preview['status']=='restoreable', preview
+    peers=restore('--all','--preview')['outcomes']
+    assert {o['conversation_id'] for o in peers if o['status']=='already_attached'}==set(ids[1:3]), peers
+    applied=restore('--title','native-0')['outcomes'][0]
+    assert applied['conversation_id']==new and applied['status']=='resumed', applied
+    assert applied['actual']['window_id']==windows[0], applied
+    assert tmux('list-windows','-t','fixture','-F','#{window_id} #{window_name}')==before
+    assert len(bindings()[new])==1 and not bindings().get(old)
+    repeated=restore('--title','native-0')['outcomes'][0]
+    assert repeated['conversation_id']==new and repeated['status']=='already_attached', repeated
+    historical=restore('--state',state,'--title','native-0','--preview')['outcomes'][0]
+    assert historical['conversation_id']==old and historical['status']=='held', historical
+    report['checks'].append('newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct')
+    report['checks'].append('explicit-historical-state-keeps-exact-older-session-without-replacing-active-client')

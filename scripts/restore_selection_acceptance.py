@@ -21,12 +21,13 @@ def main():
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--recent-only', action='store_true', help='Qualify current-store per-tab recency selection')
     parser.add_argument('--home-store-only', action='store_true', help='Qualify restored store with changed filesystem generation')
     parser.add_argument('--in-place', action='store_true', help='Qualify normal existing-tab recovery')
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -50,6 +51,8 @@ def main():
     report['source_commit'] = commit
     report['installed_files'] = {}
     modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement', 'restore_batch', 'restore_assignment', 'restore_history', 'restore_in_place']
+    if args.recent_only:
+        modules.extend(['restore_recent', 'environment_roster'])
     if args.here_only:
         modules.append('restore_here')
     if args.partial_history:
@@ -181,7 +184,10 @@ def main():
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            if args.home_store_only:
+            if args.recent_only:
+                from restore_recent_acceptance import recent_case
+                recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
+            elif args.home_store_only:
                 from restore_in_place_acceptance import home_store_case
                 home_store_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake)
             elif args.in_place:

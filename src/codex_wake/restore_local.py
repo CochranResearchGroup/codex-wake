@@ -196,6 +196,10 @@ class LocalRecovery:
                 return dict(result, status='held', reason=reason)
             result.update(conversation_id=saved['identity']['conversation_id'], account=saved['native']['account'],
                           harness='codex', cwd=saved['identity']['root'])
+            if tab.get('binding_selection'):
+                result['binding_selection'] = tab['binding_selection']
+            if tab.get('binding_resolution_error'):
+                return dict(result, status='held', reason=tab['binding_resolution_error'])
             runtime = self.runtime(tab)
             if preview:
                 return dict(result, **self._reconcile(tab, saved, runtime, True, reserved_indices))
