@@ -18,7 +18,7 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
     pinned=restore('--title','native-0')
     assert pinned['outcomes'][0]['status']=='already_attached'
     state=pinned['selected_state']
-    new,command=seed('native-0')
+    new,command=seed('native-0-current')
     ids.append(new)
     # Reproduce the retained former binding through the public observation
     # store; the exact new session itself is seeded in the real native store.
@@ -45,6 +45,8 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
     peers=restore('--all','--preview')['outcomes']
     assert {o['conversation_id'] for o in peers if o['status']=='already_attached'}==set(ids[1:3]), peers
     applied=restore('--title','native-0')['outcomes'][0]
+    if applied.get('status')!='resumed':
+        report['recent_failure'] = dict(expected=new, bindings=bindings(), pane=tmux('capture-pane','-p','-t',windows[0])[-1500:])
     assert applied['conversation_id']==new and applied['status']=='resumed', applied
     assert applied['actual']['window_id']==windows[0], applied
     assert tmux('list-windows','-t','fixture','-F','#{window_id} #{window_name}')==before

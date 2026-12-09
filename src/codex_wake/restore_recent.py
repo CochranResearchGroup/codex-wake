@@ -3,7 +3,6 @@ from collections import Counter, defaultdict
 from copy import deepcopy
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 from uuid import UUID
@@ -43,7 +42,7 @@ def _catalog(home, cwd):
     for row in rows:
         identifier = row['id']
         if (str(UUID(identifier)) != identifier or identifier in seen or row['cwd'] != cwd
-                or row.get('archived') not in (0, False) or not isinstance(row.get('name'), str)):
+                or row.get('archived') not in (0, False) or row.get('name') is not None and not isinstance(row.get('name'), str)):
             raise ValueError('ambiguous codex-recent metadata')
         seen.add(identifier)
     # The utility owns session-store usage ordering. Roster display timestamps
@@ -92,13 +91,12 @@ def resolve(roster, sessions):
                 own += [(row, record) for row, record in by_slot[_slot(tab)] if _scope(record) == (home, cwd)]
             records[i] = {record['identity']['conversation_id']: row for row, record in own}
             named = [row['id'] for row in catalog if row['name'] == tab['title']] if names[tab['title']] == 1 else []
-            if named:
-                options[i], evidence[i] = named, 'exact_session_name'
-            elif len(members) == 1:
+            if len(members) == 1:
                 options[i], evidence[i] = [row['id'] for row in catalog], 'single_tab_cwd'
             else:
-                options[i] = [row['id'] for row in catalog if row['id'] in records[i]]
-                evidence[i] = 'recorded_tab_lineage'
+                options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
+                evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
+                               else 'recorded_tab_lineage')
             if not options[i]:
                 tab['binding_resolution_error'] = 'recent_session_not_identified'
         first = defaultdict(list)
