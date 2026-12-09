@@ -91,12 +91,9 @@ def resolve(roster, sessions):
                 own += [(row, record) for row, record in by_slot[_slot(tab)] if _scope(record) == (home, cwd)]
             records[i] = {record['identity']['conversation_id']: row for row, record in own}
             named = [row['id'] for row in catalog if row['name'] == tab['title']] if names[tab['title']] == 1 else []
-            if len(members) == 1:
-                options[i], evidence[i] = [row['id'] for row in catalog], 'single_tab_cwd'
-            else:
-                options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
-                evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
-                               else 'recorded_tab_lineage')
+            options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
+            evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
+                           else 'recorded_tab_lineage')
             if not options[i]:
                 tab['binding_resolution_error'] = 'recent_session_not_identified'
         first = defaultdict(list)

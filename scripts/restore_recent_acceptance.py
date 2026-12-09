@@ -29,6 +29,7 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
         for pane in resource.get('traits',{}).get('panes',[]):
             binding=pane.get('binding') or {}
             if binding.get('conversation_id')==old:
+                resource['server_generation']=pinned['outcomes'][0]['actual']['server_generation']
                 binding['conversation_id']=new
                 changed=True
     assert changed, 'old recorded binding missing'
@@ -57,3 +58,22 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
     assert historical['conversation_id']==old and historical['status']=='held', historical
     report['checks'].append('newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct')
     report['checks'].append('explicit-historical-state-keeps-exact-older-session-without-replacing-active-client')
+
+
+def single_pin_case(tmux, ids, windows, workspace, report, cli, env, prefix, wake):
+    """A historical one-tab layout cannot claim a newer same-cwd peer."""
+    from codex_wake.environment_roster import EnvironmentRoster
+    sample=cli('monitor-status')['snapshot']
+    resources=[r for r in sample['resources'] if r.get('window',{}).get('window_id')==windows[0]
+               or r.get('terminal_session')=='other']
+    assert any(r.get('window',{}).get('window_id')==windows[0] for r in resources)
+    EnvironmentRoster(wake).observe(sample,resources)
+    def restore(*argv):
+        return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),
+            'restore','--session','fixture',*argv,'--json'],env=env,text=True))
+    state=restore('--state','latest')['selected_state']
+    pinned=restore('--state',state,'--title','native-0')
+    assert pinned['outcomes'][0]['conversation_id']==ids[0]
+    preview=restore('--title','native-0','--preview')['outcomes'][0]
+    assert preview['conversation_id']==ids[0] and preview['actual']['window_id']==windows[0],preview
+    report['checks'].append('historical-single-tab-pin-cannot-claim-newer-current-shared-cwd-peer')
