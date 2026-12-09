@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0275-2026-12-08-restore-existing-tabs.md
     branch: fix/issue826-in-place-restore
     target: origin/main
-    plan_state: OPEN
-    custody_state: REMOTE_PRESERVED
+    plan_state: CLOSED
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: [RESTORE-HERE-0275]
     updated_at: 2026-12-08
-    disposition: PR831 combined source accepted; current checkout retained for authorized merge/deploy and then removed.
+    disposition: Merged PR831 and deployed5a4a1e07; source and installed native acceptance recorded; parent826 remote scope remains open.
   - id: RESTORE-HERE-0275
     owner: primary / ecochran76
     objective: Restore exact saved conversation in the invoking terminal tab
@@ -21,12 +21,12 @@ lanes:
     plan: docs/dev/plans/0275-2026-12-08-restore-here.md
     branch: feat/issue829-restore-here
     target: origin/main
-    plan_state: OPEN
-    custody_state: REMOTE_PRESERVED
+    plan_state: CLOSED
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: [MANUAL-IN-PLACE-0826]
     updated_at: 2026-12-08
-    disposition: Integrated and accepted in PR831; PR830 will be superseded after merge.
+    disposition: Merged PR831 and deployed5a4a1e07; source and installed native acceptance recorded; parent826 remote scope remains open.
   - id: NATIVE-BOOTSTRAP-0274
     owner: primary / ecochran76
     objective: Respect existing caller allowance during native metadata bootstrap

@@ -11145,3 +11145,14 @@ exit was minimized to explicit delayedSIGHUP and repaired without erasing first
 failures. Native normal47.151s and --here22.322s PASS at99942cec; selected33/46tests
 pass on3.11/3.12 (one opt-in PostgreSQL skip). No production changes yet. Evidence
 and premerge gate are in plan0275 and in-place-integration.json. Hosted CI skipped.
+
+## P275 | 2026-12-08 | Merged and deployed
+
+PR831 merged5a4a1e07; PR830superseded and829closed. Installed420Pythonfiles match
+exact merged wheel; all9CLIlinks switched to0.22.0.dev45-5a4a1e07 with oldprefix
+and rollbackmanifest retained. Fifteen installedfocusedtests pass1.862s. Live
+preview19attached/5restoreable/1uncertain/5held/5layout confirms compact output;
+all pane process identities and monitor unchanged. No service restart, native
+change, provider call or live batch restore. Plans0275local/here closed; parent826
+remote scope remains open. Curateddeployment receipt in docs/dev/evidence/plan0275.
+Task checkout removed after remote custody. Main and unrelated work preserved.
