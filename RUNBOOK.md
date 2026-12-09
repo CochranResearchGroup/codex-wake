@@ -11168,3 +11168,12 @@ native red/green PASS10.477s; missing exactID still held, repeat keeps oneclient
 27focusedtests PASS8.287s. Original real saved-tab preview now qualifies. No live
 launch or installation at sourcecheckpoint. Plan0275 reopened; issue826 remains
 owner. Curated evidence store-recovery.json; dirty main preserved; hostedCI skipped.
+
+## P275 | 2026-12-09 | Store correction deployed
+
+PR833 merged09d2fe3e; all420sourcefiles match immutable installation,9CLIlinks
+switched with rollback retained. Installed native exact-store generation-drift
+regression PASS9.323s; missingID held; zero provider requests and leftovers.
+Original expected session qualifies for original tab in deployed read-only preview.
+Paneprocesses/monitor unchanged; no live restore. Curatedstore-deployment.json,
+localplan closed, parent826 remote scope open. HostedCI skipped, main preserved.

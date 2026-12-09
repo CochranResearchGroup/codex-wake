@@ -1,0 +1,29 @@
+{
+  "status": "deployed",
+  "source": "09d2fe3eac1e5e4ecf16275a6c7b2c5f27509268",
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-09d2fe3e",
+  "previous_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-5a4a1e07",
+  "python_sources": 420,
+  "wheel_sha256": "bb28af2b15da6e384abe2dc50d650c36f2d49c2fa3743fe8ec8b5c5cf65aff73",
+  "launcher_count": 9,
+  "pane_processes_unchanged": true,
+  "monitor_unchanged": true,
+  "service_restarts": 0,
+  "native_lifecycle_calls": 0,
+  "provider_calls": 0,
+  "live_restores": 0,
+  "pr": 833,
+  "native": {
+    "status": "PASS",
+    "seconds": 9.323,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "exact-store-session-resumes-despite-changed-device-and-directory-generation",
+      "missing-exact-store-session-held-with-live-conversation-untouched"
+    ]
+  },
+  "exact_original_tab_preview": "restoreable; exact saved conversation and original index/title",
+  "rollback": "Previous immutable prefix retained; launcher manifest in user-scoped evidence.",
+  "hosted_ci": "skipped by policy"
+}

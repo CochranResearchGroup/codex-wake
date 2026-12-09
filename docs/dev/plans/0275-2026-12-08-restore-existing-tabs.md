@@ -1,17 +1,18 @@
 # Issue826 | Restore existing terminal tabs
 
-State: OPEN
+State: CLOSED
 Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
 
 ## Current State
 
-Reopened for the demonstrated reboot/store regression in issue826. Sourceb7864f79
-removes the filesystem-generation veto, according to the operator's clarified
-store-based identity contract. Public native red/green qualifies changed
-device+inode with exact current-store thread proof, and a missing ID still holds.
-27focused3.12tests pass; original production read-only preview now qualifies the
-same exact saved conversation in its original tab. Review against based963653f:
-Standards0blocking, Spec0blocking. Deployment pending at this source checkpoint.
+Store-authority correction merged PR833 at09d2fe3e and deployed. All420Pythonfiles
+match exact source/wheel/install;9CLIlinks resolve to immutable09d2fe3e prefix.
+Installed native regression PASS9.323s with zero provider calls and no leftovers;
+original exact saved-tab preview now qualifies in its original index/title.
+Pane processes and monitor unchanged, no live recovery dispatched. Device/inode
+and provider login changes do not disqualify sessions in the selected store;
+exact current-store proof and process/draft/placement guards remain. Bounded
+local delivery complete; parent826 remote scope remains open.
 
 ## Scope and acceptance
 
@@ -167,3 +168,18 @@ reuse the same client; zero provider calls and no owned leftovers. Sourceb7864f7
 diff checks PASS. Source red/green and original previews are retained under
 user-state qualification/restore-home-20261209. Curatedstore-recovery.json owns
 review/results; no comprehensive or Windows claim. Hosted CI skipped.
+
+### Store correction deployment
+
+PR833 merged09d2fe3eac1e5e4ecf16275a6c7b2c5f27509268, installed immutable prefix
+/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-09d2fe3e.
+Wheelbb28af2b15da6e384abe2dc50d650c36f2d49c2fa3743fe8ec8b5c5cf65aff73;
+420sourcefiles match. Installed --home-store-only PASS9.323s, exact stored session
+resume after device+inode change, idempotence and missing-ID hold, no providers
+or owned leftovers. Original saved-tab deployed preview qualifies exactly;
+no production restore launched. All9CLIlinks verified, oldprefix/rollbackmanifest
+retained, pane processes and monitor unchanged. Curatedstore-deployment.json;
+private qualification/restore-home-20261209 preserves first failures and readbacks.
+Source/mock/Windows/comprehensive boundaries remain explicit. Task checkout
+removed after final documentation custody; dirty main/unrelated worktrees kept.
+Memory unavailable: no qualified reviewed Wake project route in this session.
