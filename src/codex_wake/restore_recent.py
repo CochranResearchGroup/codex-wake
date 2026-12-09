@@ -148,6 +148,9 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         for i in order:
             tab = tabs[i]
             if tab.get('binding_resolution_error'):
+                tab['binding_selection'] = dict(source='codex-recent', evidence='ambiguous',
+                    previous_conversation_id=native[i]['identity']['conversation_id'], candidates=options[i][:8],
+                    unassigned_newer=[row['id'] for row in catalog if row['id'] not in known][:8])
                 continue
             selected = options[i][0] if options[i] and options[i][0] not in used else None
             if selected is None:
