@@ -238,3 +238,23 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     assert healthy['status'] == 'already_attached', healthy
     assert len(bindings()[ids[2]]) == 1
     report['checks'].append('unselected-stale-native-image-does-not-abort-healthy-selection')
+
+    tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
+         "env PS1='fixture$ ' bash --noprofile --norc -i")
+    deadline = time.monotonic() + 10
+    while bindings().get(ids[2]):
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    output = root / 'unselected-here.json'
+    command = shlex.join([str(prefix/'bin/codex-wake'), '--wake-root', str(wake),
+                          'restore', '--state', state, '--here', '--preview', '--json'])
+    tmux('send-keys', '-t', target, '-l', command + ' > ' + shlex.quote(str(output)))
+    tmux('send-keys', '-t', target, 'Enter')
+    deadline = time.monotonic() + 10
+    while not output.exists() or not output.stat().st_size:
+        assert time.monotonic() < deadline, 'healthy invoking-tab preview unavailable'
+        time.sleep(.05)
+    observed = json.loads(output.read_text())
+    assert observed.get('outcomes', [{}])[0].get('status') == 'restoreable', observed
+    assert observed['outcomes'][0]['conversation_id'] == ids[2], observed
+    report['checks'].append('here-skips-unrelated-retired-native-image')
