@@ -234,7 +234,9 @@ class LocalRecovery:
         if other:
             return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
         terminal = runtime.terminal
-        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'], window_id=tab.get('window_id'),
+        placement = dict(session=tab['session'], title=saved['name'], index=saved['index'],
+                         assigned='destination_window' in tab, window_id=tab.get('destination_window',
+                         tab.get('window_id') if tab.get('server_generation') == context.get('server_generation') else None),
                          unique_saved_title=tab.get('unique_saved_title', True))
         cwd = saved['identity']['root']
         panes = _panes(terminal, None, context['session_id'])

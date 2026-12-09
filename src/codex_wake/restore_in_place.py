@@ -2,7 +2,7 @@
 import hashlib
 import re
 
-from .records import WakeError
+from .agent_resume import ResumeError as PlacementError
 from .process import process_identity
 from .wake_restore_placement import _idle_shell, _panes
 
@@ -31,7 +31,7 @@ def plan(rows, saved, cwd, terminal):
         windows.setdefault(row['window_id'], []).append(row)
     assigned = saved.get('window_id')
     candidates = [panes for wid, panes in windows.items() if wid == assigned] if assigned else []
-    if not candidates:
+    if not candidates and not saved.get('assigned'):
         candidates = [panes for panes in windows.values() if panes[0]['window_name'] == saved['title']]
     if not candidates:
         return None
@@ -39,14 +39,14 @@ def plan(rows, saved, cwd, terminal):
     if len(candidates) > 1:
         candidates = exact
     if len(candidates) != 1:
-        raise WakeError('restore_destination_ambiguous')
+        raise PlacementError('restore_destination_ambiguous')
     panes = candidates[0]
     row = panes[0]
     if len(panes) != 1 or row['pane_current_path'] != cwd or not _idle_shell(dict(row, alternate_on='0')):
-        raise WakeError('restore_destination_busy')
+        raise PlacementError('restore_destination_busy')
     proof = input_proof(terminal, row)
     if proof is None:
-        raise WakeError('restore_destination_input_unqualified')
+        raise PlacementError('restore_destination_input_unqualified')
     return dict(row=row, process=process_identity(int(row['pane_pid'])), input=proof)
 
 
@@ -55,9 +55,9 @@ def transfer(terminal, saved, staged, destination):
     current = _panes(terminal, None, row['session_id'])
     if (row not in current or process_identity(int(row['pane_pid'])) != destination['process']
             or not _idle_shell(dict(row, alternate_on='0')) or input_proof(terminal, row) != destination['input']):
-        raise WakeError('restore_destination_changed')
+        raise PlacementError('restore_destination_changed')
     if not any(p['window_id'] == staged['window_id'] and p['pane_id'] == staged['pane_id'] for p in current):
-        raise WakeError('restore_staged_client_changed')
+        raise PlacementError('restore_staged_client_changed')
     terminal(None, 'swap-pane', '-d', '-s', staged['pane_id'], '-t', row['pane_id'])
     # The staged window now contains the exact, qualified placeholder shell.
     current = _panes(terminal, None, row['session_id'])
@@ -65,7 +65,7 @@ def transfer(terminal, saved, staged, destination):
     if (len(displaced) != 1 or displaced[0]['pane_id'] != row['pane_id']
             or process_identity(int(displaced[0]['pane_pid'])) != destination['process']
             or not _idle_shell(dict(displaced[0], alternate_on='0'))):
-        raise WakeError('restore_placeholder_cleanup_changed')
+        raise PlacementError('restore_placeholder_cleanup_changed')
     terminal(None, 'kill-window', '-t', staged['window_id'])
     actual = next(p for p in _panes(terminal, None, row['session_id']) if p['pane_id'] == staged['pane_id'])
     return dict(session=saved['session'], session_id=row['session_id'], window_id=actual['window_id'],

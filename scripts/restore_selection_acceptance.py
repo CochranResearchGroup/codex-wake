@@ -188,7 +188,7 @@ def main():
                 return json.loads(subprocess.check_output(args, text=True, env=env | (extra or {}), cwd=root))
             if args.in_place:
                 from restore_in_place_acceptance import run_case
-                run_case(tmux, restore, bindings, ids, windows, workspace, report)
+                run_case(tmux, restore, bindings, ids, windows, workspace, report, cli)
                 raise InPlaceComplete()
             before = {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in wake.rglob('*') if p.is_file()}
             assert {group['name'] for group in restore()['sessions']} == {'fixture', 'other'}

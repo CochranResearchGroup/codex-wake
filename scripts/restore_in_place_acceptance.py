@@ -2,7 +2,7 @@
 import time
 
 
-def run_case(tmux, restore, bindings, ids, windows, workspace, report):
+def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli):
     target = windows[0]
     tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
          "env PS1='fixture$ ' bash --noprofile --norc -i")
@@ -24,3 +24,37 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report):
     assert again['status'] == 'already_attached', again
     assert len(bindings()[ids[0]]) == 1
     report['checks'].append('moved-existing-tab-name-and-count-retained-idempotent')
+
+    # Rebuilt Byobu tabs have new window IDs and shifted numbers. Same-name
+    # tabs still need a deterministic one-to-one assignment, not new windows.
+    tmux('rename-window', '-t', windows[0], 'Common')
+    tmux('rename-window', '-t', windows[1], 'Common')
+    cli('monitor-refresh')
+    saved = restore('--state', 'latest')
+    state = saved['selected_state']
+    common = sorted([t for s in saved['sessions'] for t in s['tabs'] if t['title'] == 'Common'],
+                    key=lambda row: row['index'])
+    expected_ids = [t['panes'][0]['binding']['conversation_id'] for t in common]
+    tmux('kill-window', '-t', windows[0])
+    tmux('kill-window', '-t', windows[1])
+    destinations = [tmux('new-window', '-d', '-P', '-F', '#{window_id}', '-t', 'fixture:' + str(index),
+                         '-n', 'Common', '-c', str(workspace),
+                         "env PS1='fixture$ ' bash --noprofile --norc -i") for index in (8, 9)]
+    deadline = time.monotonic() + 5
+    while any(bindings().get(identifier) for identifier in expected_ids):
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    before = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines()
+    preview = restore('--state', state, '--all', '--session', 'fixture', '--preview')
+    common_preview = [r for r in preview['outcomes'] if r['title'] == 'Common']
+    assert [r['status'] for r in common_preview] == ['restoreable', 'restoreable'], common_preview
+    assert [r['expected']['index'] for r in common_preview] == [8, 9], common_preview
+    applied = restore('--state', state, '--all', '--session', 'fixture')
+    common_results = [r for r in applied['outcomes'] if r['title'] == 'Common']
+    assert [r['status'] for r in common_results] == ['resumed', 'resumed'], common_results
+    assert [r['conversation_id'] for r in common_results] == expected_ids
+    assert [r['actual']['window_id'] for r in common_results] == destinations
+    assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
+    again = restore('--state', state, '--all', '--session', 'fixture')
+    assert all(r['status'] == 'already_attached' for r in again['outcomes'] if r['title'] == 'Common'), again
+    report['checks'].append('rebuilt-duplicate-titles-pair-one-to-one-without-creating-tabs')
