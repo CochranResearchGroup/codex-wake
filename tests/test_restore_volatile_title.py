@@ -36,8 +36,7 @@ class RestoreVolatileTitleTests(unittest.TestCase):
                 with patch.object(recovery, 'runtime', return_value=runtime), patch(
                         'codex_wake.restore_local.capture_record', return_value=(saved, None)), patch(
                         'codex_wake.restore_local._panes', return_value=[]), patch(
-                        'codex_wake.restore_local.plan_placement', return_value=(None, 'saved', 1)), patch(
-                        'codex_wake.restore_local.launch_placed', side_effect=LaunchBoundary) as launch:
+                        'codex_wake.restore_in_place.launch', side_effect=LaunchBoundary) as launch:
                     if expected_launch:
                         with self.assertRaises(LaunchBoundary):
                             recovery.reconcile(tab, preview=False)

@@ -60,3 +60,53 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli):
     again = restore('--state', state, '--all', '--session', 'fixture')
     assert all(r['status'] == 'already_attached' for r in again['outcomes'] if r['title'] == 'Common'), again
     report['checks'].append('rebuilt-duplicate-titles-pair-one-to-one-without-creating-tabs')
+
+    target = windows[2]
+    tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
+         "env PS1='fixture$ ' bash --noprofile --norc -i")
+    deadline = time.monotonic() + 5
+    while bindings().get(ids[2]):
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    before = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines()
+    tmux('send-keys', '-t', target, '-l', 'DRAFT_TO_PRESERVE')
+    held = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert held['status'] == 'held' and held['reason'] == 'restore_destination_input_unqualified', held
+    assert 'DRAFT_TO_PRESERVE' in tmux('capture-pane', '-p', '-t', target)
+    assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
+    tmux('send-keys', '-t', target, 'C-u')
+    tmux('send-keys', '-t', target, '-l', 'sleep 30')
+    tmux('send-keys', '-t', target, 'Enter')
+    deadline = time.monotonic() + 5
+    while tmux('display-message', '-p', '-t', target, '#{pane_current_command}') != 'sleep':
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    held = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert held['status'] == 'held' and held['reason'] == 'restore_destination_busy', held
+    tmux('send-keys', '-t', target, 'C-c')
+    deadline = time.monotonic() + 5
+    while tmux('display-message', '-p', '-t', target, '#{pane_current_command}') != 'bash':
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    tmux('send-keys', '-t', target, '-l', "printf '\\033[?1049h'")
+    tmux('send-keys', '-t', target, 'Enter')
+    deadline = time.monotonic() + 5
+    while tmux('display-message', '-p', '-t', target, '#{alternate_on}') != '1':
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    restored = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert restored['status'] == 'resumed' and restored['actual']['window_id'] == target, restored
+    assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines() == before
+    report['checks'].append('draft-and-busy-targets-held-without-fallback-stale-alternate-shell-reused')
+    tmux('kill-window', '-t', target)
+    deadline = time.monotonic() + 5
+    while bindings().get(ids[2]):
+        assert time.monotonic() < deadline
+        time.sleep(.05)
+    count = len(tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines())
+    restored = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert restored['status'] == 'resumed' and restored['actual']['title'] == 'native-2', restored
+    assert len(tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').splitlines()) == count + 1
+    repeated = restore('--state', state, '--title', 'native-2')['outcomes'][0]
+    assert repeated['status'] == 'already_attached' and repeated['actual']['pane_id'] == restored['actual']['pane_id'], repeated
+    report['checks'].append('only-missing-tab-created-with-exact-title-repeat-reuses-client')
