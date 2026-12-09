@@ -11156,3 +11156,15 @@ all pane process identities and monitor unchanged. No service restart, native
 change, provider call or live batch restore. Plans0275local/here closed; parent826
 remote scope remains open. Curateddeployment receipt in docs/dev/evidence/plan0275.
 Task checkout removed after remote custody. Main and unrelated work preserved.
+
+## P275 | 2026-12-09 | Reboot home-generation diagnosis
+
+Installed restore held an exact stored conversation after reboot because device
+number changed while directory inode/native identity stayed equal. Operator
+clarified that exact selected-home store contents suffice across storage/provider
+login changes. Removed physical generation veto while retaining native exact
+thread/namespace/root, immutable executable, process and placement guards. Public
+native red/green PASS10.477s; missing exactID still held, repeat keeps oneclient.
+27focusedtests PASS8.287s. Original real saved-tab preview now qualifies. No live
+launch or installation at sourcecheckpoint. Plan0275 reopened; issue826 remains
+owner. Curated evidence store-recovery.json; dirty main preserved; hostedCI skipped.

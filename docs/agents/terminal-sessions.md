@@ -223,3 +223,10 @@ The opt-in installed native fixture is
 `scripts/restore_selection_acceptance.py --in-place`; supply the exact immutable
 `--binary`, metadata `--catalog`, committed `--source` and private `--output`.
 It uses disposable tmux resources and rejects provider requests.
+
+Exact native restore uses the session in the selected home’s store as its
+identity authority. A reboot, filesystem device/inode change or changed provider
+login does not invalidate stored sessions. The current native backend must still
+prove the exact saved conversation, home namespace and project root; an old
+roster row or matching tab title alone is insufficient. Active-process, draft,
+placement and immutable-client checks remain in force.

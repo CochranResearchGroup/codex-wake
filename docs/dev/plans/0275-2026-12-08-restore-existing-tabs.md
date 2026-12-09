@@ -1,19 +1,17 @@
 # Issue826 | Restore existing terminal tabs
 
-State: CLOSED
+State: OPEN
 Owner: primary. Branch fix/issue826-in-place-restore. Base09c3d26b. Spec: https://github.com/CochranResearchGroup/codex-wake/issues/826
 
 ## Current State
 
-Merged and deployed through PR831 at5a4a1e074126685944689881beb318c528323684.
-PR830 closed as superseded; issue829 closed. Exact merged package420Pythonfiles
-verified in immutable prefix0.22.0.dev45-5a4a1e07. Both native journeys and local
-checks pass; deployed15focusedchecks pass. All9CLI launchers now resolve to that
-prefix. Production read-only preview:19attached,5restoreable,1uncertain,5held,
-5layout-only. All pane process identities and existing tabmonitor are unchanged;
-no service restart, native daemon change, provider call or live batch restore.
-Rollback prefix and manifest retained outsideGit. Local placement delivery is
-complete; parent826 remains open for broader remote/application-owner scope.
+Reopened for the demonstrated reboot/store regression in issue826. Sourceb7864f79
+removes the filesystem-generation veto, according to the operator's clarified
+store-based identity contract. Public native red/green qualifies changed
+device+inode with exact current-store thread proof, and a missing ID still holds.
+27focused3.12tests pass; original production read-only preview now qualifies the
+same exact saved conversation in its original tab. Review against based963653f:
+Standards0blocking, Spec0blocking. Deployment pending at this source checkpoint.
 
 ## Scope and acceptance
 
@@ -133,3 +131,39 @@ cutover and rollback receipts: qualification/issue826 under user Wake state.
 Task worktree is removed after final docs PR remote custody verification. All
 unrelated dirty main files and unrelated worktrees are preserved. Memory
 unavailable: liveGraphitihealthy, but reviewed Wake cloud routing unqualified.
+
+## Reboot/store followup | 2026-12-09
+
+Owner primary; branch fix/issue826-reboot-home basedd963653f. Reused bounded local
+lane checkout for this demonstrated issue826 continuation; remove after remote
+custody. Installed5a4a1e07 holds exactfd1 with recovery_home_changed. Read-only
+red-preview.json reproduces the exact user symptom. Saved device2096/inode44549,
+currentdevice2112/inode44549; operator confirms reboot. Direct native thread read
+returns the identical namespace, conversation and project root. Latest roster
+has shell-only evidence, so selecting latest would lose the exact saved binding.
+
+Operator clarified authority: the exact session in the selected home's store is
+sufficient; changing provider login or replacing/moving filesystem storage must
+not invalidate stored conversations. Remove the filesystem-generation veto from
+exact recovery; retain native thread/namespace/root and immutable-client checks,
+and all process/draft/placement guards. Do not rewrite historical rosters or
+rebind accounts. Public regression seam: installed native fixture --home-store-only
+captures old device+inode values and verifies exact in-place resume/repeat via
+current store. Production proof is original savedfd1 preview before any effect.
+
+### Clarified contract and qualification
+
+The operator explicitly supersedes the prior physical-home substitution rule:
+if the exact session exists in the selected home's store, a reboot, storage
+replacement or changed provider login is not disqualifying. Recovery therefore
+uses the existing exact native thread read and namespace/project-root comparison,
+not stat device/inode equality. No history rows are rewritten. The immutable
+native executable and all attachment/process/draft/placement guards remain.
+The prior unavailable-native-store fixture now asserts missing evidence, not an
+inode-derived refusal. New native --home-store-only red reproduces the original
+hold, green-native.json PASS10.477s, missing-exact-ID hold and repeated restore
+reuse the same client; zero provider calls and no owned leftovers. Sourceb7864f79.
+27selected3.12tests PASS8.287s, Ruff0.14.2 undefined-name lint, policy wiring and
+diff checks PASS. Source red/green and original previews are retained under
+user-state qualification/restore-home-20261209. Curatedstore-recovery.json owns
+review/results; no comprehensive or Windows claim. Hosted CI skipped.

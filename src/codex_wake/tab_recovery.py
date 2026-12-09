@@ -130,9 +130,9 @@ class WorkspaceRecoveryRuntime:
 
     def identity(self,record,context):
         from .tab_traits import _image_digest
-        home=Path(record['native']['home']);info=home.stat()
-        if f'{info.st_dev}:{info.st_ino}'!=record['native']['home_generation']:
-            raise InventoryError('recovery_home_changed','Saved native home identity changed; no account substitution is allowed.')
+        # Store contents, proved by the exact native thread read below, own
+        # recovery identity. Device/inode values can change across reboots or
+        # storage replacement and do not identify the provider login account.
         if _image_digest(Path(record['profile']['codex_path']),time.monotonic()+2)!=record['native']['build_sha256']:
             raise InventoryError('recovery_build_changed','Saved immutable native build is missing or changed.')
         return self.saved.identity(record['identity'],self._profile(record,context))

@@ -6,14 +6,14 @@ lanes:
     objective: Reuse existing tabs during local native manual restore
     work_items: ['#826']
     plan: docs/dev/plans/0275-2026-12-08-restore-existing-tabs.md
-    branch: fix/issue826-in-place-restore
+    branch: fix/issue826-reboot-home
     target: origin/main
-    plan_state: CLOSED
-    custody_state: INTEGRATED
+    plan_state: OPEN
+    custody_state: LOCAL_ONLY
     dependencies: []
     overlaps: [RESTORE-HERE-0275]
     updated_at: 2026-12-08
-    disposition: Merged PR831 and deployed5a4a1e07; source and installed native acceptance recorded; parent826 remote scope remains open.
+    disposition: Reboot store-identity regression qualified; operator store-authority contract supersedes physical generation veto; merge/deploy next.
   - id: RESTORE-HERE-0275
     owner: primary / ecochran76
     objective: Restore exact saved conversation in the invoking terminal tab

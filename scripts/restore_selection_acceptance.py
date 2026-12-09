@@ -21,11 +21,12 @@ def main():
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--home-store-only', action='store_true', help='Qualify restored store with changed filesystem generation')
     parser.add_argument('--in-place', action='store_true', help='Qualify normal existing-tab recovery')
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -180,7 +181,10 @@ def main():
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            if args.in_place:
+            if args.home_store_only:
+                from restore_in_place_acceptance import home_store_case
+                home_store_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake)
+            elif args.in_place:
                 shared = root/'byobu-state'
                 shared.mkdir(exist_ok=True)
                 (shared/'shared-session').write_text('fixture\n')
@@ -298,11 +302,11 @@ def main():
                 home.mkdir(mode=0o700)
                 try:
                     stale = restore('--preview', '1')['outcomes'][0]
-                    assert stale['status'] == 'held' and stale['reason'] == 'recovery_home_changed', stale
+                    assert stale['status'] == 'held' and stale['reason'] == 'local_evidence_unavailable', stale
                 finally:
                     home.rmdir()
                     archived.rename(home)
-                report['checks'].append('replaced-account-generation-held')
+                report['checks'].append('unavailable-native-store-evidence-held')
             report['status'] = 'PASS'
         except BaseException as error:
             report.update(status='FAIL', error=str(error)[:3000])

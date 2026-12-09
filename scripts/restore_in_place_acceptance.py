@@ -258,3 +258,57 @@ def run_case(tmux, restore, bindings, ids, windows, workspace, report, cli, root
     assert observed.get('outcomes', [{}])[0].get('status') == 'restoreable', observed
     assert observed['outcomes'][0]['conversation_id'] == ids[2], observed
     report['checks'].append('here-skips-unrelated-retired-native-image')
+
+
+def home_store_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake):
+    """A saved filesystem generation never replaces exact native-store proof."""
+    from codex_wake.environment_roster import EnvironmentRoster
+    sample = cli('monitor-status')['snapshot']
+    changed = False
+    for resource in sample['resources']:
+        for pane in resource.get('traits', {}).get('panes', []):
+            binding = pane.get('binding') or {}
+            if binding.get('conversation_id') == ids[0]:
+                generation = binding['native_source']['home_generation']
+                device, inode = map(int, generation.split(':'))
+                binding['native_source']['home_generation'] = f'{device+1}:{inode+1}'
+                changed = True
+    assert changed, 'captured native store binding unavailable'
+    EnvironmentRoster(wake).observe(sample, sample['resources'])
+    def restore(*argv):
+        return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'), '--wake-root', str(wake),
+            'restore', '--session', 'fixture', *argv, '--json'], env=env, text=True))
+    state = restore('--state', 'latest')['selected_state']
+    target = windows[0]
+    tmux('respawn-pane', '-k', '-t', target, '-c', str(workspace),
+         "env PS1='fixture$ ' bash --noprofile --norc -i")
+    deadline = time.monotonic()+10
+    while bindings().get(ids[0]):
+        assert time.monotonic()<deadline
+        time.sleep(.05)
+    before = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id} #{window_name}')
+    preview = restore('--state', state, '--title', 'native-0', '--preview')['outcomes'][0]
+    assert preview['status']=='restoreable' and preview['conversation_id']==ids[0], preview
+    applied = restore('--state', state, '--title', 'native-0')['outcomes'][0]
+    assert applied['status']=='resumed' and applied['actual']['window_id']==target, applied
+    assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id} #{window_name}')==before
+    assert restore('--state', state, '--title', 'native-0')['outcomes'][0]['status']=='already_attached'
+    assert len(bindings()[ids[0]])==1
+    report['checks'].append('exact-store-session-resumes-despite-changed-device-and-directory-generation')
+
+    # A title or old roster row cannot substitute for a session missing from
+    # the currently selected native store.
+    import uuid
+    missing = str(uuid.uuid4())
+    for resource in sample['resources']:
+        for pane in resource.get('traits', {}).get('panes', []):
+            binding = pane.get('binding') or {}
+            if binding.get('conversation_id') == ids[0]:
+                binding['conversation_id'] = missing
+    EnvironmentRoster(wake).observe(sample, sample['resources'])
+    missing_state = restore('--state', 'latest')['selected_state']
+    held = restore('--state', missing_state, '--title', 'native-0', '--preview')['outcomes'][0]
+    assert held['status']=='held' and held['conversation_id']==missing, held
+    assert len(bindings()[ids[0]])==1
+    assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id} #{window_name}')==before
+    report['checks'].append('missing-exact-store-session-held-with-live-conversation-untouched')
