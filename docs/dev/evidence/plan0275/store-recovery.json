@@ -1,0 +1,32 @@
+{
+  "source": "b7864f799ada243449a381cc2f94815e8a0281fd",
+  "defect": "Filesystem generation changed after reboot while exact selected-store identity was unchanged",
+  "authority": "Operator: exact session in selected home store is sufficient across provider login/storage changes",
+  "red": "Native public CLI preview held recovery_home_changed",
+  "green": {
+    "status": "PASS",
+    "seconds": 10.477,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "exact-store-session-resumes-despite-changed-device-and-directory-generation",
+      "missing-exact-store-session-held-with-live-conversation-untouched"
+    ],
+    "provider_turns": 0,
+    "remaining": []
+  },
+  "focused": {
+    "python": "3.12",
+    "tests": 27,
+    "seconds": 8.287,
+    "status": "PASS"
+  },
+  "production_readonly_preview": "Same exact saved conversation qualifies for its original window/title",
+  "review": {
+    "base": "d963653f",
+    "standards_blocking": 0,
+    "spec_blocking": 0
+  },
+  "hosted_ci": "skipped by policy",
+  "live_effects": "No production launch or installation at source checkpoint"
+}
