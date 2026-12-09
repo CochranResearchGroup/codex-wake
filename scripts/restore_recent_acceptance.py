@@ -1,6 +1,7 @@
 """Stored recency plus tab lineage through real restore/native/tmux and codex-recent."""
 import json
 import shutil
+import shlex
 import subprocess
 import time
 
@@ -58,6 +59,36 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
     assert historical['conversation_id']==old and historical['status']=='held', historical
     report['checks'].append('newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct')
     report['checks'].append('explicit-historical-state-keeps-exact-older-session-without-replacing-active-client')
+
+    # A real replacement tmux server invalidates old window generations. The
+    # invoking tab retains its slot/cwd but its display title is now generic.
+    tmux('kill-server')
+    tmux('new-session','-d','-s','fixture','-n','notes','-x','140','-y','45','exec sleep 180')
+    tmux('set-option','-g','automatic-rename','off')
+    tmux('new-session','-d','-s','other','-n','duplicate','sleep 180')
+    tmux('new-window','-d','-t','other:','-n','duplicate','sleep 180')
+    current=[]
+    for index,title in enumerate(('codex','native-1','native-2'),1):
+        current.append(tmux('new-window','-d','-P','-F','#{window_id}','-t','fixture:'+str(index),
+            '-n',title,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i"))
+    wait(lambda: 'fixture$' in tmux('capture-pane','-p','-t',current[0]),'rebuilt invoking shell not ready')
+    def inside(*argv):
+        output=root/('recent-here-'+str(time.monotonic_ns())+'.json')
+        command=shlex.join([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--here',*argv,'--json'])
+        tmux('send-keys','-t',current[0],'-l',command+' > '+shlex.quote(str(output)))
+        tmux('send-keys','-t',current[0],'Enter')
+        wait(lambda: output.exists() and output.stat().st_size,'rebuilt invoking restore did not return')
+        return json.loads(output.read_text())
+    preview=inside('--preview')
+    assert preview.get('outcomes',[{}])[0].get('conversation_id')==new,preview
+    assert preview['outcomes'][0]['expected']['title']=='codex',preview
+    count=tmux('list-windows','-a','-F','#{window_id} #{window_name}')
+    resumed=inside()['outcomes'][0]
+    assert resumed['status']=='resumed' and resumed['conversation_id']==new,resumed
+    assert resumed['actual']['window_id']==current[0] and resumed['actual']['title']=='codex',resumed
+    assert tmux('list-windows','-a','-F','#{window_id} #{window_name}')==count
+    report['checks'].append('rebuilt-renamed-invoking-tab-uses-unclaimed-index-cwd-and-newest-own-session')
+
 
 
 def single_pin_case(tmux, ids, windows, workspace, report, cli, env, prefix, wake):

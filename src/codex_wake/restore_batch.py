@@ -62,6 +62,20 @@ def select_current(root, sessions, target):
                 if any(assigned[key] != target.get(key) for key in assigned):
                     raise ValueError('Invoking tab changed while resolving its saved conversation.')
                 matches.append(tab)
+    if not matches:
+        from .restore_local import capture_record
+        # --here explicitly identifies its destination. A renamed shell can
+        # use a unique otherwise-unclaimed saved slot with the exact cwd;
+        # stronger current/title assignments above retain first claim.
+        for session in sessions:
+            for tab in session['tabs']:
+                if (tab_key(tab) in assignments or tab['server'] != target['server']
+                        or tab['session'] != target['session'] or tab['index'] != target['index']
+                        or [pane.get('cwd') for pane in tab['panes']] != [target.get('cwd')]):
+                    continue
+                record, reason = capture_record(tab)
+                if record and not reason and not tab.get('app_owner'):
+                    matches.append(tab)
     if len(matches) != 1:
         raise ValueError('No unique saved conversation is assigned to the invoking tab.')
     return matches[0]
