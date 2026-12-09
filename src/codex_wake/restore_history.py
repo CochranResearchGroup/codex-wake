@@ -21,7 +21,7 @@ def server_generation(snapshot):
 
 
 def tab_key(tab):
-    return digest({key: value for key, value in tab.items() if key != 'observation'})
+    return digest({key: value for key, value in tab.items() if key not in {'observation', 'requested_destination'}})
 
 
 def location(generation, window_id):

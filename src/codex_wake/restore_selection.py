@@ -54,7 +54,10 @@ def select(sessions, args, default_session):
             matches = [i for i, tab in enumerate(rows) if tab['title'] == destination[2]]
             if len(matches) != 1:
                 raise ValueError('Current INDEX:TITLE requires one saved conversation with that title; use saved numbers for duplicate titles.')
-            targets[matches[0]] = dict(index=int(destination[1]), title=destination[2])
+            target = dict(index=int(destination[1]), title=destination[2])
+            if matches[0] in targets and targets[matches[0]] != target:
+                raise ValueError('Conflicting current destinations for the same saved conversation')
+            targets[matches[0]] = target
             selected.update(matches)
             continue
         numbers = None if literal else re.fullmatch(r'([0-9]+)(?:-([0-9]+))?', token)

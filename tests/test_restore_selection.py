@@ -25,6 +25,10 @@ class SavedSelectionTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.resolve(invalid)
 
+    def test_conflicting_current_destinations_reject_the_request(self):
+        with self.assertRaisesRegex(ValueError, 'Conflicting'):
+            self.resolve('--session', 'inside', '5:Other', '6:Other')
+
     def test_explicit_session_wins_inside_or_outside(self):
         self.assertEqual('Other', self.resolve('1', default='inside')[0]['title'])
         self.assertEqual('Roadmap', self.resolve('--session', 'shared', '1', default='inside')[0]['title'])
