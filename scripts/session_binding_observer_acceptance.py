@@ -103,14 +103,20 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
         # Exercise real discovery reconfiguration before old feed-loss polling.
         tmux('new-session','-d','-s','observer-removed','-n','anchor','exec sleep 120')
         tmux('move-window','-s',windows[2],'-t','observer-removed:1')
+        import json
+        config=wake/'controller-tabs.json';configured=json.loads(config.read_text())
+        removed_session=tmux('display-message','-p','-t','observer-removed:','#{session_id}')
+        configured['workspaces']['removed']=dict(kind='tmux',socket_path=str(root/('tmux-'+str(__import__('os').getuid()))/'default'),session_id=removed_session)
+        config.write_text(json.dumps(configured))
         deadline=time.monotonic()+10
         while True:
             observer.last_inventory=-float('inf');observer.tick()
             moved=next((r for r in store.list()['bindings'] if r['location']['window_id']==windows[2]),None)
-            if moved and moved['state']=='confirmed' and moved['location']['session_name']=='observer-removed':break
+            if moved and moved['state']=='confirmed' and moved['location']['session_id']==removed_session:break
             assert time.monotonic()<deadline,('moved observer client not qualified',moved)
             time.sleep(.05)
         tmux('kill-session','-t','observer-removed')
+        configured['workspaces'].pop('removed');config.write_text(json.dumps(configured))
         deadline=time.monotonic()+5
         while True:
             observer.last_inventory=-float('inf');observer.tick()
