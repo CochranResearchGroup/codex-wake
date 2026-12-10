@@ -169,7 +169,7 @@ print(json.dumps(job))
         self.assertEqual(json.loads(refusal.read_text())['reason'], 'permission_deny')
         release.touch()
         result = self.terminal(store, job['job_id'])
-        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['result']['returncode'], 0)
 
 
