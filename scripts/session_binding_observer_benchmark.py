@@ -33,7 +33,10 @@ def run(candidate):
                 one()
             elapsed=time.process_time()-cpu;after=io()
             results[mode]=dict(passes=count,cpu_seconds=elapsed,io={k:after[k]-before[k] for k in after})
-        results['peak_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
+        results['getrusage_peak_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
+        memory={line.split(':',1)[0]:line.split(':',1)[1].strip() for line in Path('/proc/self/status').read_text().splitlines() if ':' in line}
+        results['proc_memory']={key:memory[key] for key in ('VmRSS','VmHWM','VmSize','VmPeak')}
+        results['peak_rss_bytes']=int(memory['VmHWM'].split()[0])*1024
         results['workload']=dict(tabs=40,native_clients=0,native_connections=0,terminal_queries=0,metadata_queries=0,scope='incremental persistence seam only')
         return results
 
