@@ -177,7 +177,7 @@ class ObservationCache:
                 client_start_time_ticks=client.get('start_ticks'),
                 pane_title=pane.get('pane_title',''),pane_current_path=pane.get('pane_current_path',''),
                 session_id=snapshot.get('session_id'),session_name=snapshot.get('session_name',snapshot.get('session_id')),
-                window_id=window['window_id'],window_index=window['index'],window_name=window['name'],
+                window_id=window['window_id'],window_index=window.get('index'),window_name=window.get('name'),
                 pane_index=str(window.get('panes',[]).index(pane)),
                 socket=socket_path))
         rows = (self.session_reader or session_rows)(self.root,socket_path=socket_path,panes=native_panes,

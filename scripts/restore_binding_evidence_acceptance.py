@@ -82,8 +82,13 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==before
     report['checks']+=['confirmed-post-pin-non-newest-own-id-wins-over-global-recency','explicit-historical-state-keeps-original-id',
         'explicit-correction-controls-restore-without-live-fabrication','draft-held-with-no-extra-window','existing-tab-name-and-retry-preserved']
+    # Later same-process work must follow the pane transferred by recovery.
+    switch(windows[0],newer)
+    current=restore('1','--preview')['outcomes'][0]
+    assert current['conversation_id']==newer and current['status']=='already_attached',current
+    report['checks'].append('post-recovery-pane-transfer-retains-later-conversation-switch')
     # Save two real views of A, with duplicate labels and the same project.
-    switch(windows[1],ids[0])
+    switch(windows[0],ids[0]);switch(windows[1],ids[0])
     for window in windows[:2]:tmux('rename-window','-t',window,'same')
     cli('monitor-refresh')
     mirror_state=restore('--state','latest')['selected_state']
