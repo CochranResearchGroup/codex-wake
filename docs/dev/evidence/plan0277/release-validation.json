@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_AND_ISOLATED_PACKAGE_QUALIFIED",
+  "status": "DEPLOYED",
   "integration_source": "8a6dc0f4814d74d198d87e1956aad18923bb0335",
   "current_main_carried": "5d43fd237b62db148278f7b40ea8784150d81175",
   "original_review": "review.md: one broad review; R1-R3 resolved; R4 nonblocking backlog",
@@ -144,7 +144,7 @@
   },
   "activation": {
     "user_authorized": "PR review, merge and deploy",
-    "state": "PENDING exact merged-source package and activation readback",
+    "state": "DEPLOYED bfe792e19f9910d948d60620d200f0de7cb4c63a; deployment.json owns exact receipt",
     "native_binary_upgrade": false,
     "live_restore": false,
     "profile_settings": "Two identity-configuration previews held stale_target because registered store generations differ after reboot; no registration repinning or profile writes performed"

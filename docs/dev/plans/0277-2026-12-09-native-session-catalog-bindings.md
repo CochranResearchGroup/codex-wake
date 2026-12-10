@@ -8,7 +8,9 @@ WIP limit: three substantive implementation lanes; primary final validation/clos
 
 ## Current State
 
-Implementation and installed acceptance are complete on feat/spec837-native-bindings.
+Implementation, installed acceptance and authorized deployment are complete.
+PR #852 merged bfe792e1 and immutable package is active; deployment.json owns
+service continuity, package parity and guarded identity-configuration limits.
 All seven children #838-#844 are closed. Exactly one broad two-axis review and one
 post-review TDD invocation completed; R1-R3 resolved, nonblocking R4 retained.
 Comprehensive4750b4ce PASS3117tests/16skips/1802.364s with unchanged source.
@@ -250,3 +252,15 @@ immutable prefix,33preserved dependency pins and service/client readbacks. Two
 production identity-title previews remain held due old registered-home generation
 records; no silent repinning/profile write. Existing clients are never restarted
 to force identity reporting. Activation state/limits: release-validation.json.
+
+## Deployment | 2026-12-10
+
+PR852 merged bfe792e1; nine CLI links and four Wake services activated with
+433source files and33dependency versions verified. Exact merged package native
+journey PASS44.267s, zero providers/owned leftovers. All25native client births and
+31pane identities preserved. Controller ready, monitor complete, connector public
+discovery200/anonymous MCP401. Fresh global stdio553tools and catalog read PASS.
+Existing31bindings remain unknown/exact_identity_unavailable; identity-title setup
+is held stale_target by pre-reboot store registrations. No repinning, profile
+write, native upgrade, forced client restart or live restore. Previous package
+and service-file rollback retained privately. See evidence/plan0277/deployment.json.

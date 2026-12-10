@@ -6,7 +6,8 @@ Status CLOSED for source and installed acceptance. Spec #837 and seven children
 #838-#844 delivered on feat/spec837-native-bindings. Comprehensive4750b4ce PASS;
 final narrow5bb7c8b3 correction has focused23PASS and installed17PASS. Exactly one
 review/TDD pass; final-validation.json preserves source and qualification limits.
-Production merge/deployment and broader #826 remote scope remain separate.
+PR #852 merged and deployed bfe792e1; deployment.json records exact package,
+continuity and held identity-title setup. Broader #826 remote scope remains separate.
 
 ## P269 | Supervisor poll architecture
 

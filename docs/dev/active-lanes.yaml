@@ -9,11 +9,11 @@ lanes:
     branch: feat/spec837-native-bindings
     target: origin/main
     plan_state: CLOSED
-    custody_state: RELEASE_VALIDATION
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-10
-    disposition: 837-844 closed; one review/TDD pass complete; comprehensive4750 PASS plus qualified final delta5bb7c8b3. Explicit PR/merge/deploy authorization now active; combined-source validation in progress.
+    disposition: 837-844 and corrective851 closed; PR852 merged and bfe792e1 deployed. Package and native continuity verified; identity-title setup held by stale registrations. See plan0277 deployment.json.
   - id: DIRTY-MAIN-P278
     owner: primary / ecochran76
     objective: Preserve dirty-primary history and retain unique accepted design
