@@ -7,9 +7,43 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 class SessionCatalogTests(unittest.TestCase):
+    def test_global_pages_use_native_indexes_and_preserve_nullable_precision(self):
+        from codex_wake.session_catalog import recent
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            with sqlite3.connect(home/'state_5.sqlite') as db:
+                db.execute('CREATE TABLE threads(id TEXT PRIMARY KEY,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER,updated_at_ms INTEGER)')
+                db.execute('CREATE INDEX idx_threads_archived ON threads(archived)')
+                db.execute('CREATE INDEX idx_threads_updated_at_ms ON threads(updated_at_ms DESC,id DESC)')
+                db.executemany('INSERT INTO threads VALUES(?,?,?,?,?,?,?)', [
+                    (f'00000000-0000-4000-8000-{i:012x}','Synthetic','/work','cli',0,0,i)
+                    for i in range(4096)])
+                db.executemany('INSERT INTO threads VALUES(?,?,?,?,?,?,?)', [
+                    ('ffffffff-ffff-4fff-8fff-ffffffffffff','Legacy','/work','cli',0,5,None),
+                    ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Tie','/work','cli',0,0,4095)])
+            work = [0]
+            class MeasuredConnection(sqlite3.Connection):
+                def set_progress_handler(self, callback, steps):
+                    def measured():
+                        work[0] += steps
+                        return callback()
+                    super().set_progress_handler(measured, steps)
+            connect = sqlite3.connect
+            with patch('codex_wake.session_catalog.sqlite3.connect',
+                       side_effect=lambda *args, **kwargs: connect(*args, factory=MeasuredConnection, **kwargs)):
+                first = recent(home, limit=2)
+                self.assertTrue(first['complete'], first)
+                self.assertEqual([r['id'] for r in first['sessions']], [
+                    'ffffffff-ffff-4fff-8fff-ffffffffffff', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'])
+                second = recent(home, limit=2, cursor=first['next_cursor'])
+                self.assertTrue(second['complete'], second)
+                self.assertEqual([r['updated_ms'] for r in second['sessions']], [4095, 4094])
+            self.assertLessEqual(work[0], 6000, 'two tiny global pages must not scan the whole native table')
+
     def test_recent_catalog_is_internal_scoped_and_precise(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

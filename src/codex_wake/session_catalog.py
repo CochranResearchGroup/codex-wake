@@ -34,6 +34,31 @@ def _source(database):
     return hashlib.sha256(json.dumps(files).encode()).hexdigest()
 
 
+def _indexed_global_rows(db, name, conditions, values, after, size):
+    """Merge indexed timestamp partitions without a whole-table COALESCE sort."""
+    index = 'idx_threads_updated_at_ms'
+    if (not any(row[1] == index and not row[4] for row in db.execute('PRAGMA index_list(threads)'))
+            or [row[2] for row in db.execute('PRAGMA index_info(idx_threads_updated_at_ms)')]
+            != ['updated_at_ms', 'id']):
+        return None
+    rows = []
+    for stamp, predicate in (
+            ('updated_at_ms', 'updated_at_ms IS NOT NULL'),
+            ('updated_at * 1000', 'updated_at_ms IS NULL')):
+        where, parameters = [*conditions, predicate], list(values)
+        if after:
+            if stamp == 'updated_at_ms':
+                where.append('updated_at_ms <= ?'); parameters.append(after[0])
+            where.append(f'({stamp} < ? OR ({stamp} = ? AND id < ?))')
+            parameters.extend([after[0], after[0], after[1]])
+        rows.extend(db.execute(
+            f'SELECT id, {name} AS name, cwd, archived, {stamp} AS updated_ms '
+            f'FROM threads INDEXED BY {index} WHERE {" AND ".join(where)} '
+            f'ORDER BY {stamp} DESC, id DESC LIMIT ?', [*parameters, size]).fetchall())
+    return sorted(rows, key=lambda row: (row['updated_ms'] is not None, row['updated_ms'], row['id']),
+                  reverse=True)[:size]
+
+
 def recent(home, *, cwd=None, archived=False, query='', limit=100, cursor=None, thread_id=None):
     """Return bounded native metadata; unavailable is never an empty complete store."""
     if (type(limit) is not int or not 1 <= limit <= 500 or type(archived) is not bool
@@ -65,6 +90,7 @@ def recent(home, *, cwd=None, archived=False, query='', limit=100, cursor=None, 
             deadline = time.monotonic() + 2
             db.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
             db.row_factory = sqlite3.Row
+            db.execute('BEGIN')
             columns = {row[1] for row in db.execute('PRAGMA table_info(threads)')}
             required = {'id', 'title', 'cwd', 'source', 'archived', 'updated_at'}
             if not required <= columns:
@@ -82,12 +108,16 @@ def recent(home, *, cwd=None, archived=False, query='', limit=100, cursor=None, 
             for term in shlex.split(query):
                 conditions.append('(' + ' OR '.join(f"instr(lower(COALESCE({key}, '')), lower(?)) > 0" for key in searchable) + ')')
                 values.extend([term] * len(searchable))
-            if after:
-                conditions.append(f'({updated} < ? OR ({updated} = ? AND id < ?))')
-                values.extend([after[0], after[0], after[1]])
-            rows = db.execute(f'SELECT id, {name} AS name, cwd, archived, {updated} AS updated_ms FROM threads '
-                              f'WHERE {" AND ".join(conditions)} ORDER BY updated_ms DESC, id DESC LIMIT ?',
-                              [*values, limit + 1]).fetchall()
+            rows = None
+            if 'updated_at_ms' in columns and cwd is None and not query and thread_id is None:
+                rows = _indexed_global_rows(db, name, conditions, values, after, limit + 1)
+            if rows is None:
+                if after:
+                    conditions.append(f'({updated} < ? OR ({updated} = ? AND id < ?))')
+                    values.extend([after[0], after[0], after[1]])
+                rows = db.execute(f'SELECT id, {name} AS name, cwd, archived, {updated} AS updated_ms FROM threads '
+                                  f'WHERE {" AND ".join(conditions)} ORDER BY updated_ms DESC, id DESC LIMIT ?',
+                                  [*values, limit + 1]).fetchall()
             sessions = [dict(row) for row in rows[:limit]]
         for row in sessions:
             if (str(UUID(row['id'])) != row['id'] or type(row['updated_ms']) is not int
