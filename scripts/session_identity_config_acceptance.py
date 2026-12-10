@@ -9,7 +9,7 @@ import tomllib
 
 
 def identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, binary, endpoint):
-    from codex_wake.session_identity_config import IdentityConfiguration
+    from codex_wake.controller_accounts import _set_registry_value
     from codex_wake.session_identity_config_cli import execute, PREFIX
     from codex_wake.session_binding_cli import request
     from codex_wake.managed_inventory import InventoryError
@@ -36,13 +36,15 @@ def identity_config_case(tmux, ids, windows, workspace, report, root, env, wake,
     assert repeated['status']=='unchanged' and config.read_bytes()==after and config.stat().st_mtime_ns==modified
     op('rollback',receipt_id=applied['receipt_id'])
     assert config.read_bytes()==original
-    custom=original+b'\n[tui]\nterminal_title=["project-name","thread-name"]\nstatus_line=["model-name"]\n'
+    custom=_set_registry_value(original.decode(),'tui','terminal_title',['project-name','thread-name'])
+    custom=_set_registry_value(custom,'tui','status_line',['model-name']).encode()
     config.write_bytes(custom)
     preview=op('preview')
     assert preview['title_items']==['project-name','thread-name'],preview
     applied=op('apply',expected_snapshot=preview['snapshot'])
     parsed=tomllib.loads(config.read_text())
-    assert parsed['tui']==dict(terminal_title=['project-name','thread-name','session-id'],status_line=['model-name'])
+    expected=tomllib.loads(custom.decode());expected['tui']['terminal_title']=['project-name','thread-name','session-id']
+    assert parsed==expected
     assert clients()==before_clients and layout()==before
     # Ordinary stock invocation, deliberately outside any Wake launcher.
     created=tmux('new-window','-d','-P','-F','#{window_id}','-t','fixture:','-n','ordinary-client',
