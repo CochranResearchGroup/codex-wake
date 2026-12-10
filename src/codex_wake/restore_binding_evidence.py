@@ -79,6 +79,12 @@ def overlay(root,tabs,native):
         if correction and (latest is None or latest[0]<=correction.get('binding_sequence',latest[0])):
             identifier=correction['conversation_id'];evidence='operator_correction';proof=correction['receipt_id']
         elif latest:
+            # Re-observing the unchanged pin before a gap is not post-pin proof.
+            # Leave that case to legacy candidate reconciliation, which holds
+            # newer unassigned work instead of silently reopening the old ID.
+            if (not correction and latest[1]==record['identity']['conversation_id']
+                    and latest[2]['state']!='confirmed'
+                    and mirrors[home,latest[1]]==1):continue
             identifier=latest[1];evidence='confirmed_tab_history';proof=latest[2]['attachment_key']
         elif mirrors[home,record['identity']['conversation_id']]>1:
             identifier=record['identity']['conversation_id'];evidence='saved_intentional_mirror';proof=None

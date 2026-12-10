@@ -40,6 +40,18 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
         tmux('respawn-pane','-k','-t',window,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
         wait(lambda:'fixture$' in tmux('capture-pane','-p','-t',window),'shell not ready')
     original=restore('--state','latest')['selected_state']
+    # An unchanged pre-gap observation must not hide newer unassigned work.
+    observe()
+    unassigned,_=seed('unassigned-after-old-pin');ids.append(unassigned)
+    shell(windows[0]);observe()
+    count=tmux('list-windows','-a','-F','#{window_id}:#{window_name}')
+    uncertain=restore('1','--preview')['outcomes'][0]
+    assert uncertain['status']=='held' and uncertain['reason']=='recent_session_assignment_ambiguous',uncertain
+    assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==count
+    exact=restore('--state',original,'1')['outcomes'][0]
+    assert exact['conversation_id']==ids[0] and exact['status']=='resumed' and exact['actual']['window_id']==windows[0],exact
+    observe()
+    report['checks'].append('unchanged-historical-pin-holds-newer-unassigned-work-and-explicit-state-restores-in-place')
     # Keep original recovery geometry pinned, then switch to a non-newest ID.
     restore('1')
     newer,_=seed('native-switched');ids.append(newer)
