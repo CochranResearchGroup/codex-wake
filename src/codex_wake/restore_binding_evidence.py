@@ -8,13 +8,13 @@ from .session_catalog import recent
 
 
 def _same(tab, target, *, generation=True):
-    if tab.get('server')!=target.get('server') or tab['session']!=target.get('session'):
+    if tab.get('server')!=target.get('server'):
         return False
     if generation:
         return (tab.get('server_generation')==target.get('server_generation') and
                 tab.get('window_id')==target.get('window_id') and
                 tab['panes'][0].get('pane_id')==target.get('pane_id'))
-    return tab['index']==target.get('index') and tab['title']==target.get('title')
+    return tab['session']==target.get('session') and tab['index']==target.get('index') and tab['title']==target.get('title')
 
 
 def overlay(root,tabs,native):
@@ -30,7 +30,7 @@ def overlay(root,tabs,native):
             scope=row['scope'];location=row['location']
             target=dict(server=scope['server'],server_generation=scope['server_generation'],
                 session=location['session_name'],window_id=location['window_id'],pane_id=location['pane_id'],
-                index=int(location['window_index']),title=location['window_name'])
+                index=int(location['window_index']) if str(location.get('window_index','')).isdigit() else None,title=location['window_name'])
             if (scope['home']!=home or scope['host']!=tab.get('host') or
                     scope['environment']!=tab.get('environment') or not _same(tab,target)):
                 continue

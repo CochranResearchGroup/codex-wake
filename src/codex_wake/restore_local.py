@@ -62,7 +62,7 @@ def _binding_in_tab(tab, context, binding, prior, cwd):
         return True
     windows = context['windows']
     if (tab.get('server_generation') and tab['server_generation'] == context.get('server_generation')
-            and any(window['window_id'] == tab.get('window_id') for window in windows)):
+            and tab.get('window_id')):
         return binding['window_id'] == tab['window_id']
     candidates = [window for window in windows if window['name'] == tab['title'] and
                   [pane['pane_current_path'] for pane in window['panes']] == [cwd]]
@@ -169,6 +169,9 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
 
 def attachment_key(tab):
     fields=('host','environment','server','session','server_generation','window_id','index','title')
+    if tab.get('server_generation') and tab.get('window_id') and len(tab.get('panes',[]))==1:
+        return fingerprint(dict(host=tab.get('host'),environment=tab.get('environment'),server=tab['server'],
+            generation=tab['server_generation'],window=tab['window_id'],pane=tab['panes'][0].get('pane_id')))
     return fingerprint({key:tab.get(key) for key in fields}) if tab.get('server') else None
 
 

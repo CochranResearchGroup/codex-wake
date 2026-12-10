@@ -172,11 +172,13 @@ class ObservationCache:
             clients = [row for row in rows if Path(row['executable']).name.lower() == 'codex']
             needs_native |= bool(clients)
             client = clients[0]['process'] if len(clients) == 1 else {}
+            window=next(w for w in snapshot['windows'] if pane in w.get('panes',[]))
             native_panes.append(dict(pane, client_pid=client.get('pid'),
                 client_start_time_ticks=client.get('start_ticks'),
                 pane_title=pane.get('pane_title',''),pane_current_path=pane.get('pane_current_path',''),
-                session_id=snapshot.get('session_id'),session_name=snapshot.get('session_id'),
-                window_id=next(w['window_id'] for w in snapshot['windows'] if pane in w.get('panes',[])),
+                session_id=snapshot.get('session_id'),session_name=snapshot.get('session_name',snapshot.get('session_id')),
+                window_id=window['window_id'],window_index=window['index'],window_name=window['name'],
+                pane_index=str(window.get('panes',[]).index(pane)),
                 socket=socket_path))
         rows = (self.session_reader or session_rows)(self.root,socket_path=socket_path,panes=native_panes,
                             deadline=min(deadline,time.monotonic()+2)) if needs_native or self.session_reader is not None else dict(sessions=[],holds=[])
