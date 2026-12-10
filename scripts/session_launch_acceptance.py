@@ -6,6 +6,7 @@ import shutil
 import signal
 import subprocess
 import time
+import uuid
 from types import SimpleNamespace
 
 
@@ -108,6 +109,18 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
         '\nselection_mode="launcher"\nknown_profiles=["test","private"]\nshared_links=[]\n'
         '[accounts]\nenabled=["codex-test","codex-private"]\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
     (wake/'controller-accounts.toml').chmod(0o600)
+    private_ids=[]
+    for label in ('A','B'):
+        identifier=str(uuid.uuid4());private_ids.append(identifier)
+        stamp='2026-11-20T00:00:00Z'
+        rollout=private_home/'sessions/2026/11/20'/('rollout-2026-11-20T00-00-00-'+identifier+'.jsonl')
+        rollout.parent.mkdir(parents=True,exist_ok=True)
+        meta=dict(id=identifier,session_id=identifier,timestamp=stamp,cwd=str(workspace),
+            originator='codex_cli_rs',cli_version='0.174.0',source='cli',model_provider='placement_fixture',
+            base_instructions=dict(text='Synthetic private launch history.'))
+        rollout.write_text(json.dumps(dict(timestamp=stamp,type='session_meta',payload=meta))+'\n'+
+            json.dumps(dict(timestamp=stamp,type='response_item',payload=dict(type='message',role='user',
+                content=[dict(type='input_text',text='Synthetic private saved work '+label+'.')])) )+'\n')
     owner=TabProfileCreate(wake,host='fixture',environment='fixture')
     transport=TmuxAttachmentTransport(mux,'$0')
     private=owner.create('private',transport=transport,name='Private-Launch',cwd=str(workspace),
@@ -121,6 +134,10 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
         report['private_probe']=enriched
         bound=[row for row in enriched['bindings'] if row['state']=='confirmed' and owned_client(row,private_intent)]
         return bound[0] if bound else None
+    until(lambda:tmux('display-message','-p','-t',private['window']['window_id'],'#{pane_title}').endswith('...'))
+    tmux('send-keys','-t',private['window']['window_id'],'-l','/resume '+private_ids[0])
+    until(lambda:'/resume '+private_ids[0] in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
+    tmux('send-keys','-t',private['window']['window_id'],'Enter')
     try:actual=until(private_view)
     except AssertionError:
         report['private_failure_pane']=tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-30')
@@ -132,12 +149,19 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
     argv=Path('/proc',str(actual['process']['pid']),'cmdline').read_bytes().split(b'\0')
     assert b'--no-daemon' in argv and b'--remote' not in argv
     first_private_id=actual['conversation_id']
+    assert first_private_id==private_ids[0],actual
+    initial_confirmation_id=confirmed['confirmed_conversation_id']
     tmux('send-keys','-t',private['window']['window_id'],'-l','/new')
     until(lambda:'/new' in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
     tmux('send-keys','-t',private['window']['window_id'],'Enter')
-    changed=until(lambda:next((row for row in [private_view()] if row and row['conversation_id']!=first_private_id),None))
+    until(lambda:tmux('display-message','-p','-t',private['window']['window_id'],'#{pane_title}')!=first_private_id[:29]+'...')
+    private_view()
+    tmux('send-keys','-t',private['window']['window_id'],'-l','/resume '+private_ids[1])
+    until(lambda:'/resume '+private_ids[1] in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
+    tmux('send-keys','-t',private['window']['window_id'],'Enter')
+    changed=until(lambda:next((row for row in [private_view()] if row and row['conversation_id']==private_ids[1]),None))
     assert changed['process']==actual['process']
-    assert journal.show(private_intent)['confirmed_conversation_id']==first_private_id
+    assert journal.show(private_intent)['confirmed_conversation_id']==initial_confirmation_id
     history=request(wake,'history',home=str(private_home),selector=changed['attachment_key'])['events']
     assert history[0]['conversation_id']==changed['conversation_id'] and any(e['conversation_id']==first_private_id for e in history)
     assert tmux('display-message','-p','-t',private['window']['window_id'],'#{window_name}')=='Private-Launch'
