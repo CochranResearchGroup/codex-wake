@@ -1,9 +1,8 @@
 """Shared public operations for live and retained native terminal attachments."""
 from __future__ import annotations
 
-import hashlib
-import json
 import os
+import json
 from pathlib import Path
 import socket
 import stat
@@ -69,8 +68,8 @@ def _scope(snapshot, home, server):
     birth = process_identity(pid)
     if uid != os.geteuid() or not birth:
         raise ValueError('binding_terminal_generation_unavailable')
-    generation = hashlib.sha256(json.dumps([info.st_dev, info.st_ino, pid, birth],
-                                          sort_keys=True).encode()).hexdigest()
+    from .restore_history import digest
+    generation=digest([[info.st_dev,info.st_ino],str(pid),birth])
     return dict(host=socket.gethostname(), environment=os.environ.get('WSL_DISTRO_NAME') or os.name,
                 home=selected, endpoint=source['endpoint'], server=server, server_generation=generation)
 

@@ -223,7 +223,8 @@ def _store_scope(home,server):
         pid,uid,_=struct.unpack('3i',peer.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
     birth=process_identity(pid)
     if uid!=os.geteuid() or not birth:raise ValueError('private_launch_terminal_generation_unavailable')
-    generation=_digest([metadata.st_dev,metadata.st_ino,pid,birth])
+    from .restore_history import digest
+    generation=digest([[metadata.st_dev,metadata.st_ino],str(pid),birth])
     return dict(host=socket.gethostname(),environment=os.environ.get('WSL_DISTRO_NAME') or os.name,
                 home=home,endpoint='native-store://'+home,server=server,server_generation=generation)
 
