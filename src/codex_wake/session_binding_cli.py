@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 import socket
 import stat
+from uuid import UUID
 
 from .records import WakeError
+from .process import process_identity
 from .session_bindings import BindingHistory
 from .sessions import observe, tmux_inventory, SharedSourceError
 from .shortcut_store import default_root
@@ -89,6 +91,17 @@ def request(root, action, *, selector=None, home=None, app_server='unix://', tmu
             for row in snapshot['sessions']:
                 for pane in row.get('attachments',[]):
                     current = actual.get(pane['pane_id'])
+                    if current and current.get('client_pid'):
+                        pid = current['client_pid']
+                        try:
+                            argv = (Path('/proc') / str(pid) / 'cmdline').read_bytes().decode(errors='replace').split('\0')
+                            identity = process_identity(pid)
+                            if identity and str(identity['start_time_ticks']) == str(current['client_start_time_ticks']) and 'resume' in argv:
+                                index = argv.index('resume')
+                                if index + 1 < len(argv) and str(UUID(argv[index+1])) == argv[index+1]:
+                                    pane['launch_conversation_id'] = argv[index+1]
+                        except (OSError,ValueError):
+                            pass
                     fields = ('client_pid', 'client_start_time_ticks', 'pane_current_path', 'pane_title_raw')
                     if current is None or any(current.get(k) != pane.get(k) for k in fields):
                         row.update(binding_status='candidate', binding_reason='binding_client_changed')

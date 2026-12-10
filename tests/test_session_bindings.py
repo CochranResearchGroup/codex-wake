@@ -102,7 +102,7 @@ class BindingContractTests(unittest.TestCase):
             uncertain=store.show(first['attachment_key'])['binding']
             self.assertEqual(uncertain['state'],'unknown')
             self.assertEqual(uncertain['last_confirmed_conversation_id'],A)
-            replacement=view(panes=[dict(pane(B),client_start_time_ticks='789')])
+            replacement=view(panes=[dict(pane(B),client_start_time_ticks='789',launch_conversation_id=B)])
             store.observe(replacement,scope=scope)
             events=store.history(first['attachment_key'])['events']
             self.assertEqual([e['process']['start_ticks'] for e in events],['789','456','456'])
@@ -122,3 +122,38 @@ class BindingContractTests(unittest.TestCase):
             self.assertEqual(request(directory,'history',selector=key)['events'][0]['conversation_id'],A)
             self.assertEqual(request(directory,'list',saved=True,home='/other/codex')['bindings'],[])
             self.assertEqual(set(binding_tools()),{'wake_sessions_binding_list','wake_sessions_binding_show','wake_sessions_binding_history'})
+
+
+class ClientBirthIdentityTests(unittest.TestCase):
+    def test_new_client_cannot_inherit_predecessor_title_as_confirmation(self):
+        from tempfile import TemporaryDirectory
+        from codex_wake.session_bindings import BindingHistory
+        scope=dict(host='fixture',environment='linux',home='/private/codex',endpoint='unix:///private/native.sock',server='/private/tmux.sock',server_generation='birth')
+        with TemporaryDirectory() as directory:
+            store=BindingHistory(directory)
+            original=store.observe(view(),scope=scope)['bindings'][0]
+            inherited=view(panes=[dict(pane(A,pid=789),client_start_time_ticks='999',launch_conversation_id=B)])
+            first=store.observe(inherited,scope=scope)['bindings'][0]
+            self.assertEqual(first['state'],'unknown')
+            self.assertEqual(first['reason'],'client_identity_not_refreshed')
+            self.assertEqual(first['last_confirmed_conversation_id'],A)
+            actual=view(panes=[dict(pane(B,pid=789),client_start_time_ticks='999',launch_conversation_id=B)])
+            self.assertEqual(store.observe(actual,scope=scope)['bindings'][0]['state'],'confirmed')
+            switched=view(panes=[dict(pane(A,pid=789),client_start_time_ticks='999',launch_conversation_id=B)])
+            self.assertEqual(store.observe(switched,scope=scope)['bindings'][0]['conversation_id'],A)
+            self.assertEqual(store.show(original['attachment_key'])['binding']['process']['pid'],789)
+
+    def test_bare_new_process_waits_for_post_birth_identity_change(self):
+        from tempfile import TemporaryDirectory
+        from codex_wake.session_bindings import BindingHistory
+        scope=dict(host='fixture',environment='linux',home='/private/codex',endpoint='unix:///private/native.sock',server='/private/tmux.sock',server_generation='birth')
+        with TemporaryDirectory() as directory:
+            store=BindingHistory(directory)
+            store.observe(view(),scope=scope)
+            inherited=view(panes=[dict(pane(A,pid=789),client_start_time_ticks='999')])
+            self.assertEqual(store.observe(inherited,scope=scope)['bindings'][0]['state'],'unknown')
+            self.assertEqual(store.observe(inherited,scope=scope)['bindings'][0]['state'],'unknown')
+            fresh=view(panes=[dict(pane(B,pid=789),client_start_time_ticks='999')])
+            result=store.observe(fresh,scope=scope)['bindings'][0]
+            self.assertEqual(result['state'],'confirmed')
+            self.assertEqual(result['conversation_id'],B)
