@@ -238,6 +238,8 @@ for _operation, (_tool, _description, _schema, _handler, _readonly) in _local_de
         _verb = _legacy_operation.rsplit('.', 1)[1] if _group == 'governor' else _legacy_operation.removeprefix('local.') if _group == 'local' else _legacy_operation
         SPECS[_tool]=(_group,_verb,_description,_schema['properties'],_schema['required'],_readonly)
 
+from .session_catalog_cli import tool_specs as catalog_specs
+SPECS.update(catalog_specs())
 from .command_contract import apply_native_contract
 apply_native_contract(SPECS)
 from .unified_contract import native_aliases
@@ -356,6 +358,13 @@ class CommandRunner:
                   "properties": properties, "required": required}
         if not Draft202012Validator(schema).is_valid(arguments):
             return {"error": {"code": "invalid_argument", "message": "Arguments do not match the tool schema."}}, True
+        if group == 'sessions' and verb.startswith('catalog.'):
+            from .session_catalog_cli import execute
+            try:
+                value = execute('environment.discovery.'+verb, arguments)
+                return value, not value['complete']
+            except (WakeError, ValueError, OSError) as error:
+                return {'error': {'code': getattr(error, 'code', 'native_catalog_unavailable'), 'message': str(error)}}, True
         account_root = self.wake_root
         if group in ('controller-account-management', 'controller-account-status', 'controller-accounts',
                      'controller-profiles', 'controller-daemons', 'controller-history',

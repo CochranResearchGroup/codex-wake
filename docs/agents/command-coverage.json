@@ -30,6 +30,8 @@
     "daemons.status",
     "daemons.stop",
     "daemons.update",
+    "environment.discovery.catalog.list",
+    "environment.discovery.catalog.show",
     "history.forget-tab",
     "history.import",
     "history.import-recent",
@@ -742,6 +744,8 @@
     "service.status",
     "service.stop",
     "service.uninstall",
+    "sessions.catalog.list",
+    "sessions.catalog.show",
     "sessions.close",
     "sessions.configuration",
     "sessions.current",
@@ -940,7 +944,9 @@
     "tabs.family.open": "wake_tabs_family_open",
     "tabs.family.accept": "wake_tabs_family_accept",
     "tabs.family.adopt": "wake_tabs_family_adopt",
-    "tabs.family.focus": "wake_tabs_family_focus"
+    "tabs.family.focus": "wake_tabs_family_focus",
+    "environment.discovery.catalog.list": "wake_environment_discovery_catalog_list",
+    "environment.discovery.catalog.show": "wake_environment_discovery_catalog_show"
   },
   "tab_capabilities": {
     "selected_profile_create": {

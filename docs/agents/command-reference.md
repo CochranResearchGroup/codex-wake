@@ -7160,6 +7160,97 @@ Transport: Local human CLI only.
 codex-wake --wake-root ROOT tabs startup status
 ```
 
+## environment discovery catalog list
+
+Read saved native conversation metadata without loading threads or starting clients.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_catalog_list`).
+
+```sh
+codex-wake --wake-root ROOT sessions catalog list --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery catalog list [-h] [--home HOME]
+                                                     [--cwd CWD] [--here]
+                                                     [--archived]
+                                                     [--query QUERY]
+                                                     [--limit LIMIT]
+                                                     [--cursor CURSOR]
+                                                     [--json]
+
+options:
+  -h, --help       show this help message and exit
+  --home HOME
+  --cwd CWD
+  --here
+  --archived
+  --query QUERY
+  --limit LIMIT
+  --cursor CURSOR
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `cwd` | no | cwd. |
+| `archived` | no | archived. |
+| `query` | no | Filter permitted saved conversation metadata (default: all). |
+| `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
+| `cursor` | no | cursor. |
+
+## environment discovery catalog show
+
+Read saved native conversation metadata without loading threads or starting clients.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_catalog_show`).
+
+```sh
+codex-wake --wake-root ROOT sessions catalog show --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery catalog show [-h] [--home HOME]
+                                                     [--cwd CWD] [--here]
+                                                     [--archived]
+                                                     [--query QUERY]
+                                                     [--limit LIMIT]
+                                                     [--cursor CURSOR]
+                                                     --thread-id THREAD_ID
+                                                     [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME
+  --cwd CWD
+  --here
+  --archived
+  --query QUERY
+  --limit LIMIT
+  --cursor CURSOR
+  --thread-id THREAD_ID
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `cwd` | no | cwd. |
+| `archived` | no | archived. |
+| `query` | no | Filter permitted saved conversation metadata (default: all). |
+| `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
+| `cursor` | no | cursor. |
+| `thread_id` | yes | Native saved conversation identifier in its owning account. |
+
 
 ## Local session controller
 

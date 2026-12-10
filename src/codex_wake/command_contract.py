@@ -76,6 +76,9 @@ class Operation:
     example: str = ''
 
     def schema(self):
+        if self.name.startswith('environment.discovery.catalog.'):
+            from .session_catalog_cli import definitions
+            return deepcopy(definitions()[self.name][2])
         if self.name.startswith('tabs.') and self.tool:
             from .tab_contract import BY_OPERATION
             spec=BY_OPERATION[self.name][1]
@@ -155,6 +158,10 @@ OPERATIONS += tuple(Operation('tabs.startup.'+verb,
     'Manage the owned per-controller tab-monitor systemd user unit.',None,
     effect='Local operator only; enable/disable affects only this root-specific user service. No agent or terminal launch.',
     example='tabs startup '+verb) for verb in ('enable','disable','status'))
+from .session_catalog_cli import definitions as catalog_definitions
+OPERATIONS += tuple(Operation(operation, description, tool, tuple(schema['properties']), tuple(schema['required']),
+    example='sessions catalog '+operation.rsplit('.',1)[1]+' --home HOME')
+    for operation,(tool,description,schema,readonly) in catalog_definitions().items())
 BY_NAME = {op.name: op for op in OPERATIONS}
 
 

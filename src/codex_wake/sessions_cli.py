@@ -13,6 +13,8 @@ from .sessions import SelectionError, observe, resolve
 def add_sessions_parser(subparsers):
     parser = subparsers.add_parser('sessions', help='discover live Codex sessions by exact thread or Byobu tab')
     commands = parser.add_subparsers(dest='sessions_command', required=True)
+    from .session_catalog_cli import add_parser as add_catalog_parser
+    add_catalog_parser(commands)
     target = commands.add_parser('target', help='resolve or prepare an informal tab target')
     target.add_argument('selector')
     target.add_argument('--json', dest='as_json', action='store_true')
@@ -248,6 +250,9 @@ def watch(args, snapshot, kwargs):
 
 def sessions_command(args):
     try:
+        if args.sessions_command == 'catalog':
+            from .session_catalog_cli import command
+            return command(args)
         return _sessions_command(args)
     except WakeError as exc:
         emit(dict(code=2, message=str(exc), selector=getattr(args, 'selector', None),

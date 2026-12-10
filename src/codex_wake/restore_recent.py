@@ -2,10 +2,7 @@
 from collections import Counter, defaultdict
 from copy import deepcopy
 import json
-import os
-import shutil
 import subprocess
-from uuid import UUID
 
 from .restore_local import capture_record
 from .agent_resume import fingerprint
@@ -30,26 +27,11 @@ def _scope(record):
 
 
 def _catalog(home, cwd):
-    command = shutil.which('codex-recent')
-    if not command:
-        raise ValueError('codex-recent is unavailable')
-    result = subprocess.run([command, '--json', '--here', '-n', str(_LIMIT)], cwd=cwd,
-                            env=dict(os.environ, CODEX_HOME=home), text=True, capture_output=True, timeout=3)
-    if result.returncode or len(result.stdout) > 262144:
-        raise ValueError('codex-recent did not return bounded metadata')
-    rows = json.loads(result.stdout)
-    if not isinstance(rows, list) or len(rows) > _LIMIT:
-        raise ValueError('invalid codex-recent metadata')
-    seen = set()
-    for row in rows:
-        identifier = row['id']
-        if (not isinstance(identifier, str) or str(UUID(identifier)) != identifier or identifier in seen or row['cwd'] != cwd
-                or row.get('archived') not in (0, False) or row.get('name') is not None and not isinstance(row.get('name'), str)):
-            raise ValueError('ambiguous codex-recent metadata')
-        seen.add(identifier)
-    # The utility owns session-store usage ordering. Roster display timestamps
-    # and filesystem mtimes are deliberately not used to order conversations.
-    return rows
+    from .session_catalog import recent
+    result = recent(home, cwd=cwd, limit=_LIMIT)
+    if not result['complete']:
+        raise ValueError(result['reason'])
+    return result['sessions']
 
 
 def _slot(tab):

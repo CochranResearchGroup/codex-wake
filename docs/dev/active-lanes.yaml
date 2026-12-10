@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: NATIVE-BINDINGS-0837
+    owner: primary / ecochran76
+    objective: Implement spec837 native catalog and accurate terminal attachments
+    work_items: ['#837', '#838', '#839', '#840', '#841', '#842', '#843', '#844']
+    plan: docs/dev/plans/0277-2026-12-09-native-session-catalog-bindings.md
+    branch: feat/spec837-native-bindings
+    target: origin/main
+    plan_state: OPEN
+    custody_state: LOCAL_ONLY
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-10
+    disposition: Primary838 and worker839 active; shared registration primary-owned; no production effects.
   - id: MANUAL-IN-PLACE-0826
     owner: primary / ecochran76
     objective: Reuse existing tabs during local native manual restore

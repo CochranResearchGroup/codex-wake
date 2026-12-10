@@ -159,6 +159,8 @@ PROTECTED_ADAPTERS.update(protected_input_operations())
 PROTECTED_ADAPTERS.update(protected_presentation_operations())
 from .unified_bulk import protected_operations as protected_bulk_operations
 PROTECTED_ADAPTERS.update(protected_bulk_operations())
+from .session_catalog_cli import protected_operations as protected_catalog_operations
+PROTECTED_ADAPTERS.update(protected_catalog_operations())
 TOOLS.update({tool:(operation,schema) for operation,(tool,schema,required,handler) in PROTECTED_ADAPTERS.items()})
 from .unified_contract import api_aliases
 api_aliases(TOOLS)
