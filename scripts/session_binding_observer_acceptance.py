@@ -100,6 +100,26 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
                 limits='40 terminal windows; two stock native clients; forced scoped reconciliations, not40 native clients')
         finally:
             for window in extras:tmux('kill-window','-t',window)
+        # Exercise real discovery reconfiguration before old feed-loss polling.
+        tmux('new-session','-d','-s','observer-removed','-n','anchor','exec sleep 120')
+        tmux('move-window','-s',windows[2],'-t','observer-removed:1')
+        deadline=time.monotonic()+10
+        while True:
+            observer.last_inventory=-float('inf');observer.tick()
+            moved=next((r for r in store.list()['bindings'] if r['location']['window_id']==windows[2]),None)
+            if moved and moved['state']=='confirmed' and moved['location']['session_name']=='observer-removed':break
+            assert time.monotonic()<deadline,('moved observer client not qualified',moved)
+            time.sleep(.05)
+        tmux('kill-session','-t','observer-removed')
+        deadline=time.monotonic()+5
+        while True:
+            observer.last_inventory=-float('inf');observer.tick()
+            removed=store.show(moved['attachment_key'])['binding']
+            if removed['state']!='confirmed':break
+            assert time.monotonic()<deadline,('removed-session-binding-remained-confirmed',removed)
+            time.sleep(.05)
+        assert removed['last_confirmed_conversation_id']==ids[2]
+        report['checks'].append('configuration-rebuild-with-deleted-session-withdraws-stale-client')
         tmux('kill-server')
         deadline=time.monotonic()+5
         while any(row['state']=='confirmed' for row in store.list()['bindings']):
