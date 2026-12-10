@@ -4,19 +4,24 @@ State: OPEN
 Owner: primary/coordinator. Work item: #837; related #826 unchanged.
 Tracker: GitHub / CochranResearchGroup/codex-wake.
 Custody: feat/spec837-native-bindings based4b9408a9; separate issue839 worker lane.
-WIP limit: three substantive implementation lanes; only primary844 remains active.
+WIP limit: three substantive implementation lanes; primary final validation/closeout only.
 
 ## Current State
 
-#838-#843 tracker-closed and integrated. #844 installed native acceptance passed;
-tracker closure is being recorded. Worker checkouts removed after verified remote
-custody; primary retains integration for final review/remediation and qualification.
+All seven children #838-#844 tracker-closed and installed-validated. Exactly one
+final two-axis review ran at7d00500c against4b9408a9. One bounded TDD pass
+resolved three accepted blockers plus continuation regressions at4d45c5ba.
+One nonblocking duplicate-scope-construction smell remains recorded in review.md.
+Final native16checks PASS63.700s; observer PASS10.932s; measured40-tab/two-client
+resource deltas stay within frozen CPU/IO/RSS limits. Comprehensive source suite
+is RUNNING at immutable product source4d45c5ba; no full-suite pass claimed.
 
-No production effects/native rebuild/hosted CI. Reserve one final broad
-code-review and one post-review TDD remediation pass.
+Worker checkouts removed after verified remote custody. Primary retains integration
+only for final suite readback, docs/custody and cleanup. No production effects,
+native rebuild, hosted CI, merge or deployment. Main remains dirty and preserved.
 
-Time authority: StableTime last qualified02:42:25Z Dec10. Allocation started
-01:37:56Z. Implementation stop04:10Z; checkpoint04:30Z; hard ceiling04:37:56Z.
+Time authority: StableTime qualified03:05:43Z Dec10. Allocation01:37:56Z.
+Implementation stop04:10Z; checkpoint04:30Z; hard ceiling04:37:56Z.
 
 ## Scope and authority
 
@@ -98,10 +103,10 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 | #841 | #839 | tracker-closed / validated | integrated e994fc4f | issue841-identity-configuration.json; native PASS13.747s, installed transport parity |
 | #842 | #838,#839 | tracker-closed / validated | primary / feat/spec837-native-bindings | issue842-corrections.json; native PASS8.122s, installed3PASS4.969s |
 | #843 | #839 | tracker-closed / validated | integrated fcb07bc1 | issue843-continuous-binding-observer.json; integrated native PASS7.615s |
-| #844 | #838,#840,#842,#843 | validated / closure recording | primary | issue844-restore.json;13native checks PASS37.486s; reboot PASS20.563s |
+| #844 | #838,#840,#842,#843 | tracker-closed / validated | primary | issue844-restore.json;13native checks PASS37.486s; reboot PASS20.563s |
 
 Base/review fixed point4b9408a924ce879e758b6ac049696897644bc91c. Review invocation
-count0; final remediation invocation count0. Ordinary ticket regression cycles
+count1; final remediation invocation count1. Ordinary ticket regression cycles
 are separate from the one post-review remediation pass. Exact logs and allocation
 control retained in private qualification/spec837-implementation. Current goal
 remains closing all seven tickets plus final review/remediation, not a narrower
@@ -180,3 +185,12 @@ reuses the surviving client. Drafts and conflicting work held without extra tabs
 Zero providers/owned leftovers. First source/native failures retained and
 classified in private receipts. Comprehensive suite running separately; final
 whole-spec broad review/remediation not yet invoked. No production deployment.
+
+## Final review/remediation qualification
+
+Canonical evidence: docs/dev/evidence/plan0277/review.md and
+postreview-qualification.json. Final product source4d45c5ba is frozen while the
+comprehensive suite executes; source manifest comparison gates its PASS. Earlier
+pre-review suite was intentionally interrupted before product remediation and
+retained as partial evidence, never a passing result. Parent #837 remains open
+until final validation and closeout. #826 remains unchanged.

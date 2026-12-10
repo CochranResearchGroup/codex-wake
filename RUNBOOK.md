@@ -11196,3 +11196,17 @@ selected in read-only preview; older busy client preserved. Pane processes and
 monitor unchanged, no live restore. Localplan CLOSED; parent826 broader scope
 open. Curatedsession-recency-deployment.json; memory unavailable (no qualified
 Wake route), no write attempted. Dirty primary/codex-util work retained.
+
+
+## P277 | 2026-12-10 | Native catalog, binding history and per-tab recovery
+
+Integrated seven vertical tickets on feat/spec837-native-bindings, base4b9408a9.
+Internal catalog is shared by CLI/API/MCP/restore. Client identity, launch intent,
+registered-home display config, manual correction and retained observation feed
+per-tab recovery. Mirrors and retry effects are scoped by intended attachment.
+Exactly one broad review and one bounded TDD pass repaired three blockers plus
+qualified pane-replacement continuity. Product4d45c5ba: native16PASS63.700s,
+observer PASS10.932s; measured40tab/two-client resource limits pass. Final
+comprehensive suite still RUNNING; hosted CI skipped. No production effects.
+Worker checkouts removed after remote custody; dirty main/unrelated worktrees
+preserved. Plan0277 and evidence/plan0277 own the detailed gates.

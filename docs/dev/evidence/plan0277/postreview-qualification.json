@@ -1,0 +1,126 @@
+{
+  "source": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+  "review": {
+    "invocations": 1,
+    "base": "4b9408a924ce879e758b6ac049696897644bc91c",
+    "head": "7d00500ce6b0f4dc810522a4be388c72b10a4fa7",
+    "blocking_findings": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "nonblocking_backlog": [
+      "R4"
+    ]
+  },
+  "tdd": {
+    "passes": 1,
+    "public_seams": [
+      "installed restore CLI with stock TUI/tmux",
+      "retained TabObserver and canonical binding history",
+      "default recovery selection"
+    ],
+    "red_receipts": [
+      "postreview-observer-red-registered.json",
+      "postreview-move-red.log",
+      "postreview-mirror-red.json",
+      "postreview-mirror-green-transfer.json",
+      "postreview-restore-final.json"
+    ]
+  },
+  "native_restore": {
+    "status": "PASS",
+    "seconds": 63.7,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "interrupted-per-tab-intent-reuses-staged-client-before-another-launch",
+      "confirmed-post-pin-non-newest-own-id-wins-over-global-recency",
+      "explicit-historical-state-keeps-original-id",
+      "explicit-correction-controls-restore-without-live-fabrication",
+      "draft-held-with-no-extra-window",
+      "existing-tab-name-and-retry-preserved",
+      "post-recovery-pane-transfer-retains-later-conversation-switch",
+      "saved-intentional-mirrors-restored-per-attachment",
+      "only-one-genuinely-missing-tab-recreated",
+      "duplicate-name-shared-project-views-stay-distinct",
+      "mirror-retry-preserves-all-client-identities",
+      "active-conflicting-client-held-without-fallback-tab",
+      "cross-session-mirrors-recover-missing-view-with-survivor-and-retry",
+      "post-pin-moved-tab-retains-current-id-and-client-without-extra-tab"
+    ]
+  },
+  "native_observer": {
+    "status": "PASS",
+    "seconds": 10.932,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "native-client-exit-shell-only-pane-withdraws-live-binding",
+      "configuration-rebuild-with-deleted-session-withdraws-stale-client",
+      "terminal-server-loss-withdraws-all-live-certainty",
+      "retained-feed-disconnect-withdraws-live-binding",
+      "already-loaded-resume-while-disconnected-converges-without-event-replay",
+      "observer-restart-withdraws-persisted-confidence-before-reconciliation",
+      "unchanged-binding-no-duplicate-transition",
+      "one-retained-native-endpoint-window-names-preserved"
+    ]
+  },
+  "resources": {
+    "status": "PASS",
+    "tabs": 40,
+    "native_clients": 2,
+    "workloads": {
+      "idle": {
+        "cpu_delta_ms_per_pass": 7.271,
+        "io_delta_bytes_per_pass": 11468.8,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 954368,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      },
+      "change": {
+        "cpu_delta_ms_per_pass": 1.312,
+        "io_delta_bytes_per_pass": 4505.6,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 352256,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      }
+    },
+    "frozen_limits": {
+      "cpu_delta_ms_per_pass": 25,
+      "io_delta_bytes_per_pass": 65536,
+      "hwm_delta_bytes": 16777216
+    },
+    "memory_measurement": "own-process /proc VmHWM and VmRSS; raw getrusage reports retained",
+    "terminal_command_count": "not instrumented; retained owners and existing observation budget unchanged"
+  },
+  "focused": {
+    "status": "PASS",
+    "tests": 31,
+    "seconds": 9.135
+  },
+  "installed_transports": {
+    "status": "PASS",
+    "tests": 5,
+    "seconds": 12.731,
+    "tested_source": "dc38086a; these transport owners unchanged at final source"
+  },
+  "comprehensive": {
+    "status": "RUNNING",
+    "source": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+    "receipt": "private verified-unit-result.json; no pass claimed"
+  },
+  "hosted_ci": "skipped_by_policy",
+  "provider_turns": 0,
+  "owned_native_processes_remaining": [],
+  "limits": [
+    "Linux tmux / stock0.174.0 only",
+    "40 terminal windows with two native clients, not forty native clients",
+    "exact terminal control command count not instrumented",
+    "no production install/config/client/service effects"
+  ]
+}

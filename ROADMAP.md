@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P277 | Native catalog and accurate per-tab recovery
+
+Status OPEN pending final comprehensive validation. Spec #837, children #838-#844
+tracker-closed after installed native acceptance. Plan0277 and evidence/plan0277
+retain scope, one review/TDD pass, native/resource checks and final suite status.
+No production rollout or broader #826 closure is implied.
+
 ## P269 | Supervisor poll architecture
 
 Status CLOSED. [Spec #793](https://github.com/CochranResearchGroup/codex-wake/issues/793)
