@@ -4,20 +4,18 @@ State: OPEN
 Owner: primary/coordinator. Work item: #837; related #826 unchanged.
 Tracker: GitHub / CochranResearchGroup/codex-wake.
 Custody: feat/spec837-native-bindings based4b9408a9; separate issue839 worker lane.
-WIP limit: three substantive implementation lanes; primary842, worker840 and worker843.
+WIP limit: three substantive implementation lanes; only primary844 remains active.
 
 ## Current State
 
-#838, #839, #841 and #842 tracker-closed; #840 and #843 validated on
-the integration branch with tracker closure being recorded. Primary owns shared transport wiring and next #844.
-/root/issue839 owns #840 on feat/issue840-launch-bindings; /root/issue841 owns
-#843 on feat/issue843-binding-observer. Three implementation lanes maximum.
-#844 is now dependency-ready after #840/#843 installed integrated validation.
+#838-#843 tracker-closed and integrated. #844 installed native acceptance passed;
+tracker closure is being recorded. Worker checkouts removed after verified remote
+custody; primary retains integration for final review/remediation and qualification.
 
 No production effects/native rebuild/hosted CI. Reserve one final broad
 code-review and one post-review TDD remediation pass.
 
-Time authority: StableTime last qualified02:26:41Z Dec10. Allocation started
+Time authority: StableTime last qualified02:42:25Z Dec10. Allocation started
 01:37:56Z. Implementation stop04:10Z; checkpoint04:30Z; hard ceiling04:37:56Z.
 
 ## Scope and authority
@@ -96,11 +94,11 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 | --- | --- | --- | --- | --- |
 | #838 | none | tracker-closed / validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
 | #839 | none | tracker-closed / validated | /root/issue839; integrated25c85b05 | binding-integration-final.log; bindings-integrated-native.json PASS5.201s; installed parity PASS1.204s |
-| #840 | #839 | validated / closure recording | integrated fcb07bc1 | issue840-launches.json; native13PASS14.114s |
+| #840 | #839 | tracker-closed / validated | integrated fcb07bc1 | issue840-launches.json; native13PASS14.114s |
 | #841 | #839 | tracker-closed / validated | integrated e994fc4f | issue841-identity-configuration.json; native PASS13.747s, installed transport parity |
 | #842 | #838,#839 | tracker-closed / validated | primary / feat/spec837-native-bindings | issue842-corrections.json; native PASS8.122s, installed3PASS4.969s |
-| #843 | #839 | validated / closure recording | integrated fcb07bc1 | issue843-continuous-binding-observer.json; integrated native PASS7.615s |
-| #844 | #838,#840,#842,#843 | ready | primary | all blockers installed-validated |
+| #843 | #839 | tracker-closed / validated | integrated fcb07bc1 | issue843-continuous-binding-observer.json; integrated native PASS7.615s |
+| #844 | #838,#840,#842,#843 | validated / closure recording | primary | issue844-restore.json;13native checks PASS37.486s; reboot PASS20.563s |
 
 Base/review fixed point4b9408a924ce879e758b6ac049696897644bc91c. Review invocation
 count0; final remediation invocation count0. Ordinary ticket regression cycles
@@ -168,3 +166,17 @@ clients, frozen20idle/10change workload; CPU, disk and corroborated/proc RSS gat
 pass. Raw initial getrusage anomaly retained; no40-native-client claim. Exact
 terminal command counts not instrumented; existing terminal owners reused.
 Zero providers/owned leftovers. No production installation. #844 now eligible.
+
+### #844 qualification
+
+Scoped durable identities and explicit corrections supersede legacy recency. A
+shared terminal generation digest connects observer and roster evidence. Journal
+identity includes the intended attachment; legacy incomplete journals retain
+original custody. Existing native-client scope, shell input and ownership checks
+remain. Native13checks PASS37.486s at1b179566; legacy renamed/reboot journey
+PASS20.563s, focused33PASS6.498s. Mirrored views retain two clients and duplicate
+names; only a genuinely missing tab is recreated. Interrupted staging retry
+reuses the surviving client. Drafts and conflicting work held without extra tabs.
+Zero providers/owned leftovers. First source/native failures retained and
+classified in private receipts. Comprehensive suite running separately; final
+whole-spec broad review/remediation not yet invoked. No production deployment.
