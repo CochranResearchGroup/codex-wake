@@ -34,3 +34,17 @@ class BindingObserverTests(unittest.TestCase):
             restarted.observe(snapshot(B),SCOPE['server'])
             self.assertEqual(store.show(key)['binding']['conversation_id'],B)
             self.assertEqual(store.show(key)['binding']['location']['window_name'],'Shared')
+
+    def test_one_server_multiple_session_snapshots_publish_once_without_false_exit(self):
+        with tempfile.TemporaryDirectory() as root, patch('codex_wake.session_binding_observer._scope',return_value=SCOPE):
+            observer=BindingObserver(root,servers=[SCOPE['server']],deferred=True)
+            first=snapshot();second=snapshot(B)
+            second['sessions'][1]['attachments'][0].update(window_id='@2',pane_id='%2')
+            for _ in range(2):
+                observer.observe(first,SCOPE['server'],session_ids=['$1'])
+                observer.observe(second,SCOPE['server'],session_ids=['$2'])
+                observer.flush()
+            store=BindingHistory(root);rows=store.list()['bindings']
+            self.assertEqual(len(rows),2)
+            self.assertTrue(all(row['state']=='confirmed' for row in rows))
+            self.assertEqual(sum(len(store.history(row['attachment_key'])['events']) for row in rows),2)
