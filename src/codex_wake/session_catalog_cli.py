@@ -20,11 +20,15 @@ def definitions():
         for verb in ('list', 'show')}
 
 
-def execute(operation, arguments):
+def _validate(operation, arguments):
     from jsonschema import Draft202012Validator
     definition = definitions().get(operation)
     if not definition or not Draft202012Validator(definition[2]).is_valid(arguments):
         raise InventoryError('invalid_argument', 'Native catalog arguments do not match schema')
+
+
+def execute(operation, arguments):
+    _validate(operation, arguments)
     values = dict(arguments); home = values.pop('home')
     if operation.endswith('.show'):
         values['archived'] = True
@@ -79,6 +83,7 @@ def tool_specs():
 def protected_operations():
     def invoke(authority, operations, token, operation, arguments):
         actor = authority.authenticate(token)
+        _validate(operation, arguments)
         home = Path(arguments.get('home','')).expanduser().resolve()
         target = dict(home=str(home), account=home.name, uid=os.getuid(), provider='codex',
                       host=socket.gethostname(), environment=os.environ.get('WSL_DISTRO_NAME') or os.name)

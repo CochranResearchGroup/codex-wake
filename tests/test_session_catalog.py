@@ -52,6 +52,9 @@ class SessionCatalogTests(unittest.TestCase):
             from codex_wake.managed_inventory import InventoryError
             with self.assertRaises(InventoryError):
                 service.execute(token,'environment.discovery.catalog.list',dict(home=str(home.parent)))
+            with self.assertRaises(InventoryError) as invalid:
+                service.execute(token,'environment.discovery.catalog.list',dict(home=23))
+            self.assertEqual(invalid.exception.code,'invalid_argument')
             missing = cli('list','--cwd','/not-present')
             self.assertTrue(missing['complete'])
             self.assertEqual(missing['sessions'],[])
