@@ -16,6 +16,7 @@ import re
 from uuid import uuid4, UUID
 
 from .process import process_identity
+from .records import WakeError
 from .shortcut_store import locked, read, write
 
 
@@ -244,6 +245,19 @@ def observe_private(root,intents):
             for record in records:
                 matching=[p for p in panes if p['pane_id']==record['pane_id'] and p['window_id']==record['window_id']]
                 for pane in matching:
+                    # run_build invokes pinned /proc/self/fd/N bytes; its comm
+                    # need not be the literal 'codex'. Reuse the launch owner's
+                    # qualified foreground PID, never an arbitrary descendant.
+                    if pane.get('client_pid') is None and record.get('process'):
+                        expected=record['process'];pid=expected.get('pid')
+                        try:
+                            birth=process_identity(pid)
+                            executable=record['intended_attachment'].get('client_executable')
+                            if (birth and str(birth['start_time_ticks'])==str(expected.get('start_ticks'))
+                                    and executable and (Path('/proc')/str(pid)/'exe').samefile(executable)
+                                    and os.readlink(Path('/proc')/str(pid)/'fd/0')==pane['pane_tty']):
+                                pane=dict(pane,client_pid=pid,client_start_time_ticks=expected['start_ticks'])
+                        except OSError:pass
                     sample=dict(process=dict(pid=pane.get('client_pid'),start_ticks=pane.get('client_start_time_ticks')),scope=dict(home=home))
                     if not owned_client(sample,record['intent']):continue
                     cwd=pane['pane_current_path']
@@ -265,7 +279,7 @@ def observe_private(root,intents):
             scope=_store_scope(home,server)
             observed=BindingHistory(root).observe(snapshot,scope=scope)['bindings']
             results.extend(observed)
-        except (OSError,ValueError):
+        except (OSError,ValueError,WakeError):
             # A disconnected private terminal is not a new launch or proof of
             # another conversation; retain the last qualified observation.
             continue

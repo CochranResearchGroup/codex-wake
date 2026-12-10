@@ -118,9 +118,14 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
         observed=request(wake,'list',home=str(private_home),
             app_server='unix://'+str(private_home/'no-daemon.sock'),tmux_socket=mux)
         enriched=annotate_bindings(wake,observed,home=str(private_home))
+        report['private_probe']=enriched
         bound=[row for row in enriched['bindings'] if row['state']=='confirmed' and owned_client(row,private_intent)]
         return bound[0] if bound else None
-    actual=until(private_view)
+    try:actual=until(private_view)
+    except AssertionError:
+        report['private_failure_pane']=tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-30')
+        report['private_launch_result']=private
+        raise
     confirmed=journal.show(private_intent)
     assert confirmed['status']=='confirmed' and confirmed['confirmation_source']=='native_store',confirmed
     assert actual['evidence']=='client_identity_and_native_store'
