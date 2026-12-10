@@ -111,7 +111,8 @@ class TabProfileCreate:
         launches=LaunchJournal(self.root)
         endpoint='unix://'+str(Path(selected['target']['home'])/'app-server-control/app-server-control.sock')
         launch=launches.begin(intent,home=selected['target']['home'],endpoint=endpoint,
-            intended_attachment=dict(server=transport.socket,session=transport.session,name=name,cwd=cwd,backend=selected['target']['backend']))
+            intended_attachment=dict(server=transport.socket,session=transport.session,name=name,cwd=cwd,backend=selected['target']['backend'],
+                                     client_executable=selected['target']['executable'],client_sha256=selected['target']['build_sha256']))
         record=dict(version=1,root=str(self.root),host=self.host,environment=self.environment,channel=self.channel,
                     launch_intent=intent,
                     selection=selected,marker=str(marker),uid=os.getuid())
@@ -165,6 +166,7 @@ class TabProfileCreate:
                     generation=process_identity(pid)
                     if not generation or _hash(Path('/proc',str(pid),'exe'))!=selected['target']['build_sha256']:continue
                     if generation!=process_identity(pid) or _foreground_role(pid,wrapper,selected)!=role:continue
+                    launch=launches.advance(intent,'client_started',process=dict(pid=pid,start_ticks=generation['start_time_ticks']))
                     if selected['target']['backend']=='private':
                         from .session_launches import observe_private
                         for binding in observe_private(self.root,[launches.show(intent)]):

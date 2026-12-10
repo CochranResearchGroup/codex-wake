@@ -392,7 +392,8 @@ def _identity_title_configured(home: Path, args: list[str]) -> bool:
         config = tomllib.loads(raw.decode())
     except (OSError, ValueError, UnicodeError):
         config = {}
-    selected = config.get('tui', {}).get('terminal_title')
+    tui = config.get('tui', {})
+    selected = tui.get('terminal_title') if isinstance(tui, dict) else None
     # Account configuration may be materialized as ordinary native -c options.
     # Let the last explicit override decide, just as the native CLI does.
     assignments = []
