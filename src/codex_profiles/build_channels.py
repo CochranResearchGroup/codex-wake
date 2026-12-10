@@ -22,6 +22,7 @@ import shlex
 import socket
 import struct
 import time
+import tomllib
 from urllib.parse import urlparse
 import stat
 import subprocess
@@ -381,6 +382,35 @@ def _inspect_version(
                 pass
             process.wait()
 
+def _identity_title_configured(home: Path, args: list[str]) -> bool:
+    """Honor an explicitly configured native identity title without changing defaults."""
+    try:
+        with (home / 'config.toml').open('rb') as stream:
+            raw = stream.read(1048577)
+        if len(raw) > 1048576:
+            return False
+        config = tomllib.loads(raw.decode())
+    except (OSError, ValueError, UnicodeError):
+        config = {}
+    selected = config.get('tui', {}).get('terminal_title')
+    # Account configuration may be materialized as ordinary native -c options.
+    # Let the last explicit override decide, just as the native CLI does.
+    assignments = []
+    for index, argument in enumerate(args):
+        if argument in ('-c', '--config') and index + 1 < len(args):
+            assignments.append(args[index + 1])
+        elif argument.startswith('--config='):
+            assignments.append(argument.split('=', 1)[1])
+    for assignment in assignments:
+        try:
+            value = tomllib.loads(assignment).get('tui', {})
+            if 'terminal_title' in value:
+                selected = value['terminal_title']
+        except (ValueError, TypeError):
+            continue
+    return isinstance(selected, list) and 'session-id' in selected
+
+
 def run_build(build: Build, account_home: Path, profile: str, args: list[str], *,
               output: TextIO | None = None) -> int:
     """Launch exact registered bytes through the registered account backend.
@@ -418,7 +448,8 @@ def run_build(build: Build, account_home: Path, profile: str, args: list[str], *
         env['CODEX_BUILD_CHANNEL'] = build.channel
         env.pop('CODEX_THREAD_ID', None)
         # A pinned file descriptor avoids selection-link races between hash and exec.
-        title_options = ['-c', 'tui.terminal_title=[]'] if output.isatty() else []
+        title_options = (['-c', 'tui.terminal_title=[]']
+                         if output.isatty() and not _identity_title_configured(home, args) else [])
         backend = (['--remote', _managed_endpoint(build, home, executable, env)]
                    if build.backend == 'managed' and args not in (['--version'], ['-V'])
                    else ['--no-daemon'])

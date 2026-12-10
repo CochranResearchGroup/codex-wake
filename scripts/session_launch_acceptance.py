@@ -88,3 +88,55 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
     assert all(row in windows_before for row in before)
     report['checks'].extend(['crash-after-window-before-placement-receipt-retains-pending-intent',
         'retry-reconciles-nonce-owned-same-client-with-no-extra-tab','unrelated-window-names-and-count-preserved'])
+
+    # Existing selected-profile private/no-daemon foreground launch: use the
+    # internal store catalog rather than fabricate a shared daemon attachment.
+    import hashlib
+    from codex_wake.tab_profile_create import TabProfileCreate
+    from codex_wake.controller_tab_adapters import TmuxAttachmentTransport
+    private_home=root/'accounts/codex-private'
+    private_home.mkdir(mode=0o700)
+    shutil.copy2(Path(home)/'models.json',private_home/'models.json')
+    (private_home/'config.toml').write_text((Path(home)/'config.toml').read_text().replace(home,str(private_home)))
+    schemas=[int(p.stem[6:]) for p in Path(home).glob('state_*.sqlite') if p.stem[6:].isdigit()]
+    manifest=root/'native-launch-builds.json'
+    manifest.write_text(json.dumps(dict(schema_version=1,builds=dict(modded=dict(
+        executable=str(binary),sha256=hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
+        upstream_version='0.174.0',revision='native-launch-qualified',source='private-native-fixture',
+        read_schemas=schemas,backend='private')))))
+    (wake/'controller-accounts.toml').write_text('[profiles]\nstate_root='+json.dumps(str(private_home.parent))+
+        '\nselection_mode="launcher"\nknown_profiles=["test","private"]\nshared_links=[]\n'
+        '[accounts]\nenabled=["codex-test","codex-private"]\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
+    (wake/'controller-accounts.toml').chmod(0o600)
+    owner=TabProfileCreate(wake,host='fixture',environment='fixture')
+    transport=TmuxAttachmentTransport(mux,'$0')
+    private=owner.create('private',transport=transport,name='Private-Launch',cwd=str(workspace),
+                         deadline=time.monotonic()+20,guard=lambda:None)
+    assert private['status']=='applied',private
+    private_intent=private['launch_intent']
+    def private_view():
+        observed=request(wake,'list',home=str(private_home),
+            app_server='unix://'+str(private_home/'no-daemon.sock'),tmux_socket=mux)
+        enriched=annotate_bindings(wake,observed,home=str(private_home))
+        bound=[row for row in enriched['bindings'] if row['state']=='confirmed' and owned_client(row,private_intent)]
+        return bound[0] if bound else None
+    actual=until(private_view)
+    confirmed=journal.show(private_intent)
+    assert confirmed['status']=='confirmed' and confirmed['confirmation_source']=='native_store',confirmed
+    assert actual['evidence']=='client_identity_and_native_store'
+    argv=Path('/proc',str(actual['process']['pid']),'cmdline').read_bytes().split(b'\0')
+    assert b'--no-daemon' in argv and b'--remote' not in argv
+    first_private_id=actual['conversation_id']
+    tmux('send-keys','-t',private['window']['window_id'],'-l','/new')
+    until(lambda:'/new' in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
+    tmux('send-keys','-t',private['window']['window_id'],'Enter')
+    changed=until(lambda:next((row for row in [private_view()] if row and row['conversation_id']!=first_private_id),None))
+    assert changed['process']==actual['process']
+    assert journal.show(private_intent)['confirmed_conversation_id']==first_private_id
+    history=request(wake,'history',home=str(private_home),selector=changed['attachment_key'])['events']
+    assert history[0]['conversation_id']==changed['conversation_id'] and any(e['conversation_id']==first_private_id for e in history)
+    assert tmux('display-message','-p','-t',private['window']['window_id'],'#{window_name}')=='Private-Launch'
+    report['checks'].extend(['private-no-daemon-selected-profile-confirms-through-internal-native-store',
+        'private-confirmation-source-is-not-daemon-attestation',
+        'private-new-switch-persists-current-id-and-original-launch-provenance',
+        'registered-home-identity-title-survives-foreground-build-launch'])
