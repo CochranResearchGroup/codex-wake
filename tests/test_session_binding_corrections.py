@@ -50,6 +50,8 @@ class BindingCorrectionTests(unittest.TestCase):
                 protected=operation_owner.execute(token,'environment.discovery.bindings.preview',arguments)
                 self.assertEqual({k:v for k,v in protected.items() if k!='actor'},preview)
                 self.assertFalse((root/'tab-binding-corrections').exists())
+                with sqlite3.connect(home/'state_7.sqlite') as db:
+                    db.execute('UPDATE threads SET updated_at = 999 WHERE id = ?',(B,))
                 mux('send-keys','-t',pane,'-l','echo do-not-run')
                 before=mux('capture-pane','-p','-t',pane)
                 protected_one=operation_owner.execute(token,'environment.discovery.bindings.correct',dict(arguments,expected_snapshot=preview['snapshot'],idempotency_key='first'))

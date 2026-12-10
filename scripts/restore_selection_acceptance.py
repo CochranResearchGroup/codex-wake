@@ -32,8 +32,9 @@ def main():
     parser.add_argument('--in-place', action='store_true', help='Qualify normal existing-tab recovery')
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
+    parser.add_argument('--corrections-only', action='store_true', help='Qualify explicit correction against native store with protected terminal state')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only, args.corrections_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -61,6 +62,8 @@ def main():
         modules.extend(['restore_recent', 'environment_roster'])
     if args.here_only:
         modules.append('restore_here')
+    if args.corrections_only:
+        modules.extend(['sessions_cli','sessions','shared_app_server','session_bindings','session_binding_cli','session_binding_transport','session_binding_corrections','session_catalog','session_catalog_cli','mcp_server'])
     if args.identity_config_only:
         modules.extend(['session_identity_config', 'session_identity_config_cli', 'sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
     if args.bindings_only:
@@ -113,7 +116,7 @@ def main():
             '[analytics]\nenabled=false\n[model_providers.placement_fixture]\nname="No inference"\n'
             'base_url=' + json.dumps(url + '/no-turns') + '\nwire_api="responses"\nrequires_openai_auth=false\n'
             '[projects.' + json.dumps(str(workspace)) + ']\ntrust_level="trusted"\n')
-        if args.bindings_only:
+        if args.bindings_only or args.corrections_only:
             with (home / 'config.toml').open('a') as stream:
                 stream.write('\n[tui]\nterminal_title=["session-id"]\nstatus_line=["session-id"]\n')
         def tmux(*argv, check=True):
@@ -157,7 +160,7 @@ def main():
                             originator='codex_cli_rs', cli_version='0.169.0', source='cli',
                             model_provider='placement_fixture', base_instructions={'text': 'Synthetic provider-free placement acceptance.'})
                 rollout.write_text(json.dumps(dict(timestamp=stamp, type='session_meta', payload=meta))+'\n')
-                if args.bindings_only:
+                if args.bindings_only or args.corrections_only:
                     with rollout.open('a') as stream:
                         stream.write(json.dumps(dict(timestamp=stamp, type='response_item', payload=dict(
                             type='message', role='user', content=[dict(type='input_text', text='Synthetic shared-project marker.')])))+'\n')
@@ -201,7 +204,10 @@ def main():
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            if args.identity_config_only:
+            if args.corrections_only:
+                from session_binding_correction_acceptance import run_case
+                run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake)
+            elif args.identity_config_only:
                 from session_identity_config_acceptance import identity_config_case
                 identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
             elif args.bindings_only:

@@ -112,7 +112,8 @@ class Corrections:
         role=_digest({k:v for k,v in target.items() if k not in ('process','index','title')})
         previous=self._state()['latest'].get(role)
         selected=catalog['sessions'][0] if args.get('thread_id') else None
-        pin=dict(target=target,selected=selected,source=catalog['source'],previous=previous and previous['receipt_id'])
+        identity={key:selected[key] for key in ('id','cwd','archived')} if selected else None
+        pin=dict(target=target,selected=identity,home=catalog['scope']['home'],previous=previous and previous['receipt_id'])
         return dict(status='preview' if selected else 'candidates',target=target,role=role,selected=selected,
             candidates=catalog['sessions'],snapshot=_digest(pin) if selected else None,
             previous=previous and previous['receipt_id'],live_verified=False,terminal_effects=False)
