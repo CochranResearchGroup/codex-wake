@@ -76,6 +76,13 @@ class BindingObserver:
         self.store.observe(snapshot, scope=scope)
         self.fingerprints[key] = deepcopy(fingerprint)
 
+    def reset(self):
+        """Withdraw source certainty when the host replaces its transport owners."""
+        for endpoint in {scope['endpoint'] for scope in self.scopes.values()}:
+            self.unavailable(endpoint)
+        self.snapshots.clear()
+        self.pending.clear()
+
     def terminal_unavailable(self, server):
         for endpoint in {scope['endpoint'] for scope in self.scopes.values() if scope['server'] == server}:
             self.unavailable(endpoint)

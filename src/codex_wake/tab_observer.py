@@ -725,6 +725,7 @@ class TabObserver:
                                             for v in self.unavailable}), closed=self.closed)
 
     def _close_feeds(self):
+        self.binding_observer.reset()
         for original,channel in self.format_reads.values():
             channel.close()
             if self.tmux_launcher is not None and getattr(original, '_finite_tmux_launcher', None) is self.tmux_launcher:
