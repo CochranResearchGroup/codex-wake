@@ -7251,6 +7251,133 @@ options:
 | `cursor` | no | cursor. |
 | `thread_id` | yes | Native saved conversation identifier in its owning account. |
 
+## environment discovery bindings list
+
+Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_list`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings list --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings list [-h] [--home HOME]
+                                                      [--app-server APP_SERVER]
+                                                      [--tmux-socket TMUX_SOCKET]
+                                                      [--timeout TIMEOUT]
+                                                      [--saved] [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME           exact selected Codex home; verified against the
+                        connected daemon
+  --app-server APP_SERVER
+  --tmux-socket TMUX_SOCKET
+  --timeout TIMEOUT
+  --saved               read retained observations without native/terminal I/O
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `timeout` | no | timeout. |
+| `saved` | no | saved. |
+
+## environment discovery bindings show
+
+Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_show`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings show --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings show [-h] [--home HOME]
+                                                      [--app-server APP_SERVER]
+                                                      [--tmux-socket TMUX_SOCKET]
+                                                      [--timeout TIMEOUT]
+                                                      [--saved] [--json]
+                                                      selector
+
+positional arguments:
+  selector              attachment key or exact pane:%ID selector
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME           exact selected Codex home; verified against the
+                        connected daemon
+  --app-server APP_SERVER
+  --tmux-socket TMUX_SOCKET
+  --timeout TIMEOUT
+  --saved               read retained observations without native/terminal I/O
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `timeout` | no | timeout. |
+| `saved` | no | saved. |
+| `selector` | yes | Account name or configured alias. |
+
+## environment discovery bindings history
+
+Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_history`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings history --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings history [-h] [--home HOME]
+                                                         [--app-server APP_SERVER]
+                                                         [--tmux-socket TMUX_SOCKET]
+                                                         [--timeout TIMEOUT]
+                                                         [--saved] [--json]
+                                                         [--limit LIMIT]
+                                                         selector
+
+positional arguments:
+  selector              attachment key or exact pane:%ID selector
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME           exact selected Codex home; verified against the
+                        connected daemon
+  --app-server APP_SERVER
+  --tmux-socket TMUX_SOCKET
+  --timeout TIMEOUT
+  --saved               read retained observations without native/terminal I/O
+  --json
+  --limit LIMIT
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `timeout` | no | timeout. |
+| `saved` | no | saved. |
+| `selector` | yes | Account name or configured alias. |
+| `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
+
 
 ## Local session controller
 

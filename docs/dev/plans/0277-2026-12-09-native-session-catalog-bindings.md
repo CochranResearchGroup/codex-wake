@@ -96,8 +96,8 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 
 | Ticket | Blockers | State | Owner / branch | Evidence |
 | --- | --- | --- | --- | --- |
-| #838 | none | validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
-| #839 | none | running | /root/issue839 / feat/issue839-live-bindings | worker identity red/green; integration pending |
+| #838 | none | tracker-closed / validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
+| #839 | none | validated | /root/issue839; integrated25c85b05 | binding-integration-final.log; bindings-integrated-native.json PASS5.201s; installed parity PASS1.204s |
 | #840 | #839 | pending | unassigned | no acceptance yet |
 | #841 | #839 | pending | unassigned | no acceptance yet |
 | #842 | #838,#839 | pending | unassigned | no acceptance yet |
@@ -127,3 +127,22 @@ internal catalog. This was a test-harness dependency, not a product fallback.
 Initial API parity test assumed the wrong envelope; corrected to the actual
 public response (catalog fields plus transport actor metadata). Source2b3df7fb;
 followup acceptance/docs commit pending. No production install/deployment.
+
+
+### #839 integration qualification
+
+Worker0dc0acd8,bb52c58d,63cd739e integrated serially; integration25c85b05.
+Dedicated CLI/MCP/authenticated API binding inspection/history registered through
+one request owner, host-owned endpoint/socket routing and scoped protected reads.
+Native forks retain forkedFromId/sessionId separately. A replacement-client
+inherited-title race was reproduced and fenced using initial-process evidence;
+later same-process switches ignore launcher argv. Legacy name/cwd inference
+remains weaker; confirmed observation provenance is explicit, not daemon attestation.
+Installed integrated native journey PASS5.201s with9checks: shared-project IDs,
+/new,/resume,/fork, intentional mirrors, duplicate names, exit/history preservation,
+new process generation and unchanged tab names/count. No providers/owned leftovers.
+Installed transport parity PASS1.204s. Focused integration log retained. First
+worker fixture readiness failure, missing lineage-field failure and inherited-title
+race remain in private issue839 receipts; no failure was erased by a rerun.
+#839 dependents now eligible after exact integrated validation, not merely the
+worker's earlier claim. Main/deployment remain separate. Final broad review count0.
