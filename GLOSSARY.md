@@ -225,7 +225,8 @@ Only a host-approved fallback profile may switch methods on this evidence.
 
 **Terminal attachment**:
 A particular terminal view associated with a conversation. Its label and position
-are separate from the conversation's identity.
+are separate from the conversation's identity. One conversation may have several
+terminal attachments.
 
 **Managed agent**:
 An agent whose one exact conversation, execution context and permitted operations
@@ -625,3 +626,23 @@ An explicit native-file policy that waits for the original condition or
 cancellation without a registration-age expiry. The first qualified observed
 match anchors a bounded delivery window; waiting does not grant execution
 authority or extend creator lifetime.
+
+**Turn-ended event**:
+An observation that one agent turn ended with a completed, failed or interrupted outcome. It does not establish that the agent's assigned task is complete.
+
+**Task completion declaration**:
+An explicit report that an assigned task is complete, distinct from the ending of any individual turn. A final assistant message alone is not such a declaration.
+
+**Session event reporting**:
+The reporting of an enrolled session's lifecycle observations to Wake, with the reporting capabilities and health made visible.
+
+
+**Turn outcome unknown**:
+The absence of sufficient evidence to determine how a particular agent turn ended. A lost session alone does not establish completion, failure or interruption of that turn.
+
+**Session event subscription**:
+A durable request to notify an authorized recipient when specified session or task events occur. It may deliver once or recur, without granting additional control over the recipient.
+
+
+**Session incarnation**:
+One running instance of a logical conversation in a harness. Restoring the conversation may create a new incarnation without changing which conversation an event subscription follows.
