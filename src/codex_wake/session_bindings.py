@@ -144,15 +144,16 @@ class BindingHistory:
                           'observed_identity_transition' if record['conversation_id'] != (previous or {}).get('last_confirmed_conversation_id') else
                           (previous or {}).get('continuity', 'same_client'))
             record.update(last_confirmed_conversation_id=record['conversation_id'],
-                          last_confirmed_process=record['process'], continuity=continuity)
+                          last_confirmed_process=record['process'],last_confirmed_sequence=(previous or {}).get('last_confirmed_sequence'), continuity=continuity)
         else:
             record.update(last_confirmed_conversation_id=(previous or {}).get('last_confirmed_conversation_id'),
-                          last_confirmed_process=last_process, continuity='unverified')
+                          last_confirmed_process=last_process,last_confirmed_sequence=(previous or {}).get('last_confirmed_sequence'), continuity='unverified')
         content = {k:v for k,v in (previous or {}).items() if k not in ('sequence', 'previous_sequence')}
         if content == record:
             return
         if state['next_sequence'] > 10000:
             raise ValueError('binding_history_capacity')
+        if record['state']=='confirmed':record['last_confirmed_sequence']=state['next_sequence']
         event = dict(record, sequence=state['next_sequence'], previous_sequence=previous.get('sequence') if previous else None)
         write(self.directory / 'events' / ('%020d.json' % event['sequence']), event, compact=True)
         state['latest'][event['attachment_key']] = event

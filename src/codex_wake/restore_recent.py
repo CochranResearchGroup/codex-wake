@@ -120,6 +120,16 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         for i in native:
             tabs[i]['binding_resolution_error'] = 'recent_binding_history_unavailable'
         return result
+    from .restore_binding_evidence import overlay
+    authoritative=overlay(roster.directory.parent,tabs,native)
+    for i in authoritative:
+        key=_logical_key(tabs[i],native[i])
+        trace=tabs[i].get('binding_selection')
+        if trace:
+            trace['logical_tab_key']=key
+            if pending.get(key) and any(r['identity']['conversation_id']!=trace['selected_conversation_id'] for _,r in pending[key]):
+                tabs[i]['binding_resolution_error']='recent_session_restore_pending'
+    native={i:r for i,r in native.items() if i not in authoritative}
     by_slot = defaultdict(list)
     for tab in history:
         if record := _native(tab):
@@ -196,7 +206,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         for i in order:
             tab = tabs[i]
             if tab.get('binding_resolution_error'):
-                tab['binding_selection'] = dict(source='codex-recent', evidence='ambiguous',
+                tab['binding_selection'] = dict(source='native_catalog', evidence='ambiguous',
                     previous_conversation_id=native[i]['identity']['conversation_id'], candidates=options[i][:8],
                     unassigned_newer=[row['id'] for row in catalog if row['id'] not in known][:8])
                 continue
@@ -210,7 +220,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 source = records[i].get(selected, tab)
                 tab['panes'] = deepcopy(source['panes'])
                 tab['panes'][0]['binding']['conversation_id'] = selected
-            tab['binding_selection'] = dict(source='codex-recent', evidence=evidence[i],
+            tab['binding_selection'] = dict(source='native_catalog', evidence=evidence[i],
                 previous_conversation_id=previous, selected_conversation_id=selected,
                 logical_tab_key=_logical_key(tab, native[i]))
     return result

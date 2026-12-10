@@ -1,0 +1,85 @@
+"""Per-tab recovery and mirrored views in the existing installed native fixture."""
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import time
+
+
+def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake,seed,endpoint):
+    def wait(predicate,label):
+        deadline=time.monotonic()+20
+        while True:
+            value=predicate()
+            if value:return value
+            assert time.monotonic()<deadline,label
+            time.sleep(.05)
+    def restore(*args,extra_env=None):
+        value=subprocess.run([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore',
+            '--session','fixture',*args,'--json'],env=extra_env or env,text=True,capture_output=True,timeout=35)
+        assert value.returncode==0,(value.stdout,value.stderr)
+        return json.loads(value.stdout)
+    def observe():
+        value=subprocess.run([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'sessions','bindings','list',
+            '--home',env['CODEX_HOME'],'--app-server',endpoint,'--tmux-socket',str(Path(env['TMUX_TMPDIR'])/('tmux-'+str(os.getuid()))/'default'),'--json'],
+            env=env,text=True,capture_output=True,timeout=10)
+        assert value.returncode==0,(value.stdout,value.stderr)
+        return json.loads(value.stdout)
+    def switch(window,identifier):
+        tmux('send-keys','-t',window,'-l','/resume '+identifier);tmux('send-keys','-t',window,'Enter')
+        return wait(lambda:next((r for r in observe()['bindings'] if r['state']=='confirmed' and r['conversation_id']==identifier and r['location']['window_id']==window),None),'native switch identity unavailable')
+    def shell(window):
+        tmux('respawn-pane','-k','-t',window,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
+        wait(lambda:'fixture$' in tmux('capture-pane','-p','-t',window),'shell not ready')
+    original=restore('--state','latest')['selected_state']
+    # Keep original recovery geometry pinned, then switch to a non-newest ID.
+    restore('1')
+    newer,_=seed('native-switched');ids.append(newer)
+    newest,_=seed('unassigned-newest');ids.append(newest)
+    switched=switch(windows[0],newer)
+    shell(windows[0]);observe()
+    preview=restore('1','--preview')['outcomes'][0]
+    assert preview['conversation_id']==newer and preview['status']=='restoreable',preview
+    historical=restore('--state',original,'1','--preview')['outcomes'][0]
+    assert historical['conversation_id']==ids[0],historical
+    pane=tmux('display-message','-p','-t',windows[0],'#{pane_id}')
+    def correction(verb,extra=()):
+        value=subprocess.run([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'sessions','bindings',verb,
+            '--home',env['CODEX_HOME'],'--workspace','fixture','--pane',pane,'--thread-id',ids[0],*extra,'--json'],env=env,text=True,capture_output=True,timeout=10)
+        assert value.returncode==0,(value.stdout,value.stderr)
+        return json.loads(value.stdout)
+    plan=correction('preview');correction('correct',('--expected-snapshot',plan['snapshot'],'--idempotency-key','restore-own-view'))
+    assert restore('1','--preview')['outcomes'][0]['conversation_id']==ids[0]
+    tmux('send-keys','-t',pane,'-l','retained-draft')
+    wait(lambda:'retained-draft' in tmux('capture-pane','-p','-t',pane),'draft not visible')
+    held=restore('1')['outcomes'][0];assert held['status']=='held',held
+    assert 'retained-draft' in tmux('capture-pane','-p','-t',pane)
+    tmux('send-keys','-t',pane,'C-u')
+    before=tmux('list-windows','-a','-F','#{window_id}:#{window_name}')
+    restored=restore('1')['outcomes'][0];assert restored['status']=='resumed' and restored['actual']['window_id']==windows[0],restored
+    assert restore('1')['outcomes'][0]['status']=='already_attached'
+    assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==before
+    report['checks']+=['confirmed-post-pin-non-newest-own-id-wins-over-global-recency','explicit-historical-state-keeps-original-id',
+        'explicit-correction-controls-restore-without-live-fabrication','draft-held-with-no-extra-window','existing-tab-name-and-retry-preserved']
+    # Save two real views of A, with duplicate labels and the same project.
+    switch(windows[1],ids[0])
+    for window in windows[:2]:tmux('rename-window','-t',window,'same')
+    cli('monitor-refresh')
+    mirror_state=restore('--state','latest')['selected_state']
+    shell(windows[0]);tmux('kill-window','-t',windows[1])
+    wait(lambda:len(bindings().get(ids[0],[]))==0,'original mirrored clients not gone')
+    preview=restore('--state',mirror_state,'--all','--preview')['outcomes']
+    assert sum(r['status']=='restoreable' for r in preview)==2,preview
+    result=restore('--state',mirror_state,'--all')['outcomes']
+    assert sum(r['status']=='resumed' for r in result)==2,result
+    assert len(bindings()[ids[0]])==2,bindings()
+    count=tmux('list-windows','-a','-F','#{window_id}:#{window_name}')
+    processes=tmux('list-panes','-s','-t','fixture','-F','#{pane_id}:#{pane_pid}')
+    repeated=restore('--state',mirror_state,'--all')['outcomes']
+    assert all(r['status'] in ('already_attached','layout_present') for r in repeated),repeated
+    assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==count
+    assert tmux('list-panes','-s','-t','fixture','-F','#{pane_id}:#{pane_pid}')==processes
+    report['checks']+=['saved-intentional-mirrors-restored-per-attachment','only-one-genuinely-missing-tab-recreated',
+        'duplicate-name-shared-project-views-stay-distinct','mirror-retry-preserves-all-client-identities']

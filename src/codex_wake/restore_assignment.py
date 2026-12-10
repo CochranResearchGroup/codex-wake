@@ -1,9 +1,8 @@
 """Freeze one-to-one local destinations before a manual recovery batch."""
-from collections import defaultdict
+from collections import defaultdict, Counter
 import subprocess
 
-from .restore_local import capture_record
-from .agent_resume import fingerprint
+from .restore_local import capture_record,manual_receipt,scoped_record
 from .tab_recovery import _load
 from .wake_restore_placement import _panes
 
@@ -33,13 +32,15 @@ def assign(local, tabs):
         windows = {}
         for row in rows:
             windows.setdefault(row['window_id'], []).append(row)
+        counts=Counter((r['identity']['namespace'],r['identity']['conversation_id']) for _,_,r in members)
+        for _,tab,record in members:
+            tab['allow_mirror']=counts[record['identity']['namespace'],record['identity']['conversation_id']]>1
         used = set()
         pending = sorted(members, key=lambda item: (item[1]['index'], item[2]['identity']['conversation_id']))
         # Surviving exact conversations always reserve their own attachments.
         for index, tab, record in pending:
             try:
-                intent = 'manual-' + fingerprint(record['identity'])
-                receipt = local.directory / ('restore-' + fingerprint(intent) + '.json')
+                intent,receipt=manual_receipt(local.directory,tab,record['identity'])
                 prior = _load(receipt) if receipt.is_file() else None
                 target = prior.get('target', {}).get('restore_target') if prior and prior['status'] != 'completed' else None
                 if target:
@@ -49,6 +50,14 @@ def assign(local, tabs):
                     if stage:
                         used.add(stage['window_id'])
                     continue
+                if tab.get('allow_mirror'):
+                    stable=tab.get('window_id') if tab.get('server_generation')==context.get('server_generation') else None
+                    choices=[p[0] for wid,p in windows.items() if wid not in used and (wid==stable or p[0]['window_name']==tab['title'])]
+                    choices.sort(key=lambda p:(p['window_id']!=stable,int(p['window_index'])!=tab['index'],int(p['window_index'])))
+                    if choices:
+                        tab['destination_window']=choices[0]['window_id']
+                        used.add(choices[0]['window_id'])
+                    record=scoped_record(tab,record,context)
                 binding = runtime.binding(record, context)
             except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
                 tab['assignment_reason'] = getattr(error, 'code', 'local_evidence_unavailable')

@@ -157,7 +157,9 @@ class Corrections:
                 raise InventoryError('stale_target','Target, selected conversation or previous correction changed')
             if authorize:authorize(preview['target'])
             state=self._state();sequence=state['sequence']+1
-            correction=dict(sequence=sequence,receipt_id=receipt_id,role=preview['role'],home=preview['target']['home'],
+            from .session_bindings import BindingHistory
+            binding_sequence=max((r['sequence'] for r in BindingHistory(self.root).list()['bindings']),default=0)
+            correction=dict(binding_sequence=binding_sequence,sequence=sequence,receipt_id=receipt_id,role=preview['role'],home=preview['target']['home'],
                 conversation_id=args['thread_id'],cwd=preview['selected']['cwd'],target=preview['target'],
                 supersedes=preview['previous'],evidence='operator_correction',live_verified=False,
                 actor=actor or dict(uid=os.getuid(),subject='local-operator'))
