@@ -93,6 +93,8 @@ class BindingHistory:
                     process=dict(pid=pane.get('client_pid'), start_ticks=pane.get('client_start_time_ticks')),
                     conversation_id=row.get('thread_id') if exact else None,
                     forked_from_id=row.get('forked_from_id') if exact else None,
+                    launch_conversation_id=pane.get('launch_conversation_id'),
+                    status_conversation_id=pane.get('status_conversation_id'),
                     state='confirmed' if exact else 'unknown',
                     evidence='client_identity_and_native_metadata' if exact else 'inferred' if row.get('thread_id') else 'unavailable',
                     reason=None if exact else row.get('binding_reason') or 'exact_identity_unavailable')
@@ -119,8 +121,28 @@ class BindingHistory:
 
     def _append(self, state, record):
         previous = state['latest'].get(record['attachment_key'])
-        record = dict(record, last_confirmed_conversation_id=(record['conversation_id']
-            if record['state'] == 'confirmed' else (previous or {}).get('last_confirmed_conversation_id')))
+        record = dict(record)
+        last_process = (previous or {}).get('last_confirmed_process')
+        new_process = previous is not None and last_process is not None and last_process != record['process']
+        if record['state'] == 'confirmed' and new_process:
+            same_pending = previous['process'] == record['process']
+            initial = previous.get('startup_candidate_conversation_id') if same_pending else None
+            identifier = record['conversation_id']
+            corroborated = (identifier == record.get('launch_conversation_id')
+                            or identifier == record.get('status_conversation_id'))
+            if not corroborated and not (initial and initial != identifier):
+                record.update(state='unknown', conversation_id=None,
+                              evidence='unavailable', reason='client_identity_not_refreshed',
+                              startup_candidate_conversation_id=initial or identifier)
+        if record['state'] == 'confirmed':
+            continuity = ('initial_identity_observation' if last_process is None else
+                          'observed_identity_transition' if record['conversation_id'] != (previous or {}).get('last_confirmed_conversation_id') else
+                          (previous or {}).get('continuity', 'same_client'))
+            record.update(last_confirmed_conversation_id=record['conversation_id'],
+                          last_confirmed_process=record['process'], continuity=continuity)
+        else:
+            record.update(last_confirmed_conversation_id=(previous or {}).get('last_confirmed_conversation_id'),
+                          last_confirmed_process=last_process, continuity='unverified')
         content = {k:v for k,v in (previous or {}).items() if k not in ('sequence', 'previous_sequence')}
         if content == record:
             return
