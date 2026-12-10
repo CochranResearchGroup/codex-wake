@@ -7,6 +7,10 @@ from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
 import json
+import os
+import socket
+import stat
+import struct
 from pathlib import Path
 import re
 from uuid import uuid4, UUID
@@ -33,7 +37,10 @@ def owned_client(binding,intent):
     if not before or str(before['start_time_ticks'])!=str(process.get('start_ticks')):return False
     try:
         raw=(Path('/proc')/str(pid)/'environ').read_bytes()
-        return (len(raw)<=262144 and ('CODEX_WAKE_LAUNCH_INTENT='+intent).encode() in raw.split(b'\0')
+        entries=raw.split(b'\0')
+        home=binding.get('scope',{}).get('home')
+        return (len(raw)<=262144 and ('CODEX_WAKE_LAUNCH_INTENT='+intent).encode() in entries
+                and (not home or ('CODEX_HOME='+home).encode() in entries)
                 and process_identity(pid)==before)
     except OSError:return False
 
@@ -71,7 +78,7 @@ class LaunchJournal:
         index['entries'][record['intent']]={k:deepcopy(record.get(k)) for k in (
             'intent','fingerprint','home','endpoint','intended_attachment','status','phase','sequence',
             'requested_conversation_id','created_conversation_id','window_id','pane_id','attachment_key',
-            'confirmed_conversation_id','process','reason')}
+            'confirmed_conversation_id','process','reason','confirmation_source')}
         write(self.directory/'index.json',index,compact=True)
 
     def begin(self,intent=None,*,home,endpoint,intended_attachment,requested_conversation_id=None):
@@ -110,7 +117,7 @@ class LaunchJournal:
 
     def advance(self,intent,phase,**fields):
         phases={'starting_thread','thread_created','starting_client','client_started','confirmed','failed'}
-        allowed={'created_conversation_id','window_id','pane_id','attachment_key','confirmed_conversation_id','process','reason'}
+        allowed={'created_conversation_id','window_id','pane_id','attachment_key','confirmed_conversation_id','process','reason','confirmation_source'}
         if phase not in phases or set(fields)-allowed:raise ValueError('launch_transition_invalid')
         with locked(self.directory):
             record=self._load(intent)
@@ -126,8 +133,12 @@ class LaunchJournal:
         if record is None:raise ValueError('launch_intent_unknown')
         scope=binding.get('scope') or {}
         destination=record['intended_attachment']
-        if (binding.get('state')!='confirmed' or binding.get('evidence')!='client_identity_and_native_metadata'
-                or scope.get('home')!=record['home'] or not _endpoint_equal(scope.get('endpoint'),record['endpoint'])
+        evidence=binding.get('evidence')
+        store_evidence=evidence=='client_identity_and_native_store'
+        if (binding.get('state')!='confirmed' or evidence not in (
+                'client_identity_and_native_metadata','client_identity_and_native_store')
+                or scope.get('home')!=record['home']
+                or (not store_evidence and not _endpoint_equal(scope.get('endpoint'),record['endpoint']))
                 or scope.get('server')!=destination['server']):
             return record
         location=binding.get('location') or {}
@@ -138,7 +149,7 @@ class LaunchJournal:
         if expected and binding.get('conversation_id')!=expected:return record
         return self.advance(intent,'confirmed',window_id=location.get('window_id'),pane_id=location.get('pane_id'),
             attachment_key=binding['attachment_key'],confirmed_conversation_id=binding['conversation_id'],
-            process=deepcopy(binding['process']))
+            process=deepcopy(binding['process']),confirmation_source='native_store' if store_evidence else 'native_metadata')
 
     def show(self,intent):
         if not self.directory.exists():return None
@@ -172,14 +183,25 @@ def annotate_bindings(root,result,*,home=None):
         if source:homes={source}
     journal=LaunchJournal(root)
     intents=[r for selected in homes for r in journal.list(home=selected)]
-    if result.get('live_verified'):
+    private=[r for r in intents if r['intended_attachment'].get('backend')=='private']
+    private_rows=observe_private(root,private) if private and result.get('sources') else []
+    if 'bindings' in result:
+        replacements={row['attachment_key']:row for row in private_rows}
+        result['bindings']=[replacements.pop(row['attachment_key'],row) for row in result['bindings']]
+        result['bindings'].extend(replacements.values())
+        rows=result['bindings']
+    elif result.get('binding'):
+        fresh=next((row for row in private_rows if row['attachment_key']==result['binding']['attachment_key']),None)
+        if fresh:result['binding']=fresh
+        rows=[result['binding']]
+    if result.get('live_verified') or private_rows:
         for intent in intents:
             if intent['status']!='pending':continue
             for binding in rows:
                 if owned_client(binding,intent['intent']):journal.confirm(intent['intent'],binding)
         intents=[r for selected in homes for r in journal.list(home=selected)]
     result['launch_intents']=[{k:deepcopy(r.get(k)) for k in ('intent','home','status','phase','requested_conversation_id',
-        'created_conversation_id','confirmed_conversation_id','intended_attachment','window_id','pane_id','attachment_key','process','reason')}
+        'created_conversation_id','confirmed_conversation_id','intended_attachment','window_id','pane_id','attachment_key','process','reason','confirmation_source')}
         for r in intents]
     for binding in rows:
         binding['launch_provenance']=[deepcopy(r) for r in result['launch_intents']
@@ -188,3 +210,63 @@ def annotate_bindings(root,result,*,home=None):
                 and r.get('window_id')==binding.get('location',{}).get('window_id')
                 and r['home']==binding.get('scope',{}).get('home'))]
     return result
+
+
+
+def _store_scope(home,server):
+    metadata=Path(server).lstat()
+    if not stat.S_ISSOCK(metadata.st_mode) or metadata.st_uid!=os.geteuid():
+        raise ValueError('private_launch_terminal_unqualified')
+    with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
+        peer.settimeout(2);peer.connect(server)
+        pid,uid,_=struct.unpack('3i',peer.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
+    birth=process_identity(pid)
+    if uid!=os.geteuid() or not birth:raise ValueError('private_launch_terminal_generation_unavailable')
+    generation=_digest([metadata.st_dev,metadata.st_ino,pid,birth])
+    return dict(host=socket.gethostname(),environment=os.environ.get('WSL_DISTRO_NAME') or os.name,
+                home=home,endpoint='native-store://'+home,server=server,server_generation=generation)
+
+
+def observe_private(root,intents):
+    """Observe only nonce-owned private launches using the shared catalog/model."""
+    from .session_catalog import recent
+    from .session_bindings import BindingHistory, title_identity
+    from .sessions import build_snapshot,tmux_inventory
+    grouped={}
+    for record in intents:
+        if not record.get('pane_id') or not record.get('window_id'):continue
+        grouped.setdefault((record['home'],record['intended_attachment']['server']),[]).append(record)
+    results=[]
+    for (home,server),records in grouped.items():
+        try:
+            panes=tmux_inventory(server,3)
+            selected=[];threads={};cache={};complete=True
+            for record in records:
+                matching=[p for p in panes if p['pane_id']==record['pane_id'] and p['window_id']==record['window_id']]
+                for pane in matching:
+                    sample=dict(process=dict(pid=pane.get('client_pid'),start_ticks=pane.get('client_start_time_ticks')),scope=dict(home=home))
+                    if not owned_client(sample,record['intent']):continue
+                    cwd=pane['pane_current_path']
+                    if cwd not in cache:cache[cwd]=recent(home,cwd=cwd,limit=500)
+                    catalog=cache[cwd]
+                    if catalog.get('next_cursor'):
+                        tokens=title_identity(pane.get('pane_title_raw',pane['pane_title']))
+                        if len(tokens)!=1:complete=False;selected.append(pane);continue
+                        token=tokens[0].removesuffix('...')
+                        key=(cwd,token)
+                        if key not in cache:cache[key]=recent(home,cwd=cwd,query=token,limit=500)
+                        catalog=cache[key]
+                    if not catalog['complete'] or catalog.get('next_cursor'):complete=False
+                    for thread in catalog['sessions']:
+                        threads[thread['id']]=dict(id=thread['id'],name=thread['name'],cwd=thread['cwd'])
+                    selected.append(pane)
+            source=dict(availability='available' if complete else 'unavailable',home=home)
+            snapshot=build_snapshot(list(threads.values()),selected,dict(native_store=source,tmux=dict(availability='available')))
+            scope=_store_scope(home,server)
+            observed=BindingHistory(root).observe(snapshot,scope=scope)['bindings']
+            results.extend(observed)
+        except (OSError,ValueError):
+            # A disconnected private terminal is not a new launch or proof of
+            # another conversation; retain the last qualified observation.
+            continue
+    return results

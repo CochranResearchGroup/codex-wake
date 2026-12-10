@@ -79,6 +79,12 @@ def main():
         installed = (package / filename).read_bytes()
         assert source == installed, filename+' differs between the installed CLI and source commit'
         report['installed_files'][filename] = hashlib.sha256(installed).hexdigest()
+    if args.launches_only:
+        import codex_profiles.build_channels
+        source = subprocess.check_output(['git','show',commit+':src/codex_profiles/build_channels.py'],cwd=repository)
+        installed = Path(codex_profiles.build_channels.__file__).read_bytes()
+        assert source == installed, 'registered build launcher differs from source'
+        report['installed_files']['codex_profiles/build_channels.py'] = hashlib.sha256(installed).hexdigest()
     calls = []
     class Trap(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -213,7 +219,10 @@ def main():
             elif args.identity_config_only:
                 from session_identity_config_acceptance import identity_config_case
                 identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
-            elif args.bindings_only or args.launches_only:
+            elif args.launches_only:
+                from session_launch_acceptance import launch_case
+                launch_case(tmux, workspace, report, root, env, prefix, wake, args.binary, endpoint)
+            elif args.bindings_only:
                 from session_binding_acceptance import binding_case
                 binding_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
             elif args.recent_pending_only:

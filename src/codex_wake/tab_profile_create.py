@@ -111,7 +111,7 @@ class TabProfileCreate:
         launches=LaunchJournal(self.root)
         endpoint='unix://'+str(Path(selected['target']['home'])/'app-server-control/app-server-control.sock')
         launch=launches.begin(intent,home=selected['target']['home'],endpoint=endpoint,
-            intended_attachment=dict(server=transport.socket,session=transport.session,name=name,cwd=cwd))
+            intended_attachment=dict(server=transport.socket,session=transport.session,name=name,cwd=cwd,backend=selected['target']['backend']))
         record=dict(version=1,root=str(self.root),host=self.host,environment=self.environment,channel=self.channel,
                     launch_intent=intent,
                     selection=selected,marker=str(marker),uid=os.getuid())
@@ -165,6 +165,11 @@ class TabProfileCreate:
                     generation=process_identity(pid)
                     if not generation or _hash(Path('/proc',str(pid),'exe'))!=selected['target']['build_sha256']:continue
                     if generation!=process_identity(pid) or _foreground_role(pid,wrapper,selected)!=role:continue
+                    if selected['target']['backend']=='private':
+                        from .session_launches import observe_private
+                        for binding in observe_private(self.root,[launches.show(intent)]):
+                            launch=launches.confirm(intent,binding)
+                        result['launch_status']=launch['status']
                     if selected['target']['backend']=='managed' and deadline>time.monotonic():
                         try:
                             from .session_binding_cli import request as binding_request

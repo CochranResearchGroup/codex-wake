@@ -69,3 +69,43 @@ class LaunchRetryTests(unittest.TestCase):
             self.assertEqual(annotate_bindings(directory,current,home=scope['home'])['launch_intents'][0]['status'],'failed')
             self.assertEqual(len(bindings.history(current['bindings'][0]['attachment_key'])['events']),1)
             self.assertEqual(annotate_bindings(directory,dict(bindings=[]),home='/other/codex')['launch_intents'],[])
+
+
+class NativeStoreBindingTests(unittest.TestCase):
+    def test_private_store_identity_is_distinct_from_daemon_metadata(self):
+        from codex_wake.session_bindings import BindingHistory
+        from test_session_bindings import view,A
+        snapshot=view()
+        snapshot['sources'].pop('app_server')
+        snapshot['sources']['native_store']=dict(home='/private/codex',availability='available')
+        scope=dict(host='fixture',environment='linux',home='/private/codex',endpoint='native-store:///private/codex',server='/private/tmux.sock',server_generation='birth')
+        with TemporaryDirectory() as directory:
+            store=BindingHistory(directory)
+            binding=store.observe(snapshot,scope=scope)['bindings'][0]
+            self.assertEqual(binding['conversation_id'],A)
+            self.assertEqual(binding['evidence'],'client_identity_and_native_store')
+            snapshot['sources']['native_store']['availability']='unavailable'
+            self.assertEqual(store.observe(snapshot,scope=scope)['bindings'][0]['state'],'unknown')
+            snapshot['sources']['app_server']=dict(home='/different/codex',availability='available')
+            with self.assertRaisesRegex(ValueError,'binding_home_changed'):
+                store.observe(snapshot,scope=scope)
+
+
+class RegisteredTitleLaunchTests(unittest.TestCase):
+    def test_registered_identity_title_survives_foreground_launcher(self):
+        import hashlib,io,json
+        from codex_profiles.build_channels import Build,run_build
+        class Foreground(io.StringIO):
+            def isatty(self):return True
+        with TemporaryDirectory() as directory:
+            root=Path(directory);home=root/'codex';home.mkdir()
+            native=root/'native'
+            native.write_text('#!/usr/bin/env python3\nimport json,os,sys\nopen(os.environ["CODEX_HOME"]+"/seen.json","w").write(json.dumps(sys.argv[1:]))\n')
+            native.chmod(0o700)
+            build=Build('modded',native,hashlib.sha256(native.read_bytes()).hexdigest(),'fixture','fixture','synthetic')
+            (home/'config.toml').write_text('[tui]\nterminal_title=["thread","session-id"]\n')
+            self.assertEqual(run_build(build,home,'fixture',[],output=Foreground()),0)
+            self.assertNotIn('tui.terminal_title=[]',json.loads((home/'seen.json').read_text()))
+            (home/'config.toml').write_text('[tui]\nterminal_title=["thread"]\n')
+            self.assertEqual(run_build(build,home,'fixture',[],output=Foreground()),0)
+            self.assertIn('tui.terminal_title=[]',json.loads((home/'seen.json').read_text()))

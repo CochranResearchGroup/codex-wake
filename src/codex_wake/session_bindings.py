@@ -78,14 +78,19 @@ class BindingHistory:
         if (not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and scope[k]
                 for k in ('host', 'environment', 'home', 'endpoint', 'server', 'server_generation'))):
             raise ValueError('binding_scope_incomplete')
-        if snapshot.get('sources', {}).get('app_server', {}).get('home') != scope['home']:
+        sources=snapshot.get('sources', {})
+        metadata=sources.get('app_server') if 'app_server' in sources else sources.get('native_store', {})
+        if metadata.get('home') != scope['home']:
             raise ValueError('binding_home_changed')
+        evidence=('client_identity_and_native_metadata' if 'app_server' in sources
+                  else 'client_identity_and_native_store')
         complete = snapshot.get('complete') is True
         observations = []
         for row in snapshot.get('sessions', []):
             for pane in row.get('attachments', []):
                 key = _attachment_key(scope, pane)
-                exact = (complete and row.get('binding_status') == 'identity_matched'
+                exact = (complete and metadata.get('availability') == 'available'
+                         and row.get('binding_status') == 'identity_matched'
                          and pane.get('client_pid') is not None and pane.get('client_start_time_ticks') is not None)
                 record = dict(attachment_key=key, scope=deepcopy(scope),
                     location={k:pane.get(k) for k in ('session_id', 'session_name', 'window_id', 'window_index',
@@ -96,7 +101,7 @@ class BindingHistory:
                     launch_conversation_id=pane.get('launch_conversation_id'),
                     status_conversation_id=pane.get('status_conversation_id'),
                     state='confirmed' if exact else 'unknown',
-                    evidence='client_identity_and_native_metadata' if exact else 'inferred' if row.get('thread_id') else 'unavailable',
+                    evidence=evidence if exact else 'inferred' if row.get('thread_id') else 'unavailable',
                     reason=None if exact else row.get('binding_reason') or 'exact_identity_unavailable')
                 observations.append(record)
         with locked(self.directory):
