@@ -107,7 +107,13 @@ class TabProfileCreate:
         if time.monotonic()>=deadline:raise InventoryError('deadline','profile create deadline elapsed before submission')
         directory=self.root/'tab-profile-launches';directory.mkdir(mode=0o700,exist_ok=True)
         intent=uuid.uuid4().hex;manifest=directory/(intent+'.json');marker=directory/(intent+'.process.json')
+        from .session_launches import LaunchJournal
+        launches=LaunchJournal(self.root)
+        endpoint='unix://'+str(Path(selected['target']['home'])/'app-server-control/app-server-control.sock')
+        launch=launches.begin(intent,home=selected['target']['home'],endpoint=endpoint,
+            intended_attachment=dict(server=transport.socket,session=transport.session,name=name,cwd=cwd))
         record=dict(version=1,root=str(self.root),host=self.host,environment=self.environment,channel=self.channel,
+                    launch_intent=intent,
                     selection=selected,marker=str(marker),uid=os.getuid())
         write(manifest,record);sha=_hash(manifest)
         # This fixed host package loader works from any chosen tab cwd. Neither
@@ -117,19 +123,23 @@ class TabProfileCreate:
         guard()
         if self.selection(profile)!=selected:
             raise InventoryError('stale_target','profile/account/build changed before launch')
+        launches.advance(intent,'starting_client')
         try:
             flags = [placement[0], '-t', transport.session + ':' + placement[1]] if placement else ['-t', transport.session + ':']
             rendered=transport.command(deadline,'new-window','-d','-P','-F','#{window_id}\t#{pane_id}',
                                        *flags,'-n',name,'-c',cwd,command)
             wid,pane=rendered.strip().split('\t')
+            launches.advance(intent,'client_started',window_id=wid,pane_id=pane)
         except (OSError,ValueError,subprocess.SubprocessError) as error:
             return dict(status='uncertain',reason='profile_window_submission_outcome_unknown',
                         profile_target=selected['target'],intent=intent)
-        result=dict(profile=selected['profile'],profile_target=selected['target'],intent=intent)
+        result=dict(profile=selected['profile'],profile_target=selected['target'],intent=intent,
+                    launch_intent=intent,launch_status='pending')
         while time.monotonic()<deadline:
             try:
                 state=read(marker)
                 if state.get('status') in ('held','exited'):
+                    launches.advance(intent,'failed',reason=state.get('reason','selected_profile_exited_before_verification'))
                     return dict(result,status='held',reason=state.get('reason','selected_profile_exited_before_verification'),exit_code=state.get('exit_code'))
                 snapshot=transport.snapshot(deadline)
                 window=next(w for w in snapshot['windows'] if w['window_id']==wid)
@@ -155,6 +165,15 @@ class TabProfileCreate:
                     generation=process_identity(pid)
                     if not generation or _hash(Path('/proc',str(pid),'exe'))!=selected['target']['build_sha256']:continue
                     if generation!=process_identity(pid) or _foreground_role(pid,wrapper,selected)!=role:continue
+                    if selected['target']['backend']=='managed' and deadline>time.monotonic():
+                        try:
+                            from .session_binding_cli import request as binding_request
+                            visible=binding_request(self.root,'list',home=selected['target']['home'],
+                                app_server=endpoint,tmux_socket=transport.socket,timeout=min(10,max(.1,deadline-time.monotonic())))
+                            for binding in visible.get('bindings',[]):
+                                launch=launches.confirm(intent,binding)
+                            result['launch_status']=launch['status']
+                        except (OSError,ValueError):pass
                     return dict(result,status='applied',process=dict(pid=pid,**generation),foreground=role,
                                 account_identity='selected_home_verified_remote_identity_unverified')
             except FileNotFoundError:pass
@@ -179,6 +198,8 @@ def launch_child(manifest,sha):
     except (OSError,ValueError,KeyError,TypeError) as error:
         write(marker,dict(status='held',reason=getattr(error,'code','profile_launch_held'),exit_code=2))
         return 2
+    if record.get('launch_intent'):
+        os.environ['CODEX_WAKE_LAUNCH_INTENT']=record['launch_intent']
     for key in ('CODEX_THREAD_ID','CODEX_SESSION_ID','CODEX_WAKE_ATTACHMENT_ID'):
         os.environ.pop(key,None)
     try:
