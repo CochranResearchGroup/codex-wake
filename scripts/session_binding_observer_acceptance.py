@@ -48,5 +48,42 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
         assert len(observer.native)==1
         assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==before
         report['binding_observer']=dict(native_clients=3,terminal_windows=len(before.splitlines()),costs=observer.status()['costs'],history_events=len(store.history(key)['events']))
+        # Representative terminal cardinality with bounded stock native clients.
+        # This deliberately does not claim forty native app-server clients.
+        import resource
+        from pathlib import Path
+        from unittest.mock import patch
+        extras=[]
+        try:
+            for index in range(40-len(before.splitlines())):
+                extras.append(tmux('new-window','-d','-P','-F','#{window_id}','-t','fixture:',
+                                   '-n','resource-'+str(index),'exec sleep 120'))
+            observer.tick()
+            def counters():
+                return {k:int(v) for k,v in (line.split(':') for line in Path('/proc/self/io').read_text().splitlines())}
+            def memory():
+                return {line.split(':')[0]:line.split(':')[1].strip() for line in Path('/proc/self/status').read_text().splitlines() if line.startswith(('VmRSS:','VmHWM:'))}
+            benchmark={}
+            for mode in ('baseline','candidate'):
+                benchmark[mode]={}
+                context=patch.object(observer.binding_observer,'observe',return_value=None) if mode=='baseline' else __import__('contextlib').nullcontext()
+                with context:
+                    for workload,count in [('idle',20),('change',10)]:
+                        io_before=counters();cpu=time.process_time();cost=dict(observer.costs)
+                        for index in range(count):
+                            if workload=='change':tmux('select-pane','-t',extras[0],'-T','resource-'+mode+'-'+str(index))
+                            # Force each representative reconciliation pass without
+                            # sleeping or altering trusted service timestamps.
+                            observer.last_inventory=-float('inf')
+                            observer.tick()
+                        io_after=counters()
+                        benchmark[mode][workload]=dict(passes=count,cpu_seconds=time.process_time()-cpu,
+                            io={k:io_after[k]-io_before[k] for k in io_before},memory=memory(),
+                            costs={k:observer.costs[k]-cost[k] for k in cost if isinstance(cost[k],(int,float))})
+                benchmark[mode]['getrusage_peak_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
+            report['binding_observer_resources']=dict(tabs=40,native_clients=3,native_endpoints=len(observer.native),results=benchmark,
+                limits='40 terminal windows; three stock native clients; forced scoped reconciliations, not40 native clients')
+        finally:
+            for window in extras:tmux('kill-window','-t',window)
         report['checks'].extend(['retained-feed-disconnect-withdraws-live-binding','already-loaded-resume-while-disconnected-converges-without-event-replay','observer-restart-withdraws-persisted-confidence-before-reconciliation','unchanged-binding-no-duplicate-transition','one-retained-native-endpoint-window-names-preserved'])
     finally:observer.close()
