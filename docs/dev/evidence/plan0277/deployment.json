@@ -1,0 +1,73 @@
+{
+  "status": "DEPLOYED",
+  "source": "bfe792e19f9910d948d60620d200f0de7cb4c63a",
+  "pr": 852,
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-bfe792e1",
+  "previous_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-1e19726c",
+  "source_files_verified": 433,
+  "dependency_versions_preserved": 33,
+  "cli_links": 9,
+  "services_restarted": [
+    "codex-wake-controller.service",
+    "codex-wake-connector.service",
+    "codex-wake-tabs-6da35833587f.service",
+    "codex-wake-supervisor.service"
+  ],
+  "native_clients_preserved": 25,
+  "existing_panes_preserved": 31,
+  "native_process_restarts": 0,
+  "native_binary_changed": false,
+  "profile_changes": false,
+  "live_restores": 0,
+  "application_health": {
+    "controller": {
+      "status": "ready",
+      "pid": 2056340,
+      "uid": 1000
+    },
+    "local_tools": 84,
+    "catalog_tools": [],
+    "connector_discovery": 200,
+    "anonymous_mcp": 401
+  },
+  "global_stdio_mcp": {
+    "status": "PASS",
+    "tools": 553,
+    "catalog": [
+      "wake_environment_discovery_catalog_list",
+      "wake_environment_discovery_catalog_show"
+    ],
+    "bindings": [
+      "wake_environment_discovery_bindings_preview",
+      "wake_environment_discovery_bindings_correct",
+      "wake_environment_discovery_bindings_list",
+      "wake_environment_discovery_bindings_show",
+      "wake_environment_discovery_bindings_history"
+    ],
+    "catalog_read": {
+      "error": false,
+      "complete": true,
+      "rows": 1
+    }
+  },
+  "monitor": {
+    "state": "running",
+    "snapshot": "complete",
+    "last_error": null
+  },
+  "live_bindings": {
+    "count": 31,
+    "state": "unknown",
+    "reason": "exact_identity_unavailable"
+  },
+  "identity_configuration": "Held stale_target: registered home generations differ after reboot. Registry and profiles unchanged; no forced native restart.",
+  "rollback": "Previous immutable prefix, exact links and original service files retained privately.",
+  "qualification": "release-validation.json; exact merged-prefix native PASS44.267s, zero provider turns or owned leftovers.",
+  "hosted_ci": "skipped_by_policy",
+  "limits": [
+    "Global stdio MCP exposes553tools; existing controller intentionally curates84. Long-lived clients refresh schemas on reconnect.",
+    "No automatic identity qualification claim for existing unconfigured clients.",
+    "Linux/tmux/stock0.174 qualification only; broader remote scope remains separate."
+  ],
+  "helper_correction": "Fresh SDK catalog-call helper first used isError instead of installed SDK is_error; corrected helper PASS with complete one-row read. Earlier log retained."
+}

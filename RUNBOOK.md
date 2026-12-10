@@ -11306,3 +11306,13 @@ listing now complete. Code and isolated package qualification are separate from
 exact merged-source deployment. Identity-title settings remain held by existing
 stale registrations, without registry repinning or profile writes. See
 evidence/plan0277/release-validation.json and release-review.md for limits.
+
+## P277 | 2026-12-10 | PR852 deployed
+
+Reviewed feature and bounded catalog delta merged as bfe792e1. Exact immutable
+package activated across nine scripts/four Wake services;433source files and
+33dependency pins match. Native merged-prefix PASS44.267s; existing25native clients
+and31panes preserved. Global stdio catalog read complete; controller/connector/
+monitor health verified. Identity-title settings remain held stale_target and
+31live bindings unknown; no profile repinning/client restart/live restore.
+Hosted CI skipped by policy. Deployment receipt: evidence/plan0277/deployment.json.
