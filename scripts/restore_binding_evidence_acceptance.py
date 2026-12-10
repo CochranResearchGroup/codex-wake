@@ -16,9 +16,9 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
             if value:return value
             assert time.monotonic()<deadline,label
             time.sleep(.05)
-    def restore(*args,extra_env=None):
+    def restore(*args,extra_env=None,all_sessions=False):
         value=subprocess.run([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore',
-            '--session','fixture',*args,'--json'],env=extra_env or env,text=True,capture_output=True,timeout=35)
+            *(() if all_sessions else ('--session','fixture')),*args,'--json'],env=extra_env or env,text=True,capture_output=True,timeout=35)
         assert value.returncode==0,(value.stdout,value.stderr)
         return json.loads(value.stdout)
     def observe():
@@ -110,3 +110,30 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==count
     assert tmux('list-panes','-s','-t','fixture','-F','#{pane_id}:#{pane_pid}')==processes
     report['checks'].append('active-conflicting-client-held-without-fallback-tab')
+    # Save a real mirrored view in each of two registered terminal sessions.
+    tmux('new-session','-d','-s','mirror-cross','-n','anchor','exec sleep 120')
+    tmux('move-window','-s',windows[0],'-t','mirror-cross:1')
+    config=wake/'controller-tabs.json';configured=json.loads(config.read_text())
+    configured['workspaces']['cross']=dict(kind='tmux',socket_path=str(root/('tmux-'+str(os.getuid()))/'default'),
+        session_id=tmux('display-message','-p','-t','mirror-cross:','#{session_id}'))
+    config.write_text(json.dumps(configured))
+    switch(windows[0],ids[0]);cli('monitor-refresh')
+    cross_state=restore('--state','latest')['selected_state']
+    shell(windows[0])
+    wait(lambda:len(bindings().get(ids[0],[]))==1,'cross-session fixture retained extra view')
+    result=restore('--state',cross_state,'--all',all_sessions=True)['outcomes']
+    views=[r for r in result if r.get('conversation_id')==ids[0]]
+    assert len(views)==2 and sorted(r['status'] for r in views)==['already_attached','resumed'],views
+    assert len(bindings()[ids[0]])==2,bindings()
+    count=tmux('list-windows','-a','-F','#{window_id}:#{window_name}')
+    processes=tmux('list-panes','-a','-F','#{pane_id}:#{pane_pid}')
+    again=restore('--state',cross_state,'--all',all_sessions=True)['outcomes']
+    assert all(r['status'] in ('already_attached','layout_present') for r in again),again
+    assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==count
+    assert tmux('list-panes','-a','-F','#{pane_id}:#{pane_pid}')==processes
+    report['checks'].append('cross-session-mirrors-recover-missing-view-with-survivor-and-retry')
+    # Re-pin pre-move geometry; latest identity follows the exact physical view.
+    switch(windows[0],ids[1]);restore('--state',mirror_state,'1')
+    moved=restore('1','--preview')['outcomes'][0]
+    assert moved['conversation_id']==ids[1] and moved['status']=='already_attached' and moved['actual']['session']=='mirror-cross',moved
+    report['checks'].append('post-pin-moved-tab-retains-current-id-and-client-without-extra-tab')
