@@ -73,7 +73,7 @@ def main():
     if args.launches_only:
         modules.extend(['session_launches', 'session_lifecycle', 'tab_profile_create'])
     if args.binding_observer_only:
-        modules.extend(['tab_observer', 'tab_traits', 'session_binding_observer'])
+        modules.extend(['tab_observer', 'tab_traits', 'tab_observation', 'session_binding_observer'])
     if args.partial_history:
         modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle', 'tab_workspace_discovery'])
     for name in modules:

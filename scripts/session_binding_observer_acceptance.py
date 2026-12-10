@@ -47,7 +47,15 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
         restarted=until(ids[1]);assert restarted['attachment_key']==key
         assert len(observer.native)==1
         assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==before
-        report['binding_observer']=dict(native_clients=3,terminal_windows=len(before.splitlines()),costs=observer.status()['costs'],history_events=len(store.history(key)['events']))
+        tmux('respawn-pane','-k','-t',windows[0],'-c',str(workspace),'exec bash --noprofile --norc -i')
+        deadline=time.monotonic()+10
+        while target()['state']=='confirmed':
+            observer.tick()
+            assert time.monotonic()<deadline,('exited-client-binding-stayed-confirmed',target())
+            time.sleep(.05)
+        assert target()['last_confirmed_conversation_id']==ids[1]
+        report['checks'].append('native-client-exit-shell-only-pane-withdraws-live-binding')
+        report['binding_observer']=dict(native_clients=2,terminal_windows=len(before.splitlines()),costs=observer.status()['costs'],history_events=len(store.history(key)['events']))
         # Representative terminal cardinality with bounded stock native clients.
         # This deliberately does not claim forty native app-server clients.
         import resource
@@ -81,8 +89,8 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
                             io={k:io_after[k]-io_before[k] for k in io_before},memory=memory(),
                             costs={k:observer.costs[k]-cost[k] for k in cost if isinstance(cost[k],(int,float))})
                 benchmark[mode]['getrusage_peak_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
-            report['binding_observer_resources']=dict(tabs=40,native_clients=3,native_endpoints=len(observer.native),results=benchmark,
-                limits='40 terminal windows; three stock native clients; forced scoped reconciliations, not40 native clients')
+            report['binding_observer_resources']=dict(tabs=40,native_clients=2,native_endpoints=len(observer.native),results=benchmark,
+                limits='40 terminal windows; two stock native clients; forced scoped reconciliations, not40 native clients')
         finally:
             for window in extras:tmux('kill-window','-t',window)
         report['checks'].extend(['retained-feed-disconnect-withdraws-live-binding','already-loaded-resume-while-disconnected-converges-without-event-replay','observer-restart-withdraws-persisted-confidence-before-reconciliation','unchanged-binding-no-duplicate-transition','one-retained-native-endpoint-window-names-preserved'])

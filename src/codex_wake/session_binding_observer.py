@@ -76,6 +76,10 @@ class BindingObserver:
         self.store.observe(snapshot, scope=scope)
         self.fingerprints[key] = deepcopy(fingerprint)
 
+    def terminal_unavailable(self, server):
+        for endpoint in {scope['endpoint'] for scope in self.scopes.values() if scope['server'] == server}:
+            self.unavailable(endpoint)
+
     def unavailable(self, endpoint):
         for key, scope in self.scopes.items():
             if scope['endpoint'] != endpoint:
