@@ -131,6 +131,11 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert all(r['status'] in ('already_attached','layout_present') for r in again),again
     assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==count
     assert tmux('list-panes','-a','-F','#{pane_id}:#{pane_pid}')==processes
+    shell(windows[0])
+    wait(lambda:len(bindings().get(ids[0],[]))==1,'selected-session mirror fixture retained extra view')
+    scoped=restore('--state',cross_state,'--session','mirror-cross','--all',all_sessions=True)['outcomes']
+    assert any(r.get('conversation_id')==ids[0] and r['status']=='resumed' for r in scoped),scoped
+    assert len(bindings()[ids[0]])==2,bindings()
     report['checks'].append('cross-session-mirrors-recover-missing-view-with-survivor-and-retry')
     # Re-pin pre-move geometry; latest identity follows the exact physical view.
     switch(windows[0],ids[1]);restore('--state',mirror_state,'1')

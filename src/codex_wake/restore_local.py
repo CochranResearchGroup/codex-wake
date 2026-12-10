@@ -187,7 +187,7 @@ def manual_receipt(directory,tab,identity):
 def scoped_record(tab,saved,context,prior=None):
     record=dict(saved)
     stage=((prior or {}).get('rows') or [{}])[0].get('placement') or {}
-    record['intended_window']=(stage.get('staging') or stage).get('window_id') or tab.get('destination_window')
+    record['intended_window']=(stage.get('staging') or stage).get('window_id') or (tab.get('restore_target') or {}).get('window_id') or tab.get('destination_window')
     if record['intended_window'] is None and tab.get('server_generation')==context.get('server_generation'):
         record['intended_window']=tab.get('window_id')
     record['allow_mirror']=tab.get('allow_mirror',False)

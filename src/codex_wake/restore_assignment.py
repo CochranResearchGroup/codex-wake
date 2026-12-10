@@ -7,8 +7,22 @@ from .tab_recovery import _load
 from .wake_restore_placement import _panes
 
 
+def intended_views(tabs):
+    """Mark saved multiplicity over the whole server layout, before selection."""
+    result=[dict(tab) for tab in tabs];keys={};counts=Counter()
+    for i,tab in enumerate(result):
+        try:
+            record,reason=capture_record(tab)
+            if reason or tab.get('app_owner'):continue
+            key=(tab['server'],record['identity']['namespace'],record['identity']['conversation_id'])
+            keys[i]=key;counts[key]+=1
+        except (ValueError,OSError,KeyError,subprocess.SubprocessError):continue
+    for i,key in keys.items():result[i]['allow_mirror']=bool(result[i].get('allow_mirror') or counts[key]>1)
+    return result
+
+
 def assign(local, tabs):
-    result = [dict(tab) for tab in tabs]
+    result = intended_views(tabs)
     groups = defaultdict(list)
     for index, tab in enumerate(result):
         try:
@@ -32,9 +46,6 @@ def assign(local, tabs):
         windows = {}
         for row in rows:
             windows.setdefault(row['window_id'], []).append(row)
-        counts=Counter((r['identity']['namespace'],r['identity']['conversation_id']) for _,_,r in members)
-        for _,tab,record in members:
-            tab['allow_mirror']=counts[record['identity']['namespace'],record['identity']['conversation_id']]>1
         used = set()
         pending = sorted(members, key=lambda item: (item[1]['index'], item[2]['identity']['conversation_id']))
         # Surviving exact conversations always reserve their own attachments.
