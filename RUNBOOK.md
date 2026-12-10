@@ -9809,3 +9809,14 @@ No native upgrade, terminal input or production schedules; MCP imports refresh o
 normal reconnect. Exact proof/limits: [deployment](docs/dev/plans/0173-agent-harness/persistent-wake-deployment.md).
 Owned integration checkout retires after verified closeout remote custody; unrelated
 worktrees preserved. Memory forbidden, zero writes.
+
+## P277 | 2026-12-09 | Approved spec and tickets published
+
+Published spec #837 and seven ready-for-agent children #838–#844 after operator
+approval of public installed-native seams and dependency granularity. Verified
+all issue labels/readbacks,7native sub-issue links and9native blocking links.
+Initial unblocked frontier838/839. Existing826 unchanged. Plan0277 now references
+canonical tracker authority; research note0012 retains feasibility evidence.
+No implementation, configuration changes, live restore, commit or deployment.
+Dirty main/unrelated work retained; no task worktree created. Memory unavailable:
+prior atlas discovery timed out and connector absent; no write attempted.

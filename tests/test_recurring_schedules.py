@@ -1,5 +1,6 @@
 """Durable schedule behavior through registration/inspection and polling."""
 import contextlib
+from datetime import datetime, timezone
 import io
 import json
 from pathlib import Path
@@ -20,6 +21,44 @@ def request(**changes):
     return value
 
 class RecurringSchedules(unittest.TestCase):
+    def test_background_observation_outage_does_not_stall_recurrence(self):
+        from codex_wake.daemon import poll_once
+        from codex_wake.records import write_record
+        from codex_wake.recurring_schedules import poll_schedules
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            spec = root / 'request.json'
+            spec.write_text(json.dumps(request()))
+            schedule = self.cli(root, 'register', '--request', str(spec), '--codex-path', sys.executable)
+
+            def poll(at):
+                poll_schedules(root, {'utc': {'lower': at, 'upper': at, 'status': 'network',
+                                              'sources': ['clock-a', 'clock-b']}, 'counter': None})
+
+            poll(2000000000)
+            wake = all_records(root)[0].record
+            wake['runtime_observation'] = {
+                'state': 'unavailable', 'reason': 'runtime_observation_unavailable',
+                'capabilities': {'wake.background': {'state': 'supported'}},
+            }
+            wake['policy_outcome'] = {
+                'state': 'held', 'reason': 'wake_route_unavailable',
+                'routes': ['existing_tab:unsupported', 'background:runtime_observation_unavailable'],
+            }
+            write_record(root, wake)
+            poll(2000000001)
+            self.assertEqual(all_records(root)[0].record['status'], 'pending')
+            expiry_check = 2000003601
+            clock = {'utc': {'lower': expiry_check, 'upper': expiry_check, 'status': 'network',
+                             'sources': ['clock-a', 'clock-b']}, 'counter': None}
+            with patch('codex_wake.native_clock.snapshot', return_value=clock):
+                poll_once(root, now=datetime.fromtimestamp(expiry_check, timezone.utc), dispatch=False)
+            poll(2000043200)
+            state = self.cli(root, 'show', schedule['id'])
+            self.assertEqual([item['state'] for item in state['occurrences']], ['failed', 'pending'])
+            self.assertEqual(state['occurrences'][1]['due_at'], '2033-05-18T15:33:20Z')
+
     def cli(self, root, *args):
         out = io.StringIO()
         with patch("codex_wake.sessions.observe", return_value={"complete": False, "sessions": []}), contextlib.redirect_stdout(out):

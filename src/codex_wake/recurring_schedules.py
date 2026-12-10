@@ -351,6 +351,13 @@ def poll_schedules(root, clock, *, runtime_adapter=None):
                     outcome = wake.get('policy_outcome', {})
                     observation = wake.get('runtime_observation', {})
                     reason = outcome.get('reason') or observation.get('reason')
+                    if (reason == 'wake_route_unavailable'
+                            and observation.get('reason') == 'runtime_observation_unavailable'
+                            and 'background:runtime_observation_unavailable' in outcome.get('routes', ())
+                            and observation.get('capabilities', {}).get('wake.background', {}).get('state') == 'supported'):
+                        # The background route is supported. Let the wake retain its
+                        # original delivery window while the observer is unavailable.
+                        continue
                     if reason and reason not in ('conversation_check_in_progress', 'recipient_busy', 'mode_route_not_selected') and observation.get('state') in ('unavailable', 'unsupported'):
                         item['state'] = 'attention'
                         item['reason'] = reason

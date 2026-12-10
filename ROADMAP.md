@@ -1732,3 +1732,11 @@ Live provider/closed-Byobu execution remains unexercised; no schedules created.
 
 CLOSED (merged/deployed; native first-contact and reconnect accepted): [LOCAL-P230](docs/dev/plans/0230-2026-11-13-mailbox-first-contact-bindings.md).
 One source lane; remove first-poll prerequisite and qualify opt-in client rebinding.
+
+## P277 | Native conversation catalog and terminal binding accuracy
+
+Approved spec #837: https://github.com/CochranResearchGroup/codex-wake/issues/837.
+Seven vertical children #838–#844 published ready-for-agent with native blocker
+links. Initial frontier #838 (internal catalog) and #839 (live identity/history).
+Plan0277 is PLANNED; implementation not started. Related #826 remains unchanged.
+See docs/dev/plans/0277-2026-12-09-native-session-catalog-bindings.md.

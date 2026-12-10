@@ -4,6 +4,16 @@ Codex Wake records wake requests and agent messages whose deadlines must remain 
 
 ## Language
 
+**Wake network**:
+A group of Wake peers that exchange durable messages.
+
+**Wake peer**:
+A Wake deployment that owns delivery to its registered conversations and can
+exchange messages with other Wake deployments.
+
+**Wake hub**:
+The shared client entry point for a Wake network.
+
 **Wake deadline**:
 The point in time when a registered wake becomes due, including time spent asleep.
 
@@ -186,7 +196,8 @@ Only a host-approved fallback profile may switch methods on this evidence.
 
 **Terminal attachment**:
 A particular terminal view associated with a conversation. Its label and position
-are separate from the conversation's identity.
+are separate from the conversation's identity. One conversation may have several
+terminal attachments.
 
 **Managed agent**:
 An agent whose one exact conversation, execution context and permitted operations
@@ -211,6 +222,8 @@ them, their session mode, and the conditions under which scheduling ends.
 **Scheduled occurrence**:
 One planned execution arising from a recurring schedule, distinct from attempts
 to deliver or execute that occurrence.
+When observations of a supported background route are temporarily unavailable,
+the wake retains its original delivery window and the schedule retains its cadence.
 
 **Wake durability**:
 The interruptions or owner lifecycles a retained wake is required to survive.
@@ -312,6 +325,11 @@ conversation has its own identity and retains a relationship to its predecessor.
 The application that owns a coding agent's interaction and workflow. Its identity
 is distinct from the model and inference provider used by a conversation.
 
+**Codex Wake session**:
+A conversation running in the Codex Wake coding harness, independently of its
+inference provider and whether a Governor is active.
+_Avoid_: Grok session as a synonym for harness identity
+
 **Model identity**:
 The model name or revision reported for a conversation or turn. A configured
 model selection is distinct from an observed model identity.
@@ -319,6 +337,19 @@ model selection is distinct from an observed model identity.
 **Inference provider**:
 The hosted service or local serving runtime through which a model is accessed.
 It is distinct from the coding harness, account profile and execution host.
+
+**Provider session**:
+An authenticated relationship with an inference-provider account. It is distinct
+from an agent conversation and may be shared by related conversations.
+
+**Inference selection**:
+The chosen model and provider account for a conversation or worker. It is distinct
+from the provider-reported model identity and verified execution readiness.
+
+**Provider handoff**:
+A logical agent's transition to another inference provider through a linked
+successor conversation, carrying portable context while preserving source history.
+_Avoid_: Model change when the inference provider also changes.
 
 **Runtime instance**:
 A particular running instance of a coding agent or app server. It is distinct
@@ -328,6 +359,11 @@ from the durable conversations it can serve.
 A terminal pane, TUI connection or structured client connection through which a
 runtime can be presented or accessed. Replacing an attachment does not by itself
 replace the conversation or logical agent.
+
+**Byobu environment**:
+The operator's collection of Byobu terminal sessions, including their tabs,
+panes and associated parent-child agent relationships.
+_Avoid_: "My tabs" when a precise resource identity is required.
 
 **Terminal session**:
 A named collection of terminal tabs whose saved definition can remain when it
@@ -505,3 +541,24 @@ without enrollment, actor reauthorization, client launch or notification replay.
 A mailbox whose persisted time policy requires the configured StableTime service's
 finite authenticated UTC evidence, without guest-clock or plain-NTP fallback.
 Existing mailbox instances observe activation at their next transaction.
+
+
+**Turn-ended event**:
+An observation that one agent turn ended with a completed, failed or interrupted outcome. It does not establish that the agent's assigned task is complete.
+
+**Task completion declaration**:
+An explicit report that an assigned task is complete, distinct from the ending of any individual turn. A final assistant message alone is not such a declaration.
+
+**Session event reporting**:
+The reporting of an enrolled session's lifecycle observations to Wake, with the reporting capabilities and health made visible.
+
+
+**Turn outcome unknown**:
+The absence of sufficient evidence to determine how a particular agent turn ended. A lost session alone does not establish completion, failure or interruption of that turn.
+
+**Session event subscription**:
+A durable request to notify an authorized recipient when specified session or task events occur. It may deliver once or recur, without granting additional control over the recipient.
+
+
+**Session incarnation**:
+One running instance of a logical conversation in a harness. Restoring the conversation may create a new incarnation without changing which conversation an event subscription follows.
