@@ -157,5 +157,6 @@
     "40tabs/two-native-client resource workload, not40native clients",
     "Configuration rollout holds are preserved, not bypassed",
     "Guest duration anomaly retained; resource gate uses CPU/IO/proc memory, not guest freshness authority"
-  ]
+  ],
+  "planning_metadata_reconciliation": "Carried P279 inline deployment phase was not a deterministic State. Separate State OPEN from deployed/verified validation with scheduled arrival pending; preserve all scope and receipts. Existing audit now passes; initial finding retained."
 }
