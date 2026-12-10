@@ -78,6 +78,9 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
                 with context:
                     for workload,count in [('idle',20),('change',10)]:
                         io_before=counters();cpu=time.process_time();cost=dict(observer.costs)
+                        native_before={key:feed.request_sequence for key,feed in observer.native.items()}
+                        native_objects={key:id(feed) for key,feed in observer.native.items()}
+                        terminal_owners={key:feed.status()['owned_pid'] for key,feed in observer.tmux.items()}
                         for index in range(count):
                             if workload=='change':tmux('select-pane','-t',extras[0],'-T','resource-'+mode+'-'+str(index))
                             # Force each representative reconciliation pass without
@@ -87,11 +90,22 @@ def binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake
                         io_after=counters()
                         benchmark[mode][workload]=dict(passes=count,cpu_seconds=time.process_time()-cpu,
                             io={k:io_after[k]-io_before[k] for k in io_before},memory=memory(),
+                            native_protocol_requests={key:feed.request_sequence-native_before.get(key,0) for key,feed in observer.native.items()},
+                            native_connections_replaced=sum(native_objects.get(key)!=id(feed) for key,feed in observer.native.items()),
+                            terminal_owners_replaced=sum(terminal_owners.get(key)!=feed.status()['owned_pid'] for key,feed in observer.tmux.items()),
+                            retained_terminal_feeds=len(observer.tmux),
                             costs={k:observer.costs[k]-cost[k] for k in cost if isinstance(cost[k],(int,float))})
                 benchmark[mode]['getrusage_peak_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
             report['binding_observer_resources']=dict(tabs=40,native_clients=2,native_endpoints=len(observer.native),results=benchmark,
                 limits='40 terminal windows; two stock native clients; forced scoped reconciliations, not40 native clients')
         finally:
             for window in extras:tmux('kill-window','-t',window)
+        tmux('kill-server')
+        deadline=time.monotonic()+5
+        while any(row['state']=='confirmed' for row in store.list()['bindings']):
+            observer.tick()
+            assert time.monotonic()<deadline, 'terminal source loss retained confirmed bindings'
+            time.sleep(.05)
+        report['checks'].append('terminal-server-loss-withdraws-all-live-certainty')
         report['checks'].extend(['retained-feed-disconnect-withdraws-live-binding','already-loaded-resume-while-disconnected-converges-without-event-replay','observer-restart-withdraws-persisted-confidence-before-reconciliation','unchanged-binding-no-duplicate-transition','one-retained-native-endpoint-window-names-preserved'])
     finally:observer.close()
