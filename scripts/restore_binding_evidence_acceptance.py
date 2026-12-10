@@ -102,3 +102,11 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert tmux('list-panes','-s','-t','fixture','-F','#{pane_id}:#{pane_pid}')==processes
     report['checks']+=['saved-intentional-mirrors-restored-per-attachment','only-one-genuinely-missing-tab-recreated',
         'duplicate-name-shared-project-views-stay-distinct','mirror-retry-preserves-all-client-identities']
+    switch(windows[0],ids[1])
+    count=tmux('list-windows','-a','-F','#{window_id}:#{window_name}')
+    processes=tmux('list-panes','-s','-t','fixture','-F','#{pane_id}:#{pane_pid}')
+    conflict=restore('--state',mirror_state,'1')['outcomes'][0]
+    assert conflict['status']=='held',conflict
+    assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==count
+    assert tmux('list-panes','-s','-t','fixture','-F','#{pane_id}:#{pane_pid}')==processes
+    report['checks'].append('active-conflicting-client-held-without-fallback-tab')
