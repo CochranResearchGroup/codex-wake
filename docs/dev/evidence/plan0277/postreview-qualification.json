@@ -195,5 +195,16 @@
       "seconds": 9.353,
       "source": "5ccdc33e"
     }
+  },
+  "completion_audit_remaining": {
+    "implementation_decision": 19,
+    "status": "REPRODUCED_UNFIXED",
+    "behavior": "Unchanged pre-gap pin must not silently defeat newer unassigned work after source loss",
+    "public_seam": "restore_recent.resolve",
+    "prepared_correction": "one overlay branch; not yet applied",
+    "prepared_matrix": "red on frozen source; green with process-local private module",
+    "native_qualification": "pending",
+    "comprehensive_source": "4750b4ce3f95a8969199375da5ed1f786afd8436",
+    "parent837": "OPEN"
   }
 }

@@ -8,20 +8,28 @@ WIP limit: three substantive implementation lanes; primary final validation/clos
 
 ## Current State
 
-All seven children #838-#844 tracker-closed and installed-validated. Exactly one
-final two-axis review ran at7d00500c against4b9408a9. One bounded TDD pass
-resolved three accepted blockers plus continuation regressions at4d45c5ba.
-One nonblocking duplicate-scope-construction smell remains recorded in review.md.
-Final native16checks PASS63.700s; observer PASS10.932s; measured40-tab/two-client
-resource deltas stay within frozen CPU/IO/RSS limits. Comprehensive source suite
-is RUNNING at immutable product source4d45c5ba; no full-suite pass claimed.
+All seven children #838-#844 tracker-closed with recorded installed qualification.
+Exactly one final two-axis review and one bounded TDD remediation invocation ran.
+The first comprehensive run at4d45c5ba FAILED (five failures); the exact blocker
+repairs are committed at5ccdc33e/4750b4ce. Current comprehensive4750b4ce remains
+RUNNING with a frozen source manifest; no full-suite pass claimed.
 
-Worker checkouts removed after verified remote custody. Primary retains integration
-only for final suite readback, docs/custody and cleanup. No production effects,
-native rebuild, hosted CI, merge or deployment. Main remains dirty and preserved.
+Completion audit reproduced a remaining implementation-decision19 gap: an
+unchanged old pin, confirmed before source loss, silently bypasses newer
+unassigned work. A one-branch correction and consolidated live/lost/switched
+regression are prepared privately. Red on current source and prepared-module
+green are recorded; correction is NOT applied or installed-qualified. Parent
+#837 remains OPEN regardless of the pending comprehensive outcome.
 
-Time authority: StableTime qualified03:05:43Z Dec10. Allocation01:37:56Z.
-Implementation stop04:10Z; checkpoint04:30Z; hard ceiling04:37:56Z.
+Worker checkouts removed after remote custody. Integration checkout remains for
+the exact live suite, bounded correction and final custody. Dirty main and all
+unrelated worktrees remain preserved. No production effect, native rebuild,
+hosted CI, merge or deployment.
+
+Time authority: StableTime qualified04:10:57Z Dec10. Allocation01:37:56Z.
+Soft04:10 implementation reserve revised only for the reproduced I19 delta:
+correction/qualification by04:25Z if coherent suite terminal permits; checkpoint
+by04:30Z; user hard ceiling04:37:56Z. Otherwise retain the unresolved gate.
 
 ## Scope and authority
 
