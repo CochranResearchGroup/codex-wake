@@ -108,8 +108,11 @@ class IdentityConfiguration:
             raise InventoryError('selected_build_unavailable','native build is not a bounded regular executable')
         if _digest(path.read_bytes())!=pin['build']['build_sha256']:
             raise InventoryError('stale_target','selected native bytes no longer match their registration')
-        result=subprocess.run([str(path),'--version'],capture_output=True,text=True,timeout=3,
-                              env={k:v for k,v in os.environ.items() if k in ('PATH','LANG','SYSTEMROOT')})
+        try:
+            result=subprocess.run([str(path),'--version'],capture_output=True,text=True,timeout=3,
+                                  env={k:v for k,v in os.environ.items() if k in ('PATH','LANG','SYSTEMROOT')})
+        except subprocess.SubprocessError as error:
+            raise InventoryError('selected_build_unavailable','native version probe failed: '+type(error).__name__) from None
         if result.returncode or result.stdout.strip()!='codex-cli '+pin['version']:
             raise InventoryError('unsupported_native_version','selected binary version does not match qualified title capabilities')
         return True

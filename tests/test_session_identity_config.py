@@ -113,3 +113,17 @@ class IdentityConfigTests(unittest.TestCase):
             self.assertEqual((shared/'config.toml').read_text(),original)
             self.assertTrue((home/'config.toml').is_symlink())
             self.assertTrue((peer/'config.toml').is_symlink())
+
+
+    def test_registered_version_probe_timeout_is_a_held_build_not_a_settings_write(self):
+        from codex_wake.session_identity_config import IdentityConfiguration
+        from codex_wake.managed_inventory import InventoryError
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,'# unchanged\n')
+            native=root/'codex';native.write_text('#!/bin/sh\nexec sleep 10\n');native.chmod(0o700)
+            manifest=root/'builds.json';data=json.loads(manifest.read_text())
+            data['builds']['stock']['sha256']=hashlib.sha256(native.read_bytes()).hexdigest();manifest.write_text(json.dumps(data))
+            with self.assertRaises(InventoryError) as held:IdentityConfiguration(root).execute('preview',dict(account='work'))
+            self.assertEqual(held.exception.code,'selected_build_unavailable')
+            self.assertIn('TimeoutExpired',str(held.exception))
+            self.assertEqual((home/'config.toml').read_text(),'# unchanged\n')
