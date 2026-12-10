@@ -212,10 +212,19 @@ def main():
                     break
                 assert time.monotonic() < until, 'native bindings unavailable'
                 time.sleep(.1)
-            cli('monitor-refresh')
-            values = subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--json'],env=env,cwd=root,text=True)
-            actual = json.loads(values)
-            verified = [p['binding'] for session in actual['sessions'] for tab in session['tabs'] for p in tab['panes'] if p.get('binding')]
+            capture_until = time.monotonic() + 20
+            report['initial_capture_attempts'] = []
+            while True:
+                cli('monitor-refresh')
+                values = subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--json'],env=env,cwd=root,text=True)
+                actual = json.loads(values)
+                verified = [p['binding'] for session in actual['sessions'] for tab in session['tabs'] for p in tab['panes'] if p.get('binding')]
+                report['initial_capture_attempts'].append(dict(status=actual.get('observation_status'),
+                    unavailable=actual.get('unavailable'), bindings=len(verified)))
+                ready = sorted(ids) == sorted(p['conversation_id'] for p in verified)
+                if ready and (not args.bound_restore_only or actual.get('observation_status') == 'complete'):
+                    break
+                assert time.monotonic() < capture_until, ('initial capture not ready', actual)
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']

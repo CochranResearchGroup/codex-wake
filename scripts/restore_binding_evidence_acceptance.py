@@ -39,6 +39,28 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     def shell(window):
         tmux('respawn-pane','-k','-t',window,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
         wait(lambda:'fixture$' in tmux('capture-pane','-p','-t',window),'shell not ready')
+    def qualified_capture(label):
+        # Capture is asynchronous and may be partial within its existing deadline.
+        # Establish the fixture's intended views before exercising restore.
+        def probe():
+            cli('monitor-refresh')
+            inventory=restore('--state','latest',all_sessions=True)
+            observed=[((tab['session'],tab['window_id'],pane.get('pane_id')),pane['binding']['conversation_id'])
+                for session in inventory['sessions'] for tab in session['tabs']
+                for pane in tab['panes'] if pane.get('binding')]
+            panes={pane:identifier for identifier,locations in bindings().items() for pane in locations}
+            current={}
+            for line in tmux('list-panes','-a','-F','#{session_name}\t#{window_id}\t#{pane_id}').splitlines():
+                session,window,pane=line.split('\t')
+                if pane in panes:current[session,window,pane]=panes[pane]
+            ready=(inventory.get('observation_status')=='complete' and len(current)==3
+                and list(current.values()).count(ids[0])==2 and list(current.values()).count(ids[2])==1
+                and len(observed)==3 and dict(observed)==current)
+            report.setdefault('capture_readiness',{}).setdefault(label,[]).append(dict(
+                status=inventory.get('observation_status'),saved_views=len(observed),
+                live_views=len(current),ready=ready))
+            return inventory['selected_state'] if ready else None
+        return wait(probe,'qualified '+label+' capture unavailable')
     original=restore('--state','latest')['selected_state']
     # An unchanged pre-gap observation must not hide newer unassigned work.
     observe()
@@ -102,8 +124,7 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     # Save two real views of A, with duplicate labels and the same project.
     switch(windows[0],ids[0]);switch(windows[1],ids[0])
     for window in windows[:2]:tmux('rename-window','-t',window,'same')
-    cli('monitor-refresh')
-    mirror_state=restore('--state','latest')['selected_state']
+    mirror_state=qualified_capture('mirror')
     shell(windows[0]);tmux('kill-window','-t',windows[1])
     wait(lambda:len(bindings().get(ids[0],[]))==0,'original mirrored clients not gone')
     preview=restore('--state',mirror_state,'--all','--preview')['outcomes']
@@ -134,8 +155,8 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     configured['workspaces']['cross']=dict(kind='tmux',socket_path=str(root/('tmux-'+str(os.getuid()))/'default'),
         session_id=tmux('display-message','-p','-t','mirror-cross:','#{session_id}'))
     config.write_text(json.dumps(configured))
-    switch(windows[0],ids[0]);cli('monitor-refresh')
-    cross_state=restore('--state','latest')['selected_state']
+    switch(windows[0],ids[0])
+    cross_state=qualified_capture('cross')
     shell(windows[0])
     wait(lambda:len(bindings().get(ids[0],[]))==1,'cross-session fixture retained extra view')
     result=restore('--state',cross_state,'--all',all_sessions=True)['outcomes']
