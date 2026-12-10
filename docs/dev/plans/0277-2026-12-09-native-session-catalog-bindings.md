@@ -232,3 +232,21 @@ cover live unchanged, historical unchanged and switched identities across moved
 locations. First incorrect test-module selection is retained as a harness command
 error; the corrected23-test selection passes. No full-suite result is claimed
 for5bb7c8b3. Review/TDD counts remain1/1. Final custody/cleanup receipt is private.
+
+## Authorized release packet | 2026-12-10
+
+The operator requested PR review, merge and deploy. Current main5d43fd23 carries
+already-deployed847/849 scheduled restoration fixes; both are preserved. Combined
+source106PASS101.908s; latest schedule carry56PASS51.078s. Native17restore checks
+PASS153.755s with complete capture barriers, observer/resource PASS21.396s and
+final catalog/reboot PASS50.603s. Resource gates unchanged. Catalog851 exposed a
+real1.1GB-store full sort; existing-index partition reads preserve nullable ms
+ordering/cursors, reduce two-page VMwork159000 to <=6000, and restore successful
+readonly real-store listing. Affected27PASS34.213s; installed transport5PASS13.183s.
+First native/capture failures and exact uncertainty remain in release-validation.
+
+Release code is qualified for PR; activation must bind exact merged source,
+immutable prefix,33preserved dependency pins and service/client readbacks. Two
+production identity-title previews remain held due old registered-home generation
+records; no silent repinning/profile write. Existing clients are never restarted
+to force identity reporting. Activation state/limits: release-validation.json.

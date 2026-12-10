@@ -1,0 +1,161 @@
+{
+  "status": "SOURCE_AND_ISOLATED_PACKAGE_QUALIFIED",
+  "integration_source": "8a6dc0f4814d74d198d87e1956aad18923bb0335",
+  "current_main_carried": "5d43fd237b62db148278f7b40ea8784150d81175",
+  "original_review": "review.md: one broad review; R1-R3 resolved; R4 nonblocking backlog",
+  "release_delta_review": {
+    "base": "e9f0a560",
+    "head": "72aa93bb",
+    "mode": "closed-world indexed catalog delta",
+    "standards": "no blockers",
+    "spec": "no blockers"
+  },
+  "checks": {
+    "combined_source": {
+      "tests": 106,
+      "seconds": 101.908,
+      "status": "PASS"
+    },
+    "catalog_affected": {
+      "tests": 27,
+      "seconds": 34.213,
+      "status": "PASS"
+    },
+    "latest_schedule_carry": {
+      "tests": 56,
+      "seconds": 51.078,
+      "status": "PASS"
+    },
+    "installed_transports": {
+      "tests": 5,
+      "seconds": 13.183,
+      "status": "PASS"
+    },
+    "planning": "PASS",
+    "policy_wiring": "PASS",
+    "ruff": "PASS"
+  },
+  "native_restore": {
+    "source_commit": "e9f0a560fb5a4b268f581f6420880abff96ee04f",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "unchanged-historical-pin-holds-newer-unassigned-work-and-explicit-state-restores-in-place",
+      "interrupted-per-tab-intent-reuses-staged-client-before-another-launch",
+      "confirmed-post-pin-non-newest-own-id-wins-over-global-recency",
+      "explicit-historical-state-keeps-original-id",
+      "explicit-correction-controls-restore-without-live-fabrication",
+      "draft-held-with-no-extra-window",
+      "existing-tab-name-and-retry-preserved",
+      "post-recovery-pane-transfer-retains-later-conversation-switch",
+      "saved-intentional-mirrors-restored-per-attachment",
+      "only-one-genuinely-missing-tab-recreated",
+      "duplicate-name-shared-project-views-stay-distinct",
+      "mirror-retry-preserves-all-client-identities",
+      "active-conflicting-client-held-without-fallback-tab",
+      "cross-session-mirrors-recover-missing-view-with-survivor-and-retry",
+      "post-pin-moved-tab-retains-current-id-and-client-without-extra-tab"
+    ],
+    "elapsed_seconds": 153.755,
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "native_observer": {
+    "source_commit": "e9f0a560fb5a4b268f581f6420880abff96ee04f",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "native-client-exit-shell-only-pane-withdraws-live-binding",
+      "configuration-rebuild-with-deleted-session-withdraws-stale-client",
+      "terminal-server-loss-withdraws-all-live-certainty",
+      "retained-feed-disconnect-withdraws-live-binding",
+      "already-loaded-resume-while-disconnected-converges-without-event-replay",
+      "observer-restart-withdraws-persisted-confidence-before-reconciliation",
+      "unchanged-binding-no-duplicate-transition",
+      "one-retained-native-endpoint-window-names-preserved"
+    ],
+    "elapsed_seconds": 21.396,
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "native_reboot": {
+    "source_commit": "72aa93bb7092bb4bebf151de00637fd42c69414e",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct",
+      "explicit-historical-state-keeps-exact-older-session-without-replacing-active-client",
+      "rebuilt-renamed-invoking-tab-uses-unclaimed-index-cwd-and-newest-own-session"
+    ],
+    "elapsed_seconds": 50.603,
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "resource": {
+    "status": "PASS",
+    "source": "e9f0a560fb5a4b268f581f6420880abff96ee04f",
+    "tabs": 40,
+    "native_clients": 2,
+    "limits": {
+      "cpu_delta_ms_per_pass": 25,
+      "io_delta_bytes_per_pass": 65536,
+      "hwm_delta_bytes": 16777216
+    },
+    "workloads": {
+      "idle": {
+        "cpu_delta_ms_per_pass": 5.776017449999992,
+        "io_delta_bytes_per_pass": 11468.8,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 1163264,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      },
+      "change": {
+        "cpu_delta_ms_per_pass": 0.4588986999999989,
+        "io_delta_bytes_per_pass": 4505.6,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 561152,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      }
+    },
+    "time_measurement_note": "Guest last_tick duration includes an anomalous negative sample; not a trusted elapsed-time gate. Frozen gates use process CPU, OS IO and proc RSS/HWM counters."
+  },
+  "catalog_index_fix": {
+    "issue": 851,
+    "red_vm_steps": 159000,
+    "green_vm_step_budget": 6000,
+    "semantics": "Millisecond precedence, nullable seconds fallback and descending full-ID cursor ties retained in one read transaction",
+    "native_db_bytes": 1105571840,
+    "production_readonly_before": "native_catalog_unavailable/interrupted",
+    "production_readonly_after": "completed/complete, one row; private row content not published",
+    "existing_query_timeout": "unchanged2s",
+    "database_mutations": 0
+  },
+  "capture_fixture_reconciliation": {
+    "first": "Three retained failures occurred at different capture/restore phases; first two exact capture states were not retained, so their individual cause is not proven",
+    "direct_evidence": "Initial public roster was partial/probe_deadline while native clients were present",
+    "controlled": "Bounded complete capture/identity-placement readiness passed17checks145.835s; partial-to-complete initial transition recorded",
+    "maintained": "Public-only capture readiness barriers passed17checks153.755s; original post-effect count/client/draft assertions retained",
+    "production_observation_limits": "unchanged",
+    "earlier_failures_retained": true
+  },
+  "activation": {
+    "user_authorized": "PR review, merge and deploy",
+    "state": "PENDING exact merged-source package and activation readback",
+    "native_binary_upgrade": false,
+    "live_restore": false,
+    "profile_settings": "Two identity-configuration previews held stale_target because registered store generations differ after reboot; no registration repinning or profile writes performed"
+  },
+  "hosted_ci": "skipped_by_policy",
+  "full_suite": "Prior3117PASS belongs to4750b4ce. This release uses affected-surface/installed/native qualification plus unchanged-evidence reuse; no new comprehensive pass claimed.",
+  "dependency_pins": "Exact33 existing packages retained",
+  "limits": [
+    "Linux/tmux/stock0.174 only; no new SSH/Windows parity claim",
+    "40tabs/two-native-client resource workload, not40native clients",
+    "Configuration rollout holds are preserved, not bypassed",
+    "Guest duration anomaly retained; resource gate uses CPU/IO/proc memory, not guest freshness authority"
+  ]
+}

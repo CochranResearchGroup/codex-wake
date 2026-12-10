@@ -11292,3 +11292,17 @@ current occurrence pending busy recipient, next noon Chicago. Full cursor and
 old failures preserved. Native Codex unchanged. See Plan0279 and deployment
 receipt for limits, stale long-lived MCP inspection and private rollback custody.
 Memory forbidden: no update authorized.
+
+
+## P277 | 2026-12-10 | Authorized release qualification
+
+PR/review/merge/deploy explicitly requested. Preserve current847/849 schedule
+changes from main5d43fd23. Source106, latest carry56 and installed transport5checks
+pass. Native17mirror/placement checks pass after qualified capture readiness;
+prior failures retained without invented individual causes. Observer40tab/two-client
+CPU/IO/proc memory stay within frozen gates. Catalog851 indexed global reads avoid
+real-store temp sorting while retaining ms/NULL/cursor semantics; readonly actual
+listing now complete. Code and isolated package qualification are separate from
+exact merged-source deployment. Identity-title settings remain held by existing
+stale registrations, without registry repinning or profile writes. See
+evidence/plan0277/release-validation.json and release-review.md for limits.
