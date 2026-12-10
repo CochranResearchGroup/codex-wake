@@ -96,7 +96,7 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 
 | Ticket | Blockers | State | Owner / branch | Evidence |
 | --- | --- | --- | --- | --- |
-| #838 | none | running | primary / feat/spec837-native-bindings | catalog-red.log, initial catalog-green.log |
+| #838 | none | validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
 | #839 | none | running | /root/issue839 / feat/issue839-live-bindings | worker identity red/green; integration pending |
 | #840 | #839 | pending | unassigned | no acceptance yet |
 | #841 | #839 | pending | unassigned | no acceptance yet |
@@ -110,3 +110,20 @@ are separate from the one post-review remediation pass. Exact logs and allocatio
 control retained in private qualification/spec837-implementation. Current goal
 remains closing all seven tickets plus final review/remediation, not a narrower
 partial outcome. Track source/integrated/validated/tracker-closed separately.
+
+
+### #838 qualification
+
+Internal native catalog replaces executable lookup and subprocess use in restore.
+Public CLI red observed before parser/reader implementation. Focused14checks
+PASS4.183s; command-contract selection4checks PASS4.532s; installed catalog
+CLI/MCP/authenticated-operation parity plus namespace/version/cursor/unavailable
+checks2PASS3.114s. Existing installed native recent recovery journey PASS16.620s
+with codex-recent absent from PATH: correct newer per-tab choice, same-cwd peers,
+historical override and renamed post-reboot destination. Zero provider requests
+and owned leftovers. First native attempt retained: the old acceptance helper
+itself required the external utility, so the helper now invokes the public
+internal catalog. This was a test-harness dependency, not a product fallback.
+Initial API parity test assumed the wrong envelope; corrected to the actual
+public response (catalog fields plus transport actor metadata). Source2b3df7fb;
+followup acceptance/docs commit pending. No production install/deployment.

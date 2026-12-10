@@ -1,4 +1,4 @@
-"""Stored recency plus tab lineage through real restore/native/tmux and codex-recent."""
+"""Stored recency plus tab lineage through real restore/native/tmux and the internal catalog."""
 import json
 import os
 import sys
@@ -38,9 +38,8 @@ def recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env,
                 changed=True
     assert changed, 'old recorded binding missing'
     EnvironmentRoster(wake).observe(sample,sample['resources'])
-    recent=shutil.which('codex-recent')
-    assert recent, 'codex-recent must be installed for this acceptance journey'
-    catalog=json.loads(subprocess.check_output([recent,'--json','--here','-n','128'],cwd=workspace,env=env,text=True))
+    catalog=json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'), 'sessions', 'catalog', 'list',
+        '--home', env['CODEX_HOME'], '--cwd', str(workspace), '--limit', '128', '--json'],env=env,text=True))['sessions']
     assert catalog[0]['id']==new, catalog
     tmux('respawn-pane','-k','-t',windows[0],'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
     wait(lambda: not bindings().get(old),'lost native client remained attached')

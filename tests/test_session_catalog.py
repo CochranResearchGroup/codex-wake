@@ -57,3 +57,37 @@ class SessionCatalogTests(unittest.TestCase):
             self.assertEqual(missing['sessions'],[])
             shown = cli('list','--cwd','/project','--archived')
             self.assertEqual(shown['sessions'][0]['id'],'00000000-0000-4000-8000-000000000004')
+
+    def test_catalog_store_versions_scope_and_changed_page_are_explicit(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            homes = [Path(directory)/name for name in ('one','two')]
+            for n,home in enumerate(homes):
+                home.mkdir()
+                with sqlite3.connect(home/'state_10.sqlite') as db:
+                    db.execute('CREATE TABLE threads(id TEXT,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
+                    db.executemany('INSERT INTO threads VALUES(?,?,?,?,?,?)',[
+                        ('00000000-0000-4000-8000-000000000001','Project '+str(n),'/work','cli',0,100),
+                        ('00000000-0000-4000-8000-000000000002','Other '+str(n),'/work','cli',0,90)])
+                (home/'state_9.sqlite').write_text('Old unsupported index must not be selected')
+            runner = CommandRunner()
+            def page(home,**kwargs):return runner.call('wake_environment_discovery_catalog_list',dict(home=str(home),**kwargs))
+            first,error = page(homes[0],limit=1)
+            self.assertFalse(error,first)
+            second,error = page(homes[1],limit=1)
+            self.assertFalse(error,second)
+            self.assertEqual(first['sessions'][0]['name'],'Project 0')
+            self.assertEqual(second['sessions'][0]['name'],'Project 1')
+            denied,error = page(homes[1],cursor=first['next_cursor'])
+            self.assertTrue(error,denied)
+            self.assertEqual(denied['error']['code'],'stale_cursor')
+            with sqlite3.connect(homes[0]/'state_10.sqlite') as db:
+                db.execute('UPDATE threads SET updated_at = 500 WHERE title = ?',('Other 0',))
+            changed,error = page(homes[0],cursor=first['next_cursor'])
+            self.assertTrue(error,changed)
+            self.assertEqual(changed['error']['code'],'stale_cursor')
+            missing,error = page(Path(directory)/'absent')
+            self.assertTrue(error,missing)
+            self.assertFalse(missing['complete'])
+            self.assertEqual(missing['sessions'],[])
+            self.assertEqual(missing['reason'],'native_catalog_unavailable')
