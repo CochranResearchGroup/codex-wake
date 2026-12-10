@@ -154,7 +154,12 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
     tmux('send-keys','-t',private['window']['window_id'],'-l','/new')
     until(lambda:'/new' in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
     tmux('send-keys','-t',private['window']['window_id'],'Enter')
-    until(lambda:tmux('display-message','-p','-t',private['window']['window_id'],'#{pane_title}')!=first_private_id[:29]+'...')
+    until(lambda:'Where should the new conversation run?' in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
+    tmux('send-keys','-t',private['window']['window_id'],'Enter')
+    try:until(lambda:tmux('display-message','-p','-t',private['window']['window_id'],'#{pane_title}')!=first_private_id[:29]+'...')
+    except AssertionError:
+        report['private_switch_failure_pane']=tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-40')
+        raise
     private_view()
     tmux('send-keys','-t',private['window']['window_id'],'-l','/resume '+private_ids[1])
     until(lambda:'/resume '+private_ids[1] in tmux('capture-pane','-p','-t',private['window']['window_id'],'-S','-10'))
