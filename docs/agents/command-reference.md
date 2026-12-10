@@ -7460,6 +7460,118 @@ options:
 | `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
 | `idempotency_key` | yes | Stable key for this intent; retain it to reconcile an uncertain result. Different inputs conflict. |
 
+## environment discovery identity_configuration preview
+
+Preview or reversibly configure stock session identity output in registered homes; running clients are never restarted.
+
+Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_preview`).
+
+```sh
+codex-wake --wake-root ROOT sessions identity-config preview --account work
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery identity_configuration preview
+       [-h] [--arguments ARGUMENTS] --controller-endpoint CONTROLLER_ENDPOINT
+       --controller-token-file CONTROLLER_TOKEN_FILE
+       [--controller-transport {api,mcp}] [--account ACCOUNT]
+       [--channel {stock,modded}]
+
+options:
+  -h, --help            show this help message and exit
+  --arguments ARGUMENTS
+  --controller-endpoint CONTROLLER_ENDPOINT
+  --controller-token-file CONTROLLER_TOKEN_FILE
+  --controller-transport {api,mcp}
+  --account ACCOUNT
+  --channel {stock,modded}
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `account` | yes | Account name or configured alias. |
+| `channel` | no | Registered native build channel (default: modded). |
+
+## environment discovery identity_configuration apply
+
+Preview or reversibly configure stock session identity output in registered homes; running clients are never restarted.
+
+Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_apply`).
+
+```sh
+codex-wake --wake-root ROOT sessions identity-config apply --account work
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery identity_configuration apply
+       [-h] [--arguments ARGUMENTS] --controller-endpoint CONTROLLER_ENDPOINT
+       --controller-token-file CONTROLLER_TOKEN_FILE
+       [--controller-transport {api,mcp}] [--account ACCOUNT]
+       [--channel {stock,modded}] [--expected-snapshot EXPECTED_SNAPSHOT]
+
+options:
+  -h, --help            show this help message and exit
+  --arguments ARGUMENTS
+  --controller-endpoint CONTROLLER_ENDPOINT
+  --controller-token-file CONTROLLER_TOKEN_FILE
+  --controller-transport {api,mcp}
+  --account ACCOUNT
+  --channel {stock,modded}
+  --expected-snapshot EXPECTED_SNAPSHOT
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `account` | yes | Account name or configured alias. |
+| `channel` | no | Registered native build channel (default: modded). |
+| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+
+## environment discovery identity_configuration rollback
+
+Preview or reversibly configure stock session identity output in registered homes; running clients are never restarted.
+
+Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_rollback`).
+
+```sh
+codex-wake --wake-root ROOT sessions identity-config rollback --account work
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery identity_configuration rollback
+       [-h] [--arguments ARGUMENTS] --controller-endpoint CONTROLLER_ENDPOINT
+       --controller-token-file CONTROLLER_TOKEN_FILE
+       [--controller-transport {api,mcp}] [--account ACCOUNT]
+       [--channel {stock,modded}] [--receipt-id RECEIPT_ID]
+
+options:
+  -h, --help            show this help message and exit
+  --arguments ARGUMENTS
+  --controller-endpoint CONTROLLER_ENDPOINT
+  --controller-token-file CONTROLLER_TOKEN_FILE
+  --controller-transport {api,mcp}
+  --account ACCOUNT
+  --channel {stock,modded}
+  --receipt-id RECEIPT_ID
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `account` | yes | Account name or configured alias. |
+| `channel` | no | Registered native build channel (default: modded). |
+| `receipt_id` | yes | Exact prior migration receipt for a qualified rollback. |
+
 
 ## Local session controller
 

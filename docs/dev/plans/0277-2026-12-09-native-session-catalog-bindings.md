@@ -4,26 +4,21 @@ State: OPEN
 Owner: primary/coordinator. Work item: #837; related #826 unchanged.
 Tracker: GitHub / CochranResearchGroup/codex-wake.
 Custody: feat/spec837-native-bindings based4b9408a9; separate issue839 worker lane.
-WIP limit: three substantive implementation lanes; primary838 and worker839 active.
+WIP limit: three substantive implementation lanes; primary842, worker840 and worker843.
 
 ## Current State
 
-#838 and #839 tracker-closed after integrated validation. Primary now owns #842
-manual correction. /root/issue839 reuses its clean worker checkout on
-feat/issue840-launch-bindings for #840; /root/issue841 owns separate
-feat/issue841-identity-config for #841. Both workers based95012be4.
-#843 is dependency-ready but queued for the next available implementation slot.
-Three substantive lanes active; #844 waits for its validated blockers.
+#838, #839, #841 and #842 validated on the integration branch; #842 tracker
+closure is being recorded. Primary owns shared transport wiring and next #844.
+/root/issue839 owns #840 on feat/issue840-launch-bindings; /root/issue841 owns
+#843 on feat/issue843-binding-observer. Three implementation lanes maximum.
+#844 remains blocked until #840 and #843 validation is integrated.
 
-Primary owns shared CLI/MCP/API/command-contract wiring and integration. Worker
-840 owns launch modules/lifecycle/profile hooks; worker841 owns identity config
-modules and a narrow native harness mode. Primary842 owns correction module and
-transport integration. No production effects/native rebuild/hosted CI. Reserve
-one final broad code-review and one post-review TDD remediation pass.
+No production effects/native rebuild/hosted CI. Reserve one final broad
+code-review and one post-review TDD remediation pass.
 
-Time authority: StableTime last qualified02:08:39Z Dec10. Goal allocation
-started01:37:56Z. Implementation stop04:10Z; checkpoint04:30Z;
-user hard ceiling04:37:56Z. Recheck before major units/after expensive runs.
+Time authority: StableTime last qualified02:26:41Z Dec10. Allocation started
+01:37:56Z. Implementation stop04:10Z; checkpoint04:30Z; hard ceiling04:37:56Z.
 
 ## Scope and authority
 
@@ -85,10 +80,9 @@ Planning/publication: achieved — approved spec and all seven labelled child
 issues exist; native hierarchy/blockers match the approved acyclic graph;
 #826 unchanged; local plan and research pointers reconciled.
 
-Implementation: not started — each child must satisfy its public acceptance;
+Implementation: in progress — each child must satisfy its public acceptance;
 whole feature requires all seven outcomes, local validation, installed native
-qualification and separately evidenced integration/deployment. Starting from
-#838 and #839 is the next bounded action, not an instruction to skip blockers.
+qualification and separately evidenced integration/deployment. Remaining execution follows the validated dependency graph.
 
 ## Memory disposition
 
@@ -103,9 +97,9 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 | #838 | none | tracker-closed / validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
 | #839 | none | tracker-closed / validated | /root/issue839; integrated25c85b05 | binding-integration-final.log; bindings-integrated-native.json PASS5.201s; installed parity PASS1.204s |
 | #840 | #839 | running | /root/issue839 / feat/issue840-launch-bindings | launch core focused checks; native qualification pending |
-| #841 | #839 | running | /root/issue841 / feat/issue841-identity-config | owner public checks; native qualification pending |
-| #842 | #838,#839 | running | primary / feat/spec837-native-bindings | public correction red; CLI/API/MCP checks green; installed qualification pending |
-| #843 | #839 | pending capacity | next free worker | dependency validated, three implementation slots occupied |
+| #841 | #839 | tracker-closed / validated | integrated e994fc4f | issue841-identity-configuration.json; native PASS13.747s, installed transport parity |
+| #842 | #838,#839 | validated / closure recording | primary / feat/spec837-native-bindings | issue842-corrections.json; native PASS8.122s, installed3PASS4.969s |
+| #843 | #839 | running | /root/issue841 / feat/issue843-binding-observer | reconnect/resource qualification; source-loss regressions being resolved |
 | #844 | #838,#840,#842,#843 | pending | primary after blockers | no acceptance yet |
 
 Base/review fixed point4b9408a924ce879e758b6ac049696897644bc91c. Review invocation
@@ -150,3 +144,14 @@ worker fixture readiness failure, missing lineage-field failure and inherited-ti
 race remain in private issue839 receipts; no failure was erased by a rerun.
 #839 dependents now eligible after exact integrated validation, not merely the
 worker's earlier claim. Main/deployment remain separate. Final broad review count0.
+
+### #842 qualification
+
+Explicit operator corrections expose candidates/preview/apply through CLI/API/MCP,
+retain supersession/idempotency history and refuse contradictory live identity.
+Installed native9-check journey PASS8.122s on1bebd213, installed transport checks
+3PASS4.969s. Draft, names and window counts preserved; no providers/leftovers.
+Selected conversation and physical target pin preview, so unrelated store updates
+do not invalidate operator intent. Source red and green retained. Correction
+records recovery intent only; #844 consumes it after all blockers validate.
+Evidence: docs/dev/evidence/plan0277/issue842-corrections.json. No deployment.
