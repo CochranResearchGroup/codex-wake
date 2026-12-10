@@ -111,8 +111,17 @@
   },
   "comprehensive": {
     "status": "RUNNING",
-    "source": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
-    "receipt": "private verified-unit-result.json; no pass claimed"
+    "source": "4750b4ce3f95a8969199375da5ed1f786afd8436",
+    "receipt": "private validated-unit-result.json",
+    "previous": {
+      "status": "FAIL",
+      "source": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+      "tests": 3117,
+      "failures": 5,
+      "skipped": 16,
+      "seconds": 2114.549,
+      "receipt": "private verified-unit-result.json; retained unchanged"
+    }
   },
   "hosted_ci": "skipped_by_policy",
   "provider_turns": 0,
@@ -158,5 +167,33 @@
     ],
     "provider_turns": 0,
     "owned_processes_remaining": []
+  },
+  "suite_blocker_remediation": {
+    "review_invocations": 1,
+    "tdd_invocations": 1,
+    "source": "5ccdc33e",
+    "active_tab": "Protocol reader fixture now supplies required server_metadata; pinned-executable expectations unchanged",
+    "planning": "Baseline P274 header normalized to OPEN plus SOURCE_VALIDATED validation phase; no false closure",
+    "observer": "Skip unrelated native discovery only for shell-only/no-history/no-feed workspaces; exact red and native green retained",
+    "background": "Revocation-only fixture ceiling separates handshake latency from actual timeout enforcement; runtime bounds unchanged",
+    "focused": {
+      "primary_tests": 4,
+      "primary_seconds": 7.859,
+      "observer_tests": 7,
+      "observer_seconds": 7.92,
+      "background_tests": 2,
+      "background_seconds": 1.381
+    },
+    "controlled_release_delay": {
+      "seconds": 6,
+      "old_5s_ceiling": "timed_out red6.842s",
+      "new_30s_ceiling": "PASS6.752s",
+      "retained_intermediate": "first enlarged-ceiling diagnostic returned unknown6.445s; cause not proven"
+    },
+    "native_observer": {
+      "status": "PASS",
+      "seconds": 9.353,
+      "source": "5ccdc33e"
+    }
   }
 }

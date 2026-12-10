@@ -194,3 +194,20 @@ comprehensive suite executes; source manifest comparison gates its PASS. Earlier
 pre-review suite was intentionally interrupted before product remediation and
 retained as partial evidence, never a passing result. Parent #837 remains open
 until final validation and closeout. #826 remains unchanged.
+
+## Final-suite reconciliation |03:46:53Z
+
+First comprehensive source4d45c5ba completed3117tests in2114.549s: five failures,
+16skips, source unchanged. Preserved as private verified-unit-result.json/log.
+Exact blocker loops repaired synthetic-reader contract, baseline planning header,
+shell-only discovery deadline and baseline revocation-fixture timing isolation;
+runtime job timeout code unchanged. Focused primary4PASS7.859s, observer7PASS
+7.920s, background2PASS1.381s; current observer nativePASS9.353s. A controlled
+6s release delay reproduced the original5s timeout;30s fixture ceiling isolates
+revocation from the separately tested actual runtime bound. An intermediate
+unknown diagnostic remains retained without a proven cause.
+
+New coherent comprehensive run is validated-unit-result.json/log at4750b4ce;
+RUNNING, no pass claimed. The earlier verified result is FAILED, not current.
+Review/TDD invocation counts remain1/1; exact final-suite corrections extend
+the same remediation. No new broad review, production effect or hostedCI.

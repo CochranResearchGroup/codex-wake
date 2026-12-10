@@ -11210,3 +11210,14 @@ observer PASS10.932s; measured40tab/two-client resource limits pass. Final
 comprehensive suite still RUNNING; hosted CI skipped. No production effects.
 Worker checkouts removed after remote custody; dirty main/unrelated worktrees
 preserved. Plan0277 and evidence/plan0277 own the detailed gates.
+
+
+## P277 | 2026-12-10 | Exact final-suite blockers
+
+Comprehensive4d45c5ba:3117tests/5failures/16skips,2114.549s; failed receipt
+retained. Tight loops repair two synthetic-reader failures, existing plan header,
+new shell-only discovery budget regression and baseline revocation-fixture
+time-budget competition. Production job timeout enforcement unchanged and tested.
+Current native observerPASS9.353s; all original focused blockers pass. New
+validated suite4750b4ce RUNNING with unchanged-source gate. Old verified suite
+is a failed retained run. Review1/TDD1 preserved; main and live services untouched.
