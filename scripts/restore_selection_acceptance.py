@@ -157,10 +157,7 @@ def main():
                             originator='codex_cli_rs', cli_version='0.169.0', source='cli',
                             model_provider='placement_fixture', base_instructions={'text': 'Synthetic provider-free placement acceptance.'})
                 rollout.write_text(json.dumps(dict(timestamp=stamp, type='session_meta', payload=meta))+'\n')
-                if args.identity_config_only:
-                from session_identity_config_acceptance import identity_config_case
-                identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
-            elif args.bindings_only:
+                if args.bindings_only:
                     with rollout.open('a') as stream:
                         stream.write(json.dumps(dict(timestamp=stamp, type='response_item', payload=dict(
                             type='message', role='user', content=[dict(type='input_text', text='Synthetic shared-project marker.')])))+'\n')
@@ -204,7 +201,10 @@ def main():
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            if args.bindings_only:
+            if args.identity_config_only:
+                from session_identity_config_acceptance import identity_config_case
+                identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
+            elif args.bindings_only:
                 from session_binding_acceptance import binding_case
                 binding_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
             elif args.recent_pending_only:
