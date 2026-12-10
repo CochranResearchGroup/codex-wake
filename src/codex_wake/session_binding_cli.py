@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import socket
 import stat
+import struct
 from uuid import UUID
 
 from .records import WakeError
@@ -61,8 +62,15 @@ def _scope(snapshot, home, server):
     info = Path(server).lstat()
     if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.geteuid():
         raise ValueError('binding_terminal_scope_unqualified')
-    generation = hashlib.sha256(json.dumps([info.st_dev, info.st_ino,
-        Path('/proc/sys/kernel/random/boot_id').read_text().strip()]).encode()).hexdigest()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(2)
+        connection.connect(server)
+        pid, uid, _ = struct.unpack('3i', connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    birth = process_identity(pid)
+    if uid != os.geteuid() or not birth:
+        raise ValueError('binding_terminal_generation_unavailable')
+    generation = hashlib.sha256(json.dumps([info.st_dev, info.st_ino, pid, birth],
+                                          sort_keys=True).encode()).hexdigest()
     return dict(host=socket.gethostname(), environment=os.environ.get('WSL_DISTRO_NAME') or os.name,
                 home=selected, endpoint=source['endpoint'], server=server, server_generation=generation)
 
