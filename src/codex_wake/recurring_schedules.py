@@ -434,7 +434,7 @@ def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool 
                                 for route in routes)
                         and observation.get('capabilities', {}).get('wake.background', {}).get('state') == 'supported'
                     )
-                    if (reason and not transient_route
+                    if (item['revision'] == value['revision'] and reason and not transient_route
                             and reason not in ('conversation_check_in_progress', 'recipient_busy', 'mode_route_not_selected')
                             and observation.get('state') in ('unavailable', 'unsupported')):
                         item['state'] = 'attention'

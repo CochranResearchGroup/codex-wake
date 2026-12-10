@@ -1,6 +1,6 @@
 # Scheduled stored-session authority — issue847
 
-Owner: primary. State: source implemented; local qualification in progress.
+Owner: primary. State: deployed and verified; actual scheduled arrival pending.
 Scope: align recurring reopen_live restoration with PR833 exact native-store
 recovery authority after reboot/remount/provider-login changes. Non-goals: live
 repinning, cadence changes, expired-wake replay, provider login, installation,
@@ -61,3 +61,45 @@ no longer claims cached_match. Different native home/busy/unknown/profile drift
 controls retained. Remaining gate: exact package acceptance and separately scoped
 working-host rollout plus supported attention recovery. Earlier ownership outage
 retains explicit uncertainty; do not describe it as fixed by this patch.
+
+## Deployment and bounded recovery finding
+
+PR848 merged14a2d50b; exact wheel qualified under Linux UID1017:55checks in91.174s,
+421source hashes match and real native/tmux close/resume passed14.591s with two
+loopback fixture responses, no external inference. Pinned Ruff0.14.2 now available
+via existing Homebrew uv; undefined-name checks pass. Test-created orphan tmux
+server was identified and stopped under its owning test UID; final census empty.
+Initial test setup permission failures preserved privately; no production effects.
+CLI and supervisor activated14a2d50b, native daemon unchanged; retained CLI links
+and exact prior supervisor override provide rollback. Fresh installed read-only
+inspection verifies the production stored identity. Older MCP process still uses
+old code and reports historical vetoes; it is not current-worker evidence.
+
+Supported identical-request revision5→6 was immediately re-held by an old revision5
+occurrence. New regression reproduces attention instead of enabled after explicit
+revision. Guard hard-failure latching by occurrence revision; continue reconciling
+old deliveries/uncertainty and preserving their history. New-revision failures still
+hold normally. No direct schedule-file edits, expired wake replay or cadence change.
+
+## Authorized deployment closeout
+
+Operator requested review, merge and deploy. PR848 merged at14a2d50b; PR849
+fixed a second regression where historical occurrence errors relatched a newly
+revised schedule. Final deployed source1e19726c434d21dd156fdbf04584dcd1dd8b6dae.
+Both Standards and Spec reviews returned0blocking findings. Installed package
+qualified under separate UID1017:56tests PASS117.630s and real native/tmux
+journey PASS30.54s. All421 Python source hashes match merged source.
+
+CLI and supervisor use immutable release0.22.0.dev45-1e19726c. Only the wake
+supervisor restarted; native Codex unchanged. Supported identical-request recovery
+produced revision7, armed/ready/configured, same six-daily Chicago cadence and
+conversation. Next regular due2026-12-10T18:00:00Z. Latest-only current occurrence
+is pending recipient_busy; actual arrival and spam review are not proven yet.
+Historical failures, expired slots and full-review cursor preserved. No repinning.
+
+Long-lived MCP still loads the old package and gives stale restoration inspection;
+fresh installed-process readback proves current worker readiness. No shared native
+restart attempted. Local Python3.12 tests and native fixture ran on the same Linux
+kernel; Python3.11/other hosts not qualified. Hosted CI skipped per operator policy.
+Private rollback and complete receipts retained outside Git. Sanitized receipt:
+evidence/plan0279/deployment.json. Memory forbidden: no update authorized.

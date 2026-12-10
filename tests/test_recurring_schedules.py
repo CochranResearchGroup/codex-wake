@@ -310,7 +310,14 @@ class RecurringAttention(unittest.TestCase):
         self.assertEqual(observed['state'], 'attention')
         self.assertIn('attention_id', observed['occurrences'][0])
 
-    def poll_after_route_hold(self, reason, *, routes=None, background_supported=False):
+    def test_explicit_revision_does_not_relatch_previous_configuration_failure(self):
+        observed = self.poll_after_route_hold('live_restore_account_home_changed', revise=True)
+        self.assertEqual(observed['state'], 'enabled')
+        self.assertEqual(observed['revision'], 2)
+        self.assertEqual(len(observed['occurrences']), 1)
+        self.assertEqual(observed['occurrences'][0]['revision'], 1)
+
+    def poll_after_route_hold(self, reason, *, routes=None, background_supported=False, revise=False):
         from codex_wake.recurring_schedules import ScheduleStore, poll_schedules
         from codex_wake.records import replace_record
         from codex_wake.session_permissions import PermissionStore, Principal
@@ -333,4 +340,8 @@ class RecurringAttention(unittest.TestCase):
                                      'capabilities': {'wake.background': {
                                          'state': 'supported' if background_supported else 'unsupported'}}}))
             self.assertEqual(poll_schedules(root, clock, include_receipts=False), [])
+            if revise:
+                store.revise(registered['id'], request(), 1, codex_path=sys.executable,
+                             principal=Principal(THREAD))
+                poll_schedules(root, clock, include_receipts=False)
             return store.read(registered['id'])
