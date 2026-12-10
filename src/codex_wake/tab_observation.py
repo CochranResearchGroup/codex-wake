@@ -179,7 +179,7 @@ class ObservationCache:
                 window_id=next(w['window_id'] for w in snapshot['windows'] if pane in w.get('panes',[])),
                 socket=socket_path))
         rows = (self.session_reader or session_rows)(self.root,socket_path=socket_path,panes=native_panes,
-                            deadline=min(deadline,time.monotonic()+2)) if needs_native else dict(sessions=[],holds=[])
+                            deadline=min(deadline,time.monotonic()+2)) if needs_native or self.session_reader is not None else dict(sessions=[],holds=[])
         namespace=(workspace,snapshot.get('server'),tuple(snapshot.get('socket_identity',())))
         active={attachment.get('pane_id') for row in rows['sessions'] if row.get('runtime_state')=='active'
                 for attachment in row.get('attachments',[])}

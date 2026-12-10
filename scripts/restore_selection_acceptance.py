@@ -67,7 +67,7 @@ def main():
     if args.bindings_only or args.binding_observer_only:
         modules.extend(['sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
     if args.binding_observer_only:
-        modules.extend(['tab_observer', 'tab_traits', 'session_binding_observer'])
+        modules.extend(['tab_observer', 'tab_traits', 'tab_observation', 'session_binding_observer'])
     if args.partial_history:
         modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle', 'tab_workspace_discovery'])
     for name in modules:

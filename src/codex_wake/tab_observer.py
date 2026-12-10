@@ -597,6 +597,7 @@ class TabObserver:
                 valid = self._accept('tmux:'+name, event)
                 if not valid or event['kind'] == 'unavailable':
                     transport.available = False
+                    self.binding_observer.terminal_unavailable(self.owner.workspaces[name]['socket_path'])
                     self.source_errors['tmux:'+name]=event.get('data',{}).get('reason','tmux_sequence_gap')
                     if not valid:
                         from .tab_tmux_feed import TmuxMetadataFeed
