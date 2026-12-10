@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md
     branch: chore/reconcile-dirty-main
     target: origin/main
-    plan_state: OPEN
-    custody_state: ACTIVE
+    plan_state: CLOSED
+    custody_state: PUBLISHED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-10
-    disposition: Exact archive snapshot; prior-source and document reconciliation complete, one review and closeout pending.
+    disposition: Exact archive source preserved; unique accepted design reconciled, one review/TDD pass complete; provider readback owns integration state.
   - id: MANUAL-IN-PLACE-0826
     owner: primary / ecochran76
     objective: Reuse existing tabs during local native manual restore

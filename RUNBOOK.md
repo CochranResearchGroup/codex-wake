@@ -11222,3 +11222,11 @@ atd855d52d with stricter denial protection; four focused attention regressions
 PASS3.283s, no runtime source change. Older lifecycle headers remain current;
 unique P276 accepted design and event terminology preserved. No service/profile
 change, provider request or live restore. Plan0278 owns final review/custody gates.
+
+P278 final source validation: one Standards/Spec review returned0/0findings. One
+bounded TDD pass resolved inherited P274 planning-header failure without changing
+its scope or behavior. Planning audit passes;22schedule/calendar checks PASS22.044s
+in the declared-dependency Python3.12 environment. Initial17missing-websockets
+import errors retained. No source/test/runtime change. Exact19-file dispositions
+and archive hashes: evidence/plan0278/reconciliation.json. Canonical integration,
+primary status and cleanup use final provider/Git readbacks. Broader420 stays open.

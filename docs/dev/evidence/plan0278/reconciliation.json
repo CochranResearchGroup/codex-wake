@@ -1,0 +1,174 @@
+{
+  "work_item": 845,
+  "scope": "19dirty files in the primary Wake checkout; broader420 remains open",
+  "initial_main": "1aa498674a4907f93b5216a4a98dd75a22c6ecec",
+  "fetched_main": "4b9408a924ce879e758b6ac049696897644bc91c",
+  "archive": {
+    "branch": "archive/dirty-main-20261210",
+    "commit": "4c971626ee385176a994bd83c698f00d9c939bdf",
+    "remote_custody": "VERIFIED",
+    "all_original_bytes_verified": true,
+    "public_safety": "Both document workers inspected scoped content; no credentials/raw private histories/customer data detected; original source/test patch is ordinary project code"
+  },
+  "files": [
+    {
+      "path": "docs/adr/0006-native-grok-provider.md",
+      "sha256": "7610398acc4e81ef450311a11c43fc8ede556d85ce68b3b26272205597fbd354",
+      "status": "exact_duplicate",
+      "disposition": "Use frozen origin/main same path; preserve snapshot archive as provenance; no import needed."
+    },
+    {
+      "path": "docs/adr/0007-unified-connector-control-contract.md",
+      "sha256": "417ba511464ade8611dea842c28b368f89ea21508bc82e509df5a5232069a975",
+      "status": "exact_duplicate",
+      "disposition": "Use frozen origin/main same path; preserve snapshot archive as provenance; no import needed."
+    },
+    {
+      "path": "docs/adr/0009-https-wake-network.md",
+      "sha256": "075558dbd6dc280c9ca38c9f9ca2a802fb0fd66b59a27660299178cab7a70ea7",
+      "status": "exact_duplicate",
+      "disposition": "Use frozen origin/main same path; preserve snapshot archive as provenance; no import needed."
+    },
+    {
+      "path": "docs/dev/notes/0012-2026-12-09-session-tab-binding-research.md",
+      "sha256": "3423b41f0e826ffa9783af984207a1a53c973ff9558c377d1d9ce6d969f42ed6",
+      "status": "exact_duplicate_on_completed_branch",
+      "disposition": "Research bytes already on preserved f7db7e77; no stale unstarted research projection added to main."
+    },
+    {
+      "path": "docs/dev/plans/0233-2026-11-14-grok-in-codex-design.md",
+      "sha256": "5d0da162c25ef10fdac6437160bc21960721932603947bce2622879cc091ec7b",
+      "status": "superseded_but_unique",
+      "disposition": "Preserve exact snapshot bytes on coordinator archive ref. Use origin/main same path as current P233 authority. Unique design usage/identity interview is semantically covered by Plan0254; execution/spec changes are earlier pending states and must not reopen completed work."
+    },
+    {
+      "path": "docs/dev/plans/0233-execution.json",
+      "sha256": "1c48561a4e5946375331acf8e5df188ac3c079e78f3cbe9749f649b58d710b05",
+      "status": "superseded_but_unique",
+      "disposition": "Preserve exact snapshot bytes on coordinator archive ref. Use origin/main same path as current P233 authority. Unique design usage/identity interview is semantically covered by Plan0254; execution/spec changes are earlier pending states and must not reopen completed work."
+    },
+    {
+      "path": "docs/dev/plans/0233-grok-in-codex-spec.md",
+      "sha256": "71f289d45ddfe5c11579e8d42ce21b49aa81b63ce03e5bc00271ea2bf4ea8f0a",
+      "status": "superseded_but_unique",
+      "disposition": "Preserve exact snapshot bytes on coordinator archive ref. Use origin/main same path as current P233 authority. Unique design usage/identity interview is semantically covered by Plan0254; execution/spec changes are earlier pending states and must not reopen completed work."
+    },
+    {
+      "path": "docs/dev/plans/0234-2026-11-14-unified-control-design.md",
+      "sha256": "d3395b18164a33373ea954f92c035a607f6fbd3c09d81c61c18698e97e9b2a70",
+      "status": "exact_duplicate_on_preserved_refs_superseded_on_main",
+      "disposition": "Use frozen origin/main same path (newer lifecycle metadata). Exact old bytes remain on listed branch refs and snapshot archive; do not overwrite current authority."
+    },
+    {
+      "path": "docs/dev/plans/0264-2026-11-21-wake-startup-recovery.md",
+      "sha256": "7302afed020dcc18c9104b57a81e234c0cae91771020675583c89bfccd733391",
+      "status": "superseded_but_unique",
+      "disposition": "Preserve exact earlier PLANNED snapshot on archive ref; current CLOSED origin/main same path retains original behavior plus execution/qualification history. No canonical import needed."
+    },
+    {
+      "path": "docs/dev/plans/0265-2026-11-22-autonomous-upgrade-opt-in.md",
+      "sha256": "0217e907bb24d7e5b00192a075f7376a0df47103558a7b0a0b2579129859409e",
+      "status": "superseded_but_unique",
+      "disposition": "Preserve exact PLANNED snapshot on archive ref; published feat/issue-756-upgrade-opt-in owns evolved BLOCKED plan, preserving all original body text and execution/candidate history. Do not import obsolete PLANNED state to main."
+    },
+    {
+      "path": "docs/dev/plans/0267-2026-11-23-unified-messages-and-terminal-control.md",
+      "sha256": "ac658fb6718f29a156e38c42d8b9e751927c10f4387c7a9ae84e94b569f1a6cb",
+      "status": "exact_duplicate_on_preserved_refs_superseded_on_main",
+      "disposition": "Use frozen origin/main same path (newer lifecycle metadata). Exact old bytes remain on listed branch refs and snapshot archive; do not overwrite current authority."
+    },
+    {
+      "path": "docs/dev/plans/0276-2026-12-08-session-turn-events.md",
+      "sha256": "a426d1c640734c848955a5cf3e01806eb8012e0c6feaa39d9427fca03d044d61",
+      "status": "unique_accepted_design",
+      "disposition": "Canonical OPEN interview retained byte-for-byte;18accepted decisions are not implementation authority."
+    },
+    {
+      "path": "docs/dev/plans/0277-2026-12-09-native-session-catalog-bindings.md",
+      "sha256": "b4369d77b7054af736fff3fd39436dee40f63967b4a1e739dc581cc8113e5a67",
+      "status": "superseded_by_completed_branch",
+      "disposition": "Original PLANNED snapshot archived; completed source/installed plan remains on f7db7e77, not merged here."
+    },
+    {
+      "path": "GLOSSARY.md",
+      "sha256": "cbac1a0601eccdcb8594656eb6d0de9338224ea157e104179d64debd10e70f60",
+      "status": "partly_unique",
+      "disposition": "Eight definitions already upstream. Retain six event terms and multiple-terminal-attachment meaning. Recurrence sentence is superseded by current schedule contract; exact old wording stays archived."
+    },
+    {
+      "path": "ROADMAP.md",
+      "sha256": "cf21c56ec5c13c1889b36eba8c9a795f89a4f3eddb1e0d1f035c86e32c161e13",
+      "status": "stale_projection",
+      "disposition": "Archive PLANNED/unstarted837 wording; retain explicit qualified-unmerged branch projection."
+    },
+    {
+      "path": "RUNBOOK.md",
+      "sha256": "3c6c8cf47d1c35b4ddee3ff8ed4400716332e153f77f065e2ad1772558c2e9e9",
+      "status": "unique_dated_history",
+      "disposition": "Retain Dec9 spec publication as historical entry with supersession context."
+    },
+    {
+      "path": "docs/dev/plans/0173-agent-harness/0019-2026-10-23-hf-19-workspace-resume.md",
+      "sha256": "ae605bccc2e8f49bbf8998588a185f8524c1b01c50da74f3e54a92cced47150c",
+      "status": "superseded_but_unique",
+      "disposition": "Preserve entire unique HF19 interview and acceptance additions on archive ref. Plan0270 now owns implemented manual recovery outcome; original HF19 path remains historical TRIAGE. No active-authority import justified by this comparison."
+    },
+    {
+      "path": "src/codex_wake/recurring_schedules.py",
+      "sha256": "7dbf56486ef46eefd60ac545e3edf87b1e52eda20f56a5ecc764e8c683b07821",
+      "status": "superseded_by_integrated_fix",
+      "disposition": "Retain exact original archive bytes; current d855d52d handles supported-background observation outage with stricter mixed-route denial protection. Do not reapply stale patch."
+    },
+    {
+      "path": "tests/test_recurring_schedules.py",
+      "sha256": "172863057807612fab23c1ea22babf2cde78e7702c93afaa448ce79bda34218d",
+      "status": "superseded_by_integrated_fix",
+      "disposition": "Retain exact original archive bytes; current d855d52d handles supported-background observation outage with stricter mixed-route denial protection. Do not reapply stale patch."
+    }
+  ],
+  "review": {
+    "invocations": 1,
+    "base": "4b9408a924ce879e758b6ac049696897644bc91c",
+    "head": "f1b642dd07d0c7580fa014389087e19b435b3f9b",
+    "standards_findings": 0,
+    "spec_findings": 0
+  },
+  "tdd": {
+    "invocations": 1,
+    "accepted_review_findings": [],
+    "additional_validation_blocker": "Inherited P274 plan State SOURCE_VALIDATED rejected by existing planning audit",
+    "red": "planning-before-review.json: missing deterministic state in0274",
+    "correction": "Separate State OPEN and Validation SOURCE_VALIDATED; add Current State heading, preserving all outcome/acceptance text",
+    "green": "planning-remediation-green.json: ok true, no problems",
+    "runtime_test_changes": false
+  },
+  "validation": {
+    "planning": "PASS",
+    "diff_check": "PASS",
+    "schedule_attention": {
+      "tests": 4,
+      "seconds": 3.283,
+      "status": "PASS"
+    },
+    "schedule_and_calendar": {
+      "tests": 22,
+      "seconds": 22.044,
+      "status": "PASS",
+      "command": "PYTHONPATH=src:tests <declared-dependency Python3.12> tests/run_unit_tests.py test_recurring_schedules test_recurring_calendar"
+    },
+    "first_wider_run": "17import errors: initial interpreter lacked websockets; retained environment failure, not a product failure",
+    "runtime_source": "Unchanged from4b9408a9",
+    "hosted_ci": "skipped_by_policy"
+  },
+  "effects": {
+    "provider_requests": 0,
+    "production_configuration_changes": 0,
+    "native_build_changes": 0,
+    "unrelated_worktree_changes": 0
+  },
+  "limits": [
+    "No whole-repository/native-worktree completion claim for420",
+    "Feature837 stays on f7db7e77; no source/installed/deployed boundary collapsed",
+    "P276 remains unfinished design; no event-reporting implementation claimed"
+  ]
+}

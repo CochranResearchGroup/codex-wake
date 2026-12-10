@@ -2010,6 +2010,6 @@ Do not reapply the archived PLANNED/unstarted projection.
 
 ## P278 | Dirty primary reconciliation
 
-OPEN closeout: #845, bounded from #420. Main synchronized after exact dirty-file
+CLOSED source/document reconciliation: #845, bounded from #420. Main synchronized after exact dirty-file
 archive custody; unique P276 design and missing glossary meaning retained.
 See [Plan0278](docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md).
