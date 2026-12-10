@@ -30,8 +30,10 @@
     "daemons.status",
     "daemons.stop",
     "daemons.update",
+    "environment.discovery.bindings.correct",
     "environment.discovery.bindings.history",
     "environment.discovery.bindings.list",
+    "environment.discovery.bindings.preview",
     "environment.discovery.bindings.show",
     "environment.discovery.catalog.list",
     "environment.discovery.catalog.show",
@@ -747,8 +749,10 @@
     "service.status",
     "service.stop",
     "service.uninstall",
+    "sessions.bindings.correct",
     "sessions.bindings.history",
     "sessions.bindings.list",
+    "sessions.bindings.preview",
     "sessions.bindings.show",
     "sessions.catalog.list",
     "sessions.catalog.show",
@@ -955,7 +959,9 @@
     "environment.discovery.catalog.show": "wake_environment_discovery_catalog_show",
     "environment.discovery.bindings.list": "wake_sessions_binding_list",
     "environment.discovery.bindings.show": "wake_sessions_binding_show",
-    "environment.discovery.bindings.history": "wake_sessions_binding_history"
+    "environment.discovery.bindings.history": "wake_sessions_binding_history",
+    "environment.discovery.bindings.preview": "wake_environment_discovery_bindings_preview",
+    "environment.discovery.bindings.correct": "wake_environment_discovery_bindings_correct"
   },
   "tab_capabilities": {
     "selected_profile_create": {

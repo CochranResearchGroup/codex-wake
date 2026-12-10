@@ -16,7 +16,9 @@ def add_sessions_parser(subparsers):
     from .session_catalog_cli import add_parser as add_catalog_parser
     add_catalog_parser(commands)
     from .session_binding_cli import add_parser as add_binding_parser
-    add_binding_parser(commands)
+    binding_parser = add_binding_parser(commands)
+    from .session_binding_corrections import add_parser as add_corrections_parser
+    add_corrections_parser(binding_parser)
     target = commands.add_parser('target', help='resolve or prepare an informal tab target')
     target.add_argument('selector')
     target.add_argument('--json', dest='as_json', action='store_true')
@@ -252,8 +254,11 @@ def watch(args, snapshot, kwargs):
 
 def sessions_command(args):
     try:
+        if args.sessions_command == 'bindings' and args.bindings_command in ('preview','correct'):
+            from .session_binding_corrections import command
+            return command(args)
         if args.sessions_command == 'bindings':
-            from .session_binding_cli import command
+            from .session_binding_transport import command
             return command(args)
         if args.sessions_command == 'catalog':
             from .session_catalog_cli import command

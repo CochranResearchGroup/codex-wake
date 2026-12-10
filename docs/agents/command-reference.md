@@ -7378,6 +7378,88 @@ options:
 | `selector` | yes | Account name or configured alias. |
 | `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
 
+## environment discovery bindings preview
+
+Preview or record an explicit recovery association; no client launch, terminal input or live binding claim.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_bindings_preview`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings preview --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings preview [-h] --home HOME
+                                                         --workspace WORKSPACE
+                                                         --pane PANE
+                                                         [--thread-id THREAD_ID]
+                                                         [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME
+  --workspace WORKSPACE
+  --pane PANE
+  --thread-id THREAD_ID
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `workspace` | yes | workspace. |
+| `pane` | yes | pane. |
+| `thread_id` | no | Native saved conversation identifier in its owning account. |
+
+## environment discovery bindings correct
+
+Preview or record an explicit recovery association; no client launch, terminal input or live binding claim.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_bindings_correct`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings correct --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings correct [-h] --home HOME
+                                                         --workspace WORKSPACE
+                                                         --pane PANE
+                                                         --thread-id THREAD_ID
+                                                         --expected-snapshot
+                                                         EXPECTED_SNAPSHOT
+                                                         --idempotency-key
+                                                         IDEMPOTENCY_KEY
+                                                         [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME
+  --workspace WORKSPACE
+  --pane PANE
+  --thread-id THREAD_ID
+  --expected-snapshot EXPECTED_SNAPSHOT
+  --idempotency-key IDEMPOTENCY_KEY
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `workspace` | yes | workspace. |
+| `pane` | yes | pane. |
+| `thread_id` | yes | Native saved conversation identifier in its owning account. |
+| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+| `idempotency_key` | yes | Stable key for this intent; retain it to reconcile an uncertain result. Different inputs conflict. |
+
 
 ## Local session controller
 

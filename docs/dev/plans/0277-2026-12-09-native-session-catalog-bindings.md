@@ -8,17 +8,21 @@ WIP limit: three substantive implementation lanes; primary838 and worker839 acti
 
 ## Current State
 
-Primary implementing #838; delegated /root/issue839 implements #839 on
-feat/issue839-live-bindings. Both based4b9408a924ce879e758b6ac049696897644bc91c.
-Public native operation seams and frozen spec #837 govern acceptance. Worker
-owns binding modules/sessions.py, primary owns central CLI/MCP/API registrations.
-Catalog red public CLI observed; initial internal-reader/CLI/MCP green passed.
-No production effects, native rebuild or hosted CI. Reserve one broad final
-code-review and one bounded post-review TDD remediation pass. Spec/ticket
-readbacks remain authoritative; blockers unlock only after integration validation.
+#838 and #839 tracker-closed after integrated validation. Primary now owns #842
+manual correction. /root/issue839 reuses its clean worker checkout on
+feat/issue840-launch-bindings for #840; /root/issue841 owns separate
+feat/issue841-identity-config for #841. Both workers based95012be4.
+#843 is dependency-ready but queued for the next available implementation slot.
+Three substantive lanes active; #844 waits for its validated blockers.
 
-Time authority: StableTime qualified reading01:38:22Z Dec10. Goal allocation
-started01:37:56Z. Implementation stop04:10Z; durable checkpoint by04:30Z;
+Primary owns shared CLI/MCP/API/command-contract wiring and integration. Worker
+840 owns launch modules/lifecycle/profile hooks; worker841 owns identity config
+modules and a narrow native harness mode. Primary842 owns correction module and
+transport integration. No production effects/native rebuild/hosted CI. Reserve
+one final broad code-review and one post-review TDD remediation pass.
+
+Time authority: StableTime last qualified02:08:39Z Dec10. Goal allocation
+started01:37:56Z. Implementation stop04:10Z; checkpoint04:30Z;
 user hard ceiling04:37:56Z. Recheck before major units/after expensive runs.
 
 ## Scope and authority
@@ -97,11 +101,11 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 | Ticket | Blockers | State | Owner / branch | Evidence |
 | --- | --- | --- | --- | --- |
 | #838 | none | tracker-closed / validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
-| #839 | none | validated | /root/issue839; integrated25c85b05 | binding-integration-final.log; bindings-integrated-native.json PASS5.201s; installed parity PASS1.204s |
-| #840 | #839 | pending | unassigned | no acceptance yet |
-| #841 | #839 | pending | unassigned | no acceptance yet |
-| #842 | #838,#839 | pending | unassigned | no acceptance yet |
-| #843 | #839 | pending | unassigned | no acceptance yet |
+| #839 | none | tracker-closed / validated | /root/issue839; integrated25c85b05 | binding-integration-final.log; bindings-integrated-native.json PASS5.201s; installed parity PASS1.204s |
+| #840 | #839 | running | /root/issue839 / feat/issue840-launch-bindings | launch core focused checks; native qualification pending |
+| #841 | #839 | running | /root/issue841 / feat/issue841-identity-config | owner public checks; native qualification pending |
+| #842 | #838,#839 | running | primary / feat/spec837-native-bindings | public correction red; CLI/API/MCP checks green; installed qualification pending |
+| #843 | #839 | pending capacity | next free worker | dependency validated, three implementation slots occupied |
 | #844 | #838,#840,#842,#843 | pending | primary after blockers | no acceptance yet |
 
 Base/review fixed point4b9408a924ce879e758b6ac049696897644bc91c. Review invocation
