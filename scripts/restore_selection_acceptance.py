@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--identity-config-only', action='store_true', help='Qualify safe registered-home native identity configuration')
     parser.add_argument('--bindings-only', action='store_true', help='Qualify exact stock client identity and retained binding transitions')
     parser.add_argument('--recent-pending-only', action='store_true', help='Qualify interrupted current-store selection without prior tab binding')
     parser.add_argument('--recent-stale-context-only', action='store_true', help='Qualify fresh terminal facts over cached layout uniqueness')
@@ -32,7 +33,7 @@ def main():
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -60,6 +61,8 @@ def main():
         modules.extend(['restore_recent', 'environment_roster'])
     if args.here_only:
         modules.append('restore_here')
+    if args.identity_config_only:
+        modules.extend(['session_identity_config', 'session_identity_config_cli', 'sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
     if args.bindings_only:
         modules.extend(['sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
     if args.partial_history:
@@ -154,7 +157,10 @@ def main():
                             originator='codex_cli_rs', cli_version='0.169.0', source='cli',
                             model_provider='placement_fixture', base_instructions={'text': 'Synthetic provider-free placement acceptance.'})
                 rollout.write_text(json.dumps(dict(timestamp=stamp, type='session_meta', payload=meta))+'\n')
-                if args.bindings_only:
+                if args.identity_config_only:
+                from session_identity_config_acceptance import identity_config_case
+                identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
+            elif args.bindings_only:
                     with rollout.open('a') as stream:
                         stream.write(json.dumps(dict(timestamp=stamp, type='response_item', payload=dict(
                             type='message', role='user', content=[dict(type='input_text', text='Synthetic shared-project marker.')])))+'\n')
