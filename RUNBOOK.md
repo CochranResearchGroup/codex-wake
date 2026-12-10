@@ -11242,3 +11242,13 @@ Selected55 Python3.12 checks, policy wiring and whitespace pass. Read-only exist
 conversation qualification passes with candidate source, no launch or repinning.
 No working-host install, attention recovery or missed-wake replay. Plan0279 owns
 validation limits and lane custody. Memory forbidden:no update request.
+
+## 2026-12-10 — Issue847 deployed
+
+PR848 and follow-up PR849 reviewed and merged; exact1e19726c deployed to CLI
+and supervisor. UID1017 installed56checks and real native/tmux journey pass.
+Schedule recovery revision7 remains armed/ready with unchanged cadence/target;
+current occurrence pending busy recipient, next noon Chicago. Full cursor and
+old failures preserved. Native Codex unchanged. See Plan0279 and deployment
+receipt for limits, stale long-lived MCP inspection and private rollback custody.
+Memory forbidden: no update authorized.

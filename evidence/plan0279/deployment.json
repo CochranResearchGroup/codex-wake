@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "source": "1e19726c434d21dd156fdbf04584dcd1dd8b6dae",
+  "wheel_sha256": "e90f6fd4e89978e909ff373ba4e00c7b33d0a82e3802476fea89dcbfc7ebb900",
+  "python_sources": 421,
+  "uid": 1017,
+  "selected_tests": 56,
+  "native": {
+    "status": "PASS",
+    "native_version": "codex-cli 0.175.0",
+    "native_sha256": "fa832e9d70ff4dd36ae29ac1fa3bfa58f37d4a54e5c0ebfa7b05829bdadf28b0",
+    "elapsed_seconds": 30.54,
+    "peer_attachment_unchanged": true,
+    "existing_name_preserved": true,
+    "saved_turn_history_preserved": true,
+    "repeat_after_restore_reused": true,
+    "distinct_conversations_same_cwd": 2,
+    "public_open_ready": true,
+    "duplicate_open_reused": true,
+    "close_preserved_conversation": true,
+    "exact_resume_ready": true,
+    "window_count_before_after": [
+      3,
+      3
+    ],
+    "local_fixture_requests": 2,
+    "external_inference": false,
+    "production_touched": false
+  },
+  "daemon_unchanged": true,
+  "selected_seconds": 117.63,
+  "prs": [
+    848,
+    849
+  ],
+  "schedule_revision": 7,
+  "armed": true,
+  "monitor_ready": true,
+  "next_due_at": "2026-12-10T18:00:00Z",
+  "actual_wake_arrival": "pending_recipient_busy",
+  "memory_disposition": "forbidden",
+  "full_review_cursor_changed": false
+}

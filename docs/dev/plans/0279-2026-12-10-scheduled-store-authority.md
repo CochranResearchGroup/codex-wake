@@ -1,6 +1,6 @@
 # Scheduled stored-session authority — issue847
 
-Owner: primary. State: source implemented; local qualification in progress.
+Owner: primary. State: deployed and verified; actual scheduled arrival pending.
 Scope: align recurring reopen_live restoration with PR833 exact native-store
 recovery authority after reboot/remount/provider-login changes. Non-goals: live
 repinning, cadence changes, expired-wake replay, provider login, installation,
@@ -80,3 +80,26 @@ occurrence. New regression reproduces attention instead of enabled after explici
 revision. Guard hard-failure latching by occurrence revision; continue reconciling
 old deliveries/uncertainty and preserving their history. New-revision failures still
 hold normally. No direct schedule-file edits, expired wake replay or cadence change.
+
+## Authorized deployment closeout
+
+Operator requested review, merge and deploy. PR848 merged at14a2d50b; PR849
+fixed a second regression where historical occurrence errors relatched a newly
+revised schedule. Final deployed source1e19726c434d21dd156fdbf04584dcd1dd8b6dae.
+Both Standards and Spec reviews returned0blocking findings. Installed package
+qualified under separate UID1017:56tests PASS117.630s and real native/tmux
+journey PASS30.54s. All421 Python source hashes match merged source.
+
+CLI and supervisor use immutable release0.22.0.dev45-1e19726c. Only the wake
+supervisor restarted; native Codex unchanged. Supported identical-request recovery
+produced revision7, armed/ready/configured, same six-daily Chicago cadence and
+conversation. Next regular due2026-12-10T18:00:00Z. Latest-only current occurrence
+is pending recipient_busy; actual arrival and spam review are not proven yet.
+Historical failures, expired slots and full-review cursor preserved. No repinning.
+
+Long-lived MCP still loads the old package and gives stale restoration inspection;
+fresh installed-process readback proves current worker readiness. No shared native
+restart attempted. Local Python3.12 tests and native fixture ran on the same Linux
+kernel; Python3.11/other hosts not qualified. Hosted CI skipped per operator policy.
+Private rollback and complete receipts retained outside Git. Sanitized receipt:
+evidence/plan0279/deployment.json. Memory forbidden: no update authorized.
