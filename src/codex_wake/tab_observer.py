@@ -245,6 +245,12 @@ class TabObserver:
 
     def _session_rows(self, root, **kwargs):
         from .tab_traits import session_rows
+        if (not any(p.get('client_pid') is not None for p in kwargs.get('panes', []))
+                and not self.native and not self.binding_observer.scopes):
+            # Shell-only workspaces with no binding history need no native
+            # discovery. Preserve the shared deadline for terminal traits; known
+            # bindings still reconcile after their final client disappears.
+            return dict(sessions=[], holds=[])
         if self.native_endpoints:
             kwargs['endpoints'] = self.native_endpoints
         kwargs['snapshot_consumer'] = lambda snapshot, server: self._binding_snapshot(

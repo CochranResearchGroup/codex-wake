@@ -1,6 +1,11 @@
 # P274 | Reconcile uncertain formatting lease writes
 
-State: SOURCE_VALIDATED. Local work item, primary owner, priority high. Branch fix/activity-lease-custody. Scope: exact session-format renewal intent and readback. Acceptance: a native clock write followed by lost readback recovers automatically; genuine divergent session options still pause. No production fault injection.
+State: OPEN
+Validation: SOURCE_VALIDATED
+
+## Current State
+
+Local work item, primary owner, priority high. Branch fix/activity-lease-custody. Scope: exact session-format renewal intent and readback. Acceptance: a native clock write followed by lost readback recovers automatically; genuine divergent session options still pause. No production fault injection.
 
 Live evidence: native activity was active while observation initially timed out; native feed later recovered. Formatting remained frozen due manual_session_style; actual managed clock was seven seconds newer than saved receipt while status-interval matched. Supported formatting resume restored activity stars. Exact historic interruption remains unknown.
 
