@@ -1,0 +1,63 @@
+# Scheduled stored-session authority — issue847
+
+Owner: primary. State: source implemented; local qualification in progress.
+Scope: align recurring reopen_live restoration with PR833 exact native-store
+recovery authority after reboot/remount/provider-login changes. Non-goals: live
+repinning, cadence changes, expired-wake replay, provider login, installation,
+and root-cause claims for the earlier generic ownership-observation outage.
+
+Acceptance: schedule restoration inspection accepts historical device/login
+changes; exact saved resume retains namespace/home/root/profile guards, busy-state
+hold and one-launch idempotence. Different native home still blocks before launch.
+Legacy persisted identity records remain readable without rewriting their history.
+
+## Diagnosis and tests
+
+Baseline e2e8ca7d. Public schedule test on unchanged implementation failed in1.618s:
+expected configured, actual blocked. Full resume-owner regression on baseline also
+failed because stale generation masked the busy-state check. The baseline file
+was restored from git for this run and candidate bytes restored in a finally block.
+No production state was modified by these tests.
+
+Ranked explanations were filesystem generation veto, cache keyed to old generation,
+missing account evidence, and a separate earlier ownership failure. Read-only
+installed probes confirmed the first two boundaries and actual changed provider
+fingerprint. PR833 operator authority makes exact native store contents decisive,
+so ignoring only a stat mismatch or blindly repinning is insufficient.
+
+Fix removes both historical vetoes and the pre-resume provider-binding prerequisite;
+compares stable native conversation/harness/namespace/home/project before launch.
+Home path, ownership, canonical path, profile digest, native busy/unknown states,
+permission checks and durable resume journal remain. Provider status now explicitly
+reports not_required_for_stored_session rather than claiming a cached login match.
+No new persisted schema; old optional provider fingerprint fields remain accepted.
+
+Tests: public register/bind/show seam and durable resume-owner path, with synthetic
+native/terminal boundaries. Different native-store regression holds before terminal
+commands. Read-only production qualification accepts the existing exact conversation
+with candidate source, without repinning, launch, prompt or schedule mutation.
+This is not installed-runtime delivery acceptance.
+
+## Custody
+
+Branch fix/scheduled-store-authority. Dedicated checkout protects the unrelated
+primary and old tab-title lane. Retain through review/package qualification; next
+review after source PR disposition, cleanup after remote custody and paused lane.
+Memory disposition forbidden: no explicit memory update request.
+
+## Source validation receipt
+
+`PYTHONPATH=src:tests /home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-2bbbbd4d/bin/python -B -m unittest test_wake_live_restore test_wake_mode_runtime test_recurring_schedules test_agent_resume -q`
+passed55 checks in22.866s. Python3.12 installed dependencies with candidate checkout
+source; native/terminal boundaries are synthetic in the unit/integration lane.
+Focused restore module14 checks passed3.759s. `python scripts/check_policy_wiring.py`
+PASS and `git diff --check` PASS. Pinned Ruff unavailable in installed interpreter;
+no ruff/uv/uvx command present. Python3.11, full suite and installed-package
+qualification not run. Hosted CI skipped per cost policy. No debug instrumentation.
+
+Primary source review: all three former veto sites corrected, legacy records
+accepted without rewriting, selected-home comparison explicit, provider reporting
+no longer claims cached_match. Different native home/busy/unknown/profile drift
+controls retained. Remaining gate: exact package acceptance and separately scoped
+working-host rollout plus supported attention recovery. Earlier ownership outage
+retains explicit uncertainty; do not describe it as fixed by this patch.

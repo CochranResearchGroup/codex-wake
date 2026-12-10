@@ -11230,3 +11230,15 @@ in the declared-dependency Python3.12 environment. Initial17missing-websockets
 import errors retained. No source/test/runtime change. Exact19-file dispositions
 and archive hashes: evidence/plan0278/reconciliation.json. Canonical integration,
 primary status and cleanup use final provider/Git readbacks. Broader420 stays open.
+
+## 2026-12-10 — Scheduled stored-session authority correction (#847)
+
+Recurring reopen_live still used device/inode and cached provider-login identity
+as vetoes after manual restore adopted exact native-store authority in PR833.
+Public schedule and resume-owner regressions reproduce the hold before the fix.
+The candidate retains exact home/conversation/namespace/project/profile, ownership,
+permission and one-launch checks while removing historical device/login vetoes.
+Selected55 Python3.12 checks, policy wiring and whitespace pass. Read-only existing
+conversation qualification passes with candidate source, no launch or repinning.
+No working-host install, attention recovery or missed-wake replay. Plan0279 owns
+validation limits and lane custody. Memory forbidden:no update request.

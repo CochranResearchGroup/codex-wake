@@ -108,7 +108,7 @@ class LiveWakeRestoreTests(unittest.TestCase):
             self.assertEqual(bound['status'], 'configured')
             self.assertEqual(bound['profile'], 'saved')
             self.assertEqual(bound['account']['name'], 'saved-account')
-            self.assertEqual(bound['account']['provider_identity'], 'cached_match')
+            self.assertEqual(bound['account']['provider_identity'], 'not_required_for_stored_session')
             # Host-side schedule admission had no ambient tmux or live attachment.
             from unittest.mock import Mock
             from codex_wake.runtime_delivery import RuntimeObservation, RuntimeRecipient
@@ -138,10 +138,16 @@ class LiveWakeRestoreTests(unittest.TestCase):
             self.assertEqual(result['restoration'], bound)
 
             cache_account('different-account')
-            blocked = owner.execute('wakes.schedules.show', lookup)['restoration']
-            self.assertEqual(blocked, dict(status='blocked', reason='live_restore_provider_account_changed'))
+            # A reboot/storage remount and a later provider login do not remove
+            # the exact conversation from the selected native store.
+            binding_path = root / 'wake-live-restore.json'
+            bindings = json.loads(binding_path.read_text())
+            bindings['bindings'][THREAD]['identity']['home_generation'] = '2096:44549'
+            binding_path.write_text(json.dumps(bindings))
+            restored = owner.execute('wakes.schedules.show', lookup)['restoration']
+            self.assertEqual(restored['status'], 'configured')
             cache_account('original-account')
-            self.assertEqual(owner.execute('wakes.schedules.show', lookup)['restoration'], bound)
+            self.assertEqual(owner.execute('wakes.schedules.show', lookup)['restoration']['status'], 'configured')
 
             profile['tmux_session'] = 'changed'
             save_profile()
@@ -168,6 +174,12 @@ class LiveWakeRestoreTests(unittest.TestCase):
 
     def test_idle_recipient_with_no_tab_is_restored_once(self):
         self.exercise_restore(idle_detached=True)
+
+    def test_saved_recipient_restores_once_after_remount_and_provider_login_change(self):
+        self.exercise_restore(pinned_after_reboot=True)
+
+    def test_changed_native_store_still_holds_after_remount(self):
+        self.exercise_restore(pinned_after_reboot=True, wrong_store=True)
 
     def test_missing_pinned_byobu_server_is_recreated_before_exact_resume(self):
         self.exercise_restore(missing_server=True)
@@ -296,7 +308,8 @@ class LiveWakeRestoreTests(unittest.TestCase):
             finally:
                 tmux_command(runtime, 'kill-server')
 
-    def exercise_restore(self, missing_server=False, clock=time.time, delayed_attachment=False, idle_detached=False):
+    def exercise_restore(self, missing_server=False, clock=time.time, delayed_attachment=False, idle_detached=False,
+                         pinned_after_reboot=False, wrong_store=False):
         from codex_wake.a2a_identity import RuntimeIdentity
         from codex_wake.managed_inventory import ManagedInventory, Observation
         from codex_wake.process import process_identity
@@ -326,6 +339,15 @@ class LiveWakeRestoreTests(unittest.TestCase):
             mapping = root / 'wake-live-restore.json'
             mapping.write_text(json.dumps(dict(version=1, bindings={THREAD:dict(profiles=str(profiles),
                 managed_agent_id=agent['managed_agent_id'], profile='latest')}))); mapping.chmod(0o600)
+            if pinned_after_reboot:
+                from codex_wake.agent_resume import fingerprint, resume_profile
+                binding = json.loads(mapping.read_text())
+                binding['bindings'][THREAD]['identity'] = dict(
+                    conversation_id=THREAD, harness='codex', cwd=str(cwd), namespace=namespace,
+                    codex_home=str(home), home_generation='2096:44549', account='previous-login',
+                    provider_account_sha256='a' * 64,
+                    profile_sha256=fingerprint(resume_profile(json.loads(profiles.read_text()), 'latest')))
+                mapping.write_text(json.dumps(binding))
             socket = base / 'tmux.sock'
             if missing_server:
                 config = json.loads(profiles.read_text())
@@ -378,6 +400,14 @@ class LiveWakeRestoreTests(unittest.TestCase):
                     LiveWakeRestorer(root, now=clock).prepare(target)
                 self.assertEqual(commands, [])
                 thread['status'] = {'type': 'idle' if idle_detached else 'notLoaded'}
+                if wrong_store:
+                    other_home = base / 'other-home'
+                    other_home.mkdir()
+                    metadata['codexHome'] = str(other_home)
+                    with self.assertRaises(RuntimeTargetError):
+                        LiveWakeRestorer(root, now=clock).prepare(target)
+                    self.assertEqual(commands, [])
+                    return
                 prepared = LiveWakeRestorer(root, now=clock).prepare(target)
                 self.assertEqual(LiveWakeRestorer(root, now=clock).prepare(target)['thread_id'], THREAD)
             launches = [cmd for cmd in commands if 'new-window' in cmd]

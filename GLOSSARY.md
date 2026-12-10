@@ -297,6 +297,11 @@ A wake session mode that restores the same conversation in a visible terminal
 when needed, using its most recently verified harness and working directory.
 Stock Codex can retain the conversation as idle after its terminal closes.
 Wake can restore that conversation when complete inventory verifies detachment.
+Scheduled restoration verifies the exact conversation, namespace, selected home
+and project in the native store. Filesystem device/inode history and provider
+login identity do not veto that stored conversation after reboot or login changes.
+Historical binding fields remain readable; store identity and permissions still
+gate every restoration. This does not authorize selecting a different account home.
 When the original slot is vacant and there is no matching idle placeholder,
 Wake uses that slot without moving other tabs.
 For an owned tmux server at a pinned private socket, a confirmed dead socket
