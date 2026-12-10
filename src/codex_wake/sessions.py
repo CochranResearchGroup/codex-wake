@@ -84,6 +84,7 @@ def tmux_inventory(socket_path: str | None, timeout: float, *, shell_metadata: b
             raise SharedSourceError('tmux observation timed out')
         row = dict(zip(fields, values))
         row['socket'] = socket_path
+        row['pane_title_raw'] = row['pane_title']
         row['pane_title'] = _canonical_tmux_title(row['pane_title'])
         identity = identities.get(row['pane_tty'])
         row['client_pid'] = identity[0] if identity else None
@@ -149,25 +150,34 @@ def build_snapshot(threads: list[dict[str, Any]], panes: list[dict[str, Any]], s
                    agent_path=thread.get('agentPath') or spawn.get('agent_path'),
                    can_accept_direct_input=thread.get('canAcceptDirectInput'),
                    model_provider=thread.get('modelProvider'), agent_nickname=thread.get('agentNickname'),
-                   agent_role=thread.get('agentRole'), runtime_state=state, provider_status=status,
+                   agent_role=thread.get('agentRole'), forked_from_id=thread.get('forkedFromId'),
+                   session_tree_id=thread.get('sessionId'), runtime_state=state, provider_status=status,
                    active_flags=flags, binding_status='unbound', attachments=[], warnings=[])
         rows.append(row)
         by_id[thread['id']] = row
+    from .session_bindings import identity_match
     for pane in panes:
-        candidates = [row for row in rows if row['thread_id'] and row['name'] and row['cwd']
-                      and row['name'] == _canonical_tmux_title(pane['pane_title'])
-                      and row['cwd'] == pane['pane_current_path']]
-        if pane['client_pid'] is not None and len(candidates) == 1:
+        identity = identity_match(rows[:len(threads)], pane)
+        reason = None
+        if identity is None:
+            candidates = [row for row in rows[:len(threads)] if row['thread_id'] and row['name'] and row['cwd']
+                          and row['name'] == _canonical_tmux_title(pane['pane_title'])
+                          and row['cwd'] == pane['pane_current_path']]
+            evidence = 'metadata_matched'
+        else:
+            candidates, reason = identity
+            evidence = 'identity_matched'
+        if pane['client_pid'] is not None and len(candidates) == 1 and not reason:
             row = candidates[0]
-            row['attachments'].append(dict(pane, evidence='metadata_matched'))
-            row['binding_status'] = 'metadata_matched'
+            row['attachments'].append(dict(pane, evidence=evidence))
+            row['binding_status'] = evidence
         else:
             rows.append(dict(thread_id=None, name=_canonical_tmux_title(pane['pane_title']),
                              cwd=pane['pane_current_path'], source='tmux', parent_thread_id=None,
                              agent_path=None, runtime_state='unknown', provider_status=None, active_flags=[],
                              binding_status=('ambiguous' if len(candidates) > 1 and pane['client_pid']
                                              else 'candidate' if pane['client_pid'] else 'not_codex'),
-                             attachments=[pane], warnings=[],
+                             binding_reason=reason, attachments=[pane], warnings=[],
                              candidates=[x['thread_id'] for x in candidates]))
     return dict(schema_version=1, observed_at=now(), complete=all(
         value['availability'] == 'available' for value in sources.values()), sources=sources, sessions=rows)
@@ -183,7 +193,8 @@ def observe(*, endpoint: str = 'unix://', socket_path: str | None = None, timeou
             endpoint = locate_shared_endpoint(timeout=timeout)
         with SharedAppServerReader(endpoint, timeout=timeout) as reader:
             threads = reader.loaded_threads()
-        sources['app_server'] = dict(endpoint=endpoint, observed_at=now(), availability='available', error_code=None)
+        sources['app_server'] = dict(endpoint=endpoint, observed_at=now(), availability='available', error_code=None,
+                                     home=reader.server_metadata.get('codexHome'))
     except (SharedSourceError, OSError) as exc:
         sources['app_server'] = dict(endpoint=endpoint, observed_at=now(), availability='unavailable', error_code=type(exc).__name__)
     try:
@@ -252,6 +263,11 @@ def revalidate_attachment(attachment: dict[str, Any]) -> bool:
         if len(candidates) != 1:
             return False
         pane = candidates[0]
+        from .session_bindings import title_identity
+        if attachment.get('evidence') == 'identity_matched' and title_identity(
+                pane.get('pane_title_raw', pane['pane_title'])) != title_identity(
+                attachment.get('pane_title_raw', attachment['pane_title'])):
+            return False
         return (pane['client_pid'] is not None and all(
             pane[key] == attachment[key] for key in (
                 'client_pid', 'client_start_time_ticks', 'pane_current_path', 'pane_title',
