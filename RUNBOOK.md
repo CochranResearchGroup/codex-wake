@@ -11221,3 +11221,19 @@ time-budget competition. Production job timeout enforcement unchanged and tested
 Current native observerPASS9.353s; all original focused blockers pass. New
 validated suite4750b4ce RUNNING with unchanged-source gate. Old verified suite
 is a failed retained run. Review1/TDD1 preserved; main and live services untouched.
+
+
+## P277 | 2026-12-10 | Final qualification and custody
+
+Coherent comprehensive4750b4ce PASS3117tests/16skips/1802.364s, exit0 and source
+manifest unchanged. Earlier failed4d45c5ba receipt retained. Completion audit then
+reproduced unchanged oldpin after source loss hiding newer unassigned work. One
+branch correction5bb7c8b3 now defers this case to established ambiguity handling;
+confirmed live/switch/correction/mirror authority remains. Maintained red then
+focused23PASS8.537s; installed native17PASS56.244s, zero providers/owned leftovers.
+Final source has affected-surface validation after the full-suite ancestor, not a
+second comprehensive pass. Observer/resource current5ccdc33e checks pass frozen
+gates. Canonical evidence: docs/dev/evidence/plan0277/final-validation.json.
+Review1/TDD1; no hostedCI/production/main-merge effect. Final tracker/custody and
+normal owned-checkout cleanup follow under the same closeout. Dirty main and all
+unrelated worktrees preserved.

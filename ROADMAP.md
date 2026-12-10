@@ -2,10 +2,11 @@
 
 ## P277 | Native catalog and accurate per-tab recovery
 
-Status OPEN pending final comprehensive validation. Spec #837, children #838-#844
-tracker-closed after installed native acceptance. Plan0277 and evidence/plan0277
-retain scope, one review/TDD pass, native/resource checks and final suite status.
-No production rollout or broader #826 closure is implied.
+Status CLOSED for source and installed acceptance. Spec #837 and seven children
+#838-#844 delivered on feat/spec837-native-bindings. Comprehensive4750b4ce PASS;
+final narrow5bb7c8b3 correction has focused23PASS and installed17PASS. Exactly one
+review/TDD pass; final-validation.json preserves source and qualification limits.
+Production merge/deployment and broader #826 remote scope remain separate.
 
 ## P269 | Supervisor poll architecture
 

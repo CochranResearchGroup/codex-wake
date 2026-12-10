@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "product_source": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+  "comprehensive": {
+    "source": "4750b4ce3f95a8969199375da5ed1f786afd8436",
+    "command": [
+      "/tmp/wake837-qa/bin/python",
+      "tests/run_unit_tests.py",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_*.py"
+    ],
+    "tier": "comprehensive",
+    "python": "/tmp/wake837-qa/bin/python",
+    "hosted_ci": "skipped_by_policy",
+    "status": "PASS",
+    "timeout_os_seconds": 2500,
+    "pid": 310437,
+    "returncode": 0,
+    "elapsed_os_seconds": 1805.668,
+    "unchanged_source": true,
+    "tests": 3117,
+    "runner_seconds": 1802.364
+  },
+  "final_delta": {
+    "changed_runtime_files": [
+      "src/codex_wake/restore_binding_evidence.py"
+    ],
+    "impact": "One overlay branch called by restore_recent.resolve; unchanged historical pin defers to existing candidate reconciliation. No transport, store schema, launch, observer or timing changes.",
+    "maintained_red": "unchanged-pin-maintained-red.log: exact ambiguity assertion failed before fix",
+    "focused": {
+      "tests": 23,
+      "seconds": 8.537,
+      "status": "PASS",
+      "command": "PYTHONPATH=src:tests /tmp/wake837-qa/bin/python tests/run_unit_tests.py test_restore_binding_evidence test_restore_selection test_manual_restore_placement test_restore_here test_restore_history"
+    },
+    "lint": "ruff0.14.2 F821,F822,F823 PASS",
+    "initial_selection_error": "Three nonexistent module names produced import errors; retained unchanged-pin-focused-green.log. Corrected maintained module selection passed; no assertion was removed.",
+    "full_suite_on_final_delta": false,
+    "selection_rationale": "Frozen comprehensive ancestor plus known one-file impact, focused public selection/placement tests and installed full affected restore journey. No second comprehensive run claimed."
+  },
+  "native_restore": {
+    "status": "PASS",
+    "source_commit": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "unchanged-historical-pin-holds-newer-unassigned-work-and-explicit-state-restores-in-place",
+      "interrupted-per-tab-intent-reuses-staged-client-before-another-launch",
+      "confirmed-post-pin-non-newest-own-id-wins-over-global-recency",
+      "explicit-historical-state-keeps-original-id",
+      "explicit-correction-controls-restore-without-live-fabrication",
+      "draft-held-with-no-extra-window",
+      "existing-tab-name-and-retry-preserved",
+      "post-recovery-pane-transfer-retains-later-conversation-switch",
+      "saved-intentional-mirrors-restored-per-attachment",
+      "only-one-genuinely-missing-tab-recreated",
+      "duplicate-name-shared-project-views-stay-distinct",
+      "mirror-retry-preserves-all-client-identities",
+      "active-conflicting-client-held-without-fallback-tab",
+      "cross-session-mirrors-recover-missing-view-with-survivor-and-retry",
+      "post-pin-moved-tab-retains-current-id-and-client-without-extra-tab"
+    ],
+    "provider_turns": 0,
+    "elapsed_seconds": 56.244,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "owned_namespace_removed": true,
+    "budget_breach": false
+  },
+  "resources": {
+    "status": "PASS",
+    "source": "5ccdc33e5382d307538f533e89d65e1bef245c5c",
+    "tabs": 40,
+    "native_clients": 2,
+    "workloads": {
+      "idle": {
+        "cpu_delta_ms_per_pass": 10.961,
+        "io_delta_bytes_per_pass": 11468.8,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 942080,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      },
+      "change": {
+        "cpu_delta_ms_per_pass": 5.061,
+        "io_delta_bytes_per_pass": 0.0,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 323584,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      }
+    },
+    "frozen_limits": {
+      "cpu_delta_ms_per_pass": 25,
+      "io_delta_bytes_per_pass": 65536,
+      "hwm_delta_bytes": 16777216
+    },
+    "memory_measurement": "own-process /proc VmHWM and VmRSS; raw getrusage reports retained",
+    "terminal_command_count": "not instrumented; retained owners and existing observation budget unchanged"
+  },
+  "review_invocations": 1,
+  "postreview_tdd_invocations": 1,
+  "hosted_ci": "skipped_by_policy",
+  "environment": "Linux/WSL Python3.12, stock Codex0.174.0, real disposable tmux/native clients; Python3.11/Windows/SSH not newly qualified",
+  "production_touched": false,
+  "limits": [
+    "No production installation, main merge or live restore",
+    "40tabs/two native clients; exact terminal-control count not instrumented",
+    "Nonblocking R4 duplicated scope construction retained as backlog",
+    "First failed comprehensive and intermediate unknown timing diagnostic retained"
+  ]
+}

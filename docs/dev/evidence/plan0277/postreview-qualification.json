@@ -1,5 +1,5 @@
 {
-  "source": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+  "source": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
   "review": {
     "invocations": 1,
     "base": "4b9408a924ce879e758b6ac049696897644bc91c",
@@ -30,10 +30,12 @@
   },
   "native_restore": {
     "status": "PASS",
-    "seconds": 63.7,
+    "source_commit": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
     "checks": [
       "installed-roster-three-exact-native-conversations",
       "cwd-account-build-remote-endpoint-observed",
+      "unchanged-historical-pin-holds-newer-unassigned-work-and-explicit-state-restores-in-place",
       "interrupted-per-tab-intent-reuses-staged-client-before-another-launch",
       "confirmed-post-pin-non-newest-own-id-wins-over-global-recency",
       "explicit-historical-state-keeps-original-id",
@@ -48,11 +50,18 @@
       "active-conflicting-client-held-without-fallback-tab",
       "cross-session-mirrors-recover-missing-view-with-survivor-and-retry",
       "post-pin-moved-tab-retains-current-id-and-client-without-extra-tab"
-    ]
+    ],
+    "provider_turns": 0,
+    "elapsed_seconds": 56.244,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "owned_namespace_removed": true,
+    "budget_breach": false
   },
   "native_observer": {
     "status": "PASS",
-    "seconds": 10.932,
+    "source_commit": "5ccdc33e5382d307538f533e89d65e1bef245c5c",
     "checks": [
       "installed-roster-three-exact-native-conversations",
       "cwd-account-build-remote-endpoint-observed",
@@ -64,27 +73,29 @@
       "observer-restart-withdraws-persisted-confidence-before-reconciliation",
       "unchanged-binding-no-duplicate-transition",
       "one-retained-native-endpoint-window-names-preserved"
-    ]
+    ],
+    "elapsed_seconds": 9.353
   },
   "resources": {
     "status": "PASS",
+    "source": "5ccdc33e5382d307538f533e89d65e1bef245c5c",
     "tabs": 40,
     "native_clients": 2,
     "workloads": {
       "idle": {
-        "cpu_delta_ms_per_pass": 7.271,
+        "cpu_delta_ms_per_pass": 10.961,
         "io_delta_bytes_per_pass": 11468.8,
         "hwm_delta_bytes": 0,
-        "rss_delta_bytes": 954368,
+        "rss_delta_bytes": 942080,
         "native_protocol_requests": 0,
         "native_connections_replaced": 0,
         "terminal_owners_replaced": 0
       },
       "change": {
-        "cpu_delta_ms_per_pass": 1.312,
-        "io_delta_bytes_per_pass": 4505.6,
+        "cpu_delta_ms_per_pass": 5.061,
+        "io_delta_bytes_per_pass": 0.0,
         "hwm_delta_bytes": 0,
-        "rss_delta_bytes": 352256,
+        "rss_delta_bytes": 323584,
         "native_protocol_requests": 0,
         "native_connections_replaced": 0,
         "terminal_owners_replaced": 0
@@ -110,7 +121,7 @@
     "tested_source": "dc38086a; these transport owners unchanged at final source"
   },
   "comprehensive": {
-    "status": "RUNNING",
+    "status": "PASS",
     "source": "4750b4ce3f95a8969199375da5ed1f786afd8436",
     "receipt": "private validated-unit-result.json",
     "previous": {
@@ -121,7 +132,27 @@
       "skipped": 16,
       "seconds": 2114.549,
       "receipt": "private verified-unit-result.json; retained unchanged"
-    }
+    },
+    "command": [
+      "/tmp/wake837-qa/bin/python",
+      "tests/run_unit_tests.py",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_*.py"
+    ],
+    "tier": "comprehensive",
+    "python": "/tmp/wake837-qa/bin/python",
+    "hosted_ci": "skipped_by_policy",
+    "timeout_os_seconds": 2500,
+    "pid": 310437,
+    "returncode": 0,
+    "elapsed_os_seconds": 1805.668,
+    "unchanged_source": true,
+    "tests": 3117,
+    "runner_seconds": 1802.364,
+    "skipped": 16
   },
   "hosted_ci": "skipped_by_policy",
   "provider_turns": 0,
@@ -198,13 +229,26 @@
   },
   "completion_audit_remaining": {
     "implementation_decision": 19,
-    "status": "REPRODUCED_UNFIXED",
-    "behavior": "Unchanged pre-gap pin must not silently defeat newer unassigned work after source loss",
-    "public_seam": "restore_recent.resolve",
-    "prepared_correction": "one overlay branch; not yet applied",
-    "prepared_matrix": "red on frozen source; green with process-local private module",
-    "native_qualification": "pending",
-    "comprehensive_source": "4750b4ce3f95a8969199375da5ed1f786afd8436",
-    "parent837": "OPEN"
+    "status": "FIXED_AND_QUALIFIED",
+    "source": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+    "evidence": "final-validation.json; maintained red, focused23PASS8.537s and installed17PASS56.244s",
+    "remaining": "parent tracker, remote final custody and checkout cleanup"
+  },
+  "final_delta": {
+    "changed_runtime_files": [
+      "src/codex_wake/restore_binding_evidence.py"
+    ],
+    "impact": "One overlay branch called by restore_recent.resolve; unchanged historical pin defers to existing candidate reconciliation. No transport, store schema, launch, observer or timing changes.",
+    "maintained_red": "unchanged-pin-maintained-red.log: exact ambiguity assertion failed before fix",
+    "focused": {
+      "tests": 23,
+      "seconds": 8.537,
+      "status": "PASS",
+      "command": "PYTHONPATH=src:tests /tmp/wake837-qa/bin/python tests/run_unit_tests.py test_restore_binding_evidence test_restore_selection test_manual_restore_placement test_restore_here test_restore_history"
+    },
+    "lint": "ruff0.14.2 F821,F822,F823 PASS",
+    "initial_selection_error": "Three nonexistent module names produced import errors; retained unchanged-pin-focused-green.log. Corrected maintained module selection passed; no assertion was removed.",
+    "full_suite_on_final_delta": false,
+    "selection_rationale": "Frozen comprehensive ancestor plus known one-file impact, focused public selection/placement tests and installed full affected restore journey. No second comprehensive run claimed."
   }
 }

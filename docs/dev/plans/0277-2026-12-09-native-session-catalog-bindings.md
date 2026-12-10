@@ -1,6 +1,6 @@
 # P277 | Native session catalog and accurate terminal attachments
 
-State: OPEN
+State: CLOSED
 Owner: primary/coordinator. Work item: #837; related #826 unchanged.
 Tracker: GitHub / CochranResearchGroup/codex-wake.
 Custody: feat/spec837-native-bindings based4b9408a9; separate issue839 worker lane.
@@ -8,28 +8,28 @@ WIP limit: three substantive implementation lanes; primary final validation/clos
 
 ## Current State
 
-All seven children #838-#844 tracker-closed with recorded installed qualification.
-Exactly one final two-axis review and one bounded TDD remediation invocation ran.
-The first comprehensive run at4d45c5ba FAILED (five failures); the exact blocker
-repairs are committed at5ccdc33e/4750b4ce. Current comprehensive4750b4ce remains
-RUNNING with a frozen source manifest; no full-suite pass claimed.
+Implementation and installed acceptance are complete on feat/spec837-native-bindings.
+All seven children #838-#844 are closed. Exactly one broad two-axis review and one
+post-review TDD invocation completed; R1-R3 resolved, nonblocking R4 retained.
+Comprehensive4750b4ce PASS3117tests/16skips/1802.364s with unchanged source.
+Its failed predecessor4d45c5ba remains retained, never relabelled as passing.
 
-Completion audit reproduced a remaining implementation-decision19 gap: an
-unchanged old pin, confirmed before source loss, silently bypasses newer
-unassigned work. A one-branch correction and consolidated live/lost/switched
-regression are prepared privately. Red on current source and prepared-module
-green are recorded; correction is NOT applied or installed-qualified. Parent
-#837 remains OPEN regardless of the pending comprehensive outcome.
+Final product5bb7c8b3 fixes completion-audit decision19: an unchanged historical
+pin defers to ambiguity reconciliation when newer work is unassigned. Maintained
+red observed before correction; focused23PASS8.537s; installed native17PASS56.244s
+with zero provider requests/owned leftovers. Only one runtime file changed after
+the comprehensive snapshot. This later source has affected-surface qualification,
+not a second comprehensive pass. See evidence/plan0277/final-validation.json.
 
-Worker checkouts removed after remote custody. Integration checkout remains for
-the exact live suite, bounded correction and final custody. Dirty main and all
-unrelated worktrees remain preserved. No production effect, native rebuild,
-hosted CI, merge or deployment.
+Current observer5ccdc33e nativePASS9.353s;40tabs/two-client idle/change resource
+measurements remain within frozen gates. Catalog/configuration/launch/correction
+transport and native owners retain their recorded independent qualification.
+No production config/client/service effect, main merge, native rebuild or hostedCI.
 
-Time authority: StableTime qualified04:10:57Z Dec10. Allocation01:37:56Z.
-Soft04:10 implementation reserve revised only for the reproduced I19 delta:
-correction/qualification by04:25Z if coherent suite terminal permits; checkpoint
-by04:30Z; user hard ceiling04:37:56Z. Otherwise retain the unresolved gate.
+Final tracker readback, exact remote custody and normal task-checkout cleanup are
+closeout actions; goal remains active until these finish. Dirty main/unrelated
+worktrees remain preserved. Allocation01:37:56Z Dec10, hard ceiling04:37:56Z;
+checkpoint reserve04:30Z. Memory disposition unavailable, no write attempted.
 
 ## Scope and authority
 
@@ -91,9 +91,10 @@ Planning/publication: achieved — approved spec and all seven labelled child
 issues exist; native hierarchy/blockers match the approved acyclic graph;
 #826 unchanged; local plan and research pointers reconciled.
 
-Implementation: in progress — each child must satisfy its public acceptance;
-whole feature requires all seven outcomes, local validation, installed native
-qualification and separately evidenced integration/deployment. Remaining execution follows the validated dependency graph.
+Implementation: source and installed acceptance achieved for all seven children.
+Integration branch is qualified by local checks and installed native journeys.
+Production merge/deployment and broader #826 remote scope remain separate; they
+are not claimed or authorized by this allocation.
 
 ## Memory disposition
 
@@ -219,3 +220,15 @@ New coherent comprehensive run is validated-unit-result.json/log at4750b4ce;
 RUNNING, no pass claimed. The earlier verified result is FAILED, not current.
 Review/TDD invocation counts remain1/1; exact final-suite corrections extend
 the same remediation. No new broad review, production effect or hostedCI.
+
+
+## Final source qualification | 2026-12-10
+
+Final-validation.json records comprehensive4750 PASS and the narrow5bb7c8b3 delta
+separately. The completion-audit stale-pin counterexample is now an installed
+17-check journey, including exact historical override, mirrored views, moved tabs,
+replacement chains, held drafts and idempotent crash retry. Focused public tests
+cover live unchanged, historical unchanged and switched identities across moved
+locations. First incorrect test-module selection is retained as a harness command
+error; the corrected23-test selection passes. No full-suite result is claimed
+for5bb7c8b3. Review/TDD counts remain1/1. Final custody/cleanup receipt is private.
