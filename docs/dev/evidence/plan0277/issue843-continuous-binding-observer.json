@@ -1,0 +1,151 @@
+{
+  "issue": 843,
+  "spec": 837,
+  "status": "validated_worker_source",
+  "source_commit": "58211374d8c2a2f907b8319cdc14339f1a62c32a",
+  "installed_prefix": "/tmp/wake843-qa",
+  "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+  "native_elapsed_seconds": 7.402,
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "native-client-exit-shell-only-pane-withdraws-live-binding",
+    "terminal-server-loss-withdraws-all-live-certainty",
+    "retained-feed-disconnect-withdraws-live-binding",
+    "already-loaded-resume-while-disconnected-converges-without-event-replay",
+    "observer-restart-withdraws-persisted-confidence-before-reconciliation",
+    "unchanged-binding-no-duplicate-transition",
+    "one-retained-native-endpoint-window-names-preserved"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "owned_namespace_removed": true,
+  "installed_files": {
+    "cli.py": "8509894099426f957e5477f176de664d9546b778d8af25a1b955a2e5abff48c9",
+    "restore_cli.py": "ae9204f5d3c59d1336aa8fa2259581b60081da267c8ceb5c3ee0674e213f6119",
+    "restore_local.py": "f0f762fe1f796779efb4edb67f4ec5fad1655efac3ef8d8786196cf61bf4944e",
+    "restore_selection.py": "b97a24128a741b1bde4f9d98edf19bf11e47b26c5f44d694afc93d202d6134e7",
+    "tab_recovery.py": "7ce78731179d37fe585a6de8ad39689fbfd47943e6104cbfa2cdb75c1571781a",
+    "wake_restore_placement.py": "c99aa22e5b65243cdbed240a6a77f87d5527ad819b1c0f0c7ac8ce818ff7e908",
+    "restore_batch.py": "e961283bd50f91bcbb16fdc58638d5a12db812527e50c2a1b0bd3706ad20a726",
+    "restore_assignment.py": "a48a232408c786da1bd201bc4d8d746f8548adcdf98273def80bbd9659213bcd",
+    "restore_history.py": "6b5626c68c10fad3a90b2abc3eb27741fb5d09663de5151dd282b654d7dd2f93",
+    "restore_in_place.py": "1cbbbc7506173d58581fed4e084047758cf48beb36f027bfffd687c27a3c11b4",
+    "sessions.py": "27a7511f507e2bb325362ad9ae3d86ae0447db63e6a1d812945f85b82a07ab7b",
+    "shared_app_server.py": "848e294ab797c9a26a35b5f7b0e9b9f1d36a1a73b40965b131cd2f1942034ba2",
+    "session_bindings.py": "bc82c29c4c7b571c70ffdf17c09b9d0029910d7377e2bd9a804885b407d9c7ff",
+    "session_binding_cli.py": "55d3db985ef3ef8c223fa77a0da1770de6a96ff520ae680a43c7a2715f0ef427",
+    "tab_observer.py": "7f0022dbb89ed869745760738b4ba49ffc17a28b89973d4a7a05445899ad6070",
+    "tab_traits.py": "05c9773a752248355ccc3f09794ae5a624bbe7fc291fc95cff620f7a797dbfe5",
+    "tab_observation.py": "cc2f73cd6c2e3da2ad30b9b9afd659c71ff4a38396fbd4262c78c06ee41fcf1b",
+    "session_binding_observer.py": "2a43b7f5d19ca09f08d1690df4ab344b816d197312f85b8b025e8306c16e210a"
+  },
+  "resource_gates": {
+    "frozen_before_benchmark": true,
+    "workload": {
+      "tabs": 40,
+      "native_endpoints": 1,
+      "idle_passes": 20,
+      "change_passes": 10,
+      "scope": "adapter public persistence seam; native transport separately qualified; zero live native clients in microbenchmark"
+    },
+    "gates": {
+      "additional_cpu_ms_per_pass": 25,
+      "additional_peak_rss_bytes": 16777216,
+      "additional_io_bytes_per_pass": 65536,
+      "metadata_connections_per_endpoint": 1,
+      "native_metadata_queries_per_scope_pass": 1,
+      "terminal_batches_per_server_pass": 1
+    },
+    "baseline": "same build_snapshot construction with persistence consumer disabled",
+    "qualification_limits": "microbenchmark measures incremental canonical persistence cost, not whole observer process or forty native clients; native fixture covers retained connection and actual terminal switches"
+  },
+  "resource_observations": {
+    "idle": {
+      "additional_cpu_ms_per_pass": 6.842005449999988,
+      "additional_disk_io_bytes_per_pass": 11468.8,
+      "baseline_memory": {
+        "VmHWM": "312720 kB",
+        "VmRSS": "39180 kB"
+      },
+      "candidate_memory": {
+        "VmHWM": "312720 kB",
+        "VmRSS": "40052 kB"
+      },
+      "native_protocol_requests": {
+        "unix:///tmp/codex-daemon-1000/da7becceec1c4fb2347e38bb26c9ebb5d4dd06d4e54c2bff0951c6a1b37a7aa3": 0
+      },
+      "native_connections_replaced": 0,
+      "terminal_owners_replaced": 0
+    },
+    "change": {
+      "additional_cpu_ms_per_pass": 5.221345799999999,
+      "additional_disk_io_bytes_per_pass": 0.0,
+      "baseline_memory": {
+        "VmHWM": "312720 kB",
+        "VmRSS": "39756 kB"
+      },
+      "candidate_memory": {
+        "VmHWM": "312720 kB",
+        "VmRSS": "40204 kB"
+      },
+      "native_protocol_requests": {
+        "unix:///tmp/codex-daemon-1000/da7becceec1c4fb2347e38bb26c9ebb5d4dd06d4e54c2bff0951c6a1b37a7aa3": 0
+      },
+      "native_connections_replaced": 0,
+      "terminal_owners_replaced": 0
+    }
+  },
+  "qualification_limits": [
+    "Incremental persistence microbenchmark plus forty terminal windows with two active stock native clients; not forty native clients.",
+    "Native protocol request counters include metadata reads and were zero during measured baseline/candidate passes.",
+    "Two existing per-session tmux retained feeds were reused; no new terminal query code introduced. Exact control-channel command count was not instrumented.",
+    "getrusage reports inconsistent 2.6GiB in inherited WSL fixture; raw preserved, /proc VmHWM constant in same-process baseline/candidate; separate subprocess /proc memory corroboration retained.",
+    "No performance savings claim; bounded additional-cost gates only.",
+    "Terminal change workload uses bounded retained metadata polling; not every rapid shell title mutation is individually delivered. Actual native conversation switch and disappearance separately qualified."
+  ],
+  "local_checks": [
+    {
+      "command": "PYTHONPATH=src /tmp/wake843-qa/bin/python -m unittest discover -s tests -p 'test_session_binding*.py'",
+      "result": "12 passed in6.360s"
+    },
+    {
+      "command": "PYTHONPATH=src /tmp/wake843-qa/bin/python -m unittest discover -s tests -p 'test_tab_observ*.py'",
+      "result": "18 passed in5.422s"
+    },
+    {
+      "command": "ruff0.14.2 check --select F821,F822,F823 src scripts tests .codex/hooks",
+      "result": "pass"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "first_failures": [
+    {
+      "command": "python -m unittest discover -s tests -p test_session_binding_observer.py",
+      "result": "environment lacked installed package; reran with PYTHONPATH=src"
+    },
+    {
+      "command": "PYTHONPATH=src python -m unittest discover -s tests -p test_session_binding_observer.py",
+      "result": "red missing session_binding_observer before implementation"
+    },
+    {
+      "command": "source two-session merge regression",
+      "result": "red confirmed-state assertion before grouping rows by binding evidence"
+    },
+    {
+      "command": "ruff default selection",
+      "result": "30 style errors including preexisting compressed statements; canonical CI selection F821/F822/F823 passes"
+    }
+  ],
+  "raw_evidence_directory": "/home/ecochran76/.local/state/codex-wake/qualification/spec837-implementation/issue843",
+  "hosted_ci": "skipped_operator_cost_policy",
+  "memory_disposition": {
+    "disposition": "unavailable",
+    "reason": "Worker delivers canonical curated artifact to coordinating agent; no Graphiti service/write attempted."
+  }
+}
