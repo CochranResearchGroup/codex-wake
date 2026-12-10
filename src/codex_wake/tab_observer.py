@@ -177,6 +177,9 @@ class TabObserver:
         # Requalify host-owned transports on the first tick. A socket may appear
         # after owner construction, before its configuration baseline is captured.
         self.configuration = self._configuration() if self.external_owner else None
+        from .session_binding_observer import BindingObserver
+        self.binding_observer = BindingObserver(self.root, servers=[c.get('socket_path')
+            for c in self.owner.workspaces.values() if c.get('socket_path')])
         self._prepare_owner()
 
     def _configuration(self):
@@ -244,6 +247,7 @@ class TabObserver:
         from .tab_traits import session_rows
         if self.native_endpoints:
             kwargs['endpoints'] = self.native_endpoints
+        kwargs['snapshot_consumer'] = self._binding_snapshot
         result = session_rows(root, reader_factory=lambda endpoint, timeout:
                               _NativeReader(self, endpoint, timeout), **kwargs)
         for row in result['sessions']:
@@ -253,6 +257,16 @@ class TabObserver:
                                            self.native[source].status()['state'] == 'connected')
             row['source_epoch'] = state.get('epoch') if state else None
         return result
+
+    def _binding_snapshot(self, snapshot, server):
+        endpoint = snapshot['sources']['app_server']['endpoint']
+        feed = self.native.get(endpoint)
+        # A finite fallback may aid display discovery, but cannot claim retained
+        # source continuity while its owner is disconnected.
+        if feed is None or feed.status()['state'] != 'connected':
+            self.binding_observer.unavailable(endpoint)
+            return
+        self.binding_observer.observe(snapshot, server)
 
     def _accept(self, key, event):
         epoch, sequence = event.get('epoch'), event.get('sequence')
@@ -340,6 +354,7 @@ class TabObserver:
         self._dirty_resources.clear();self._all_revisions_dirty=False
 
     def _source_lost(self, endpoint):
+        self.binding_observer.unavailable(endpoint)
         self._projection_dirty = True
         for resource in self.resources:
             changed = False
