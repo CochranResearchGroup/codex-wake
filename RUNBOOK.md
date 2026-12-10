@@ -11196,3 +11196,37 @@ selected in read-only preview; older busy client preserved. Pane processes and
 monitor unchanged, no live restore. Localplan CLOSED; parent826 broader scope
 open. Curatedsession-recency-deployment.json; memory unavailable (no qualified
 Wake route), no write attempted. Dirty primary/codex-util work retained.
+
+
+## P277 | 2026-12-09 | Approved spec and tickets published
+
+Published spec #837 and seven ready-for-agent children #838–#844 after operator
+approval of public installed-native seams and dependency granularity. Verified
+all issue labels/readbacks,7native sub-issue links and9native blocking links.
+Initial unblocked frontier838/839. Existing826 unchanged. Plan0277 now references
+canonical tracker authority; research note0012 retains feasibility evidence.
+No implementation, configuration changes, live restore, commit or deployment.
+Dirty main/unrelated work retained; no task worktree created. Memory unavailable:
+prior atlas discovery timed out and connector absent; no write attempted.
+
+Historical entry above describes publication on Dec9. Subsequent #837 branch
+delivery is qualified on f7db7e77; it is not part of this main snapshot.
+
+## P278 | 2026-12-10 | Dirty primary reconciliation
+
+Primary1aa49867 was249commits behind canonical4b9408a9, with19modified/untracked
+files. Exact bytes were verified on archive/dirty-main-20261210 at4c971626, with
+private patch/tar/manifest custody before stash and fast-forward. Existing stashes
+and unrelated worktrees preserved. Recurring outage handling is already upstream
+atd855d52d with stricter denial protection; four focused attention regressions
+PASS3.283s, no runtime source change. Older lifecycle headers remain current;
+unique P276 accepted design and event terminology preserved. No service/profile
+change, provider request or live restore. Plan0278 owns final review/custody gates.
+
+P278 final source validation: one Standards/Spec review returned0/0findings. One
+bounded TDD pass resolved inherited P274 planning-header failure without changing
+its scope or behavior. Planning audit passes;22schedule/calendar checks PASS22.044s
+in the declared-dependency Python3.12 environment. Initial17missing-websockets
+import errors retained. No source/test/runtime change. Exact19-file dispositions
+and archive hashes: evidence/plan0278/reconciliation.json. Canonical integration,
+primary status and cleanup use final provider/Git readbacks. Broader420 stays open.
