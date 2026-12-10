@@ -2000,3 +2000,16 @@ selected in read-only preview; older busy client preserved. Pane processes and
 monitor unchanged, no live restore. Localplan CLOSED; parent826 broader scope
 open. Curatedsession-recency-deployment.json; memory unavailable (no qualified
 Wake route), no write attempted. Dirty primary/codex-util work retained.
+
+
+## P276 | Session turn-event design
+
+OPEN design interview: [Plan0276](docs/dev/plans/0276-2026-12-08-session-turn-events.md)
+retains18accepted operator decisions and the unresolved interview frontier.
+No reporting/subscription implementation or configuration rollout is claimed.
+
+## P278 | Dirty primary reconciliation
+
+CLOSED source/document reconciliation: #845, bounded from #420. Main synchronized after exact dirty-file
+archive custody; unique P276 design and missing glossary meaning retained.
+See [Plan0278](docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md).

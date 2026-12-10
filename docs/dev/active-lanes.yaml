@@ -8,12 +8,25 @@ lanes:
     plan: docs/dev/plans/0277-2026-12-09-native-session-catalog-bindings.md
     branch: feat/spec837-native-bindings
     target: origin/main
-    plan_state: OPEN
-    custody_state: REMOTE_BRANCH
+    plan_state: CLOSED
+    custody_state: RELEASE_VALIDATION
     dependencies: []
     overlaps: []
     updated_at: 2026-12-10
-    disposition: 838-844 closed; one review/TDD pass complete; first suite5fail repaired; validated rerun4750b4ce active. Shared registration primary-owned; no production effects.
+    disposition: 837-844 closed; one review/TDD pass complete; comprehensive4750 PASS plus qualified final delta5bb7c8b3. Explicit PR/merge/deploy authorization now active; combined-source validation in progress.
+  - id: DIRTY-MAIN-P278
+    owner: primary / ecochran76
+    objective: Preserve dirty-primary history and retain unique accepted design
+    work_items: ['#845', '#420']
+    plan: docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md
+    branch: chore/reconcile-dirty-main
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: PUBLISHED
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-10
+    disposition: Exact archive source preserved; unique accepted design reconciled, one review/TDD pass complete; provider readback owns integration state.
   - id: MANUAL-IN-PLACE-0826
     owner: primary / ecochran76
     objective: Reuse existing tabs during local native manual restore
