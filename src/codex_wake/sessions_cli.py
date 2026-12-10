@@ -106,6 +106,7 @@ def add_sessions_parser(subparsers):
             command.add_argument('--name', required=True)
             command.add_argument('--codex-path', default='codex')
             command.add_argument('--extra-attachment', action='store_true')
+            command.add_argument('--intent', help='stable launch intent for safe retry')
         else:
             command.add_argument('selector')
             command.add_argument('--force', action='store_true')

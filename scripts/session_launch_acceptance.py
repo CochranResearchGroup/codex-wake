@@ -34,7 +34,13 @@ def launch_case(tmux, workspace, report, root, env, prefix, wake, binary, endpoi
             assert time.monotonic()<deadline,'launch readiness timed out'
             time.sleep(.05)
     before=tmux('list-windows','-t','fixture','-F','#{window_id}:#{window_name}').splitlines()
-    first=open_session(SimpleNamespace(**parameters),wake)
+    command=[str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'sessions','open',
+        '--new','--cwd',str(workspace),'--name','Launch-A','--intent','launch-first',
+        '--tmux-session','fixture','--tmux-socket',mux,'--app-server',endpoint,
+        '--codex-path',str(binary),'--timeout','5','--json']
+    public=subprocess.run(command,env=env,cwd=root,text=True,capture_output=True,timeout=30)
+    assert public.returncode==0,(public.stdout,public.stderr)
+    first=json.loads(public.stdout)
     assert first['ready'] and first['launch_status']=='confirmed',first
     record=journal.show('launch-first')
     assert record['requested_conversation_id'] is None and record['created_conversation_id']==first['thread_id']

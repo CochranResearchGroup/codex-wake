@@ -25,10 +25,15 @@ class BindingTransportTests(unittest.TestCase):
             scope=dict(host=socket.gethostname(),environment=os.environ.get('WSL_DISTRO_NAME') or os.name,
                        home=str(home),endpoint='unix:///private/native.sock',server='/private/tmux.sock',server_generation='birth')
             binding=BindingHistory(root).observe(snapshot,scope=scope)['bindings'][0]
+            from codex_wake.session_launches import LaunchJournal
+            LaunchJournal(root).begin('pending-public',home=str(home),endpoint=scope['endpoint'],
+                intended_attachment=dict(server=scope['server'],session='default',name='Shared',cwd='/work'))
             cli=subprocess.run([sys.executable,'-m','codex_wake.entrypoint','--wake-root',str(root),
                 'sessions','bindings','list','--saved','--home',str(home),'--json'],text=True,capture_output=True)
             self.assertEqual(cli.returncode,0,cli.stdout+cli.stderr)
             expected=json.loads(cli.stdout)
+            self.assertEqual(expected['launch_intents'][0]['intent'],'pending-public')
+            self.assertEqual(expected['launch_intents'][0]['status'],'pending')
             runner=CommandRunner(wake_root=root)
             observed,error=runner.call('wake_environment_discovery_bindings_list',dict(home=str(home),saved=True))
             self.assertFalse(error,observed);self.assertEqual(observed,expected)

@@ -33,6 +33,8 @@ def execute(root, operation, arguments, *, app_server='unix://', tmux_socket=Non
         return Corrections(root).execute(operation,arguments)
     result = request(root, operation.rsplit('.', 1)[1], **arguments,
                      app_server=app_server, tmux_socket=tmux_socket)
+    from .session_launches import annotate_bindings as annotate_launches
+    result=annotate_launches(root,result,home=arguments.get('home'))
     from .session_binding_corrections import annotate_bindings
     return annotate_bindings(root,result,arguments.get('home'),selector=arguments.get('selector'),
                              history=operation.endswith('.history'))
