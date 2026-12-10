@@ -7160,6 +7160,418 @@ Transport: Local human CLI only.
 codex-wake --wake-root ROOT tabs startup status
 ```
 
+## environment discovery catalog list
+
+Read saved native conversation metadata without loading threads or starting clients.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_catalog_list`).
+
+```sh
+codex-wake --wake-root ROOT sessions catalog list --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery catalog list [-h] [--home HOME]
+                                                     [--cwd CWD] [--here]
+                                                     [--archived]
+                                                     [--query QUERY]
+                                                     [--limit LIMIT]
+                                                     [--cursor CURSOR]
+                                                     [--json]
+
+options:
+  -h, --help       show this help message and exit
+  --home HOME
+  --cwd CWD
+  --here
+  --archived
+  --query QUERY
+  --limit LIMIT
+  --cursor CURSOR
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `cwd` | no | cwd. |
+| `archived` | no | archived. |
+| `query` | no | Filter permitted saved conversation metadata (default: all). |
+| `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
+| `cursor` | no | cursor. |
+
+## environment discovery catalog show
+
+Read saved native conversation metadata without loading threads or starting clients.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_catalog_show`).
+
+```sh
+codex-wake --wake-root ROOT sessions catalog show --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery catalog show [-h] [--home HOME]
+                                                     [--cwd CWD] [--here]
+                                                     [--archived]
+                                                     [--query QUERY]
+                                                     [--limit LIMIT]
+                                                     [--cursor CURSOR]
+                                                     --thread-id THREAD_ID
+                                                     [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME
+  --cwd CWD
+  --here
+  --archived
+  --query QUERY
+  --limit LIMIT
+  --cursor CURSOR
+  --thread-id THREAD_ID
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `cwd` | no | cwd. |
+| `archived` | no | archived. |
+| `query` | no | Filter permitted saved conversation metadata (default: all). |
+| `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
+| `cursor` | no | cursor. |
+| `thread_id` | yes | Native saved conversation identifier in its owning account. |
+
+## environment discovery bindings list
+
+Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_list`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings list --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings list [-h] [--home HOME]
+                                                      [--app-server APP_SERVER]
+                                                      [--tmux-socket TMUX_SOCKET]
+                                                      [--timeout TIMEOUT]
+                                                      [--saved] [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME           exact selected Codex home; verified against the
+                        connected daemon
+  --app-server APP_SERVER
+  --tmux-socket TMUX_SOCKET
+  --timeout TIMEOUT
+  --saved               read retained observations without native/terminal I/O
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `timeout` | no | timeout. |
+| `saved` | no | saved. |
+
+## environment discovery bindings show
+
+Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_show`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings show --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings show [-h] [--home HOME]
+                                                      [--app-server APP_SERVER]
+                                                      [--tmux-socket TMUX_SOCKET]
+                                                      [--timeout TIMEOUT]
+                                                      [--saved] [--json]
+                                                      selector
+
+positional arguments:
+  selector              attachment key or exact pane:%ID selector
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME           exact selected Codex home; verified against the
+                        connected daemon
+  --app-server APP_SERVER
+  --tmux-socket TMUX_SOCKET
+  --timeout TIMEOUT
+  --saved               read retained observations without native/terminal I/O
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `timeout` | no | timeout. |
+| `saved` | no | saved. |
+| `selector` | yes | Account name or configured alias. |
+
+## environment discovery bindings history
+
+Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_history`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings history --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings history [-h] [--home HOME]
+                                                         [--app-server APP_SERVER]
+                                                         [--tmux-socket TMUX_SOCKET]
+                                                         [--timeout TIMEOUT]
+                                                         [--saved] [--json]
+                                                         [--limit LIMIT]
+                                                         selector
+
+positional arguments:
+  selector              attachment key or exact pane:%ID selector
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME           exact selected Codex home; verified against the
+                        connected daemon
+  --app-server APP_SERVER
+  --tmux-socket TMUX_SOCKET
+  --timeout TIMEOUT
+  --saved               read retained observations without native/terminal I/O
+  --json
+  --limit LIMIT
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `timeout` | no | timeout. |
+| `saved` | no | saved. |
+| `selector` | yes | Account name or configured alias. |
+| `limit` | no | Maximum recent conversations, from1 to100 (default:10 for shortcuts). |
+
+## environment discovery bindings preview
+
+Preview or record an explicit recovery association; no client launch, terminal input or live binding claim.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_bindings_preview`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings preview --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings preview [-h] --home HOME
+                                                         --workspace WORKSPACE
+                                                         --pane PANE
+                                                         [--thread-id THREAD_ID]
+                                                         [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME
+  --workspace WORKSPACE
+  --pane PANE
+  --thread-id THREAD_ID
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `workspace` | yes | workspace. |
+| `pane` | yes | pane. |
+| `thread_id` | no | Native saved conversation identifier in its owning account. |
+
+## environment discovery bindings correct
+
+Preview or record an explicit recovery association; no client launch, terminal input or live binding claim.
+
+Read-only observation; no model turn.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_bindings_correct`).
+
+```sh
+codex-wake --wake-root ROOT sessions bindings correct --home HOME
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery bindings correct [-h] --home HOME
+                                                         --workspace WORKSPACE
+                                                         --pane PANE
+                                                         --thread-id THREAD_ID
+                                                         --expected-snapshot
+                                                         EXPECTED_SNAPSHOT
+                                                         --idempotency-key
+                                                         IDEMPOTENCY_KEY
+                                                         [--json]
+
+options:
+  -h, --help            show this help message and exit
+  --home HOME
+  --workspace WORKSPACE
+  --pane PANE
+  --thread-id THREAD_ID
+  --expected-snapshot EXPECTED_SNAPSHOT
+  --idempotency-key IDEMPOTENCY_KEY
+  --json
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
+| `workspace` | yes | workspace. |
+| `pane` | yes | pane. |
+| `thread_id` | yes | Native saved conversation identifier in its owning account. |
+| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+| `idempotency_key` | yes | Stable key for this intent; retain it to reconcile an uncertain result. Different inputs conflict. |
+
+## environment discovery identity_configuration preview
+
+Preview or reversibly configure stock session identity output in registered homes; running clients are never restarted.
+
+Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_preview`).
+
+```sh
+codex-wake --wake-root ROOT sessions identity-config preview --account work
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery identity_configuration preview
+       [-h] [--arguments ARGUMENTS] --controller-endpoint CONTROLLER_ENDPOINT
+       --controller-token-file CONTROLLER_TOKEN_FILE
+       [--controller-transport {api,mcp}] [--account ACCOUNT]
+       [--channel {stock,modded}]
+
+options:
+  -h, --help            show this help message and exit
+  --arguments ARGUMENTS
+  --controller-endpoint CONTROLLER_ENDPOINT
+  --controller-token-file CONTROLLER_TOKEN_FILE
+  --controller-transport {api,mcp}
+  --account ACCOUNT
+  --channel {stock,modded}
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `account` | yes | Account name or configured alias. |
+| `channel` | no | Registered native build channel (default: modded). |
+
+## environment discovery identity_configuration apply
+
+Preview or reversibly configure stock session identity output in registered homes; running clients are never restarted.
+
+Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_apply`).
+
+```sh
+codex-wake --wake-root ROOT sessions identity-config apply --account work
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery identity_configuration apply
+       [-h] [--arguments ARGUMENTS] --controller-endpoint CONTROLLER_ENDPOINT
+       --controller-token-file CONTROLLER_TOKEN_FILE
+       [--controller-transport {api,mcp}] [--account ACCOUNT]
+       [--channel {stock,modded}] [--expected-snapshot EXPECTED_SNAPSHOT]
+
+options:
+  -h, --help            show this help message and exit
+  --arguments ARGUMENTS
+  --controller-endpoint CONTROLLER_ENDPOINT
+  --controller-token-file CONTROLLER_TOKEN_FILE
+  --controller-transport {api,mcp}
+  --account ACCOUNT
+  --channel {stock,modded}
+  --expected-snapshot EXPECTED_SNAPSHOT
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `account` | yes | Account name or configured alias. |
+| `channel` | no | Registered native build channel (default: modded). |
+| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+
+## environment discovery identity_configuration rollback
+
+Preview or reversibly configure stock session identity output in registered homes; running clients are never restarted.
+
+Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_rollback`).
+
+```sh
+codex-wake --wake-root ROOT sessions identity-config rollback --account work
+```
+
+### CLI help
+
+```text
+usage: codex-wake environment discovery identity_configuration rollback
+       [-h] [--arguments ARGUMENTS] --controller-endpoint CONTROLLER_ENDPOINT
+       --controller-token-file CONTROLLER_TOKEN_FILE
+       [--controller-transport {api,mcp}] [--account ACCOUNT]
+       [--channel {stock,modded}] [--receipt-id RECEIPT_ID]
+
+options:
+  -h, --help            show this help message and exit
+  --arguments ARGUMENTS
+  --controller-endpoint CONTROLLER_ENDPOINT
+  --controller-token-file CONTROLLER_TOKEN_FILE
+  --controller-transport {api,mcp}
+  --account ACCOUNT
+  --channel {stock,modded}
+  --receipt-id RECEIPT_ID
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `account` | yes | Account name or configured alias. |
+| `channel` | no | Registered native build channel (default: modded). |
+| `receipt_id` | yes | Exact prior migration receipt for a qualified rollback. |
+
 
 ## Local session controller
 

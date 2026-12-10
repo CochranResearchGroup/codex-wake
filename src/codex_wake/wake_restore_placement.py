@@ -27,7 +27,7 @@ def capture_terminal_binding(thread_id, profile):
         return None
     row = matches[0]
     attachments = row.get('attachments', [])
-    if row.get('binding_status') != 'metadata_matched' or len(attachments) != 1:
+    if row.get('binding_status') not in ('metadata_matched','identity_matched') or len(attachments) != 1:
         return None
     attachment = attachments[0]
     if (attachment.get('socket') != socket or attachment.get('pane_current_path') != profile['cwd']

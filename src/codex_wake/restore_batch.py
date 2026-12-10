@@ -82,14 +82,17 @@ def select_current(root, sessions, target):
 
 
 def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
+    from .restore_assignment import intended_views
+    layout=intended_views([tab for session in sessions for tab in session['tabs']])
+    mirrored={(t['server'],t['session'],t['index']) for t in layout if t.get('allow_mirror')}
+    tabs=[dict(t,allow_mirror=(t['server'],t['session'],t['index']) in mirrored) for t in tabs]
     local = LocalRecovery(root)
     local.rebuild_nested = rebuild_nested
     if not any(tab.get('restore_target') for tab in tabs):
         from .restore_assignment import assign
         selected = {(tab['server'], tab['session'], tab['index']) for tab in tabs}
         scopes = {(tab['server'], tab['session']) for tab in tabs}
-        layout = [tab for session in sessions for tab in session['tabs']
-                  if (tab['server'], tab['session']) in scopes]
+        layout = [tab for tab in layout if (tab['server'], tab['session']) in scopes]
         requests = {(tab['server'], tab['session'], tab['index']): tab['requested_destination']
                     for tab in tabs if 'requested_destination' in tab}
         layout = [dict(tab, requested_destination=requests[(tab['server'], tab['session'], tab['index'])])

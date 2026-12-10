@@ -97,7 +97,7 @@ class CodexRuntimeAdapter:
                 snapshot = observe(endpoint=endpoint, timeout=5)
                 matches = [row for row in snapshot['sessions'] if row.get('thread_id') == recipient.session_id]
                 active = (snapshot.get('complete') and len(matches) == 1
-                          and matches[0].get('binding_status') == 'metadata_matched'
+                          and matches[0].get('binding_status') in ('metadata_matched','identity_matched')
                           and len(matches[0].get('attachments', [])) == 1)
                 capabilities['active_tab'] = RuntimeCapability('supported' if active else 'unavailable',
                                                               'exact_metadata_attachment' if active else 'active_attachment_unavailable')

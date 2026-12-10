@@ -185,6 +185,7 @@ class SharedAppServerReader:
         return {key: thread.get(key) for key in (
             "id", "name", "cwd", "status", "source", "parentThreadId", "agentPath",
             "canAcceptDirectInput", "modelProvider", "agentNickname", "agentRole",
+            "forkedFromId", "sessionId",
         )}
 
     def close(self) -> None:

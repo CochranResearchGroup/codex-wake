@@ -2,10 +2,7 @@
 from collections import Counter, defaultdict
 from copy import deepcopy
 import json
-import os
-import shutil
 import subprocess
-from uuid import UUID
 
 from .restore_local import capture_record
 from .agent_resume import fingerprint
@@ -30,26 +27,11 @@ def _scope(record):
 
 
 def _catalog(home, cwd):
-    command = shutil.which('codex-recent')
-    if not command:
-        raise ValueError('codex-recent is unavailable')
-    result = subprocess.run([command, '--json', '--here', '-n', str(_LIMIT)], cwd=cwd,
-                            env=dict(os.environ, CODEX_HOME=home), text=True, capture_output=True, timeout=3)
-    if result.returncode or len(result.stdout) > 262144:
-        raise ValueError('codex-recent did not return bounded metadata')
-    rows = json.loads(result.stdout)
-    if not isinstance(rows, list) or len(rows) > _LIMIT:
-        raise ValueError('invalid codex-recent metadata')
-    seen = set()
-    for row in rows:
-        identifier = row['id']
-        if (not isinstance(identifier, str) or str(UUID(identifier)) != identifier or identifier in seen or row['cwd'] != cwd
-                or row.get('archived') not in (0, False) or row.get('name') is not None and not isinstance(row.get('name'), str)):
-            raise ValueError('ambiguous codex-recent metadata')
-        seen.add(identifier)
-    # The utility owns session-store usage ordering. Roster display timestamps
-    # and filesystem mtimes are deliberately not used to order conversations.
-    return rows
+    from .session_catalog import recent
+    result = recent(home, cwd=cwd, limit=_LIMIT)
+    if not result['complete']:
+        raise ValueError(result['reason'])
+    return result['sessions']
 
 
 def _slot(tab):
@@ -138,6 +120,16 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         for i in native:
             tabs[i]['binding_resolution_error'] = 'recent_binding_history_unavailable'
         return result
+    from .restore_binding_evidence import overlay
+    authoritative=overlay(roster.directory.parent,tabs,native)
+    for i in authoritative:
+        key=_logical_key(tabs[i],native[i])
+        trace=tabs[i].get('binding_selection')
+        if trace:
+            trace['logical_tab_key']=key
+            if pending.get(key) and any(r['identity']['conversation_id']!=trace['selected_conversation_id'] for _,r in pending[key]):
+                tabs[i]['binding_resolution_error']='recent_session_restore_pending'
+    native={i:r for i,r in native.items() if i not in authoritative}
     by_slot = defaultdict(list)
     for tab in history:
         if record := _native(tab):
@@ -214,7 +206,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         for i in order:
             tab = tabs[i]
             if tab.get('binding_resolution_error'):
-                tab['binding_selection'] = dict(source='codex-recent', evidence='ambiguous',
+                tab['binding_selection'] = dict(source='native_catalog', evidence='ambiguous',
                     previous_conversation_id=native[i]['identity']['conversation_id'], candidates=options[i][:8],
                     unassigned_newer=[row['id'] for row in catalog if row['id'] not in known][:8])
                 continue
@@ -228,7 +220,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 source = records[i].get(selected, tab)
                 tab['panes'] = deepcopy(source['panes'])
                 tab['panes'][0]['binding']['conversation_id'] = selected
-            tab['binding_selection'] = dict(source='codex-recent', evidence=evidence[i],
+            tab['binding_selection'] = dict(source='native_catalog', evidence=evidence[i],
                 previous_conversation_id=previous, selected_conversation_id=selected,
                 logical_tab_key=_logical_key(tab, native[i]))
     return result

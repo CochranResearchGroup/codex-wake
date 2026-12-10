@@ -11212,6 +11212,46 @@ prior atlas discovery timed out and connector absent; no write attempted.
 Historical entry above describes publication on Dec9. Subsequent #837 branch
 delivery is qualified on f7db7e77; it is not part of this main snapshot.
 
+## P277 | 2026-12-10 | Native catalog, binding history and per-tab recovery
+
+Integrated seven vertical tickets on feat/spec837-native-bindings, base4b9408a9.
+Internal catalog is shared by CLI/API/MCP/restore. Client identity, launch intent,
+registered-home display config, manual correction and retained observation feed
+per-tab recovery. Mirrors and retry effects are scoped by intended attachment.
+Exactly one broad review and one bounded TDD pass repaired three blockers plus
+qualified pane-replacement continuity. Product4d45c5ba: native16PASS63.700s,
+observer PASS10.932s; measured40tab/two-client resource limits pass. Final
+comprehensive suite still RUNNING; hosted CI skipped. No production effects.
+Worker checkouts removed after remote custody; dirty main/unrelated worktrees
+preserved. Plan0277 and evidence/plan0277 own the detailed gates.
+
+
+## P277 | 2026-12-10 | Exact final-suite blockers
+
+Comprehensive4d45c5ba:3117tests/5failures/16skips,2114.549s; failed receipt
+retained. Tight loops repair two synthetic-reader failures, existing plan header,
+new shell-only discovery budget regression and baseline revocation-fixture
+time-budget competition. Production job timeout enforcement unchanged and tested.
+Current native observerPASS9.353s; all original focused blockers pass. New
+validated suite4750b4ce RUNNING with unchanged-source gate. Old verified suite
+is a failed retained run. Review1/TDD1 preserved; main and live services untouched.
+
+
+## P277 | 2026-12-10 | Final qualification and custody
+
+Coherent comprehensive4750b4ce PASS3117tests/16skips/1802.364s, exit0 and source
+manifest unchanged. Earlier failed4d45c5ba receipt retained. Completion audit then
+reproduced unchanged oldpin after source loss hiding newer unassigned work. One
+branch correction5bb7c8b3 now defers this case to established ambiguity handling;
+confirmed live/switch/correction/mirror authority remains. Maintained red then
+focused23PASS8.537s; installed native17PASS56.244s, zero providers/owned leftovers.
+Final source has affected-surface validation after the full-suite ancestor, not a
+second comprehensive pass. Observer/resource current5ccdc33e checks pass frozen
+gates. Canonical evidence: docs/dev/evidence/plan0277/final-validation.json.
+Review1/TDD1; no hostedCI/production/main-merge effect. Final tracker/custody and
+normal owned-checkout cleanup follow under the same closeout. Dirty main and all
+unrelated worktrees preserved.
+
 ## P278 | 2026-12-10 | Dirty primary reconciliation
 
 Primary1aa49867 was249commits behind canonical4b9408a9, with19modified/untracked
@@ -11252,3 +11292,17 @@ current occurrence pending busy recipient, next noon Chicago. Full cursor and
 old failures preserved. Native Codex unchanged. See Plan0279 and deployment
 receipt for limits, stale long-lived MCP inspection and private rollback custody.
 Memory forbidden: no update authorized.
+
+
+## P277 | 2026-12-10 | Authorized release qualification
+
+PR/review/merge/deploy explicitly requested. Preserve current847/849 schedule
+changes from main5d43fd23. Source106, latest carry56 and installed transport5checks
+pass. Native17mirror/placement checks pass after qualified capture readiness;
+prior failures retained without invented individual causes. Observer40tab/two-client
+CPU/IO/proc memory stay within frozen gates. Catalog851 indexed global reads avoid
+real-store temp sorting while retaining ms/NULL/cursor semantics; readonly actual
+listing now complete. Code and isolated package qualification are separate from
+exact merged-source deployment. Identity-title settings remain held by existing
+stale registrations, without registry repinning or profile writes. See
+evidence/plan0277/release-validation.json and release-review.md for limits.

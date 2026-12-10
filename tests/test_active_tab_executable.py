@@ -18,6 +18,7 @@ class ActiveTabExecutableTests(unittest.TestCase):
             if codex_cmd!=CODEX:raise SharedSourceError('synthetic monitor PATH has no codex')
             return ENDPOINT
         class Reader:
+            server_metadata={'codexHome':'/synthetic/home'}
             def __init__(self,actual,**kwargs):
                 if actual!=ENDPOINT:raise AssertionError('wrong endpoint')
             def __enter__(self):return self

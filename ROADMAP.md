@@ -1,5 +1,13 @@
 # Codex Wake Roadmap
 
+## P277 | Native catalog and accurate per-tab recovery
+
+Status CLOSED for source and installed acceptance. Spec #837 and seven children
+#838-#844 delivered on feat/spec837-native-bindings. Comprehensive4750b4ce PASS;
+final narrow5bb7c8b3 correction has focused23PASS and installed17PASS. Exactly one
+review/TDD pass; final-validation.json preserves source and qualification limits.
+Production merge/deployment and broader #826 remote scope remain separate.
+
 ## P269 | Supervisor poll architecture
 
 Status CLOSED. [Spec #793](https://github.com/CochranResearchGroup/codex-wake/issues/793)
@@ -1999,14 +2007,6 @@ Wake route), no write attempted. Dirty primary/codex-util work retained.
 OPEN design interview: [Plan0276](docs/dev/plans/0276-2026-12-08-session-turn-events.md)
 retains18accepted operator decisions and the unresolved interview frontier.
 No reporting/subscription implementation or configuration rollout is claimed.
-
-## P277 | Native catalog and terminal attachments
-
-Spec #837 and children838–844 are tracker-closed for validated branch delivery at
-feat/spec837-native-bindings, tipf7db7e7703c90451f03a5a057aec8aa98ead5d22.
-That feature branch is not integrated into this main snapshot. Its plan and final
-validation evidence remain on the preserved branch; broader #826 remains separate.
-Do not reapply the archived PLANNED/unstarted projection.
 
 ## P278 | Dirty primary reconciliation
 

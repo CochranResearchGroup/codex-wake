@@ -13,6 +13,14 @@ from .sessions import SelectionError, observe, resolve
 def add_sessions_parser(subparsers):
     parser = subparsers.add_parser('sessions', help='discover live Codex sessions by exact thread or Byobu tab')
     commands = parser.add_subparsers(dest='sessions_command', required=True)
+    from .session_catalog_cli import add_parser as add_catalog_parser
+    add_catalog_parser(commands)
+    from .session_identity_config_cli import add_parser as add_identity_parser
+    add_identity_parser(commands)
+    from .session_binding_cli import add_parser as add_binding_parser
+    binding_parser = add_binding_parser(commands)
+    from .session_binding_corrections import add_parser as add_corrections_parser
+    add_corrections_parser(binding_parser)
     target = commands.add_parser('target', help='resolve or prepare an informal tab target')
     target.add_argument('selector')
     target.add_argument('--json', dest='as_json', action='store_true')
@@ -98,6 +106,7 @@ def add_sessions_parser(subparsers):
             command.add_argument('--name', required=True)
             command.add_argument('--codex-path', default='codex')
             command.add_argument('--extra-attachment', action='store_true')
+            command.add_argument('--intent', help='stable launch intent for safe retry')
         else:
             command.add_argument('selector')
             command.add_argument('--force', action='store_true')
@@ -248,6 +257,18 @@ def watch(args, snapshot, kwargs):
 
 def sessions_command(args):
     try:
+        if args.sessions_command == 'bindings' and args.bindings_command in ('preview','correct'):
+            from .session_binding_corrections import command
+            return command(args)
+        if args.sessions_command == 'bindings':
+            from .session_binding_transport import command
+            return command(args)
+        if args.sessions_command == 'identity-config':
+            from .session_identity_config_cli import command
+            return command(args)
+        if args.sessions_command == 'catalog':
+            from .session_catalog_cli import command
+            return command(args)
         return _sessions_command(args)
     except WakeError as exc:
         emit(dict(code=2, message=str(exc), selector=getattr(args, 'selector', None),

@@ -1,0 +1,77 @@
+{
+  "issue": 839,
+  "source": "7c8371a64cd6bd0549134af2fd595b12cf665781",
+  "implemented": true,
+  "central_transport_integration": "coordinator-owned; not claimed by worker",
+  "modules": [
+    "native session identity matching",
+    "append-only terminal binding history",
+    "shared binding request and nested CLI adapters"
+  ],
+  "native": {
+    "status": "PASS",
+    "seconds": 7.661,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "stock-id-output-distinguishes-shared-project-clients",
+      "new-resume-fork-update-same-client-binding-history",
+      "same-conversation-mirror-views-retained-independently",
+      "duplicate-native-names-do-not-change-exact-id-binding",
+      "client-exit-withdraws-live-certainty-retains-confirmed-history",
+      "relaunch-reuses-logical-attachment-with-new-process-generation",
+      "window-count-names-preserved-no-provider-requests"
+    ],
+    "provider_requests": 0,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": []
+  },
+  "focused": {
+    "command": "PYTHONPATH=src:tests python -m unittest test_session_bindings test_sessions test_shared_app_server",
+    "tests": 45,
+    "seconds": 1.706,
+    "status": "PASS"
+  },
+  "compatibility": {
+    "command": "PYTHONPATH=src:tests python -m unittest test_sessions test_session_bindings test_tab_traits test_shared_refresh test_local_sessions",
+    "tests": 55,
+    "seconds": 29.162,
+    "status": "PASS before client-birth guard; focused and native requalified after guard"
+  },
+  "retained_failures": [
+    {
+      "kind": "unit red",
+      "reason": "dedicated client identity did not disambiguate shared name/cwd"
+    },
+    {
+      "kind": "unit red",
+      "reason": "uncertain observation discarded last confirmed ID"
+    },
+    {
+      "kind": "fixture failure",
+      "reason": "literal slash input had not settled in composer before Enter"
+    },
+    {
+      "kind": "native regression",
+      "reason": "metadata allowlist dropped fork lineage"
+    },
+    {
+      "kind": "native regression and unit red",
+      "reason": "new client inherited predecessor pane title before own output"
+    }
+  ],
+  "semantics": [
+    "legacy name/cwd matches remain inferred",
+    "no daemon attachment attestation is claimed",
+    "first-ever external client observation labelled initial_identity_observation",
+    "new process with prior history needs initial resume/status corroboration or a post-birth identity transition",
+    "explicit resume argv never freezes later confirmed same-process switches",
+    "terminal generation includes kernel peer process birth and socket identity"
+  ],
+  "pending": [
+    "coordinator canonical CLI/API/MCP registration and actor/home scope parity",
+    "coordinator integration validation and tracker closure"
+  ],
+  "hosted_ci": "skipped by policy",
+  "production_changed": false
+}

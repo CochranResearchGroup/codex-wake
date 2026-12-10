@@ -40,12 +40,14 @@ def _load(path):
     return value
 
 
-def pending_recovery(directory, own_receipt, identities):
+def pending_recovery(directory, own_receipt, identities, *, attachment=None):
     """Find prior launch evidence across both manual and workspace recovery."""
     for other in directory.glob('restore-*.json'):
         if other == own_receipt:
             continue
         pending = _load(other)
+        other_attachment=pending.get('selection',{}).get('intended_attachment')
+        if attachment and other_attachment and attachment!=other_attachment:continue
         if any(row.get('effects_attempted') and row.get('status') not in ('resumed', 'preserved')
                and (row.get('namespace'), row.get('conversation_id')) in identities for row in pending['rows']):
             return pending['intent']

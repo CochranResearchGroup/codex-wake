@@ -21,6 +21,10 @@ def main():
     parser.add_argument('--catalog', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', required=True)
+    parser.add_argument('--binding-observer-only', action='store_true', help='Qualify continuous native binding convergence')
+    parser.add_argument('--identity-config-only', action='store_true', help='Qualify safe registered-home native identity configuration')
+    parser.add_argument('--launches-only', action='store_true', help='Qualify Wake launch intent and exact native attachment confirmation')
+    parser.add_argument('--bindings-only', action='store_true', help='Qualify exact stock client identity and retained binding transitions')
     parser.add_argument('--recent-pending-only', action='store_true', help='Qualify interrupted current-store selection without prior tab binding')
     parser.add_argument('--recent-stale-context-only', action='store_true', help='Qualify fresh terminal facts over cached layout uniqueness')
     parser.add_argument('--recent-overlap-only', action='store_true', help='Qualify overlapping same-title session lineages')
@@ -30,8 +34,10 @@ def main():
     parser.add_argument('--in-place', action='store_true', help='Qualify normal existing-tab recovery')
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
     parser.add_argument('--partial-history', action='store_true', help='Also run the 40-window, two-reboot recovery case')
+    parser.add_argument('--corrections-only', action='store_true', help='Qualify explicit correction against native store with protected terminal state')
+    parser.add_argument('--bound-restore-only', action='store_true')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only, args.corrections_only, args.launches_only, args.binding_observer_only, args.bound_restore_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -59,6 +65,18 @@ def main():
         modules.extend(['restore_recent', 'environment_roster'])
     if args.here_only:
         modules.append('restore_here')
+    if args.corrections_only:
+        modules.extend(['sessions_cli','sessions','shared_app_server','session_bindings','session_binding_cli','session_binding_transport','session_binding_corrections','session_catalog','session_catalog_cli','mcp_server'])
+    if args.identity_config_only:
+        modules.extend(['session_identity_config', 'session_identity_config_cli', 'sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
+    if args.bindings_only or args.launches_only or args.binding_observer_only or args.bound_restore_only:
+        modules.extend(['sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
+    if args.launches_only:
+        modules.extend(['session_launches', 'session_lifecycle', 'tab_profile_create'])
+    if args.binding_observer_only:
+        modules.extend(['tab_observer', 'tab_traits', 'tab_observation', 'session_binding_observer'])
+    if args.bound_restore_only:
+        modules.extend(['restore_recent','restore_binding_evidence','restore_assignment','session_binding_corrections','session_bindings'])
     if args.partial_history:
         modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle', 'tab_workspace_discovery'])
     for name in modules:
@@ -67,6 +85,12 @@ def main():
         installed = (package / filename).read_bytes()
         assert source == installed, filename+' differs between the installed CLI and source commit'
         report['installed_files'][filename] = hashlib.sha256(installed).hexdigest()
+    if args.launches_only:
+        import codex_profiles.build_channels
+        source = subprocess.check_output(['git','show',commit+':src/codex_profiles/build_channels.py'],cwd=repository)
+        installed = Path(codex_profiles.build_channels.__file__).read_bytes()
+        assert source == installed, 'registered build launcher differs from source'
+        report['installed_files']['codex_profiles/build_channels.py'] = hashlib.sha256(installed).hexdigest()
     calls = []
     class Trap(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -107,6 +131,9 @@ def main():
             '[analytics]\nenabled=false\n[model_providers.placement_fixture]\nname="No inference"\n'
             'base_url=' + json.dumps(url + '/no-turns') + '\nwire_api="responses"\nrequires_openai_auth=false\n'
             '[projects.' + json.dumps(str(workspace)) + ']\ntrust_level="trusted"\n')
+        if args.bindings_only or args.corrections_only or args.launches_only or args.binding_observer_only or args.bound_restore_only:
+            with (home / 'config.toml').open('a') as stream:
+                stream.write('\n[tui]\nterminal_title=["session-id"]\nstatus_line=["session-id"]\n')
         def tmux(*argv, check=True):
             return subprocess.run(['tmux', '-S', mux, *argv], env=env, text=True,
                                   capture_output=True, check=check, timeout=8).stdout.strip()
@@ -148,6 +175,10 @@ def main():
                             originator='codex_cli_rs', cli_version='0.169.0', source='cli',
                             model_provider='placement_fixture', base_instructions={'text': 'Synthetic provider-free placement acceptance.'})
                 rollout.write_text(json.dumps(dict(timestamp=stamp, type='session_meta', payload=meta))+'\n')
+                if args.bindings_only or args.corrections_only or args.launches_only or args.binding_observer_only or args.bound_restore_only:
+                    with rollout.open('a') as stream:
+                        stream.write(json.dumps(dict(timestamp=stamp, type='response_item', payload=dict(
+                            type='message', role='user', content=[dict(type='input_text', text='Synthetic shared-project marker.')])))+'\n')
                 rpc('thread/resume', dict(threadId=identifier))
                 rpc('thread/name/set', dict(threadId=identifier, name=name))
                 command = shlex.join([str(args.binary), '--remote', endpoint, 'resume', identifier, '--no-alt-screen'])
@@ -181,14 +212,41 @@ def main():
                     break
                 assert time.monotonic() < until, 'native bindings unavailable'
                 time.sleep(.1)
-            cli('monitor-refresh')
-            values = subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--json'],env=env,cwd=root,text=True)
-            actual = json.loads(values)
-            verified = [p['binding'] for session in actual['sessions'] for tab in session['tabs'] for p in tab['panes'] if p.get('binding')]
+            capture_until = time.monotonic() + 20
+            report['initial_capture_attempts'] = []
+            while True:
+                cli('monitor-refresh')
+                values = subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--json'],env=env,cwd=root,text=True)
+                actual = json.loads(values)
+                verified = [p['binding'] for session in actual['sessions'] for tab in session['tabs'] for p in tab['panes'] if p.get('binding')]
+                report['initial_capture_attempts'].append(dict(status=actual.get('observation_status'),
+                    unavailable=actual.get('unavailable'), bindings=len(verified)))
+                ready = sorted(ids) == sorted(p['conversation_id'] for p in verified)
+                if ready and (not args.bound_restore_only or actual.get('observation_status') == 'complete'):
+                    break
+                assert time.monotonic() < capture_until, ('initial capture not ready', actual)
             assert sorted(ids)==sorted(p['conversation_id'] for p in verified), (actual, initial_bindings)
             assert all(p.get('build_sha256') and p.get('model_provider') and p.get('endpoint') for p in verified), verified
             report['checks'] += ['installed-roster-three-exact-native-conversations', 'cwd-account-build-remote-endpoint-observed']
-            if args.recent_pending_only:
+            if args.bound_restore_only:
+                from restore_binding_evidence_acceptance import run_case
+                run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake,seed_native,endpoint)
+            elif args.corrections_only:
+                from session_binding_correction_acceptance import run_case
+                run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake)
+            elif args.binding_observer_only:
+                from session_binding_observer_acceptance import binding_observer_case
+                binding_observer_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
+            elif args.identity_config_only:
+                from session_identity_config_acceptance import identity_config_case
+                identity_config_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
+            elif args.launches_only:
+                from session_launch_acceptance import launch_case
+                launch_case(tmux, workspace, report, root, env, prefix, wake, args.binary, endpoint)
+            elif args.bindings_only:
+                from session_binding_acceptance import binding_case
+                binding_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
+            elif args.recent_pending_only:
                 from restore_recent_acceptance import pending_case
                 pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
             elif args.recent_stale_context_only:

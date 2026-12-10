@@ -55,6 +55,9 @@ def _binding_in_tab(tab, context, binding, prior, cwd):
     target = tab.get('restore_target')
     if target:
         return binding['window_id'] == target['window_id']
+    proof=(tab.get('binding_selection') or {}).get('attachment')
+    if proof and proof.get('server_generation')==context.get('server_generation') and all(
+            proof.get(k)==binding.get(k) for k in ('window_id','pane_id')):return True
     placement = ((prior or {}).get('rows') or [{}])[0].get('placement') or {}
     if ((prior or {}).get('target', {}).get('workspace_identity') == context.get('identity')
             and placement.get('window_id') == binding['window_id']
@@ -62,7 +65,7 @@ def _binding_in_tab(tab, context, binding, prior, cwd):
         return True
     windows = context['windows']
     if (tab.get('server_generation') and tab['server_generation'] == context.get('server_generation')
-            and any(window['window_id'] == tab.get('window_id') for window in windows)):
+            and tab.get('window_id')):
         return binding['window_id'] == tab['window_id']
     candidates = [window for window in windows if window['name'] == tab['title'] and
                   [pane['pane_current_path'] for pane in window['panes']] == [cwd]]
@@ -86,7 +89,7 @@ def _client_scope(process, profile, conversation_id):
     if 'resume' in argv:
         identifiers = [a for a in argv[argv.index('resume')+1:] if re.fullmatch(
             r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', a)]
-        if any(value != conversation_id for value in identifiers):
+        if conversation_id is not None and any(value != conversation_id for value in identifiers):
             return False
     endpoints = [a.split('=', 1)[1] for a in argv if a.startswith('--remote=')]
     endpoints.extend(argv[i+1] for i, a in enumerate(argv[:-1]) if a == '--remote')
@@ -148,7 +151,10 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
                     if b'resume' in argv and os.fsencode(identity['conversation_id']) in argv:
                         return dict(state='unknown', reason='conflicting_native_metadata')
             return dict(state='absent')
-        if len(attachments) != 1 or matches[0]['binding_status'] != 'metadata_matched':
+        if record.get('allow_mirror'):
+            attachments=[p for p in attachments if p['window_id']==record.get('intended_window')]
+            if not attachments:return dict(state='absent')
+        if len(attachments) != 1 or matches[0]['binding_status'] not in ('metadata_matched','identity_matched'):
             return dict(state='unknown', reason='ambiguous_native_binding')
         pane = attachments[0]
         process = Path('/proc') / str(pane.get('client_pid'))
@@ -157,11 +163,38 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
                 or (not (process / 'exe').samefile(profile['codex_path'])
                     and _image_digest(process / 'exe', time.monotonic()+2) != record['native']['build_sha256'])):
             return dict(state='unknown', reason='native_attachment_scope_changed')
-        if not _client_scope(process, profile, identity['conversation_id']) or not revalidate_attachment(pane):
+        if not _client_scope(process, profile, None if matches[0]['binding_status']=='identity_matched' else identity['conversation_id']) or not revalidate_attachment(pane):
             return dict(state='unknown', reason='native_attachment_scope_changed')
         return dict(state='ready', server_generation=context.get('server_generation'), evidence='native_metadata_and_client_generation',
                     session=pane['session_name'], index=int(pane['window_index']), title=pane['window_name'],
                     window_id=pane['window_id'], pane_id=pane['pane_id'])
+
+
+def attachment_key(tab):
+    fields=('host','environment','server','session','server_generation','window_id','index','title')
+    if tab.get('server_generation') and tab.get('window_id') and len(tab.get('panes',[]))==1:
+        return fingerprint(dict(host=tab.get('host'),environment=tab.get('environment'),server=tab['server'],
+            generation=tab['server_generation'],window=tab['window_id'],pane=tab['panes'][0].get('pane_id')))
+    return fingerprint({key:tab.get(key) for key in fields}) if tab.get('server') else None
+
+
+def manual_receipt(directory,tab,identity):
+    legacy='manual-'+fingerprint(identity)
+    old=directory/('restore-'+fingerprint(legacy)+'.json')
+    if old.exists() and _load(old)['status']!='completed':return legacy,old
+    key=attachment_key(tab)
+    intent='manual-'+fingerprint(dict(identity=identity,attachment=key)) if key else legacy
+    return intent,directory/('restore-'+fingerprint(intent)+'.json')
+
+
+def scoped_record(tab,saved,context,prior=None):
+    record=dict(saved)
+    stage=((prior or {}).get('rows') or [{}])[0].get('placement') or {}
+    record['intended_window']=(stage.get('staging') or stage).get('window_id') or (tab.get('restore_target') or {}).get('window_id') or tab.get('destination_window')
+    if record['intended_window'] is None and tab.get('server_generation')==context.get('server_generation'):
+        record['intended_window']=tab.get('window_id')
+    record['allow_mirror']=tab.get('allow_mirror',False)
+    return record
 
 
 class LocalRecovery:
@@ -245,13 +278,13 @@ class LocalRecovery:
             return dict(status='held', reason='saved_owner_binding_unavailable')
         if runtime.identity(saved, context) != saved['identity']:
             return dict(status='held', reason='native_identity_changed')
-        binding = runtime.binding(saved, context)
         selection = tab.get('binding_selection') or {}
         identity = saved['identity']
-        intent = 'manual-' + fingerprint(identity)
-        receipt = self.directory / ('restore-' + fingerprint(intent) + '.json')
+        intent,receipt=manual_receipt(self.directory,tab,identity)
         prior = _load(receipt) if receipt.exists() else None
         pending = prior and prior['status'] != 'completed'
+        saved=scoped_record(tab,saved,context,prior if pending else None)
+        binding=runtime.binding(saved,context)
         if not pending and selection.get('evidence') == 'current_single_tab_cwd':
             current = [window for window in context['windows'] if any(
                 pane['pane_current_path'] == saved['identity']['root'] for pane in window['panes'])]
@@ -314,7 +347,7 @@ class LocalRecovery:
             return dict(status='held', reason=binding.get('reason', 'ambiguous_attachment'))
         if not context['session_id']:
             return dict(status='held', reason='saved_session_unavailable')
-        other = pending_recovery(self.directory, receipt, {(identity['namespace'], identity['conversation_id'])})
+        other = pending_recovery(self.directory, receipt, {(identity['namespace'], identity['conversation_id'])},attachment=attachment_key(tab))
         if other:
             return dict(status='uncertain', reason='recovery_original_intent_required', intent=other)
         terminal = runtime.terminal
@@ -348,9 +381,17 @@ class LocalRecovery:
         row = dict(logical_id=saved['logical_id'], namespace=identity['namespace'],
                    conversation_id=identity['conversation_id'], status='starting', effects_attempted=1)
         attempt = dict(schema_version=1, intent=intent, status='running',
-                       selection=dict(source='manual_environment', workspace=workspace,
+                       selection=dict(source='manual_environment', workspace=workspace,intended_attachment=attachment_key(tab),
                                       binding_selection=selection, selected_panes=tab.get('panes', [])),
-                       target=dict(workspace_identity=context['identity'], **({'restore_target': target} if in_place else {})), rows=[row])
+                       target=dict(workspace_identity=context['identity'],server_generation=context.get('server_generation'), **({'restore_target': target} if in_place else {})), rows=[row])
+        if prior and prior['status']=='completed':
+            archive=self.directory/('completed-'+fingerprint(prior)+'.json')
+            if archive.exists():
+                if _load(archive)!=prior:raise InventoryError('recovery_history_conflict','Completed recovery history conflicts')
+            else:
+                if sum(1 for _ in self.directory.glob('completed-*.json'))>=1024:
+                    raise InventoryError('recovery_history_capacity','Completed recovery history exceeds bounded capacity')
+                _save(archive,prior)
         _save(receipt, attempt)
         try:
             def launch(name, target):
@@ -372,6 +413,7 @@ class LocalRecovery:
                 placement = launch_in_place(lambda unused, *a: terminal(None, *a), placement, cwd, launch,
                                             assigned, reserved_indices, retain=retain)
             row['placement'] = placement
+            saved['intended_window']=placement.get('window_id')
             _save(receipt, attempt)
             from .tab_restore_marker import mark_restored
             mark_restored(terminal, None, placement)

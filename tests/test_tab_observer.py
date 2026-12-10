@@ -215,7 +215,11 @@ class ObserverTests(unittest.TestCase):
             wall_offset=[-30.]
             observer=TabObserver(root,clock=lambda:time.time()+wall_offset[0])
             try:
-                result=observer.tick()
+                # No native client/history exists: discovering unrelated homes
+                # must not consume the owned terminal-error capture deadline.
+                from unittest.mock import patch
+                with patch('codex_wake.tab_traits.session_rows', side_effect=AssertionError('shell-only native discovery')):
+                    result=observer.tick()
                 error=result['resources'][0]['traits']['panes'][0]['traits']['error']
                 self.assertEqual(error['value'],'present')
                 self.assertEqual(error['message'],'Terminal error (content redacted)')

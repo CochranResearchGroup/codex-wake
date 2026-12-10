@@ -1,0 +1,254 @@
+{
+  "source": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+  "review": {
+    "invocations": 1,
+    "base": "4b9408a924ce879e758b6ac049696897644bc91c",
+    "head": "7d00500ce6b0f4dc810522a4be388c72b10a4fa7",
+    "blocking_findings": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "nonblocking_backlog": [
+      "R4"
+    ]
+  },
+  "tdd": {
+    "passes": 1,
+    "public_seams": [
+      "installed restore CLI with stock TUI/tmux",
+      "retained TabObserver and canonical binding history",
+      "default recovery selection"
+    ],
+    "red_receipts": [
+      "postreview-observer-red-registered.json",
+      "postreview-move-red.log",
+      "postreview-mirror-red.json",
+      "postreview-mirror-green-transfer.json",
+      "postreview-restore-final.json"
+    ]
+  },
+  "native_restore": {
+    "status": "PASS",
+    "source_commit": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "unchanged-historical-pin-holds-newer-unassigned-work-and-explicit-state-restores-in-place",
+      "interrupted-per-tab-intent-reuses-staged-client-before-another-launch",
+      "confirmed-post-pin-non-newest-own-id-wins-over-global-recency",
+      "explicit-historical-state-keeps-original-id",
+      "explicit-correction-controls-restore-without-live-fabrication",
+      "draft-held-with-no-extra-window",
+      "existing-tab-name-and-retry-preserved",
+      "post-recovery-pane-transfer-retains-later-conversation-switch",
+      "saved-intentional-mirrors-restored-per-attachment",
+      "only-one-genuinely-missing-tab-recreated",
+      "duplicate-name-shared-project-views-stay-distinct",
+      "mirror-retry-preserves-all-client-identities",
+      "active-conflicting-client-held-without-fallback-tab",
+      "cross-session-mirrors-recover-missing-view-with-survivor-and-retry",
+      "post-pin-moved-tab-retains-current-id-and-client-without-extra-tab"
+    ],
+    "provider_turns": 0,
+    "elapsed_seconds": 56.244,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "owned_namespace_removed": true,
+    "budget_breach": false
+  },
+  "native_observer": {
+    "status": "PASS",
+    "source_commit": "5ccdc33e5382d307538f533e89d65e1bef245c5c",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "native-client-exit-shell-only-pane-withdraws-live-binding",
+      "configuration-rebuild-with-deleted-session-withdraws-stale-client",
+      "terminal-server-loss-withdraws-all-live-certainty",
+      "retained-feed-disconnect-withdraws-live-binding",
+      "already-loaded-resume-while-disconnected-converges-without-event-replay",
+      "observer-restart-withdraws-persisted-confidence-before-reconciliation",
+      "unchanged-binding-no-duplicate-transition",
+      "one-retained-native-endpoint-window-names-preserved"
+    ],
+    "elapsed_seconds": 9.353
+  },
+  "resources": {
+    "status": "PASS",
+    "source": "5ccdc33e5382d307538f533e89d65e1bef245c5c",
+    "tabs": 40,
+    "native_clients": 2,
+    "workloads": {
+      "idle": {
+        "cpu_delta_ms_per_pass": 10.961,
+        "io_delta_bytes_per_pass": 11468.8,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 942080,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      },
+      "change": {
+        "cpu_delta_ms_per_pass": 5.061,
+        "io_delta_bytes_per_pass": 0.0,
+        "hwm_delta_bytes": 0,
+        "rss_delta_bytes": 323584,
+        "native_protocol_requests": 0,
+        "native_connections_replaced": 0,
+        "terminal_owners_replaced": 0
+      }
+    },
+    "frozen_limits": {
+      "cpu_delta_ms_per_pass": 25,
+      "io_delta_bytes_per_pass": 65536,
+      "hwm_delta_bytes": 16777216
+    },
+    "memory_measurement": "own-process /proc VmHWM and VmRSS; raw getrusage reports retained",
+    "terminal_command_count": "not instrumented; retained owners and existing observation budget unchanged"
+  },
+  "focused": {
+    "status": "PASS",
+    "tests": 31,
+    "seconds": 9.135
+  },
+  "installed_transports": {
+    "status": "PASS",
+    "tests": 5,
+    "seconds": 12.731,
+    "tested_source": "dc38086a; these transport owners unchanged at final source"
+  },
+  "comprehensive": {
+    "status": "PASS",
+    "source": "4750b4ce3f95a8969199375da5ed1f786afd8436",
+    "receipt": "private validated-unit-result.json",
+    "previous": {
+      "status": "FAIL",
+      "source": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+      "tests": 3117,
+      "failures": 5,
+      "skipped": 16,
+      "seconds": 2114.549,
+      "receipt": "private verified-unit-result.json; retained unchanged"
+    },
+    "command": [
+      "/tmp/wake837-qa/bin/python",
+      "tests/run_unit_tests.py",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_*.py"
+    ],
+    "tier": "comprehensive",
+    "python": "/tmp/wake837-qa/bin/python",
+    "hosted_ci": "skipped_by_policy",
+    "timeout_os_seconds": 2500,
+    "pid": 310437,
+    "returncode": 0,
+    "elapsed_os_seconds": 1805.668,
+    "unchanged_source": true,
+    "tests": 3117,
+    "runner_seconds": 1802.364,
+    "skipped": 16
+  },
+  "hosted_ci": "skipped_by_policy",
+  "provider_turns": 0,
+  "owned_native_processes_remaining": [],
+  "limits": [
+    "Linux tmux / stock0.174.0 only",
+    "40 terminal windows with two native clients, not forty native clients",
+    "exact terminal control command count not instrumented",
+    "no production install/config/client/service effects"
+  ],
+  "final_source_launch": {
+    "status": "PASS",
+    "source_commit": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+    "elapsed_seconds": 19.165,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "new-launch-persists-null-requested-id-before-creation",
+      "launch-confirms-exact-displayed-id-and-owned-process",
+      "same-intent-retry-keeps-one-client",
+      "later-new-switch-preserves-launch-provenance-with-current-binding",
+      "crash-after-window-before-placement-receipt-retains-pending-intent",
+      "retry-reconciles-nonce-owned-same-client-with-no-extra-tab",
+      "unrelated-window-names-and-count-preserved",
+      "private-no-daemon-selected-profile-confirms-through-internal-native-store",
+      "private-confirmation-source-is-not-daemon-attestation",
+      "private-new-switch-persists-current-id-and-original-launch-provenance",
+      "registered-home-identity-title-survives-foreground-build-launch"
+    ],
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "final_source_legacy_reboot": {
+    "status": "PASS",
+    "source_commit": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+    "elapsed_seconds": 29.786,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct",
+      "explicit-historical-state-keeps-exact-older-session-without-replacing-active-client",
+      "rebuilt-renamed-invoking-tab-uses-unclaimed-index-cwd-and-newest-own-session"
+    ],
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "suite_blocker_remediation": {
+    "review_invocations": 1,
+    "tdd_invocations": 1,
+    "source": "5ccdc33e",
+    "active_tab": "Protocol reader fixture now supplies required server_metadata; pinned-executable expectations unchanged",
+    "planning": "Baseline P274 header normalized to OPEN plus SOURCE_VALIDATED validation phase; no false closure",
+    "observer": "Skip unrelated native discovery only for shell-only/no-history/no-feed workspaces; exact red and native green retained",
+    "background": "Revocation-only fixture ceiling separates handshake latency from actual timeout enforcement; runtime bounds unchanged",
+    "focused": {
+      "primary_tests": 4,
+      "primary_seconds": 7.859,
+      "observer_tests": 7,
+      "observer_seconds": 7.92,
+      "background_tests": 2,
+      "background_seconds": 1.381
+    },
+    "controlled_release_delay": {
+      "seconds": 6,
+      "old_5s_ceiling": "timed_out red6.842s",
+      "new_30s_ceiling": "PASS6.752s",
+      "retained_intermediate": "first enlarged-ceiling diagnostic returned unknown6.445s; cause not proven"
+    },
+    "native_observer": {
+      "status": "PASS",
+      "seconds": 9.353,
+      "source": "5ccdc33e"
+    }
+  },
+  "completion_audit_remaining": {
+    "implementation_decision": 19,
+    "status": "FIXED_AND_QUALIFIED",
+    "source": "5bb7c8b3ff9a382e9d9a396d2d46157ee796733b",
+    "evidence": "final-validation.json; maintained red, focused23PASS8.537s and installed17PASS56.244s",
+    "remaining": "parent tracker, remote final custody and checkout cleanup"
+  },
+  "final_delta": {
+    "changed_runtime_files": [
+      "src/codex_wake/restore_binding_evidence.py"
+    ],
+    "impact": "One overlay branch called by restore_recent.resolve; unchanged historical pin defers to existing candidate reconciliation. No transport, store schema, launch, observer or timing changes.",
+    "maintained_red": "unchanged-pin-maintained-red.log: exact ambiguity assertion failed before fix",
+    "focused": {
+      "tests": 23,
+      "seconds": 8.537,
+      "status": "PASS",
+      "command": "PYTHONPATH=src:tests /tmp/wake837-qa/bin/python tests/run_unit_tests.py test_restore_binding_evidence test_restore_selection test_manual_restore_placement test_restore_here test_restore_history"
+    },
+    "lint": "ruff0.14.2 F821,F822,F823 PASS",
+    "initial_selection_error": "Three nonexistent module names produced import errors; retained unchanged-pin-focused-green.log. Corrected maintained module selection passed; no assertion was removed.",
+    "full_suite_on_final_delta": false,
+    "selection_rationale": "Frozen comprehensive ancestor plus known one-file impact, focused public selection/placement tests and installed full affected restore journey. No second comprehensive run claimed."
+  }
+}

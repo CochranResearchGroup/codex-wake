@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "source_commit": "1bebd213de652bf0e1e78d6a1d1c99eb19012f0c",
+  "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "contradictory-live-native-client-held-without-terminal-effects",
+    "read-only-candidate-preview-exact-native-store-id",
+    "explicit-correction-and-supersession-are-not-fabricated-live-bindings",
+    "retry-reuses-correction-receipt-without-any-client-launch",
+    "draft-and-window-count-names-preserved",
+    "public-mcp-inspection-retains-attributable-correction-history",
+    "stale-correction-preview-held"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "owned_processes_remaining": [],
+  "elapsed_seconds": 8.122,
+  "issue": 842,
+  "installed_transports": {
+    "tests": 3,
+    "seconds": 4.969,
+    "status": "PASS"
+  },
+  "red_green": [
+    "public correction absent",
+    "unrelated store update invalidated preview; selected-row pin corrected"
+  ],
+  "hosted_ci": "skipped by policy",
+  "limits": [
+    "correction records operator intent, never fabricates live evidence",
+    "no production install or deployment"
+  ]
+}

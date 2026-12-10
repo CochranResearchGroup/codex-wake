@@ -145,8 +145,10 @@ print(json.dumps(job))
                   f"release=pathlib.Path({str(release)!r})\n"
                   "while not release.exists(): time.sleep(.01)")
         # This case verifies revocation ordering. The separate wall-bound test
-        # verifies timeout enforcement; allow this fixture time for its handshake.
-        store = self.approve(script, max_seconds=5)
+        # verifies timeout enforcement. The 2s readiness + 2s refusal + 8s
+        # completion bounds and filesystem latency must fit inside this job's
+        # independent ceiling (a controlled 6s release delay reproduces the race).
+        store = self.approve(script, max_seconds=30)
         job = store.launch('fixture', principal=self.worker, idempotency_key='revoked-cancel')
         deadline = measurements.deadline(2)
         while not ready.exists() and not deadline.expired():
@@ -167,7 +169,7 @@ print(json.dumps(job))
         self.assertEqual(json.loads(refusal.read_text())['reason'], 'permission_deny')
         release.touch()
         result = self.terminal(store, job['job_id'])
-        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['result']['returncode'], 0)
 
 

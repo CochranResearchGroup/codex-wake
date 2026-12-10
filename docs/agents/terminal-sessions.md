@@ -251,3 +251,24 @@ login does not invalidate stored sessions. The current native backend must still
 prove the exact saved conversation, home namespace and project root; an old
 roster row or matching tab title alone is insufficient. Active-process, draft,
 placement and immutable-client checks remain in force.
+
+
+## Saved conversation catalog
+
+`codex-wake sessions catalog list --home CODEX_HOME --cwd PROJECT --json`
+reads recent saved native conversations, including unloaded sessions. Omit
+`--cwd` to inspect all projects in the selected home, or use `--here` locally.
+Use `--query`, `--archived`, `--limit` and the returned `--cursor` for bounded
+search and pagination. `sessions catalog show --home CODEX_HOME --thread-id ID`
+reads one exact saved conversation. The canonical `environment discovery catalog`
+CLI path exposes the same operations.
+
+The catalog is internal to Wake; it does not require codex-recent on PATH.
+Default restore uses the same selected-home/project catalog. Native index
+availability and scope are explicit; unavailable never means an empty store.
+A changed store or scope invalidates a page cursor instead of silently mixing
+pages. Reads neither load a native thread nor start a turn or client.
+
+API and MCP expose `environment.discovery.catalog.list` / `.show` with the same
+schemas. Protected API calls additionally require observe scope and a matching
+home/host grant; transport actor metadata is separate from catalog results.

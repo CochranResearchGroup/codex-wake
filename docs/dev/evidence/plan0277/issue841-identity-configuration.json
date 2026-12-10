@@ -1,0 +1,102 @@
+{
+  "issue": 841,
+  "base": "95012be41c5965cccfb34cef20f6323b2deb861b",
+  "product_source": "eb7776a9df44d24cc89c4353840a19b44b7feffe",
+  "implemented": "registered-home identity configuration owner and dedicated adapter; no central registration edits",
+  "central_transport_registration": "coordinator-owned; not asserted by this worker",
+  "contract": {
+    "operations": [
+      "environment.discovery.identity_configuration.preview",
+      "environment.discovery.identity_configuration.apply",
+      "environment.discovery.identity_configuration.rollback"
+    ],
+    "selection": "registered account + selected registered native channel; no caller executable/home overrides",
+    "activation": "next normal launch; running clients never restarted or sent input",
+    "qualified_versions": [
+      "0.174.0"
+    ],
+    "default_items": [
+      "activity",
+      "thread-name",
+      "project-name"
+    ],
+    "authorization": "optional callback rechecks every affected registered-home target immediately before effects",
+    "rollback": "exact retained bytes/mode or original file absence; changed config held"
+  },
+  "focused": {
+    "command": "PYTHONPATH=src:tests python -m unittest test_session_identity_config",
+    "tests": 6,
+    "status": "PASS",
+    "seconds": 3.312
+  },
+  "installed_owner": {
+    "tests": 5,
+    "status": "PASS",
+    "seconds": 0.524,
+    "source": "bd14d222; sixth probe failure regression qualified on final source"
+  },
+  "native": {
+    "status": "PASS",
+    "seconds": 13.747,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "registered-native-default-title-items-retained-plus-one-session-id",
+      "configuration-preview-no-native-file-or-client-change",
+      "apply-retry-idempotent-and-exact-byte-rollback",
+      "custom-title-order-statusline-and-existing-window-names-preserved",
+      "running-client-processes-unchanged-activation-on-normal-stock-launch",
+      "ordinary-stock-client-outside-wake-reports-exact-native-conversation",
+      "concurrent-edit-held-without-clobbering-and-unsupported-version-held"
+    ],
+    "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+    "provider_turns": 0,
+    "owned_remaining": [],
+    "source_hashes": {
+      "session_identity_config.py": "d59b4dff2091f99aa22205259dc3eb2fe9a3ca265d509b8e7e074ee962c56884",
+      "session_identity_config_cli.py": "348c6d832013a009ad31e4dd22972da674cfe9db304c73545dfa6851a7457c22"
+    }
+  },
+  "retained_failures": [
+    {
+      "artifact": "red.log",
+      "classification": "public owner absent before implementation"
+    },
+    {
+      "artifact": "native-identity-config.log",
+      "classification": "harness branch insertion parse error, no native run began; fixed7e8e5218"
+    },
+    {
+      "artifact": "native-identity-config-second.json",
+      "classification": "fixture appended duplicate native-created tui table; default/apply/rollback stages already passed, fixed050e9c07"
+    },
+    {
+      "artifact": "timeout-differential-red.log",
+      "classification": "previous050e9c07 source leaks TimeoutExpired; differential proof run after final green; final source reports selected_build_unavailable without settings writes"
+    }
+  ],
+  "later_native_passes": [
+    {
+      "artifact": "native-identity-config-third.json",
+      "source": "bd14d222",
+      "seconds": 14.292
+    },
+    {
+      "artifact": "native-identity-config-final.json",
+      "source": "eb7776a9df44d24cc89c4353840a19b44b7feffe",
+      "seconds": 13.747
+    }
+  ],
+  "validation": {
+    "ruff": "0.14.2 undefined-name checks PASS",
+    "diff_check": "PASS",
+    "hosted_ci": "skipped by policy"
+  },
+  "limits": [
+    "Linux native/tmux only; no Windows/SSH claim",
+    "unsupported native versions and unsafe TOML layouts are held, not silently rewritten",
+    "preview persists a private plan but never changes native settings",
+    "no production configuration/client/service effect or deployment"
+  ],
+  "private_receipts": "qualification/spec837-implementation/issue841"
+}

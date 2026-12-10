@@ -1,6 +1,8 @@
 # Scheduled stored-session authority — issue847
 
-Owner: primary. State: deployed and verified; actual scheduled arrival pending.
+State: OPEN
+Owner: primary.
+Validation: deployed and verified; actual scheduled arrival pending.
 Scope: align recurring reopen_live restoration with PR833 exact native-store
 recovery authority after reboot/remount/provider-login changes. Non-goals: live
 repinning, cadence changes, expired-wake replay, provider login, installation,
@@ -10,6 +12,11 @@ Acceptance: schedule restoration inspection accepts historical device/login
 changes; exact saved resume retains namespace/home/root/profile guards, busy-state
 hold and one-launch idempotence. Different native home still blocks before launch.
 Legacy persisted identity records remain readable without rewriting their history.
+
+## Current State
+
+Deployed and verified, with actual scheduled arrival still pending as recorded
+by the upstream packet. Source/deployment receipts and scope below are preserved.
 
 ## Diagnosis and tests
 

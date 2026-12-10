@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "source_commit": "1b17956676f5a30c02f79a9bed769afe9eedb1e7",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "interrupted-per-tab-intent-reuses-staged-client-before-another-launch",
+    "confirmed-post-pin-non-newest-own-id-wins-over-global-recency",
+    "explicit-historical-state-keeps-original-id",
+    "explicit-correction-controls-restore-without-live-fabrication",
+    "draft-held-with-no-extra-window",
+    "existing-tab-name-and-retry-preserved",
+    "saved-intentional-mirrors-restored-per-attachment",
+    "only-one-genuinely-missing-tab-recreated",
+    "duplicate-name-shared-project-views-stay-distinct",
+    "mirror-retry-preserves-all-client-identities",
+    "active-conflicting-client-held-without-fallback-tab"
+  ],
+  "elapsed_seconds": 37.486,
+  "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+  "provider_turns": 0,
+  "owned_processes_remaining": [],
+  "issue": 844,
+  "product_source": "1156e1d9",
+  "legacy_reboot": {
+    "status": "PASS",
+    "seconds": 20.563
+  },
+  "focused": {
+    "status": "PASS",
+    "tests": 33,
+    "seconds": 6.498
+  },
+  "first_failures": [
+    "durable history was not consumed",
+    "roster and binding generation encodings differed",
+    "fixture submitted Enter before native composer rendered; readiness fixed"
+  ],
+  "hosted_ci": "skipped by policy",
+  "limits": [
+    "Linux tmux stock0.174.0 only",
+    "no production install or deployment",
+    "comprehensive unit suite still running at ticket close"
+  ]
+}

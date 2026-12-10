@@ -210,17 +210,28 @@ Use `--json` for complete conversation and placement details. Local native
 conversations reuse compatible existing tabs without changing their names;
 only missing tabs are recreated. `codex-wake restore 5:scrapaper` targets current
 tab 5 named scrapaper when that saved title identifies one conversation.
-selection such as `codex-wake restore --session default '1-5,9'`.
 From the shell in the tab you want back, use `codex-wake restore --here`.
 Add `--preview` to inspect its saved conversation and exact current destination first.
 The shortcut reuses that tab and leaves busy or ambiguous destinations untouched.
 Each outcome
 identifies the recovered conversation, its actual placement, or what held it.
 
-Default recovery keeps the saved layout and consults `codex-recent` for current
-session usage in each selected Codex home and project. Tabs sharing a directory
-require distinct per-tab evidence; ambiguous assignments are held. Use
-`--state STATE_ID` when you deliberately want an exact historical snapshot.
+Default recovery keeps the saved layout and uses confirmed per-tab identity or
+an explicit operator correction before ranking saved-session candidates. The
+native catalog is built in; no `codex-recent` installation is required. Tabs
+sharing a directory require per-tab evidence; ambiguous assignments are held.
+Saved mirrored views recover separately, and retries reuse their intended tabs.
+Use `--state STATE_ID` for an exact historical snapshot.
+
+Inspect saved work with `codex-wake sessions catalog list --home ~/.codex` and
+bindings with `codex-wake sessions bindings list --home ~/.codex --saved`.
+Registered-home title setup is available under `sessions identity-config`;
+preview its change before applying, then launch clients normally. Running clients
+are never restarted. To correct a recovery association, use
+`sessions bindings preview --home HOME --workspace WORKSPACE --pane %ID --thread-id ID`,
+then `sessions bindings correct` with the returned `--expected-snapshot` and an
+`--idempotency-key`. A correction records operator intent and does not launch or
+claim a live client. The same discovery operations are exposed through API/MCP.
 
 For monitor setup, interrupted recovery and app-created sessions, see the
 [terminal session guide](docs/agents/terminal-sessions.md#inspect-the-saved-environment-after-reboot).

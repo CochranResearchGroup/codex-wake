@@ -177,6 +177,9 @@ class TabObserver:
         # Requalify host-owned transports on the first tick. A socket may appear
         # after owner construction, before its configuration baseline is captured.
         self.configuration = self._configuration() if self.external_owner else None
+        from .session_binding_observer import BindingObserver
+        self.binding_observer = BindingObserver(self.root, servers=[c.get('socket_path')
+            for c in self.owner.workspaces.values() if c.get('socket_path')], deferred=True)
         self._prepare_owner()
 
     def _configuration(self):
@@ -242,8 +245,16 @@ class TabObserver:
 
     def _session_rows(self, root, **kwargs):
         from .tab_traits import session_rows
+        if (not any(p.get('client_pid') is not None for p in kwargs.get('panes', []))
+                and not self.native and not self.binding_observer.scopes):
+            # Shell-only workspaces with no binding history need no native
+            # discovery. Preserve the shared deadline for terminal traits; known
+            # bindings still reconcile after their final client disappears.
+            return dict(sessions=[], holds=[])
         if self.native_endpoints:
             kwargs['endpoints'] = self.native_endpoints
+        kwargs['snapshot_consumer'] = lambda snapshot, server: self._binding_snapshot(
+            snapshot, server, session_ids={p.get('session_id','') for p in kwargs.get('panes',[])})
         result = session_rows(root, reader_factory=lambda endpoint, timeout:
                               _NativeReader(self, endpoint, timeout), **kwargs)
         for row in result['sessions']:
@@ -253,6 +264,16 @@ class TabObserver:
                                            self.native[source].status()['state'] == 'connected')
             row['source_epoch'] = state.get('epoch') if state else None
         return result
+
+    def _binding_snapshot(self, snapshot, server, *, session_ids=()):
+        endpoint = snapshot['sources']['app_server']['endpoint']
+        feed = self.native.get(endpoint)
+        # A finite fallback may aid display discovery, but cannot claim retained
+        # source continuity while its owner is disconnected.
+        if feed is None or feed.status()['state'] != 'connected':
+            self.binding_observer.unavailable(endpoint)
+            return
+        self.binding_observer.observe(snapshot, server, session_ids=session_ids)
 
     def _accept(self, key, event):
         epoch, sequence = event.get('epoch'), event.get('sequence')
@@ -340,6 +361,7 @@ class TabObserver:
         self._dirty_resources.clear();self._all_revisions_dirty=False
 
     def _source_lost(self, endpoint):
+        self.binding_observer.unavailable(endpoint)
         self._projection_dirty = True
         for resource in self.resources:
             changed = False
@@ -470,6 +492,7 @@ class TabObserver:
                     pane['traits']['activity'].update(value=self._activity(status), status='observed',
                         freshness='fresh', observed_at=self.clock())
             self._summary(resource)
+        self.binding_observer.flush(complete=not self.unavailable)
         self.last_inventory = (-float('inf') if any(v.get('reason') == 'observer_cycle_deadline'
             for v in unavailable) else self.monotonic())
         self.costs['inventory_passes'] += 1
@@ -580,6 +603,7 @@ class TabObserver:
                 valid = self._accept('tmux:'+name, event)
                 if not valid or event['kind'] == 'unavailable':
                     transport.available = False
+                    self.binding_observer.terminal_unavailable(self.owner.workspaces[name]['socket_path'])
                     self.source_errors['tmux:'+name]=event.get('data',{}).get('reason','tmux_sequence_gap')
                     if not valid:
                         from .tab_tmux_feed import TmuxMetadataFeed
@@ -707,6 +731,7 @@ class TabObserver:
                                             for v in self.unavailable}), closed=self.closed)
 
     def _close_feeds(self):
+        self.binding_observer.reset()
         for original,channel in self.format_reads.values():
             channel.close()
             if self.tmux_launcher is not None and getattr(original, '_finite_tmux_launcher', None) is self.tmux_launcher:

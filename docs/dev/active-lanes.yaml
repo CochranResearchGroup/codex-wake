@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: NATIVE-BINDINGS-0837
+    owner: primary / ecochran76
+    objective: Implement spec837 native catalog and accurate terminal attachments
+    work_items: ['#837', '#838', '#839', '#840', '#841', '#842', '#843', '#844']
+    plan: docs/dev/plans/0277-2026-12-09-native-session-catalog-bindings.md
+    branch: feat/spec837-native-bindings
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: RELEASE_VALIDATION
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-10
+    disposition: 837-844 closed; one review/TDD pass complete; comprehensive4750 PASS plus qualified final delta5bb7c8b3. Explicit PR/merge/deploy authorization now active; combined-source validation in progress.
   - id: DIRTY-MAIN-P278
     owner: primary / ecochran76
     objective: Preserve dirty-primary history and retain unique accepted design

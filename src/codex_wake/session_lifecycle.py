@@ -26,9 +26,14 @@ def tmux_command(args, *command, preserve_output=False):
         raise WakeError('tmux lifecycle command failed; inspect the target before retry') from None
 
 
-def open_session(args):
+def open_session(args, root=None):
+    from copy import copy
     from .app_server import resolve_codex_cmd
+    from .session_binding_cli import request as binding_request
+    from .session_launches import LaunchJournal, owned_client
+    from .shortcut_store import default_root
     kwargs = dict(endpoint=args.app_server, socket_path=args.tmux_socket, timeout=args.timeout)
+    snapshot = None
     if args.resume:
         try:
             thread_id = str(UUID(args.resume))
@@ -45,7 +50,11 @@ def open_session(args):
                 raise
             row = None
         if row and row['attachments'] and not args.extra_attachment:
-            return dict(action='reused', thread_id=thread_id, attachments=row['attachments'])
+            existing_root = root if root is not None else getattr(args,'wake_root',None)
+            prior = (LaunchJournal(default_root(existing_root)).show(args.intent)
+                     if existing_root is not None and getattr(args,'intent',None) else None)
+            if prior is None or prior['phase']=='prepared':
+                return dict(action='reused', thread_id=thread_id, attachments=row['attachments'])
     else:
         if not args.cwd or not Path(args.cwd).is_dir():
             raise WakeError('new conversation requires an existing --cwd directory')
@@ -54,41 +63,92 @@ def open_session(args):
         raise WakeError('opening a tab requires an explicit --tmux-session')
     if not args.name or any(c in args.name for c in '\n\r\t'):
         raise WakeError('tab name must be nonempty and single-line')
-    # Validate the destination before creating a conversation.
     tmux_command(args, 'has-session', '-t', args.tmux_session)
-    codex = resolve_codex_cmd(args.codex_path, required=True)
-    if thread_id is None:
-        response = native_request(args.app_server, codex, 'thread/start',
-                                  {'cwd': str(Path(args.cwd).resolve()), 'ephemeral': False}, args.timeout)
-        thread_id = response['thread']['id']
-        native_request(args.app_server, codex, 'thread/name/set',
-                       {'threadId': thread_id, 'name': args.name}, args.timeout)
-    metadata = native_request(args.app_server, codex, 'thread/read',
-                              {'threadId': thread_id, 'includeTurns': False}, args.timeout)['thread']
-    if not metadata.get('name'):
-        # The TUI publishes this label as its pane title. Keep existing names.
-        native_request(args.app_server, codex, 'thread/name/set',
-                       {'threadId': thread_id, 'name': args.name}, args.timeout)
-    cwd = metadata['cwd']
-    command = shlex.join(['env', '-u', 'CODEX_THREAD_ID', '-u', 'TMUX_PANE', codex,
-                          'resume', '--no-alt-screen', '-C', cwd, thread_id])
-    if args.app_server != 'unix://':
-        command += ' --remote ' + shlex.quote(args.app_server)
-    created = tmux_command(args, 'new-window', '-d', '-P', '-F', '#{window_id}\t#{pane_id}',
-                           '-t', args.tmux_session + ':', '-n', args.name, '-c', cwd, command)
-    window_id, pane_id = created.split('\t')
-    # Creation and readiness are distinct. Return the exact identities even if
-    # startup is delayed; never create a replacement tab on observation timeout.
-    deadline = time.monotonic() + args.timeout
-    while time.monotonic() < deadline:
-        snapshot = observe(**kwargs)
-        matches = [r for r in snapshot['sessions'] if r['thread_id'] == thread_id]
-        attachments = [p for r in matches for p in r['attachments'] if p['pane_id'] == pane_id]
-        if attachments:
-            return dict(action='opened', ready=True, thread_id=thread_id, attachments=attachments)
-        time.sleep(0.2)
-    return dict(action='opened', ready=False, thread_id=thread_id, window_id=window_id,
-                pane_id=pane_id, message='tab created; startup not yet verified; inspect before retry')
+    server = args.tmux_socket or tmux_command(args,'display-message','-p','-t',args.tmux_session,'#{socket_path}')
+    args = copy(args)
+    args.tmux_socket = server
+    kwargs['socket_path'] = server
+    snapshot = snapshot or observe(**kwargs)
+    source = snapshot.get('sources',{}).get('app_server',{})
+    home = source.get('home')
+    endpoint = source.get('endpoint')
+    if source.get('availability') != 'available' or not home or not endpoint:
+        raise WakeError('native home and endpoint metadata required before launch')
+    codex=resolve_codex_cmd(args.codex_path,required=True)
+    resume_metadata = (native_request(endpoint,codex,'thread/read',
+        {'threadId':thread_id,'includeTurns':False},args.timeout)['thread'] if thread_id else None)
+    selected_root = default_root(root if root is not None else getattr(args,'wake_root',None))
+    journal = LaunchJournal(selected_root)
+    destination = dict(server=server,session=args.tmux_session,name=args.name,
+                       cwd=resume_metadata['cwd'] if resume_metadata else str(Path(args.cwd).resolve()),
+                       extra_attachment=bool(args.extra_attachment))
+    record = journal.begin(getattr(args,'intent',None),home=home,endpoint=endpoint,
+                           intended_attachment=destination,requested_conversation_id=thread_id)
+    intent = record['intent']
+
+    def outcome(current):
+        return dict(action='reconciled' if current['status']=='confirmed' else current['status'],
+                    ready=current['status']=='confirmed',intent=intent,launch_status=current['status'],
+                    launch_phase=current['phase'],thread_id=current.get('confirmed_conversation_id') or
+                    current.get('created_conversation_id') or current.get('requested_conversation_id'),
+                    window_id=current.get('window_id'),pane_id=current.get('pane_id'),
+                    reason=current.get('reason'))
+
+    def reconcile():
+        result=binding_request(selected_root,'list',home=home,app_server=endpoint,tmux_socket=server,
+                               timeout=min(10,args.timeout))
+        matches=[binding for binding in result['bindings'] if owned_client(binding,intent)]
+        if len(matches)>1:
+            return journal.advance(intent,'client_started',reason='launch_client_ambiguous')
+        if matches:
+            binding=matches[0]
+            current=journal.advance(intent,'client_started',window_id=binding['location']['window_id'],
+                                    pane_id=binding['location']['pane_id'])
+            return journal.confirm(intent,binding) if result['live_verified'] else current
+        return journal.show(intent)
+
+    with journal.execution(intent):
+        record=journal.show(intent)
+        if record['status']!='pending':return outcome(record)
+        codex=resolve_codex_cmd(args.codex_path,required=True)
+        if record['phase']=='prepared':
+            if thread_id is None:
+                journal.advance(intent,'starting_thread')
+                try:
+                    response=native_request(endpoint,codex,'thread/start',
+                        {'cwd':str(Path(args.cwd).resolve()),'ephemeral':False},args.timeout)
+                except WakeError:
+                    return outcome(journal.advance(intent,'starting_thread',reason='thread_creation_outcome_unknown'))
+                thread_id=response['thread']['id']
+                journal.advance(intent,'thread_created',created_conversation_id=thread_id)
+            else:
+                journal.advance(intent,'thread_created')
+        record=journal.show(intent)
+        if record['phase']=='starting_thread':return outcome(record)
+        thread_id=record.get('created_conversation_id') or record.get('requested_conversation_id')
+        if record['phase']=='thread_created':
+            metadata=native_request(endpoint,codex,'thread/read',
+                {'threadId':thread_id,'includeTurns':False},args.timeout)['thread']
+            if not metadata.get('name'):
+                native_request(endpoint,codex,'thread/name/set',{'threadId':thread_id,'name':args.name},args.timeout)
+            cwd=metadata['cwd']
+            command=shlex.join(['env','-u','CODEX_THREAD_ID','-u','TMUX_PANE',
+                'CODEX_HOME='+home,'CODEX_WAKE_LAUNCH_INTENT='+intent,codex,
+                'resume','--no-alt-screen','-C',cwd,thread_id,'--remote',endpoint])
+            journal.advance(intent,'starting_client')
+            try:
+                created=tmux_command(args,'new-window','-d','-P','-F','#{window_id}\t#{pane_id}',
+                    '-t',args.tmux_session+':','-n',args.name,'-c',cwd,command)
+                window_id,pane_id=created.split('\t')
+                journal.advance(intent,'client_started',window_id=window_id,pane_id=pane_id)
+            except (WakeError,ValueError):
+                return outcome(journal.advance(intent,'starting_client',reason='client_creation_outcome_unknown'))
+        deadline=time.monotonic()+args.timeout
+        while time.monotonic()<deadline:
+            record=reconcile()
+            if record['status']=='confirmed':return dict(outcome(record),action='opened')
+            time.sleep(min(.1,max(0,deadline-time.monotonic())))
+        return outcome(record)
 
 
 def wake_target_relation(target, row):
@@ -215,7 +275,7 @@ def lifecycle_command(args, root):
     from .sessions import SelectionError
     from .sessions_cli import emit
     try:
-        result = open_session(args) if args.sessions_command == 'open' else close_session(args, root)
+        result = open_session(args, root) if args.sessions_command == 'open' else close_session(args, root)
     except SelectionError as exc:
         emit(dict(code=exc.code, message=str(exc), selector=exc.selector,
                   candidates=exc.candidates), args.as_json)
