@@ -125,7 +125,7 @@ def _ssh_destination(argv):
     return None
 
 
-def session_rows(root, *, socket_path=None, endpoints=(), deadline=None, reader_factory=None, panes=None):
+def session_rows(root, *, socket_path=None, endpoints=(), deadline=None, reader_factory=None, panes=None, snapshot_consumer=None):
     """Bounded metadata discovery through existing readers and pane matching.
 
     Endpoints and optional panes are host-owned discoveries, never caller-selected
@@ -199,8 +199,11 @@ def session_rows(root, *, socket_path=None, endpoints=(), deadline=None, reader_
                 threads = reader.loaded_threads(maximum=1000)
                 if process_identity(peer_pid) != birth or time.monotonic() >= deadline:
                     raise ValueError('native_peer_changed_or_deadline')
-                snapshot = build_snapshot(threads, panes, {'app_server':{'availability':'available'},
+                snapshot = build_snapshot(threads, panes, {'app_server':{'availability':'available', 'home':str(home),
+                                                         'endpoint':'unix://' + str(reader.path)},
                                                          'tmux':{'availability':'available'}})
+                if snapshot_consumer is not None:
+                    snapshot_consumer(snapshot, socket_path)
                 home_info, endpoint_info = home.stat(), reader.path.stat()
                 for row in snapshot['sessions']:
                     if not row.get('thread_id'):
