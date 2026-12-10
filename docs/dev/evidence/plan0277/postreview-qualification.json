@@ -122,5 +122,41 @@
     "40 terminal windows with two native clients, not forty native clients",
     "exact terminal control command count not instrumented",
     "no production install/config/client/service effects"
-  ]
+  ],
+  "final_source_launch": {
+    "status": "PASS",
+    "source_commit": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+    "elapsed_seconds": 19.165,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "new-launch-persists-null-requested-id-before-creation",
+      "launch-confirms-exact-displayed-id-and-owned-process",
+      "same-intent-retry-keeps-one-client",
+      "later-new-switch-preserves-launch-provenance-with-current-binding",
+      "crash-after-window-before-placement-receipt-retains-pending-intent",
+      "retry-reconciles-nonce-owned-same-client-with-no-extra-tab",
+      "unrelated-window-names-and-count-preserved",
+      "private-no-daemon-selected-profile-confirms-through-internal-native-store",
+      "private-confirmation-source-is-not-daemon-attestation",
+      "private-new-switch-persists-current-id-and-original-launch-provenance",
+      "registered-home-identity-title-survives-foreground-build-launch"
+    ],
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  },
+  "final_source_legacy_reboot": {
+    "status": "PASS",
+    "source_commit": "4d45c5ba3200c3193db05671f8f46a4ddb01f3d4",
+    "elapsed_seconds": 29.786,
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "newest-per-tab-store-binding-supersedes-old-pin-with-shared-cwd-peers-distinct",
+      "explicit-historical-state-keeps-exact-older-session-without-replacing-active-client",
+      "rebuilt-renamed-invoking-tab-uses-unclaimed-index-cwd-and-newest-own-session"
+    ],
+    "provider_turns": 0,
+    "owned_processes_remaining": []
+  }
 }
