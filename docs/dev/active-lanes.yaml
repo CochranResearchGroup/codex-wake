@@ -13,7 +13,7 @@ lanes:
     dependencies: []
     overlaps: []
     updated_at: 2026-12-10
-    disposition: 838/839/841 validated and closed;842 validated;840/843 active;844 blocked. Shared registration primary-owned; no production effects.
+    disposition: 838/839/841/842 closed;840/843 integrated validated;844 ready. Shared registration primary-owned; no production effects.
   - id: MANUAL-IN-PLACE-0826
     owner: primary / ecochran76
     objective: Reuse existing tabs during local native manual restore

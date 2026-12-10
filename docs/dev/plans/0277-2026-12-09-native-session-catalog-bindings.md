@@ -8,11 +8,11 @@ WIP limit: three substantive implementation lanes; primary842, worker840 and wor
 
 ## Current State
 
-#838, #839, #841 and #842 validated on the integration branch; #842 tracker
-closure is being recorded. Primary owns shared transport wiring and next #844.
+#838, #839, #841 and #842 tracker-closed; #840 and #843 validated on
+the integration branch with tracker closure being recorded. Primary owns shared transport wiring and next #844.
 /root/issue839 owns #840 on feat/issue840-launch-bindings; /root/issue841 owns
 #843 on feat/issue843-binding-observer. Three implementation lanes maximum.
-#844 remains blocked until #840 and #843 validation is integrated.
+#844 is now dependency-ready after #840/#843 installed integrated validation.
 
 No production effects/native rebuild/hosted CI. Reserve one final broad
 code-review and one post-review TDD remediation pass.
@@ -96,11 +96,11 @@ has no Graphiti connector. No write attempted. Private publication receipt retai
 | --- | --- | --- | --- | --- |
 | #838 | none | tracker-closed / validated | primary / feat/spec837-native-bindings | 2b3df7fb; catalog-native-internal.json PASS16.620s; installed transport checks PASS |
 | #839 | none | tracker-closed / validated | /root/issue839; integrated25c85b05 | binding-integration-final.log; bindings-integrated-native.json PASS5.201s; installed parity PASS1.204s |
-| #840 | #839 | running | /root/issue839 / feat/issue840-launch-bindings | launch core focused checks; native qualification pending |
+| #840 | #839 | validated / closure recording | integrated fcb07bc1 | issue840-launches.json; native13PASS14.114s |
 | #841 | #839 | tracker-closed / validated | integrated e994fc4f | issue841-identity-configuration.json; native PASS13.747s, installed transport parity |
-| #842 | #838,#839 | validated / closure recording | primary / feat/spec837-native-bindings | issue842-corrections.json; native PASS8.122s, installed3PASS4.969s |
-| #843 | #839 | running | /root/issue841 / feat/issue843-binding-observer | reconnect/resource qualification; source-loss regressions being resolved |
-| #844 | #838,#840,#842,#843 | pending | primary after blockers | no acceptance yet |
+| #842 | #838,#839 | tracker-closed / validated | primary / feat/spec837-native-bindings | issue842-corrections.json; native PASS8.122s, installed3PASS4.969s |
+| #843 | #839 | validated / closure recording | integrated fcb07bc1 | issue843-continuous-binding-observer.json; integrated native PASS7.615s |
+| #844 | #838,#840,#842,#843 | ready | primary | all blockers installed-validated |
 
 Base/review fixed point4b9408a924ce879e758b6ac049696897644bc91c. Review invocation
 count0; final remediation invocation count0. Ordinary ticket regression cycles
@@ -155,3 +155,16 @@ Selected conversation and physical target pin preview, so unrelated store update
 do not invalidate operator intent. Source red and green retained. Correction
 records recovery intent only; #844 consumes it after all blockers validate.
 Evidence: docs/dev/evidence/plan0277/issue842-corrections.json. No deployment.
+
+### #840 and #843 integration qualification
+
+Managed/private launch journal source and retained observer integrated serially.
+Shared harness conflicts resolved by preserving all independent modes. Installed
+public sessions open --intent plus13 native launch checks PASS14.114s; integrated
+observer reconnect/restart/tmux loss/shell exit journey PASS7.615s. Installed
+transport3checks PASS5.291s includes launch provenance through CLI/API/MCP.
+Source-focused18PASS5.356s. Native resource fixture:40tabs with two active native
+clients, frozen20idle/10change workload; CPU, disk and corroborated/proc RSS gates
+pass. Raw initial getrusage anomaly retained; no40-native-client claim. Exact
+terminal command counts not instrumented; existing terminal owners reused.
+Zero providers/owned leftovers. No production installation. #844 now eligible.

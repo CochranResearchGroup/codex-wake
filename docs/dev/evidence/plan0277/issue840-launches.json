@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "source_commit": "fcb07bc1d6b4ac002e8bedafbdf42aaa1d3f1161",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "new-launch-persists-null-requested-id-before-creation",
+    "launch-confirms-exact-displayed-id-and-owned-process",
+    "same-intent-retry-keeps-one-client",
+    "later-new-switch-preserves-launch-provenance-with-current-binding",
+    "crash-after-window-before-placement-receipt-retains-pending-intent",
+    "retry-reconciles-nonce-owned-same-client-with-no-extra-tab",
+    "unrelated-window-names-and-count-preserved",
+    "private-no-daemon-selected-profile-confirms-through-internal-native-store",
+    "private-confirmation-source-is-not-daemon-attestation",
+    "private-new-switch-persists-current-id-and-original-launch-provenance",
+    "registered-home-identity-title-survives-foreground-build-launch"
+  ],
+  "native_sha256": "3ad531ae35b6619a9a6545d8d337aefb6efe9a63c7595da813a2c1e837944c1f",
+  "elapsed_seconds": 14.114,
+  "provider_turns": 0,
+  "owned_processes_remaining": [],
+  "issue": 840,
+  "public_cli": "sessions open --intent exercised by native fixture",
+  "installed_transport_checks": "3 PASS5.291s including launch provenance parity",
+  "hosted_ci": "skipped by policy",
+  "limits": [
+    "Linux native/tmux only",
+    "no production install/deployment"
+  ]
+}
