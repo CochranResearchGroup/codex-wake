@@ -28,7 +28,9 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
         assert value.returncode==0,(value.stdout,value.stderr)
         return json.loads(value.stdout)
     def switch(window,identifier):
-        tmux('send-keys','-t',window,'-l','/resume '+identifier);tmux('send-keys','-t',window,'Enter')
+        tmux('send-keys','-t',window,'-l','/resume '+identifier)
+        wait(lambda:('/resume '+identifier) in tmux('capture-pane','-p','-t',window),'resume command not rendered')
+        tmux('send-keys','-t',window,'Enter')
         try:
             return wait(lambda:next((r for r in observe()['bindings'] if r['state']=='confirmed' and r['conversation_id']==identifier and r['location']['window_id']==window),None),'native switch identity unavailable')
         except AssertionError:
