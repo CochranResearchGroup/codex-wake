@@ -61,7 +61,7 @@ def main():
     if args.here_only:
         modules.append('restore_here')
     if args.bindings_only:
-        modules.extend(['sessions', 'session_bindings', 'session_binding_cli'])
+        modules.extend(['sessions', 'shared_app_server', 'session_bindings', 'session_binding_cli'])
     if args.partial_history:
         modules.extend(['environment_roster', 'restore_batch', 'restore_history', 'controller_tabs', 'tab_lifecycle', 'tab_workspace_discovery'])
     for name in modules:

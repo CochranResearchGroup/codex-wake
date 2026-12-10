@@ -19,10 +19,16 @@ def binding_case(tmux, ids, windows, workspace, report, root, env, wake, binary,
         while True:
             row=target()
             if predicate(row):return row
-            assert time.monotonic()<deadline,('native identity transition timeout',row)
+            if time.monotonic()>=deadline:
+                report['binding_failure_pane']=tmux('capture-pane','-p','-t',windows[0],'-S','-30')
+                raise AssertionError(('native identity transition timeout',row))
             time.sleep(.05)
     def slash(text):
         tmux('send-keys','-t',windows[0],'-l',text)
+        deadline=time.monotonic()+5
+        while text not in tmux('capture-pane','-p','-t',windows[0],'-S','-12'):
+            assert time.monotonic()<deadline, 'fixture composer did not display submitted slash command'
+            time.sleep(.05)
         tmux('send-keys','-t',windows[0],'Enter')
     original=until(lambda row:row['state']=='confirmed' and row['conversation_id']==ids[0])
     before=tmux('list-windows','-t','fixture','-F','#{window_id}:#{window_name}').splitlines()
