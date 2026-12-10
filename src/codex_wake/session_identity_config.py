@@ -52,7 +52,8 @@ def _public_file(value):
 
 
 class IdentityConfiguration:
-    def __init__(self,root):
+    def __init__(self,root,*,authorize=None):
+        self.authorize=authorize
         self.root=Path(root).absolute()
         self.directory=self.root/'session-identity-configuration'
 
@@ -77,15 +78,26 @@ class IdentityConfiguration:
         if not config.parent.is_dir() or config.parent.stat().st_uid!=os.getuid():
             raise InventoryError('configuration_unavailable','selected settings directory is unavailable')
         affected=[]
+        affected_targets=[]
         for item in accounts.execute('accounts.list',{})['accounts']:
-            if (Path(item['home'])/'config.toml').resolve()==config:affected.append(item['id'])
+            if (Path(item['home'])/'config.toml').resolve()==config:
+                affected.append(item['id'])
+                affected_targets.append({k:v for k,v in item['target'].items() if k!='configuration_revision'})
         target={k:v for k,v in selected['target'].items() if k!='configuration_revision'}
         version=build['upstream_version'].removeprefix('rust-v').removeprefix('v')
         pin=dict(target=target,channel=channel,build={k:build['target'][k] for k in
             ('executable','build_sha256','build_revision')},version=version,
             registry_sha256=_digest(accounts.path.read_bytes()),manifest_sha256=_digest(builds.manifest.read_bytes()),
-            config=str(config),logical_config=str(logical),affected_accounts=sorted(affected))
+            config=str(config),logical_config=str(logical),affected_accounts=sorted(affected),
+            affected_targets=sorted(affected_targets,key=lambda t:t['home']))
         return pin
+
+    def authorization_targets(self,account,channel='stock'):
+        return deepcopy(self._context(account,channel)['affected_targets'])
+
+    def _admit(self,pin):
+        if self.authorize is not None:
+            self.authorize(deepcopy(pin['affected_targets']))
 
     @staticmethod
     def _capability(pin):
@@ -110,6 +122,7 @@ class IdentityConfiguration:
                   live_activation_verified=False,binding_evidence='not_observed')
         if not self._capability(pin):
             return dict(base,status='held',reason='unsupported_native_version',supported=False)
+        self._admit(pin)
         before=_file(Path(pin['config']))
         raw=bytes.fromhex(before['bytes']).decode()
         try:
@@ -141,6 +154,7 @@ class IdentityConfiguration:
         token=_digest(json.dumps(plan,sort_keys=True,separators=(',',':')).encode())
         with locked(self.directory):
             path=self.directory/('preview-'+token+'.json')
+            self._admit(pin)
             if path.exists():
                 if read(path)!=plan:raise InventoryError('stale_target','retained preview does not match its identity')
             else:write(path,plan)
@@ -158,12 +172,14 @@ class IdentityConfiguration:
             raise InventoryError('stale_target','registered home, build or settings target changed')
         if not self._capability(plan['pin']):
             raise InventoryError('unsupported_native_version','selected native capability unavailable')
+        self._admit(plan['pin'])
 
     @staticmethod
-    def _replace(path,before,after):
+    def _replace(path,before,after,authorize=None):
         # Recheck after preparing the temp file so ordinary concurrent edits
         # cannot be overwritten by a retained old preview.
         if _file(path)!=before:raise InventoryError('stale_target','native config changed since preview')
+        if authorize is not None:authorize()
         if before==after:return
         if not after['exists']:
             if _file(path)!=before:raise InventoryError('stale_target','native config changed before rollback')
@@ -173,6 +189,7 @@ class IdentityConfiguration:
             with os.fdopen(descriptor,'wb') as stream:
                 os.fchmod(stream.fileno(),after['mode']);stream.write(bytes.fromhex(after['bytes']));stream.flush();os.fsync(stream.fileno())
             if _file(path)!=before:raise InventoryError('stale_target','native config changed before replacement')
+            if authorize is not None:authorize()
             os.replace(temp,path)
         finally:
             if os.path.exists(temp):os.unlink(temp)
@@ -192,7 +209,7 @@ class IdentityConfiguration:
                         receipt['phase']='applied';write(path,receipt)
                     return self._result(plan,expected_snapshot,'unchanged')
                 if receipt['phase']=='applying' and current==plan['before']:
-                    self._replace(Path(plan['pin']['config']),plan['before'],plan['after'])
+                    self._replace(Path(plan['pin']['config']),plan['before'],plan['after'],lambda:self._guard(plan,account,channel))
                     receipt['phase']='applied';write(path,receipt)
                     return self._result(plan,expected_snapshot,'applied')
                 raise InventoryError('stale_target','prior apply was rolled back or its config changed')
@@ -200,7 +217,7 @@ class IdentityConfiguration:
             # apply may reconcile either unchanged-before or exact-after bytes.
             receipt=dict(schema_version=1,phase='applying',plan=plan)
             write(path,receipt)
-            self._replace(Path(plan['pin']['config']),plan['before'],plan['after'])
+            self._replace(Path(plan['pin']['config']),plan['before'],plan['after'],lambda:self._guard(plan,account,channel))
             receipt['phase']='applied';write(path,receipt)
             return self._result(plan,expected_snapshot,'applied' if plan['before']!=plan['after'] else 'unchanged')
 
@@ -211,7 +228,7 @@ class IdentityConfiguration:
             if receipt['phase']=='rolled_back' and _file(config)==plan['before']:
                 return self._result(plan,receipt_id,'unchanged')
             if receipt['phase']!='applied':raise InventoryError('stale_target','configuration receipt is not an attributable completed apply')
-            self._replace(config,plan['after'],plan['before'])
+            self._replace(config,plan['after'],plan['before'],lambda:self._guard(plan,account,channel))
             receipt['phase']='rolled_back';write(self.directory/('receipt-'+receipt_id+'.json'),receipt)
             return self._result(plan,receipt_id,'rolled_back')
 

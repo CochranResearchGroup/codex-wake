@@ -22,12 +22,12 @@ def definitions():
     return result
 
 
-def execute(root,operation,arguments):
+def execute(root,operation,arguments,*,authorize=None):
     from jsonschema import Draft202012Validator
     definition=definitions().get(operation)
     if not definition or not Draft202012Validator(definition[2]).is_valid(arguments):
         raise InventoryError('invalid_argument','identity configuration arguments do not match schema')
-    return IdentityConfiguration(default_root(root)).execute(operation.rsplit('.',1)[1],arguments)
+    return IdentityConfiguration(default_root(root),authorize=authorize).execute(operation.rsplit('.',1)[1],arguments)
 
 
 def add_parser(commands):

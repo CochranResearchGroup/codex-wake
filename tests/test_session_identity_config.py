@@ -83,3 +83,33 @@ class IdentityConfigTests(unittest.TestCase):
             self.assertFalse((home/'config.toml').exists())
             owner.execute('rollback',dict(account='work',receipt_id=applied['receipt_id']))
             self.assertFalse((home/'config.toml').exists())
+
+    def test_shared_registered_config_authorizes_all_homes_and_revocation_prevents_write(self):
+        from codex_wake.session_identity_config import IdentityConfiguration
+        from codex_wake.managed_inventory import InventoryError
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,None)
+            shared=home.parent/'shared';shared.mkdir();original='# shared settings\n';(shared/'config.toml').write_text(original)
+            peer=home.parent/'codex-other';peer.mkdir()
+            for item in (home,peer):(item/'config.toml').symlink_to(shared/'config.toml')
+            registry=root/'controller-accounts.toml';registry.write_text(registry.read_text().replace('known_profiles=["work"]','known_profiles=["work","other"]'))
+            owner=IdentityConfiguration(root)
+            self.assertEqual({t['home'] for t in owner.authorization_targets('work')},{str(home),str(peer)})
+            preview=owner.execute('preview',dict(account='work'))
+            self.assertEqual(preview['affected_accounts'],['codex-other','codex-work'])
+            calls=[]
+            def authorize(targets):
+                calls.append(targets)
+                self.assertEqual({t['home'] for t in targets},{str(home),str(peer)})
+                if len(calls)>1:raise InventoryError('authorization_revoked','test revocation before effect')
+            with self.assertRaises(InventoryError) as denied:
+                IdentityConfiguration(root,authorize=authorize).execute('apply',dict(account='work',expected_snapshot=preview['snapshot']))
+            self.assertEqual(denied.exception.code,'authorization_revoked')
+            self.assertEqual((shared/'config.toml').read_text(),original)
+            # An attributable interrupted-before-write receipt can reconcile safely.
+            applied=owner.execute('apply',dict(account='work',expected_snapshot=preview['snapshot']))
+            self.assertIn('session-id',(shared/'config.toml').read_text())
+            owner.execute('rollback',dict(account='work',receipt_id=applied['receipt_id']))
+            self.assertEqual((shared/'config.toml').read_text(),original)
+            self.assertTrue((home/'config.toml').is_symlink())
+            self.assertTrue((peer/'config.toml').is_symlink())
