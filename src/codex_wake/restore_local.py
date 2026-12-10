@@ -55,6 +55,9 @@ def _binding_in_tab(tab, context, binding, prior, cwd):
     target = tab.get('restore_target')
     if target:
         return binding['window_id'] == target['window_id']
+    proof=(tab.get('binding_selection') or {}).get('attachment')
+    if proof and proof.get('server_generation')==context.get('server_generation') and all(
+            proof.get(k)==binding.get(k) for k in ('window_id','pane_id')):return True
     placement = ((prior or {}).get('rows') or [{}])[0].get('placement') or {}
     if ((prior or {}).get('target', {}).get('workspace_identity') == context.get('identity')
             and placement.get('window_id') == binding['window_id']
@@ -380,7 +383,7 @@ class LocalRecovery:
         attempt = dict(schema_version=1, intent=intent, status='running',
                        selection=dict(source='manual_environment', workspace=workspace,intended_attachment=attachment_key(tab),
                                       binding_selection=selection, selected_panes=tab.get('panes', [])),
-                       target=dict(workspace_identity=context['identity'], **({'restore_target': target} if in_place else {})), rows=[row])
+                       target=dict(workspace_identity=context['identity'],server_generation=context.get('server_generation'), **({'restore_target': target} if in_place else {})), rows=[row])
         _save(receipt, attempt)
         try:
             def launch(name, target):
