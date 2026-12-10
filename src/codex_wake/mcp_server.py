@@ -242,6 +242,8 @@ from .session_catalog_cli import tool_specs as catalog_specs
 SPECS.update(catalog_specs())
 from .session_binding_transport import tool_specs as binding_specs
 SPECS.update(binding_specs())
+from .session_identity_config_transport import tool_specs as identity_config_specs
+SPECS.update(identity_config_specs())
 from .command_contract import apply_native_contract
 apply_native_contract(SPECS)
 from .unified_contract import native_aliases
@@ -360,6 +362,13 @@ class CommandRunner:
                   "properties": properties, "required": required}
         if not Draft202012Validator(schema).is_valid(arguments):
             return {"error": {"code": "invalid_argument", "message": "Arguments do not match the tool schema."}}, True
+        if group == 'sessions' and verb.startswith('identity_configuration.'):
+            from .session_identity_config_cli import execute
+            try:
+                value = execute(self.wake_root, 'environment.discovery.'+verb, arguments)
+                return value, value.get('status') == 'held'
+            except (WakeError, ValueError, OSError) as error:
+                return {'error': {'code': getattr(error, 'code', 'identity_configuration_unavailable'), 'message': str(error)}}, True
         if group == 'sessions' and verb.startswith('bindings.'):
             from .session_binding_transport import execute
             from .shortcut_store import default_root

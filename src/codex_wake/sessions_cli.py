@@ -15,6 +15,8 @@ def add_sessions_parser(subparsers):
     commands = parser.add_subparsers(dest='sessions_command', required=True)
     from .session_catalog_cli import add_parser as add_catalog_parser
     add_catalog_parser(commands)
+    from .session_identity_config_cli import add_parser as add_identity_parser
+    add_identity_parser(commands)
     from .session_binding_cli import add_parser as add_binding_parser
     binding_parser = add_binding_parser(commands)
     from .session_binding_corrections import add_parser as add_corrections_parser
@@ -259,6 +261,9 @@ def sessions_command(args):
             return command(args)
         if args.sessions_command == 'bindings':
             from .session_binding_transport import command
+            return command(args)
+        if args.sessions_command == 'identity-config':
+            from .session_identity_config_cli import command
             return command(args)
         if args.sessions_command == 'catalog':
             from .session_catalog_cli import command

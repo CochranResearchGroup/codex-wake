@@ -76,6 +76,9 @@ class Operation:
     example: str = ''
 
     def schema(self):
+        if self.name.startswith('environment.discovery.identity_configuration.'):
+            from .session_identity_config_cli import definitions
+            return deepcopy(definitions()[self.name][2])
         if self.name.startswith('environment.discovery.bindings.'):
             from .session_binding_transport import definitions
             return deepcopy(definitions()[self.name][2])
@@ -169,6 +172,11 @@ from .session_binding_transport import definitions as binding_definitions
 OPERATIONS += tuple(Operation(operation, description, tool, tuple(schema['properties']), tuple(schema['required']),
     example='sessions bindings '+operation.rsplit('.',1)[1]+' --home HOME')
     for operation,(tool,description,schema,readonly) in binding_definitions().items())
+from .session_identity_config_cli import definitions as identity_config_definitions
+OPERATIONS += tuple(Operation(operation, description, tool, tuple(schema['properties']), tuple(schema['required']),
+    effect='Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.',
+    example='sessions identity-config '+operation.rsplit('.',1)[1]+' --account work')
+    for operation,(tool,description,schema,readonly) in identity_config_definitions().items())
 BY_NAME = {op.name: op for op in OPERATIONS}
 
 

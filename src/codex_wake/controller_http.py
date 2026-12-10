@@ -163,6 +163,8 @@ from .session_catalog_cli import protected_operations as protected_catalog_opera
 PROTECTED_ADAPTERS.update(protected_catalog_operations())
 from .session_binding_transport import protected_operations as protected_binding_operations
 PROTECTED_ADAPTERS.update(protected_binding_operations())
+from .session_identity_config_transport import protected_operations as protected_identity_config_operations
+PROTECTED_ADAPTERS.update(protected_identity_config_operations())
 TOOLS.update({tool:(operation,schema) for operation,(tool,schema,required,handler) in PROTECTED_ADAPTERS.items()})
 from .unified_contract import api_aliases
 api_aliases(TOOLS)
