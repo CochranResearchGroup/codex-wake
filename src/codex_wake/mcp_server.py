@@ -240,6 +240,8 @@ for _operation, (_tool, _description, _schema, _handler, _readonly) in _local_de
 
 from .session_catalog_cli import tool_specs as catalog_specs
 SPECS.update(catalog_specs())
+from .session_binding_transport import tool_specs as binding_specs
+SPECS.update(binding_specs())
 from .command_contract import apply_native_contract
 apply_native_contract(SPECS)
 from .unified_contract import native_aliases
@@ -358,6 +360,15 @@ class CommandRunner:
                   "properties": properties, "required": required}
         if not Draft202012Validator(schema).is_valid(arguments):
             return {"error": {"code": "invalid_argument", "message": "Arguments do not match the tool schema."}}, True
+        if group == 'sessions' and verb.startswith('bindings.'):
+            from .session_binding_transport import execute
+            from .shortcut_store import default_root
+            try:
+                value = execute(default_root(self.wake_root), 'environment.discovery.'+verb, arguments,
+                                app_server=self.app_server, tmux_socket=self.tmux_socket)
+                return value, value.get('status') == 'unavailable'
+            except (WakeError, ValueError, OSError) as error:
+                return {'error': {'code': getattr(error, 'code', 'binding_unavailable'), 'message': str(error)}}, True
         if group == 'sessions' and verb.startswith('catalog.'):
             from .session_catalog_cli import execute
             try:
