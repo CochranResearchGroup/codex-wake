@@ -29,7 +29,11 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
         return json.loads(value.stdout)
     def switch(window,identifier):
         tmux('send-keys','-t',window,'-l','/resume '+identifier);tmux('send-keys','-t',window,'Enter')
-        return wait(lambda:next((r for r in observe()['bindings'] if r['state']=='confirmed' and r['conversation_id']==identifier and r['location']['window_id']==window),None),'native switch identity unavailable')
+        try:
+            return wait(lambda:next((r for r in observe()['bindings'] if r['state']=='confirmed' and r['conversation_id']==identifier and r['location']['window_id']==window),None),'native switch identity unavailable')
+        except AssertionError:
+            report['switch_failure']=dict(expected=identifier,window=window,bindings=observe(),pane=tmux('capture-pane','-p','-t',window))
+            raise
     def shell(window):
         tmux('respawn-pane','-k','-t',window,'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
         wait(lambda:'fixture$' in tmux('capture-pane','-p','-t',window),'shell not ready')
