@@ -384,6 +384,14 @@ class LocalRecovery:
                        selection=dict(source='manual_environment', workspace=workspace,intended_attachment=attachment_key(tab),
                                       binding_selection=selection, selected_panes=tab.get('panes', [])),
                        target=dict(workspace_identity=context['identity'],server_generation=context.get('server_generation'), **({'restore_target': target} if in_place else {})), rows=[row])
+        if prior and prior['status']=='completed':
+            archive=self.directory/('completed-'+fingerprint(prior)+'.json')
+            if archive.exists():
+                if _load(archive)!=prior:raise InventoryError('recovery_history_conflict','Completed recovery history conflicts')
+            else:
+                if sum(1 for _ in self.directory.glob('completed-*.json'))>=1024:
+                    raise InventoryError('recovery_history_capacity','Completed recovery history exceeds bounded capacity')
+                _save(archive,prior)
         _save(receipt, attempt)
         try:
             def launch(name, target):

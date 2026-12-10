@@ -24,7 +24,8 @@ def _recovered_views(root):
     """Qualified completed placement links a logical view to its replacement pane."""
     from .tab_recovery import _load
     result=defaultdict(set)
-    paths=list((Path(root)/'tab-recovery').glob('restore-*.json'))
+    directory=Path(root)/'tab-recovery'
+    paths=[*directory.glob('restore-*.json'),*directory.glob('completed-*.json')]
     if len(paths)>1024:raise ValueError('Completed restore capacity exceeded')
     for path in paths:
         receipt=_load(path);selection=receipt.get('selection',{});rows=receipt.get('rows',[])
@@ -36,16 +37,29 @@ def _recovered_views(root):
     return result
 
 
+def _aliases(tab,recovered):
+    from .restore_local import attachment_key
+    pending=[(tab.get('server_generation'),tab.get('window_id'),tab['panes'][0].get('pane_id'))]
+    seen=set(pending);result=set()
+    while pending:
+        epoch,window,pane=pending.pop()
+        role=dict(tab,server_generation=epoch,window_id=window,panes=[dict(tab['panes'][0],pane_id=pane)])
+        for generation,actual_window,actual_pane in recovered.get(attachment_key(role),()):
+            target=(generation or epoch,actual_window,actual_pane)
+            result.add(target)
+            if target not in seen:seen.add(target);pending.append(target)
+    return result
+
+
 def overlay(root,tabs,native):
     """Return authoritative indices; unknown observations retain last confirmed intent."""
-    from .restore_local import attachment_key
     recovered=_recovered_views(root)
     observations=BindingHistory(root).list()['bindings']
     corrections=Corrections(root).list()
     mirrors=Counter((r['native']['home'],r['identity']['conversation_id']) for r in native.values())
     selected=set()
     for i,record in native.items():
-        tab=tabs[i];home=record['native']['home'];aliases=recovered.get(attachment_key(tab),())
+        tab=tabs[i];home=record['native']['home'];aliases=_aliases(tab,recovered)
         candidates=[]
         for row in observations:
             scope=row['scope'];location=row['location']
