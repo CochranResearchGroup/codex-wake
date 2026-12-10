@@ -58,7 +58,20 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert 'retained-draft' in tmux('capture-pane','-p','-t',pane)
     tmux('send-keys','-t',pane,'C-u')
     before=tmux('list-windows','-a','-F','#{window_id}:#{window_name}')
+    intercept=root/'bound-intercept';intercept.mkdir();pidfile=root/'bound-cli-pid'
+    wrapper=intercept/'tmux';real=shutil.which('tmux')
+    wrapper.write_text('#!/bin/sh\nfor arg in "$@"; do\ncase "$arg" in *swap-pane*) kill -KILL "$(cat '
+        +shlex.quote(str(pidfile))+')"; exit 99 ;; esac\ndone\nexec '+shlex.quote(real)+' "$@"\n')
+    wrapper.chmod(0o700)
+    command=[str(prefix/'bin/codex-wake'),'--wake-root',str(wake),'restore','--session','fixture','1','--json']
+    with (root/'bound-crash.log').open('w') as log:
+        child=subprocess.Popen(command,env=dict(env,PATH=str(intercept)+os.pathsep+env['PATH']),stdout=log,stderr=log)
+        pidfile.write_text(str(child.pid));assert child.wait(timeout=35)==-9
+    staged=wait(lambda:bindings().get(ids[0]),'staged native client not observed')[0]
+    survivor=tmux('display-message','-p','-t',staged,'#{pane_pid}')
     restored=restore('1')['outcomes'][0];assert restored['status']=='resumed' and restored['actual']['window_id']==windows[0],restored
+    assert tmux('display-message','-p','-t',staged,'#{pane_pid}')==survivor
+    report['checks'].append('interrupted-per-tab-intent-reuses-staged-client-before-another-launch')
     assert restore('1')['outcomes'][0]['status']=='already_attached'
     assert tmux('list-windows','-a','-F','#{window_id}:#{window_name}')==before
     report['checks']+=['confirmed-post-pin-non-newest-own-id-wins-over-global-recency','explicit-historical-state-keeps-original-id',
