@@ -2,16 +2,17 @@
 
 State: CLOSED
 Owner: primary / ecochran76. Work item: #857; related #369. WIP: one lane.
-Branch: fix/stock-follow-capabilities. Target: qualified source/PR, not deployment.
+Branch: fix/stock-follow-capabilities. Integrated PR858; deployed source5910a24f.
 
 ## Current State
 
-Qualified source f5590256: automatic global stock following and version-independent
-native title capability.16final installed checks and9real native identity checks
-PASS31.729s, zero provider turns/owned leftovers. Real stdio preview/apply/rollback
-PASS for an unseen synthetic version.436source/package files match. No working
-settings/manifest change, native update, client restart, merge or deployment.
-Issue857 remains open for integration; validation.json owns exact evidence.
+PR858 merged and deployed5910a24f after two review blockers were reproduced and
+fixed.19merged installed checks,9native checks on identical runtime source and
+future-version SDK preview/apply/rollback PASS.436files/33dependency pins verified.
+Nine launchers/four services switched;27native clients/30panes preserved. Six
+physical title configs enabled for seven accounts with guarded receipts, shared
+config deduplicated. Existing clients activate on next normal launch. No native
+update, forced restart or live restore. deployment.json owns sanitized evidence.
 
 ## Scope and seams
 
