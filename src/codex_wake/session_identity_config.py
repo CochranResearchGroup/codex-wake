@@ -132,6 +132,8 @@ class IdentityConfiguration:
             if error.code in ('unsupported_native_version','native_title_capability_unavailable','native_title_probe_unavailable'):
                 return dict(base,status='held',reason=error.code,supported=False)
             raise
+        if self._context(account,channel)!=pin:
+            raise InventoryError('stale_target','native selection changed during capability observation')
         self._admit(pin)
         before=_file(Path(pin['config']))
         raw=bytes.fromhex(before['bytes']).decode()
@@ -183,6 +185,8 @@ class IdentityConfiguration:
         self._admit(plan['pin'])
         if not self._capability(plan['pin']):
             raise InventoryError('unsupported_native_version','selected native capability unavailable')
+        if self._context(account,channel)!=plan['pin']:
+            raise InventoryError('stale_target','native selection changed during capability observation')
         self._admit(plan['pin'])
 
     @staticmethod

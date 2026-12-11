@@ -86,3 +86,21 @@ class StockInstallationTests(unittest.TestCase):
             home=root/'account';home.mkdir();row=dict(executable=str(native),sha256=hashlib.sha256(native.read_bytes()).hexdigest(),upstream_version='0.177.1',revision='stock',source='https://github.com/openai/codex/releases/download/rust-v0.177.1/test')
             manifest=root/'builds.json';manifest.write_text(json.dumps(dict(schema_version=1,builds=dict(stock=row),tenants={str(home):dict(builds=dict(stock=None))})))
             with self.assertRaises(BuildError):load_build(manifest,'stock',home)
+
+    def test_cutover_during_capability_probe_does_not_publish_old_preview(self):
+        from test_session_identity_config import fixture
+        from codex_wake.session_identity_config import IdentityConfiguration
+        from codex_wake.managed_inventory import InventoryError
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);root.chmod(0o700);source=root/'native-fixture';source.mkdir();fixture(source,version='0.177.1',native_version='0.177.1')
+            installation=root/'standalone';first=self.package(installation,'0.177.1');later=self.package(installation,'0.178.0');later.write_text((source/'codex').read_text().replace('0.177.1','0.178.0'))
+            current=installation/'current';current.symlink_to(first.parent.parent)
+            cutover="else:\n    pointer=Path("+repr(str(current))+");pointer.unlink();pointer.symlink_to("+repr(str(later.parent.parent))+")"
+            first.write_text((source/'codex').read_text().replace('else:',cutover))
+            accounts=ControllerAccounts(root/'controller-accounts.toml',host='fixture',environment='test');accounts.execute('accounts.init',{})
+            stock=root/'stock';stock.mkdir(mode=0o700);(stock/'config.toml').write_text('# kept\n');accounts.execute('stores.register',dict(selector='stock',home=str(stock)))
+            manifest=root/'builds.json';manifest.write_text(json.dumps(dict(schema_version=1,builds=dict(stock=dict(executable=str(installation/'releases/old/bin/codex'),sha256='0'*64,upstream_version='0.167.0',revision='old',source='https://github.com/openai/codex/releases/download/rust-v0.167.0/test')))))
+            accounts.path.write_text(accounts.path.read_text()+'\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
+            with self.assertRaises(InventoryError) as held:IdentityConfiguration(root).execute('preview',dict(account='stock'))
+            self.assertEqual(held.exception.code,'stale_target')
+            self.assertEqual((stock/'config.toml').read_text(),'# kept\n')
