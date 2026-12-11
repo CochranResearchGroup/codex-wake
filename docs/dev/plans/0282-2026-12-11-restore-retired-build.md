@@ -1,6 +1,6 @@
 # P282 | Restore after a native build replacement
 
-Work item LOCAL-P282. Owner primary. Priority high. State DONE (source qualification only). Dependencies none.
+Work item LOCAL-P282. Owner primary. Priority high. State DONE (merged and deployed d505d31f). Dependencies none.
 Branch fix/restore-retired-build; one isolated lane, preserve main and unrelated worktrees.
 Problem: public restore holds exact native conversation after saved executable is removed.
 Outcome: selected registered capable build, never a version gate; exact store/thread and
@@ -10,7 +10,7 @@ selection/capability/cutover; live attachment observation for upgraded client id
 Existing Unix native protocol and tmux harness; no live restoration or native update.
 Acceptance: red/green for deleted saved executable, unsupported resume capability,
 changed selected build and exact native identity. Focused local checks, no hosted CI.
-Qualification target source only; integration/deployment require separate evidence.
+Initial qualification targeted source; operator subsequently authorized PR review, merge and deploy.
 Checkout purpose isolated implementation, lifetime until published clean checkpoint;
 normal removal after exact remote branch custody. Initial worktrees26, task adds one.
 
@@ -29,6 +29,20 @@ checks; version numbers are not gates. Cached per-runtime target rechecked acros
 identity/binding/launch-profile use; a cutover holds. Custom/modified paths are not
 guessed as stock. Historical snapshots and their original executable data retained.
 
-Delivery target source only; real native launch acceptance, review, integration and
-deployment are not claimed. validation.json owns exact counts and limits. Published
-branch retains custody; task checkout released after clean remote readback.
+At initial source qualification, native launch acceptance/review/integration/deployment
+were still pending; validation.json retains that source-specific evidence. Subsequent
+review and release receipts below own current completion.
+
+## Reviewed release
+
+PR860 merged d505d31f after two accepted blocking findings were reproduced and
+fixed: changed selected bytes under unchanged registration; custom paths with
+stock-like family names. Native acceptance7PASS15.968s restores exact conversation
+in original tab with unchanged names/count and repeat single-client idempotency,
+selected executable verified, no provider calls or owned leftovers. Merged
+installed16PASS7.348s,437files and33dependency pins match. Nine launcher links/four
+Wake services activated;16native clients/31panes preserved. Installed gcloud
+preview now already_attached in25:gcloud. No operator live restore, config change,
+native update or forced client restart. deployment.json owns sanitized receipt;
+private checkpoint retains exact unit/link rollback custody. Linux/Python3.12
+focused qualification, hosted CI skipped; no new SSH/Windows or Python3.11 claim.

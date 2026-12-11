@@ -1,0 +1,68 @@
+{
+  "status": "DEPLOYED",
+  "source": "d505d31f653567e7bf09e193845936e8af14db16",
+  "pr": 860,
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-d505d31f",
+  "rollback_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-5910a24f",
+  "review": "review.md",
+  "qualified_native_source": "a291490da3f57e2b64a0ff4b6b3eb3c983d1c2b8",
+  "identical_runtime_tree": true,
+  "merged_installed_tests": {
+    "passed": 16,
+    "seconds": 7.348,
+    "command": "PYTHONPATH=tests <merged-prefix>/bin/python -m unittest test_restore_retired_build test_restore_client_image test_manual_restore_placement test_restore_here test_restore_binding_evidence -v"
+  },
+  "native_acceptance": {
+    "checks": 7,
+    "seconds": 15.968,
+    "provider_turns": 0,
+    "owned_processes_remaining": 0,
+    "command": "<qualified-prefix>/bin/python scripts/restore_selection_acceptance.py --retired-build-only --binary <current-native> --catalog <offline-fixture-catalog> --source a291490d --output <receipt>"
+  },
+  "package_parity": {
+    "status": "PASS",
+    "source": "d505d31f653567e7bf09e193845936e8af14db16",
+    "files": 437,
+    "unchanged_dependencies": 33,
+    "runtime_tree_matches_native_qualified_source": "a291490da3f57e2b64a0ff4b6b3eb3c983d1c2b8",
+    "wheel_sha256": "701ba7267357b1a3c607d196e884a658e9e93bb06b93a571c25ca8cfc04b9300"
+  },
+  "launchers_changed": 9,
+  "wake_services": 4,
+  "native_clients_preserved": 16,
+  "panes_preserved": 31,
+  "native_restarts": 0,
+  "native_version_changed": false,
+  "operator_sessions_restored": 0,
+  "configuration_writes": 0,
+  "health": {
+    "controller": "ready",
+    "connector_discovery": 200,
+    "anonymous_mcp": 401
+  },
+  "installed_readonly_preview": {
+    "status": "already_attached",
+    "title": "gcloud",
+    "actual_index": 25,
+    "saved_index": 32,
+    "exact_expected_conversation": true
+  },
+  "checks": [
+    "Ruff F821/F822/F823 PASS",
+    "command-reference check PASS",
+    "unified-contract check PASS",
+    "policy wiring PASS",
+    "git diff --check PASS"
+  ],
+  "hosted_ci": {
+    "status": "skipped by operator cost policy",
+    "local_environment": "Linux on WSL, Python3.12.13,33 unchanged dependency pins",
+    "material_differences": "Focused affected selection and native acceptance; no hosted Ubuntu matrix or Python3.11 run"
+  },
+  "limits": [
+    "Manual legacy installer-managed stock scope; custom/modified captured paths keep existing behavior",
+    "No new SSH or Windows native qualification",
+    "Long-lived stdio clients load new modules on normal reconnect"
+  ],
+  "rollback": "Exact launcher/unit backups and previous immutable prefix retained in private release checkpoint"
+}

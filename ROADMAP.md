@@ -2,10 +2,11 @@
 
 ## P282 | Restore across stock build replacement
 
-LOCAL-P282 source-qualified20dfd716, not merged/deployed. Retired historical stock
-paths no longer gate exact manual restore; selected registered capable stock used.
-Public source/package preview recognizes current25:gcloud without launching. Three
-package regressions and12affected checks pass. See Plan0282/validation.json.
+PR860 merged and deployed d505d31f. Manual restore resolves the selected capable
+stock build after a saved executable is retired; no version gate. Seven real
+native checks and16 merged installed tests pass. Exact gcloud conversation now
+recognized at25:gcloud. Nine launchers/four Wake services switched;16native clients
+and31panes preserved. See Plan0282/deployment.json.
 
 ## P281 | Automatic stock compatibility
 
