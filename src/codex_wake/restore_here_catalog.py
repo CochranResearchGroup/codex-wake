@@ -1,5 +1,6 @@
 """Exact current-store fallback for an invoking tab absent from an older pin."""
 import os
+import subprocess
 import time
 from pathlib import Path
 
@@ -15,6 +16,13 @@ from .shared_app_server import SharedAppServerReader
 
 
 def select_unbound(root, sessions, target):
+    try:
+        return _select_unbound(root,sessions,target)
+    except (OSError,KeyError,TypeError,subprocess.SubprocessError):
+        raise ValueError('Current native catalog binding evidence is unavailable; retry when the source is ready.') from None
+
+
+def _select_unbound(root, sessions, target):
     templates=[tab for group in sessions for tab in group['tabs']
                if tab['server']==target['server'] and tab['session']==target['session']]
     if not templates:return None
@@ -58,7 +66,10 @@ def select_unbound(root, sessions, target):
     endpoint='unix://'+str((home/'app-server-control/app-server-control.sock').resolve(strict=True))
     with SharedAppServerReader(endpoint,timeout=3) as reader:
         thread=reader.read_thread(session['id']);metadata=reader.server_metadata
-    if Path(metadata['codexHome']).resolve()!=home:
+    reported_home=metadata.get('codexHome')
+    if not isinstance(reported_home,str) or not Path(reported_home).is_absolute():
+        raise ValueError('Native server store metadata is unavailable.')
+    if Path(reported_home).resolve()!=home:
         raise ValueError('Native server belongs to another store.')
     _,identifier,actual_cwd=codex_identity(thread,metadata)
     if identifier!=session['id'] or actual_cwd!=cwd:

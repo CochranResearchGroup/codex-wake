@@ -24,7 +24,7 @@ B='22222222-2222-4222-8222-222222222222'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class HereCatalogTests(unittest.TestCase):
-    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True):
+    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=fixture(root,version='99.0.0',native_version='99.0.0')
             selected=root/'codex'
@@ -46,7 +46,7 @@ class HereCatalogTests(unittest.TestCase):
                 for raw in connection:
                     m=json.loads(raw);method=m.get('method')
                     if method=='initialized':continue
-                    if method=='initialize':result=dict(codexHome=str(home),userAgent='fixture')
+                    if method=='initialize':result=dict(codexHome=str(home) if native_home else None,userAgent='fixture')
                     elif method in ('thread/loaded/list','thread/list'):result=dict(data=[],nextCursor=None)
                     elif method=='thread/read':result=dict(thread=dict(id=m['params']['threadId'],cwd=str(cwd),modelProvider='fixture'))
                     else:raise AssertionError(method)
@@ -99,3 +99,7 @@ class HereCatalogTests(unittest.TestCase):
     def test_unbound_catalog_selection_requires_resume_capability_without_version_gate(self):
         with self.assertRaisesRegex(ValueError,'required exact-resume'):
             self.scenario(capable=False)
+
+    def test_missing_native_store_metadata_is_a_selection_error(self):
+        with self.assertRaisesRegex(ValueError,'Native server'):
+            self.scenario(native_home=False)
