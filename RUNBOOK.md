@@ -11327,3 +11327,16 @@ PASS3.675s and real SDK stdio preview/apply PASS;434package files match.
 Revocation is rechecked under registry lock. Unsupported filesystems stay held
 conservatively. No live registration/profile changes, native restarts or deploy.
 Generated metadata catches up existing main contracts. See Plan0280 evidence.
+
+## P280 | 2026-12-11 | PR855 merged and deployed
+
+Review found R1 authorization-snapshot race; red confirmed, exact authorized
+snapshot binding fixes it.26focused PASS9.443s; merged package9PASS2.960s and
+actual stdio557tools/preview/apply PASS.434files/33pins match. Merged6f2b527c,
+nine launchers/four Wake services activated;25native clients and30panes preserved.
+Five legacy stores reconciled with supported fresh preview/apply per record;
+IDs/native configs unchanged. Initial count check omitted two inferred stores,
+corrected by read-only verification without repeated applies. Monitor complete,
+noerror; controller ready and connector anonymous401. Identity-title setup now
+holds selected_build_unavailable due removed0.167.0 manifest target; native0.174
+and settings unchanged. Exact receipts and rollback: Plan0280/deployment.json.

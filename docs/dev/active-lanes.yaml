@@ -9,11 +9,11 @@ lanes:
     branch: fix/store-generation-recovery
     target: origin/main
     plan_state: CLOSED
-    custody_state: HANDED_OFF
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-10
-    disposition: Qualified branch: 92affected and8installed tests PASS, real stdio PASS; no live effects. Issue854 awaits integration.
+    disposition: PR855 merged6f2b527c and deployed; five registrations reconciled. Source26/merged9/stdio PASS; native settings unchanged. Separate stale native build reference remains.
   - id: NATIVE-BINDINGS-0837
     owner: primary / ecochran76
     objective: Implement spec837 native catalog and accurate terminal attachments

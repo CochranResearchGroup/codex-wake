@@ -2,10 +2,11 @@
 
 ## P280 | Store registration recovery
 
-Qualified branch for #854; explicit pinned reconciliation repairs legacy
-registrations and Linux filesystem identity avoids mount-device-only holds.
-Current operation/grant generations remain fresh.92affected and8installed tests
-plus real stdio preview/apply PASS. Not merged or deployed. See Plan0280.
+PR855 merged and deployed6f2b527c. All five legacy registrations reconciled with
+stable IDs and native configs preserved; current authorization generations remain
+fresh.26review checks,9merged-package tests and real SDK round trip PASS.
+Identity-title setup separately held by removed0.167.0 build registration. See
+Plan0280/deployment.json; no native upgrade or forced client restart.
 
 ## P277 | Native catalog and accurate per-tab recovery
 

@@ -1,0 +1,79 @@
+{
+  "status": "DEPLOYED_AND_REGISTRATIONS_RECONCILED",
+  "pr": 855,
+  "source": "6f2b527c65249fbacc2cfdf541017ab6c5604e4b",
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-6f2b527c",
+  "previous_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-bfe792e1",
+  "review": {
+    "standards_blockers": 0,
+    "spec_blockers": 1,
+    "remediated": [
+      "R1 authorized snapshot binding"
+    ],
+    "source": "f773e1194b740e18f3d7b322c11b8685003bfad7"
+  },
+  "checks": {
+    "review_focused": "26PASS9.443s",
+    "source_package": "9PASS2.735s",
+    "merged_package": "9PASS2.960s",
+    "merged_stdio": "PASS557tools; actual SDK preview/apply in disposable state",
+    "package_files": 434,
+    "dependency_pins": 33,
+    "ruff": "PASS",
+    "policy_wiring": "PASS",
+    "generated_contracts": "PASS",
+    "hosted_ci": "skipped_by_policy"
+  },
+  "activation": {
+    "cli_links": 9,
+    "services_restarted": [
+      "codex-wake-controller.service",
+      "codex-wake-connector.service",
+      "codex-wake-tabs-6da35833587f.service",
+      "codex-wake-supervisor.service"
+    ],
+    "native_clients_preserved": 25,
+    "existing_panes_preserved": 30,
+    "native_restarts": 0,
+    "health": {
+      "controller": {
+        "status": "ready",
+        "pid": 3741292,
+        "uid": 1000
+      },
+      "local_tools": 84,
+      "catalog_tools": [],
+      "connector_discovery": 200,
+      "anonymous_mcp": 401
+    }
+  },
+  "registry": {
+    "registered_stores_reconciled": 5,
+    "inventory_stores_resolved": 7,
+    "store_ids_preserved": true,
+    "native_configs_unchanged": true,
+    "preview_apply_per_store": true,
+    "private_backup_retained": true,
+    "before_sha256": "b9a8d745c1ec159902658272bc5f7aa5f9164e053745bfcd1a4c4bf2b3f698a8",
+    "after_sha256": "09cc755fc6376b9d06529e6bd207d0340c6d6bb5f6e24a1ea34cf0bd5b470201",
+    "verification_correction": "Postcondition initially assumed inventory equals explicit registration count. Two inferred legacy stores are also valid; all five registered IDs independently verified. No apply repeated."
+  },
+  "monitor": {
+    "status": "running",
+    "snapshot": "complete",
+    "last_error": null
+  },
+  "identity_configuration": {
+    "status": "held",
+    "reason": "selected_build_unavailable",
+    "cause": "Existing stock build manifest references a removed0.167.0 executable. Native0.174.0 remains installed; no selection or settings override performed."
+  },
+  "rollback": "Previous immutable Wake prefix, exact launcher targets and original unit files retained privately; registry-before snapshot retained separately.",
+  "limits": [
+    "No physical reboot/mount test or native binary upgrade performed.",
+    "No provider turn, live restore, native title/config change or client force-reload.",
+    "Existing native bindings are not claimed newly confirmed by registry migration.",
+    "Linux filesystem-ID continuity only; absent or changed identifiers remain held.",
+    "Historical92test qualification belongs to earlier source; final review delta26 and exact merged package9/SDK recorded separately."
+  ]
+}
