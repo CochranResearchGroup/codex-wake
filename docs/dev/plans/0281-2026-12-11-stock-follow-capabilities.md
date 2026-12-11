@@ -88,3 +88,11 @@ final installed16PASS13.367s and native9PASS31.729s bind f5590256. Actual stock
 source preview supports177.1 without manifest/settings mutation; explicit native
 controls support174/177. Positive capabilities are automatic, not an approved
 release list. Candidate source/evidence ready for review. Hosted CI skipped.
+
+## Authorized release | 2026-12-11
+
+Operator requested PR review, merge and deploy. Review accepted R1 guest-clock
+resource loop and R2 lingering child cleanup; both public red/green reproduced.
+Existing kernel I/O fuse replaces sampled guest-clock deadline, without adding
+a time service/bridge or claiming elapsed evidence. Cleanup force-stops the owned
+group before reaping its leader. Source/installed/native delta validation follows.

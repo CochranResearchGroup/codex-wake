@@ -177,3 +177,49 @@ class AutomaticNativeCapabilityTests(unittest.TestCase):
             def deny(targets):raise InventoryError('authorization_revoked','fixture denial')
             with self.assertRaises(InventoryError):IdentityConfiguration(root,authorize=deny).execute('preview',dict(account='work'))
             self.assertFalse((root/'native-started').exists(),'unauthorized preview started native executable')
+
+    def test_capability_does_not_depend_on_guest_clock_readings(self):
+        from unittest.mock import patch
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);fixture(root)
+            with patch('time.monotonic',side_effect=AssertionError('guest clock is not elapsed authority')):
+                preview=IdentityConfiguration(root).execute('preview',dict(account='work'))
+            self.assertEqual(preview['status'],'preview')
+
+    def test_probe_cleanup_stops_child_even_when_native_leader_exits(self):
+        import os,signal,time
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);fixture(root);binary=root/'codex';pidfile=root/'child.pid'
+            child="import os,signal,time;from pathlib import Path;signal.signal(signal.SIGTERM,signal.SIG_IGN);signal.signal(signal.SIGHUP,signal.SIG_IGN);Path("+repr(str(pidfile))+").write_text(str(os.getpid()));time.sleep(60)"
+            spawn="else:\n    import subprocess,time\n    subprocess.Popen([sys.executable,'-c',"+repr(child)+"])\n    while not Path("+repr(str(pidfile))+").exists():time.sleep(.01)"
+            binary.write_text(binary.read_text().replace('else:',spawn));manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();manifest.write_text(json.dumps(data));pid=None
+            try:
+                self.assertEqual(IdentityConfiguration(root).execute('preview',dict(account='work'))['status'],'preview')
+                pid=int(pidfile.read_text())
+                def alive():
+                    try:return Path('/proc',str(pid),'stat').read_text().split(') ',1)[1].split()[0]!='Z'
+                    except FileNotFoundError:return False
+                for _ in range(100):
+                    if not alive():break
+                    time.sleep(.01)
+                self.assertFalse(alive(),'probe leader exited but its owned child survived cleanup')
+            finally:
+                if pid is None and pidfile.exists():pid=int(pidfile.read_text())
+                if pid is not None:
+                    try:os.kill(pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+
+    def test_quiet_probe_expires_with_frozen_guest_clock(self):
+        from unittest.mock import patch
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,'# preserved\n');binary=root/'codex'
+            binary.write_text(binary.read_text().replace('else:', 'else:\n    import time\n    time.sleep(60)'))
+            manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();manifest.write_text(json.dumps(data))
+            with patch('time.monotonic',return_value=0):
+                result=IdentityConfiguration(root).execute('preview',dict(account='work'))
+            self.assertEqual(result['status'],'held')
+            self.assertEqual(result['reason'],'native_title_capability_unavailable')
+            self.assertEqual((home/'config.toml').read_text(),'# preserved\n')

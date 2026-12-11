@@ -7,7 +7,7 @@ import select
 import signal
 import subprocess
 import tempfile
-import time
+import sys
 import uuid
 
 from .session_bindings import title_identity
@@ -19,7 +19,7 @@ _OSC = re.compile(r'\x1b\][02];([^\x07\x1b]*)(?:\x07|\x1b\\)')
 
 
 def _probe(binary, directory):
-    if os.name != 'posix':
+    if sys.platform != 'linux':
         return dict(supported=False,reason='native_title_probe_unavailable')
     import fcntl
     import pty
@@ -40,15 +40,20 @@ def _probe(binary, directory):
         master,slave=pty.openpty();fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',40,180,0,0))
         def setup():
             os.setsid();fcntl.ioctl(slave,termios.TIOCSCTTY,0)
-        process=None;data=b'';opened=False;result=dict(supported=False,reason='native_title_capability_unavailable')
+        process=None;fuse=None;data=b'';opened=False;result=dict(supported=False,reason='native_title_capability_unavailable')
         try:
+            # This only aborts I/O; native observations establish capability.
+            # Reuse the existing fuse without starting any clock bridge.
+            from .host_counter import _TransportFuse
+            try:fuse=_TransportFuse(8)
+            except ValueError:return dict(supported=False,reason='native_title_probe_unavailable')
             process=subprocess.Popen([str(binary),'--no-daemon','--no-alt-screen','-C',str(work)],env=env,
                                      stdin=slave,stdout=slave,stderr=slave,preexec_fn=setup)
-            os.close(slave);slave=None;deadline=time.monotonic()+8
-            while time.monotonic()<deadline:
-                if not select.select([master],[],[],.05)[0]:
-                    if process.poll() is not None:break
-                    continue
+            os.close(slave);slave=None
+            while True:
+                try:ready=fuse.wait([master],pause=.05)
+                except TimeoutError:break
+                if not ready:continue
                 try:chunk=os.read(master,65536)
                 except OSError:break
                 if not chunk:break
@@ -73,11 +78,16 @@ def _probe(binary, directory):
                 # The isolated session group contains only this probe and its children.
                 try:os.killpg(process.pid,signal.SIGTERM)
                 except ProcessLookupError:pass
-                try:process.wait(timeout=2)
-                except subprocess.TimeoutExpired:
-                    try:os.killpg(process.pid,signal.SIGKILL)
-                    except ProcessLookupError:pass
-                    process.wait(timeout=2)
+                # Keep the leader unreaped until the final group signal so its
+                # PID cannot be reused for an unrelated group. A leader exit is
+                # not proof that its children stopped.
+                for _ in range(40):
+                    if os.waitid(os.P_PID,process.pid,os.WEXITED|os.WNOHANG|os.WNOWAIT) is not None:break
+                    select.select([],[],[],.05)
+                try:os.killpg(process.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                process.wait(timeout=2)
+            if fuse is not None:fuse.__exit__(None,None,None)
             os.close(master)
         return result
 
