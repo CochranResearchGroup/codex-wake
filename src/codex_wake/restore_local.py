@@ -107,6 +107,27 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
         self.session = session
         self.session_id = session_id
 
+    def _selected_profile(self, record):
+        from .restore_build import selected_profile, require_resume
+        profile,target=selected_profile(self.root,record)
+        key=(record['native']['home'] if 'home' in record['native'] else profile['codex_home'])
+        if not hasattr(self,'_selected_builds'):self._selected_builds={}
+        if key in self._selected_builds and self._selected_builds[key]!=target:
+            raise InventoryError('recovery_build_selection_changed','Selected build changed during recovery.')
+        if key not in self._selected_builds:
+            if target is not None:require_resume(profile)
+            self._selected_builds[key]=target
+        return profile,target
+
+    def _profile(self, record, context):
+        profile,_=self._selected_profile(record)
+        return dict(profile,tmux_socket=context['socket_path'],tmux_session=context['session_id'])
+
+    def identity(self, record, context):
+        _,target=self._selected_profile(record)
+        if target is None:return super().identity(record,context)
+        return self.saved.identity(record['identity'],self._profile(record,context))
+
     def terminal(self, unused, *args):
         return self.transport.command(time.monotonic()+3, *args).rstrip('\n')
 
@@ -125,7 +146,7 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
         from .sessions import observe, revalidate_attachment
         from .tab_traits import _image_digest
 
-        profile = record['profile']
+        profile,selected = self._selected_profile(record)
         identity = record['identity']
         snapshot = observe(endpoint=profile['app_server'], socket_path=context['socket_path'], timeout=3,
                            shell_metadata=True)
@@ -161,7 +182,7 @@ class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
         if (pane.get('socket') != context['socket_path'] or pane.get('pane_current_path') != identity['root']
                 or process.stat().st_uid != os.geteuid()
                 or (not (process / 'exe').samefile(profile['codex_path'])
-                    and _image_digest(process / 'exe', time.monotonic()+2) != record['native']['build_sha256'])):
+                    and _image_digest(process / 'exe', time.monotonic()+2) not in {record['native']['build_sha256'], (selected or {}).get('build_sha256')})):
             return dict(state='unknown', reason='native_attachment_scope_changed')
         if not _client_scope(process, profile, None if matches[0]['binding_status']=='identity_matched' else identity['conversation_id']) or not revalidate_attachment(pane):
             return dict(state='unknown', reason='native_attachment_scope_changed')
