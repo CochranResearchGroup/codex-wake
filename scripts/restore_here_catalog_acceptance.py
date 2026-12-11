@@ -21,6 +21,8 @@ def unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,pr
     pin=initial['selected_state']
     RecoveryHistory(EnvironmentRoster(wake).directory,initial['server']).start(pin)
     project=root/'unbound-project';project.mkdir()
+    with (Path(env['CODEX_HOME'])/'config.toml').open('a') as stream:
+        stream.write('\n[projects.'+json.dumps(str(project))+']\ntrust_level="trusted"\n')
     identifier,_=seed_native('unbound-sdk',cwd=project);ids.append(identifier)
     target=tmux('new-window','-dP','-F','#{window_id}','-t','fixture:','-n','unbound-sdk','-c',str(project),
         "env PS1='fixture$ ' bash --noprofile --norc -i")
