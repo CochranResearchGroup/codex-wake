@@ -30,3 +30,8 @@ Closed-world remediation: five focused regressions green. Real selected-native
 resume, idempotency, unchanged title/tab count and zero-provider cleanup require
 the bounded installed acceptance receipt before merge/deployment. No broad review
 restart is needed after these repairs. Standards1blocking/Spec1blocking remediated.
+
+Installed sourcea291490d acceptance PASS7checks15.968s: real native restored exact
+conversation in former tab, repeat single client, selected executable verified;
+zero provider requests/owned leftovers. Installed16checks PASS11.743s,437source
+files match package. Both accepted blockers remediated and locally qualified.
