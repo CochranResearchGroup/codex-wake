@@ -3,9 +3,11 @@ from pathlib import Path
 import os
 import subprocess
 import tempfile
+import time
 
 from .build_commands import owner_from_root
 from .managed_inventory import InventoryError
+from .tab_traits import _image_digest
 
 
 def selected_profile(root, record):
@@ -13,8 +15,9 @@ def selected_profile(root, record):
     executable=Path(profile['codex_path'])
     # Legacy snapshots identified stock by its installer family, not a channel.
     # Custom/modified paths keep their captured selection; never infer stock for them.
-    stock=any(executable.parent.parent.parent.parent.name==family for family in
-              ('standalone','app-server-daemon')) and executable.parent.name=='bin'
+    stock=(executable.name=='codex' and executable.parent.name=='bin'
+           and executable.parent.parent.parent.name=='releases'
+           and executable.parent.parent.parent.parent.name in ('standalone','app-server-daemon'))
     if not stock:
         return dict(profile),None
     owner=owner_from_root(root)
@@ -25,6 +28,9 @@ def selected_profile(root, record):
     selected=[r for r in rows if r['name']=='stock' and r.get('status')!='held']
     if len(selected)!=1:raise InventoryError('recovery_build_unavailable','Selected stock build is unavailable.')
     target=selected[0]['target']
+    try:valid=_image_digest(Path(target['executable']),time.monotonic()+2)==target['build_sha256']
+    except OSError:valid=False
+    if not valid:raise InventoryError('recovery_build_changed','Selected native build bytes are missing or changed.')
     return dict(profile,codex_path=target['executable']),target
 
 

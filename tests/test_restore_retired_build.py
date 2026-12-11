@@ -16,7 +16,7 @@ from test_session_identity_config import fixture
 
 @unittest.skipUnless(shutil.which('tmux'), 'tmux required')
 class RetiredBuildRestoreTests(unittest.TestCase):
-    def _preview(self, *, capable=True, cutover=False):
+    def _preview(self, *, capable=True, cutover=False, changed_bytes=False, custom=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=fixture(root,version='99.7.3',native_version='99.7.3')
             selected=root/'codex'
@@ -34,12 +34,15 @@ class RetiredBuildRestoreTests(unittest.TestCase):
                     elif method in ('thread/loaded/list','thread/list'):result=dict(data=[],nextCursor=None)
                     elif method=='thread/read':
                         result=dict(thread=dict(id=identifier,cwd=directory,modelProvider='fixture'))
+                        if changed_bytes:
+                            selected.write_text(selected.read_text()+'# replaced native image\n')
                         if cutover:
                             data['builds']['stock']['revision']='changed-during-native-read'
                             manifest.write_text(json.dumps(data))
                     else:raise AssertionError(method)
                     connection.send(json.dumps(dict(id=message['id'],result=result)))
-            binding=dict(runtime='codex',source='native_metadata',account=home.name,home=str(home),home_generation='historical',endpoint=endpoint,executable=str(root/'packages/app-server-daemon/releases/1.0.0-linux/bin/codex'),build_sha256='a'*64,model_provider='fixture',conversation_id=identifier,root=directory)
+            captured=root/('packages/app-server-daemon/custom/1.0.0/bin/codex' if custom else 'packages/app-server-daemon/releases/1.0.0-linux/bin/codex')
+            binding=dict(runtime='codex',source='native_metadata',account=home.name,home=str(home),home_generation='historical',endpoint=endpoint,executable=str(captured),build_sha256='a'*64,model_provider='fixture',conversation_id=identifier,root=directory)
             tab=dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=32,title='gcloud',panes=[dict(cwd=directory,harness='codex',account=home.name,binding=binding)])
             with unix_serve(handler,path=endpoint[7:]) as native:
                 thread=threading.Thread(target=native.serve_forever,daemon=True);thread.start()
@@ -66,3 +69,12 @@ class RetiredBuildRestoreTests(unittest.TestCase):
         result,_=self._preview(cutover=True)
         self.assertEqual(result['status'],'held',result)
         self.assertEqual(result['reason'],'recovery_build_selection_changed')
+
+    def test_changed_selected_bytes_hold_even_when_manifest_target_is_unchanged(self):
+        result,_=self._preview(changed_bytes=True)
+        self.assertEqual(result['status'],'held',result)
+        self.assertEqual(result['reason'],'recovery_build_changed')
+
+    def test_custom_path_with_stock_family_name_is_not_replaced_with_stock(self):
+        result,_=self._preview(custom=True)
+        self.assertEqual(result['status'],'held',result)
