@@ -9,11 +9,11 @@ lanes:
     branch: fix/restore-retired-build
     target: origin/main
     plan_state: CLOSED
-    custody_state: HANDED_OFF
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-11
-    disposition: Source-qualified20dfd716; packaged3 and affected12 pass, live preview already_attached. Not integrated/deployed; native launch acceptance remains.
+    disposition: PR860 deployed d505d31f; native7 and merged installed16 pass. Gcloud exact preview already_attached;16native clients/31panes preserved.
   - id: STOCK-FOLLOW-0857
     owner: primary / ecochran76
     objective: Follow installed stock and detect title capabilities without per-version approvals

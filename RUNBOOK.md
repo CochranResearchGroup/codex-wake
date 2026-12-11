@@ -11374,3 +11374,16 @@ captured selection. Source20dfd716; affected12PASS6.427s, packaged3PASS0.386s,
 437files match. Source/package read-only previews recognize existing25:gcloud;
 no launch/move/native update/config apply. Source branch only; native launch
 acceptance/integration/deployment remain. Plan0282/validation.json.
+
+## P282 | Reviewed merge and deployment
+
+PR860 merged/deployed d505d31f. Review reproduced and fixed changed selected
+executable bytes and overbroad legacy-stock layout inference. Native acceptance
+7PASS15.968s: exact native resume in former tab, unchanged tab names/count,
+repeat one-client idempotency, actual selected executable; zero provider requests
+or owned leftovers. Merged installed16PASS7.348s,437files match,33dependency pins
+unchanged. Nine launchers/four Wake services activated;16native clients/31panes
+preserved. Controller ready, connector discovery200/anonymous401. Installed
+read-only preview recognizes exact gcloud conversation at25:gcloud (saved32).
+No operator restore, config apply, native update or forced client restart.
+Hosted CI skipped; local Linux/Python3.12 focused qualification. Plan0282/deployment.json.
