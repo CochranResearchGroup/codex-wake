@@ -7,10 +7,20 @@ import tomllib
 import unittest
 
 
-def fixture(root, content='', *, version='0.174.0'):
+def fixture(root, content='', *, version='0.174.0', native_version='0.174.0'):
     homes=root/'homes';home=homes/'codex-work';home.mkdir(parents=True)
     if content is not None:(home/'config.toml').write_text(content)
-    native=root/'codex';native.write_text('#!/bin/sh\necho "codex-cli 0.174.0"\n');native.chmod(0o700)
+    native=root/'codex'
+    native.write_text('#!'+__import__('sys').executable+'\n'+'''import json,os,sys,tomllib
+from pathlib import Path
+if '--version' in sys.argv:
+    print('codex-cli '+'''+repr(native_version)+''')
+else:
+    items=tomllib.loads((Path(os.environ['CODEX_HOME'])/'config.toml').read_text())['tui']['terminal_title']
+    unknown=[x for x in items if x not in {'activity','thread-name','project-name','session-id'}]
+    print(chr(27)+']0;01234567-89ab-cdef-0123-456789abcdef'+chr(7),end='')
+    print('Ignored invalid terminal title item: '+json.dumps(unknown[0])+'.')
+''');native.chmod(0o700)
     manifest=root/'builds.json';manifest.write_text(json.dumps(dict(schema_version=1,builds=dict(stock=dict(
         executable=str(native),sha256=hashlib.sha256(native.read_bytes()).hexdigest(),upstream_version=version,
         revision='test-stock',source='https://github.com/openai/codex/releases/download/rust-v0.174.0/test')))))
@@ -127,3 +137,89 @@ class IdentityConfigTests(unittest.TestCase):
             self.assertEqual(held.exception.code,'selected_build_unavailable')
             self.assertIn('TimeoutExpired',str(held.exception))
             self.assertEqual((home/'config.toml').read_text(),'# unchanged\n')
+
+
+class AutomaticNativeCapabilityTests(unittest.TestCase):
+    def test_new_version_with_actual_title_capability_needs_no_version_enrollment(self):
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,'# preserved\n',version='9.9.0',native_version='9.9.0')
+            owner=IdentityConfiguration(root)
+            preview=owner.execute('preview',dict(account='work'))
+            self.assertEqual(preview['status'],'preview',preview)
+            self.assertTrue(preview['supported'])
+            self.assertIn('session-id',preview['proposed_title_items'])
+            self.assertEqual((home/'config.toml').read_text(),'# preserved\n')
+
+    def test_parser_proof_is_required_and_cached_support_does_not_survive_changed_bytes(self):
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,'# unchanged\n',version='9.9.0',native_version='9.9.0')
+            owner=IdentityConfiguration(root);preview=owner.execute('preview',dict(account='work'))
+            self.assertEqual(preview['status'],'preview')
+            binary=root/'codex';text=binary.read_text().replace("print('Ignored invalid terminal title item: '+json.dumps(unknown[0])+'.')","print('Configuration accepted; no proof from title parser')")
+            binary.write_text(text)
+            manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();manifest.write_text(json.dumps(data))
+            held=owner.execute('preview',dict(account='work'))
+            self.assertEqual(held['status'],'held')
+            self.assertEqual(held['reason'],'native_title_capability_unavailable')
+            with self.assertRaises(__import__('codex_wake.managed_inventory',fromlist=['InventoryError']).InventoryError):
+                owner.execute('apply',dict(account='work',expected_snapshot=preview['snapshot']))
+            self.assertEqual((home/'config.toml').read_text(),'# unchanged\n')
+
+    def test_unauthorized_preview_does_not_start_native_probe(self):
+        from codex_wake.session_identity_config import IdentityConfiguration
+        from codex_wake.managed_inventory import InventoryError
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);fixture(root)
+            binary=root/'codex';binary.write_text(binary.read_text().replace("from pathlib import Path","from pathlib import Path\n(Path(__file__).parent/'native-started').write_text('started')"))
+            manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();manifest.write_text(json.dumps(data))
+            def deny(targets):raise InventoryError('authorization_revoked','fixture denial')
+            with self.assertRaises(InventoryError):IdentityConfiguration(root,authorize=deny).execute('preview',dict(account='work'))
+            self.assertFalse((root/'native-started').exists(),'unauthorized preview started native executable')
+
+    def test_capability_does_not_depend_on_guest_clock_readings(self):
+        from unittest.mock import patch
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);fixture(root)
+            with patch('time.monotonic',side_effect=AssertionError('guest clock is not elapsed authority')):
+                preview=IdentityConfiguration(root).execute('preview',dict(account='work'))
+            self.assertEqual(preview['status'],'preview')
+
+    def test_probe_cleanup_stops_child_even_when_native_leader_exits(self):
+        import os,signal,time
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);fixture(root);binary=root/'codex';pidfile=root/'child.pid'
+            child="import os,signal,time;from pathlib import Path;signal.signal(signal.SIGTERM,signal.SIG_IGN);signal.signal(signal.SIGHUP,signal.SIG_IGN);Path("+repr(str(pidfile))+").write_text(str(os.getpid()));time.sleep(60)"
+            spawn="else:\n    import subprocess,time\n    subprocess.Popen([sys.executable,'-c',"+repr(child)+"])\n    while not Path("+repr(str(pidfile))+").exists():time.sleep(.01)"
+            binary.write_text(binary.read_text().replace('else:',spawn));manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();manifest.write_text(json.dumps(data));pid=None
+            try:
+                self.assertEqual(IdentityConfiguration(root).execute('preview',dict(account='work'))['status'],'preview')
+                pid=int(pidfile.read_text())
+                def alive():
+                    try:return Path('/proc',str(pid),'stat').read_text().split(') ',1)[1].split()[0]!='Z'
+                    except FileNotFoundError:return False
+                for _ in range(100):
+                    if not alive():break
+                    time.sleep(.01)
+                self.assertFalse(alive(),'probe leader exited but its owned child survived cleanup')
+            finally:
+                if pid is None and pidfile.exists():pid=int(pidfile.read_text())
+                if pid is not None:
+                    try:os.kill(pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+
+    def test_quiet_probe_expires_with_frozen_guest_clock(self):
+        from unittest.mock import patch
+        from codex_wake.session_identity_config import IdentityConfiguration
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,'# preserved\n');binary=root/'codex'
+            binary.write_text(binary.read_text().replace('else:', 'else:\n    import time\n    time.sleep(60)'))
+            manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();manifest.write_text(json.dumps(data))
+            with patch('time.monotonic',return_value=0):
+                result=IdentityConfiguration(root).execute('preview',dict(account='work'))
+            self.assertEqual(result['status'],'held')
+            self.assertEqual(result['reason'],'native_title_capability_unavailable')
+            self.assertEqual((home/'config.toml').read_text(),'# preserved\n')

@@ -659,3 +659,11 @@ and directory inode, independently of the current mount device number. Current
 operation targets still use fresh device/inode and configuration revisions;
 persistent continuity never renews an old authorization. Legacy registrations
 need explicit registry-pinned reconciliation before adopting this evidence.
+
+**Installer-selected stock build**:
+The immutable Codex package currently selected by the already registered stock
+installer. Ordinary global standalone stock follows that selection automatically;
+explicit tenant selections and global `selection: pinned` records remain pinned.
+Current bytes, package identity and operation targets are observed again rather
+than renewing a previous authorization. Title support is an observed native
+capability, not an approved-version list.

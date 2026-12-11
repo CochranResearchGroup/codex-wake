@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: STOCK-FOLLOW-0857
+    owner: primary / ecochran76
+    objective: Follow installed stock and detect title capabilities without per-version approvals
+    work_items: ['#857']
+    plan: docs/dev/plans/0281-2026-12-11-stock-follow-capabilities.md
+    branch: fix/stock-follow-capabilities
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: HANDED_OFF
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-11
+    disposition: Qualified source f5590256; final16installed/native9/stdio PASS. Automatic compatible stock updates, no per-version approvals; no live effects.
   - id: STORE-RECOVERY-0854
     owner: primary / ecochran76
     objective: Recover registered stores after mount device-number changes

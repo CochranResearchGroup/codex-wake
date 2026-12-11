@@ -11340,3 +11340,15 @@ corrected by read-only verification without repeated applies. Monitor complete,
 noerror; controller ready and connector anonymous401. Identity-title setup now
 holds selected_build_unavailable due removed0.167.0 manifest target; native0.174
 and settings unchanged. Exact receipts and rollback: Plan0280/deployment.json.
+
+## P281 | 2026-12-11 | Automatic stock-follow TDD qualification
+
+User rejects approval for each Codex build. Ordinary global stock now resolves
+registered standalone current automatically, with ownership/package/byte guards;
+tenant/global pins and explicit unregistered overrides retain intent. Native
+capability uses an offline TUI identity plus rejected canary, with bounded digest
+caching. No version allowlist. Authorization precedes probes; installer cutover
+invalidates old previews. Source98precursor, final16installed PASS13.367s and
+native9PASS31.729s, zero providers/owned leftovers. SDK future-version preview/
+apply/rollback PASS.436package files matchf5590256. No live settings, registration,
+native update/restart or deployment. Plan0281/validation.json owns limits.

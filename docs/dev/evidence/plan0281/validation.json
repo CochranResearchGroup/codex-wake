@@ -1,0 +1,144 @@
+{
+  "status": "QUALIFIED_BRANCH",
+  "work_item": 857,
+  "runtime_source": "f55902562cc2beeb456a4012c136faff6376db8d",
+  "base": "b9c4243ccf500ca33123e5ffac3c33d76f1237c7",
+  "operator_requirement": "No approval for every new Codex build; ordinary installer-selected stock follows automatically.",
+  "selection": {
+    "scope": "Already registered canonical standalone installer, global stock only",
+    "new_version_enrollment": false,
+    "manifest_rewrite": false,
+    "arbitrary_PATH_fallback": false,
+    "explicit_tenant_and_global_pins": "preserved",
+    "explicit_null_override": "preserved as unregistered",
+    "byte_digest_cache_max": 32
+  },
+  "capability": {
+    "version_allowlist": false,
+    "evidence": "Actual native identity title plus rejected invalid-item canary",
+    "cold_bound_seconds": 8,
+    "output_bound_bytes": 1048576,
+    "positive_cache_entries": 16,
+    "cache_key": "Executable content digest, schema_version1",
+    "unavailable_negative_cache": false,
+    "provider_model_input": false,
+    "home": "Disposable isolated CODEX_HOME",
+    "prior_configuration_lock": "Separate capability-cache lock avoids nesting"
+  },
+  "red_green": [
+    {
+      "red": "red-1.log",
+      "green": "green-1.log",
+      "behavior": "Removed old stock executable; automatically follow two successive installer selections"
+    },
+    {
+      "red": "red-2-fixture-corrected.log",
+      "green": "green-2-corrected.log",
+      "behavior": "Previously unseen version accepted from native capability without enrollment"
+    },
+    {
+      "red": "red-3.log",
+      "green": "green-3.log",
+      "behavior": "Unauthorized preview cannot start native executable"
+    },
+    {
+      "red": "red-4.log",
+      "green": "green-4.log",
+      "behavior": "Explicit null tenant registration does not inherit global stock"
+    },
+    {
+      "red": "red-5.log",
+      "green": "green-5.log",
+      "behavior": "Installer cutover during native probe invalidates preview"
+    }
+  ],
+  "validation": {
+    "focused": {
+      "tests": 98,
+      "seconds": 80.492,
+      "status": "PASS",
+      "scope": "Dirty precursor before final null-override/cutover guards"
+    },
+    "post_delta_source": {
+      "tests": 16,
+      "seconds": 17.312,
+      "status": "PASS"
+    },
+    "installed": {
+      "tests": 16,
+      "seconds": 13.367,
+      "status": "PASS",
+      "scope": "Final f559 package; build, capability, CLI/API/MCP owner"
+    },
+    "native": {
+      "status": "PASS",
+      "source": "f55902562cc2beeb456a4012c136faff6376db8d",
+      "checks": [
+        "installed-roster-three-exact-native-conversations",
+        "cwd-account-build-remote-endpoint-observed",
+        "registered-native-default-title-items-retained-plus-one-session-id",
+        "configuration-preview-no-native-file-or-client-change",
+        "apply-retry-idempotent-and-exact-byte-rollback",
+        "custom-title-order-statusline-and-existing-window-names-preserved",
+        "running-client-processes-unchanged-activation-on-normal-stock-launch",
+        "ordinary-stock-client-outside-wake-reports-exact-native-conversation",
+        "concurrent-edit-held-without-clobbering-and-mismatched-version-held"
+      ],
+      "elapsed_seconds": 31.729,
+      "provider_turns": 0,
+      "trap_requests": [],
+      "owned_processes_remaining": [],
+      "owned_environment_processes_remaining": [],
+      "budget_breach": false
+    },
+    "stdio": {
+      "status": "PASS",
+      "future_version": "9.9.0 synthetic external-native adapter",
+      "preview_apply_rollback": true
+    },
+    "package_parity": {
+      "status": "PASS",
+      "source": "f55902562cc2beeb456a4012c136faff6376db8d",
+      "python_files": 436,
+      "wheel_sha256": "24477ce36bd52c48408bc52bdfc9b5907d9af529bb706645eae6b4832c4add62"
+    },
+    "ruff": "PASS F821,F822,F823; pinned0.14.2",
+    "policy_wiring": "PASS",
+    "generated_contract_checks": "PASS",
+    "whitespace": "PASS",
+    "hosted_ci": "skipped_by_policy"
+  },
+  "read_only_live_preview": {
+    "status": "preview",
+    "supported": true,
+    "version": "0.177.1",
+    "manifest_unchanged": true,
+    "native_config_unchanged": true
+  },
+  "worker": {
+    "handle": "/root/title_capability_probe",
+    "mode": "bounded read-only discovery",
+    "status": "complete",
+    "outcome": "Rejected false-positive direct CLI probes; found existing scoped truncated-ID matcher; primary validated real TUI parser"
+  },
+  "retained_corrections": [
+    "Initial fake-native syntax error corrected; red re-observed against pristine installed code.",
+    "A6s bounded public apply test exposed nested lock; separate capability cache lock fixes it. Interrupted fixture independently identified by exact executable hash/registry and removed.",
+    "Initial unpinned174/177 comparison correctly followed177 twice; explicit native-control pins then proved174 and177.",
+    "First fixture native capture was partial/probe_deadline, then complete with three bindings; maintained readiness barrier succeeded without relaxing limits."
+  ],
+  "production": {
+    "registry_or_native_settings_writes": 0,
+    "provider_turns": 0,
+    "native_updates": 0,
+    "client_restarts": 0,
+    "deployments": 0
+  },
+  "limits": [
+    "Linux standalone installer layout and native title behavior qualified; no new Windows/SSH parity claim.",
+    "Compatibility is observed automatically; genuinely missing title capability, invalid package, stale scope or concurrent update remains held without an approval-by-version path.",
+    "The proposed unset-title baseline remains activity/thread-name/project-name, validated by the native parser; existing custom item order remains unchanged.",
+    "No new comprehensive suite pass claimed; historical98 and final16/native evidence remain separate.",
+    "Installer trust comes from registered local installer scope, ownership, package metadata and content identity; no invented cryptographic download provenance claim."
+  ]
+}
