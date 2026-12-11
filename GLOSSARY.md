@@ -651,3 +651,11 @@ A durable request to notify an authorized recipient when specified session or ta
 
 **Session incarnation**:
 One running instance of a logical conversation in a harness. Restoring the conversation may create a new incarnation without changing which conversation an event subscription follows.
+
+**Registered store identity**:
+A Wake-owned logical store ID bound to a canonical history/configuration home.
+On Linux with an available filesystem identifier, continuity uses that identifier
+and directory inode, independently of the current mount device number. Current
+operation targets still use fresh device/inode and configuration revisions;
+persistent continuity never renews an old authorization. Legacy registrations
+need explicit registry-pinned reconciliation before adopting this evidence.

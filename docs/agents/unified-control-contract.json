@@ -76,7 +76,7 @@
               "type": "array"
             },
             "expected_snapshot": {
-              "description": "Exact snapshot digest returned by sync preview.",
+              "description": "Exact snapshot digest returned by the corresponding preview.",
               "type": "string"
             },
             "operation_id": {
@@ -432,6 +432,59 @@
           "additionalProperties": false,
           "properties": {},
           "required": [],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "accounts.stores.reconcile.apply": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "admin"
+        ],
+        "mcp": "wake_accounts_stores_reconcile_apply",
+        "required_scope": "admin",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "expected_snapshot": {
+              "description": "Exact snapshot digest returned by the corresponding preview.",
+              "type": "string"
+            },
+            "selector": {
+              "description": "Account name or configured alias.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "selector",
+            "expected_snapshot"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "accounts.stores.reconcile.preview": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "admin"
+        ],
+        "mcp": "wake_accounts_stores_reconcile_preview",
+        "required_scope": "admin",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "selector": {
+              "description": "Account name or configured alias.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "selector"
+          ],
           "type": "object"
         },
         "supported_registration": true
@@ -1133,6 +1186,11 @@
         "schema": {
           "additionalProperties": false,
           "properties": {
+            "former_tab": {
+              "description": "Look up retained bindings for an exact tab name, case-insensitively. Cannot be combined with query.",
+              "maxLength": 1024,
+              "type": "string"
+            },
             "limit": {
               "description": "Maximum recent conversations, from1 to100 (default:10 for shortcuts).",
               "maximum": 100,
@@ -2463,6 +2521,416 @@
         "supported_registration": true
       }
     },
+    "environment.discovery.bindings.correct": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "control"
+        ],
+        "mcp": "wake_environment_discovery_bindings_correct",
+        "required_scope": "control",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "expected_snapshot": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "home": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "idempotency_key": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "pane": {
+              "pattern": "^%[0-9]+$",
+              "type": "string"
+            },
+            "thread_id": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "workspace": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "home",
+            "workspace",
+            "pane",
+            "thread_id",
+            "expected_snapshot",
+            "idempotency_key"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.bindings.history": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_bindings_history",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string"
+            },
+            "limit": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "saved": {
+              "type": "boolean"
+            },
+            "selector": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "timeout": {
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "type": "number"
+            }
+          },
+          "required": [
+            "home",
+            "selector"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.bindings.list": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_bindings_list",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string"
+            },
+            "saved": {
+              "type": "boolean"
+            },
+            "timeout": {
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "type": "number"
+            }
+          },
+          "required": [
+            "home"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.bindings.preview": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_bindings_preview",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "pane": {
+              "pattern": "^%[0-9]+$",
+              "type": "string"
+            },
+            "thread_id": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "workspace": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "home",
+            "workspace",
+            "pane"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.bindings.show": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_bindings_show",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "home": {
+              "type": "string"
+            },
+            "saved": {
+              "type": "boolean"
+            },
+            "selector": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "timeout": {
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "type": "number"
+            }
+          },
+          "required": [
+            "home",
+            "selector"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.catalog.list": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_catalog_list",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "archived": {
+              "type": "boolean"
+            },
+            "cursor": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "cwd": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "home": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "limit": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "query": {
+              "maxLength": 1024,
+              "type": "string"
+            }
+          },
+          "required": [
+            "home"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.catalog.show": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_catalog_show",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "archived": {
+              "type": "boolean"
+            },
+            "cursor": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "cwd": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "home": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "limit": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "query": {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            "thread_id": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "home",
+            "thread_id"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.identity_configuration.apply": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "admin"
+        ],
+        "mcp": "wake_environment_discovery_identity_configuration_apply",
+        "required_scope": "admin",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "account": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "channel": {
+              "enum": [
+                "stock",
+                "modded"
+              ],
+              "type": "string"
+            },
+            "expected_snapshot": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account",
+            "expected_snapshot"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.identity_configuration.preview": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_discovery_identity_configuration_preview",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "account": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "channel": {
+              "enum": [
+                "stock",
+                "modded"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "account"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.discovery.identity_configuration.rollback": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "admin"
+        ],
+        "mcp": "wake_environment_discovery_identity_configuration_rollback",
+        "required_scope": "admin",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "account": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "channel": {
+              "enum": [
+                "stock",
+                "modded"
+              ],
+              "type": "string"
+            },
+            "receipt_id": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account",
+            "receipt_id"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
     "environment.health.observe": {
       "protected": {
         "admission": "fresh_authenticated_actor_and_exact_target",
@@ -3617,6 +4085,10 @@
               "description": "Exact native pane ID from tabs show (for example %4).",
               "type": "string"
             },
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
             "workspace": {
               "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
               "type": "string"
@@ -3625,8 +4097,7 @@
           "required": [
             "workspace",
             "expected_target",
-            "_request",
-            "pane"
+            "_request"
           ],
           "type": "object"
         },
@@ -3695,6 +4166,10 @@
               "description": "Durable immutable request envelope; ordinary local CLI retains it using --request-id.",
               "type": "object"
             },
+            "anchor": {
+              "description": "Exact native destination tab ID for before or after placement.",
+              "type": "string"
+            },
             "argv": {
               "description": "Explicit new-tab command argv; overrides saved command defaults.",
               "items": {
@@ -3716,6 +4191,16 @@
               "description": "Name.",
               "type": "string"
             },
+            "position": {
+              "description": "First, last, before, or after placement in the destination session.",
+              "enum": [
+                "first",
+                "last",
+                "before",
+                "after"
+              ],
+              "type": "string"
+            },
             "preview": {
               "description": "Preview only; no terminal layout mutation.",
               "type": "boolean"
@@ -3723,6 +4208,14 @@
             "profile": {
               "description": "Existing account/profile selector or alias; host registry selects build and home. Unsupported backends remain held; no shell fallback.",
               "type": "string"
+            },
+            "saved_defaults": {
+              "description": "Use a saved launch profile or command default when present.",
+              "type": "boolean"
+            },
+            "shell": {
+              "description": "Launch the destination default shell explicitly.",
+              "type": "boolean"
             },
             "workspace": {
               "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
@@ -3734,6 +4227,53 @@
             "expected_target",
             "_request",
             "name"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.tabs.destroy": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "control"
+        ],
+        "mcp": "wake_environment_tabs_destroy",
+        "required_scope": "control",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "_request": {
+              "description": "Durable immutable request envelope; ordinary local CLI retains it using --request-id.",
+              "type": "object"
+            },
+            "confirmation": {
+              "description": "Exact confirmation returned by the current destruction preview.",
+              "type": "string"
+            },
+            "expected_target": {
+              "description": "Exact current target object; ordinary local CLI resolves it, remote callers must supply it.",
+              "type": "object"
+            },
+            "preview": {
+              "description": "Preview only; no terminal layout mutation.",
+              "type": "boolean"
+            },
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
+            "workspace": {
+              "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace",
+            "window",
+            "expected_target",
+            "_request"
           ],
           "type": "object"
         },
@@ -4305,6 +4845,141 @@
         "supported_registration": true
       }
     },
+    "environment.tabs.format.override-clear": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "control"
+        ],
+        "mcp": "wake_environment_tabs_format_override-clear",
+        "required_scope": "control",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "_request": {
+              "description": "Durable immutable request envelope; ordinary local CLI retains it using --request-id.",
+              "type": "object"
+            },
+            "expected_target": {
+              "description": "Exact current target object; ordinary local CLI resolves it, remote callers must supply it.",
+              "type": "object"
+            },
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
+            "workspace": {
+              "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window",
+            "expected_target",
+            "_request"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.tabs.format.override-inspect": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "observe"
+        ],
+        "mcp": "wake_environment_tabs_format_override-inspect",
+        "required_scope": "observe",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
+            "workspace": {
+              "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.tabs.format.override-set": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "control"
+        ],
+        "mcp": "wake_environment_tabs_format_override-set",
+        "required_scope": "control",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "_request": {
+              "description": "Durable immutable request envelope; ordinary local CLI retains it using --request-id.",
+              "type": "object"
+            },
+            "expected_target": {
+              "description": "Exact current target object; ordinary local CLI resolves it, remote callers must supply it.",
+              "type": "object"
+            },
+            "style": {
+              "additionalProperties": false,
+              "description": "Style.",
+              "properties": {
+                "attributes": {
+                  "items": {
+                    "enum": [
+                      "bold",
+                      "dim",
+                      "underscore",
+                      "reverse"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "background": {
+                  "type": "string"
+                },
+                "foreground": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "foreground",
+                "background",
+                "attributes"
+              ],
+              "type": "object"
+            },
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
+            "workspace": {
+              "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window",
+            "style",
+            "expected_target",
+            "_request"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
     "environment.tabs.format.pause": {
       "protected": {
         "admission": "fresh_authenticated_actor_and_exact_target",
@@ -4694,6 +5369,22 @@
               "maxLength": 16384,
               "type": "string"
             },
+            "keys": {
+              "description": "Keys.",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "mode": {
+              "description": "Mode.",
+              "enum": [
+                "paste",
+                "keys"
+              ]
+            },
             "pane": {
               "description": "Exact native pane ID from tabs show (for example %4).",
               "type": "string"
@@ -4705,6 +5396,10 @@
                 "terminal"
               ]
             },
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
             "workspace": {
               "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
               "type": "string"
@@ -4714,8 +5409,6 @@
             "workspace",
             "expected_target",
             "_request",
-            "pane",
-            "input",
             "custody",
             "transport"
           ],
@@ -4892,6 +5585,10 @@
               "description": "Durable immutable request envelope; ordinary local CLI retains it using --request-id.",
               "type": "object"
             },
+            "anchor": {
+              "description": "Exact native destination tab ID for before or after placement.",
+              "type": "string"
+            },
             "destination": {
               "description": "Destination terminal session name or stable ID; compatible backend/server required.",
               "type": "string"
@@ -4912,6 +5609,16 @@
               "description": "Index.",
               "minimum": 0,
               "type": "integer"
+            },
+            "position": {
+              "description": "First, last, before, or after placement in the destination session.",
+              "enum": [
+                "first",
+                "last",
+                "before",
+                "after"
+              ],
+              "type": "string"
             },
             "preview": {
               "description": "Preview only; no terminal layout mutation.",
@@ -6302,6 +7009,50 @@
             "expected_target",
             "_request",
             "receipt_id"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "environment.tabs.unlink": {
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "control"
+        ],
+        "mcp": "wake_environment_tabs_unlink",
+        "required_scope": "control",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "_request": {
+              "description": "Durable immutable request envelope; ordinary local CLI retains it using --request-id.",
+              "type": "object"
+            },
+            "expected_target": {
+              "description": "Exact current target object; ordinary local CLI resolves it, remote callers must supply it.",
+              "type": "object"
+            },
+            "index": {
+              "description": "Exact index when a tab appears more than once in the selected session.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "window": {
+              "description": "Exact native window ID from tabs list/show (for example @3); names are not identity pins.",
+              "type": "string"
+            },
+            "workspace": {
+              "description": "Workspace ID or unique label from tabs list; same-user CLI can select its only workspace.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace",
+            "window",
+            "expected_target",
+            "_request"
           ],
           "type": "object"
         },
@@ -12620,6 +13371,79 @@
             "idempotency_key",
             "session_mode",
             "delivery_window_seconds"
+          ],
+          "type": "object"
+        },
+        "supported_registration": true
+      }
+    },
+    "wakes.schedules.bind_restoration": {
+      "local": {
+        "admission": "same_user_private_connection",
+        "available": true,
+        "mcp": "wake_wakes_schedules_bind_restoration",
+        "readonly": false,
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "managed_agent_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "profile": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "profiles": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "schedule_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "schedule_id",
+            "profiles",
+            "managed_agent_id",
+            "profile"
+          ],
+          "type": "object"
+        }
+      },
+      "protected": {
+        "admission": "fresh_authenticated_actor_and_exact_target",
+        "delegated_required_scopes": [
+          "control"
+        ],
+        "mcp": "wake_wakes_schedules_bind_restoration",
+        "required_scope": "control",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "managed_agent_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "profile": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "profiles": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "schedule_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "schedule_id",
+            "profiles",
+            "managed_agent_id",
+            "profile"
           ],
           "type": "object"
         },

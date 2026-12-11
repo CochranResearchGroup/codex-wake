@@ -72,6 +72,14 @@ def register_parser(subparsers):
         if verb == 'register':
             item.add_argument('--home', required=True)
         item.add_argument('--json', dest='as_json', action='store_true')
+    reconcile = store_verbs.add_parser('reconcile', help='reconcile an existing store after a remount')
+    reconcile_verbs = reconcile.add_subparsers(dest='sync_verb', required=True)
+    for verb in ('preview', 'apply'):
+        item = reconcile_verbs.add_parser(verb)
+        item.add_argument('selector')
+        if verb == 'apply':
+            item.add_argument('--expected-snapshot', required=True)
+        item.add_argument('--json', dest='as_json', action='store_true')
     configuration = subparsers.add_parser('configuration', help='explain effective account configuration')
     verbs = configuration.add_subparsers(dest='account_verb', required=True)
     parser = verbs.add_parser('explain')

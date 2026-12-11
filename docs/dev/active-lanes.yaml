@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: STORE-RECOVERY-0854
+    owner: primary / ecochran76
+    objective: Recover registered stores after mount device-number changes
+    work_items: ['#854']
+    plan: docs/dev/plans/0280-2026-12-10-store-generation-recovery.md
+    branch: fix/store-generation-recovery
+    target: origin/main
+    plan_state: OPEN
+    custody_state: IMPLEMENTING
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-10
+    disposition: TDD public store and identity-config seams; no live effects.
   - id: NATIVE-BINDINGS-0837
     owner: primary / ecochran76
     objective: Implement spec837 native catalog and accurate terminal attachments

@@ -183,6 +183,84 @@ Examples:
 | `selector` | yes | Account name or configured alias. |
 | `home` | yes | Absolute existing stock home; registration changes only Wake metadata. |
 
+## stores reconcile preview
+
+Preview reconciliation of an existing registered store after a remount.
+
+Read-only. Remote callers require an admin grant pinned to registry, store and current home generation.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_store_reconcile_preview`).
+
+```sh
+codex-wake --wake-root ROOT stores reconcile preview stock
+```
+
+### CLI help
+
+```text
+usage: codex-wake stores reconcile preview [-h] [--json] selector
+
+Preview reconciliation of an existing registered store after a remount.
+
+Read-only. Remote callers require an admin grant pinned to registry, store and current home generation.
+
+positional arguments:
+  selector    Account name or configured alias.
+
+options:
+  -h, --help  show this help message and exit
+  --json      Emit structured results for this command.
+
+Examples:
+  codex-wake --wake-root ROOT stores reconcile preview stock
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `selector` | yes | Account name or configured alias. |
+
+## stores reconcile apply
+
+Apply exact registry-pinned store reconciliation.
+
+Updates Wake metadata only; preserves home contents, store ID and running clients.
+
+Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_store_reconcile_apply`).
+
+```sh
+codex-wake --wake-root ROOT stores reconcile apply stock --expected-snapshot DIGEST
+```
+
+### CLI help
+
+```text
+usage: codex-wake stores reconcile apply [-h] --expected-snapshot
+                                         EXPECTED_SNAPSHOT [--json]
+                                         selector
+
+Apply exact registry-pinned store reconciliation.
+
+Updates Wake metadata only; preserves home contents, store ID and running clients.
+
+positional arguments:
+  selector              Account name or configured alias.
+
+options:
+  -h, --help            show this help message and exit
+  --expected-snapshot EXPECTED_SNAPSHOT
+                        Exact snapshot digest returned by the corresponding
+                        preview.
+  --json                Emit structured results for this command.
+
+Examples:
+  codex-wake --wake-root ROOT stores reconcile apply stock --expected-snapshot DIGEST
+```
+
+| Argument | Required remotely | Meaning |
+|---|---|---|
+| `selector` | yes | Account name or configured alias. |
+| `expected_snapshot` | yes | Exact snapshot digest returned by the corresponding preview. |
+
 ## stores resolve
 
 Resolve a registered stock or profile store.
@@ -346,7 +424,8 @@ options:
                         Stable sync intent identifier; reconcile unknown
                         outcomes before resubmitting.
   --expected-snapshot EXPECTED_SNAPSHOT
-                        Exact snapshot digest returned by sync preview.
+                        Exact snapshot digest returned by the corresponding
+                        preview.
   --propagate-deletions
                         Explicitly propagate matching source deletions;
                         default preserves destination copies.
@@ -364,7 +443,7 @@ Examples:
 | `destinations` | yes | Explicit destination store selectors. |
 | `categories` | yes | Selected configuration categories; authentication is excluded. |
 | `operation_id` | yes | Stable sync intent identifier; reconcile unknown outcomes before resubmitting. |
-| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+| `expected_snapshot` | yes | Exact snapshot digest returned by the corresponding preview. |
 | `propagate_deletions` | no | Explicitly propagate matching source deletions; default preserves destination copies. |
 | `reload` | no | Request selected-profile reload if supported; otherwise each destination reports next-launch remedy. |
 
@@ -7457,7 +7536,7 @@ options:
 | `workspace` | yes | workspace. |
 | `pane` | yes | pane. |
 | `thread_id` | yes | Native saved conversation identifier in its owning account. |
-| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+| `expected_snapshot` | yes | Exact snapshot digest returned by the corresponding preview. |
 | `idempotency_key` | yes | Stable key for this intent; retain it to reconcile an uncertain result. Different inputs conflict. |
 
 ## environment discovery identity_configuration preview
@@ -7532,7 +7611,7 @@ options:
 |---|---|---|
 | `account` | yes | Account name or configured alias. |
 | `channel` | no | Registered native build channel (default: modded). |
-| `expected_snapshot` | yes | Exact snapshot digest returned by sync preview. |
+| `expected_snapshot` | yes | Exact snapshot digest returned by the corresponding preview. |
 
 ## environment discovery identity_configuration rollback
 
