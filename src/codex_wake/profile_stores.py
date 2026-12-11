@@ -23,6 +23,22 @@ def _generation(home):
     return f'{info.st_dev}:{info.st_ino}'
 
 
+def _home_identity(home):
+    """Linux filesystem identity, independent of the mount's device number.
+
+    Other platforms and filesystems without an ID retain the legacy guard.
+    This is local store continuity evidence, never an operation/grant target.
+    """
+    import sys
+    if sys.platform != 'linux' or not hasattr(os, 'statvfs'):
+        return ''
+    try:
+        filesystem = os.statvfs(home).f_fsid
+    except (OSError, AttributeError):
+        return ''
+    return f'statvfs-v1:{filesystem}:{home.stat().st_ino}' if filesystem else ''
+
+
 def _save(path, text):
     descriptor, temporary = tempfile.mkstemp(prefix='.stores-', dir=path.parent)
     try:
@@ -62,18 +78,27 @@ def _resolve(owner, selector):
                           home=account['home'], independent=False,
                           home_generation=account['target']['home_generation'])
     home = Path(record['home'])
-    if not home.is_dir() or home.is_symlink() or str(home.resolve()) != str(home) or _generation(home) != record['home_generation']:
-        raise InventoryError('stale_target', 'store home changed; register the selected replacement explicitly')
-    return dict(record, selector=selector, account_provenance='unknown; current login does not identify stored history')
+    if not home.is_dir() or home.is_symlink() or str(home.resolve()) != str(home):
+        raise InventoryError('stale_target', 'store home changed; use stores reconcile preview for recovery')
+    identity = record.get('home_identity')
+    matches = _home_identity(home) == identity if identity else _generation(home) == record['home_generation']
+    if not matches:
+        raise InventoryError('stale_target', 'store home changed; use stores reconcile preview for recovery')
+    return dict(record, home_generation=_generation(home), selector=selector, account_provenance='unknown; current login does not identify stored history')
 
 
 def execute(owner, operation, arguments):
     from .controller_accounts import _safe_name, _registry_lock
     if not isinstance(arguments, dict):
         raise InventoryError('invalid_argument', 'store arguments must be an object')
-    allowed = {'stores.register': {'selector', 'home'}, 'stores.resolve': {'selector'}, 'stores.list': set()}
+    allowed = {'stores.register': {'selector', 'home'}, 'stores.resolve': {'selector'}, 'stores.list': set(),
+               'stores.reconcile.preview': {'selector'},
+               'stores.reconcile.apply': {'selector', 'expected_snapshot'}}
     if operation not in allowed or set(arguments) - allowed[operation]:
         raise InventoryError('invalid_argument', 'unsupported store arguments')
+    if operation.startswith('stores.reconcile.'):
+        from .store_reconciliation import execute as reconcile
+        return reconcile(owner, operation, arguments)
     if operation == 'stores.resolve':
         return dict(owner='codex-wake', store=_resolve(owner, arguments.get('selector')))
     if operation == 'stores.list':
@@ -96,11 +121,12 @@ def execute(owner, operation, arguments):
         data = tomllib.loads(owner.path.read_text())
         existing = data.get('stores', {}).get(selector)
         if existing:
-            if existing['home'] != str(home) or existing['home_generation'] != _generation(home):
+            if existing['home'] != str(home):
                 raise InventoryError('conflict', 'registered stock home differs; existing identity is preserved')
+            _resolve(owner, selector)
         else:
             _record(owner.path, selector, dict(store_id=str(uuid.uuid4()), kind='stock', home=str(home),
-                                             independent=False, home_generation=_generation(home)))
+                                             independent=False, home_generation=_generation(home), home_identity=_home_identity(home)))
     return dict(owner='codex-wake', store=_resolve(owner, selector), stock_modified=False)
 
 
@@ -222,7 +248,7 @@ def create(owner, arguments):
                 raise InventoryError('stale_target', 'seed configuration changed; retry from a fresh source snapshot')
             tomllib.loads(updated)
             record = dict(store_id=str(uuid.uuid4()), kind='profile', home=str(home), independent=True,
-                          home_generation=_generation(stage), seed_store_id=source['store_id'])
+                          home_generation=_generation(stage), home_identity=_home_identity(stage), seed_store_id=source['store_id'])
             for key, value in record.items():
                 updated = _set_registry_value(updated, 'stores.' + json.dumps(name), key, value)
             tomllib.loads(updated)

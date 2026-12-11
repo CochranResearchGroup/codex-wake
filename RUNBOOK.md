@@ -11316,3 +11316,14 @@ and31panes preserved. Global stdio catalog read complete; controller/connector/
 monitor health verified. Identity-title settings remain held stale_target and
 31live bindings unknown; no profile repinning/client restart/live restore.
 Hosted CI skipped by policy. Deployment receipt: evidence/plan0277/deployment.json.
+
+## P280 | 2026-12-10 | Store recovery TDD
+
+Issue854: mount-local st_dev persisted as store identity caused post-reboot holds
+and re-registration conflict. Public snapshot-pinned reconciliation preserves
+store ID/home; Linux filesystem ID/inode continuity is separate from fresh
+operation targets. Five red/green cycles,92affected PASS121.508s, installed8
+PASS3.675s and real SDK stdio preview/apply PASS;434package files match.
+Revocation is rechecked under registry lock. Unsupported filesystems stay held
+conservatively. No live registration/profile changes, native restarts or deploy.
+Generated metadata catches up existing main contracts. See Plan0280 evidence.

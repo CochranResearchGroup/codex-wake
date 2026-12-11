@@ -221,6 +221,8 @@ class ProtectedOperations:
         'accounts.init': ('admin', None, None),
         'accounts.create': ('admin', None, None),
         'history.import': ('control', None, None),
+        'stores.reconcile.preview': ('admin', None, None),
+        'stores.reconcile.apply': ('admin', None, None),
         'stores.register': ('admin', None, None),
         'stores.resolve': ('account.observe', None, None),
         'stores.list': ('account.observe', None, None),

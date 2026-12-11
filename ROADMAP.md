@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P280 | Store registration recovery
+
+Qualified branch for #854; explicit pinned reconciliation repairs legacy
+registrations and Linux filesystem identity avoids mount-device-only holds.
+Current operation/grant generations remain fresh.92affected and8installed tests
+plus real stdio preview/apply PASS. Not merged or deployed. See Plan0280.
+
 ## P277 | Native catalog and accurate per-tab recovery
 
 Status CLOSED for source and installed acceptance. Spec #837 and seven children

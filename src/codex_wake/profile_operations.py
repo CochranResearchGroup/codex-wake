@@ -8,14 +8,14 @@ from pathlib import Path
 from .controller_auth import AuthError, _qualified_upper
 from .managed_inventory import InventoryError
 
-OPERATIONS = {'stores.register', 'stores.resolve', 'stores.list',
+OPERATIONS = {'stores.reconcile.preview', 'stores.reconcile.apply', 'stores.register', 'stores.resolve', 'stores.list',
               'configuration.sync.preview', 'configuration.sync.apply', 'accounts.readiness'}
 
 
 def execute(root, operation, arguments, *, accounts, actor, authorize):
     if not isinstance(arguments, dict):
         raise InventoryError('invalid_argument', 'operation arguments must be an object')
-    required = ('admin' if operation == 'stores.register' else 'control' if operation.endswith('.apply')
+    required = ('admin' if operation == 'stores.register' or operation.startswith('stores.reconcile.') else 'control' if operation.endswith('.apply')
                 else 'configuration.observe' if operation.startswith('configuration.sync.') else 'account.observe')
 
     def guard():
@@ -40,7 +40,19 @@ def execute(root, operation, arguments, *, accounts, actor, authorize):
 
     if operation == 'accounts.readiness':
         return readiness(root, arguments, accounts=accounts, actor=actor, authorize=authorize)
-    if operation == 'stores.register':
+    if operation.startswith('stores.reconcile.'):
+        from .account_management import registry_target
+        preview = accounts.execute('stores.reconcile.preview', dict(selector=arguments.get('selector')))
+        target = dict(registry_target(accounts), home=preview['previous']['home'],
+                      home_generation=preview['current']['home_generation'], store_id=preview['previous']['store_id'])
+        if target['registry_revision'] != preview['registry_sha256']:
+            raise InventoryError('stale_target', 'registry changed during authorization')
+        if not permitted(target, {'host', 'environment', 'registry', 'registry_revision', 'home', 'home_generation', 'store_id'}):
+            raise AuthError('insufficient_scope')
+        guard()
+        from .store_reconciliation import execute as reconcile
+        result = reconcile(accounts, operation, arguments, guard=guard, authorized_snapshot=preview['snapshot'])
+    elif operation == 'stores.register':
         from .account_management import registry_target
         target = dict(registry_target(accounts), home=arguments.get('home'))
         if not permitted(target, {'host', 'environment', 'registry', 'registry_revision', 'home'}):
@@ -107,5 +119,5 @@ def tool_specs():
     from .command_contract import OPERATIONS as contracts
     return {op.tool: ('controller-profiles', op.name, op.summary + ' ' + op.effect,
                      op.schema()['properties'], list(op.required),
-                     op.name not in ('stores.register', 'configuration.sync.apply'))
+                     op.name not in ('stores.register', 'stores.reconcile.apply', 'configuration.sync.apply'))
             for op in contracts if op.name in OPERATIONS}
