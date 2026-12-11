@@ -11400,3 +11400,21 @@ UUID at13:botswarma-sdk. Source03e73018: final five package regressions PASS1.77
 438files match. Earlier18affected tests are precursor evidence. Retain failed
 package CLI PID-field receipt and its corrected regression. No operator launch,
 move, pin abandon or installation. Plan0283/validation.json; source branch only.
+
+## P283 | Reviewed release and scoped runtime census
+
+PR862 merged/deployed0e992fe6 after controlled native-metadata failure remediation.
+Native6PASS10.046s, merged installed21PASS9.246s,438files match and33dependency
+pins unchanged. Real --here restore into original fixture tab preserves names/count
+and one client; subsequent read-only attachment recognition, no provider calls or
+owned leftovers. Installed API replay selects expected13:botswarma-sdk without
+operator restore. Four Wake services healthy, nine links select new prefix.
+
+Two strict broad-census attempts rolled back on native process exits; exact
+original causes unestablished. Read-only observation found independent Scrapaper
+app-server helper recycling in its isolated service/home. Final adapter scopes
+only those positively identified helpers out, checks no pane ancestry, records
+exclusion and verifies external service MainPID unchanged. All other25protected
+native processes/34panes preserved at final activation. No native update/restart,
+operator settings change or unrelated-service restart. Retain all attempt/rollback
+receipts. Unrelated dirty P276 and glossary edits preserved. Plan0283/deployment.json.
