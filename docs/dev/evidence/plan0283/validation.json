@@ -1,0 +1,62 @@
+{
+  "status": "SOURCE_QUALIFIED",
+  "source": "03e73018",
+  "work_item": "LOCAL-P283",
+  "problem": "Invoking tab did not exist in active recovery pin; native catalog contained one exact-cwd conversation",
+  "seams": [
+    "public select_current with real tmux/SQLite/Unix native RPC",
+    "actual restore --here --preview CLI in isolated tmux"
+  ],
+  "red": [
+    "Unbound current tab raises No unique saved conversation on baseline",
+    "Unbound selected build without resume capability was not rejected before added guard",
+    "Packaged CLI caught snapshot pane PID field mismatch; retained failed receipts, corrected at real CLI seam"
+  ],
+  "green": {
+    "packaged_tests": 5,
+    "seconds": 1.774,
+    "source_tests": 5,
+    "source_seconds": 1.275,
+    "source_package_files": 438
+  },
+  "precursor_affected": {
+    "passed": 18,
+    "seconds": 12.0,
+    "qualification": "Earlier cut before final capability/PID guards; not represented as final broad pass"
+  },
+  "retained_failed_qualification": {
+    "source": "dfb51420",
+    "selection": 20,
+    "failures": 1,
+    "reason": "new snapshot pane_pid guard used wrong field; corrected source03e73018, final five package regressions pass"
+  },
+  "readonly_operator_replay": {
+    "status": "PASS",
+    "source_stage": "before final capability/PID guard delta",
+    "exact_expected_conversation": true,
+    "title": "botswarma-sdk",
+    "index": 13,
+    "qualification": "selection API replay only, no command injected in operator pane"
+  },
+  "behavior": [
+    "Existing saved assignment remains authoritative",
+    "Fallback only when no saved assignment matches the invoking tab",
+    "One current local tab for exact cwd and one native catalog conversation across registered homes required",
+    "Multiple conversations or peer tabs sharing cwd remain ambiguous",
+    "Exact native thread ID, cwd, provider and server home verified",
+    "Selected build hash and exact-resume capability required, no version gate",
+    "Selection revalidated before reconciliation and launch guard",
+    "First-page stale native catalog cursor retried once; no polling loop"
+  ],
+  "checks": [
+    "Ruff fatal-name checks PASS",
+    "diff check PASS",
+    "policy wiring PASS"
+  ],
+  "limits": [
+    "Not merged or deployed",
+    "No real native launch acceptance for this change",
+    "Pinned recovery still active; no abandon or layout replacement",
+    "Custom/remote ownership not inferred from cwd alone"
+  ]
+}

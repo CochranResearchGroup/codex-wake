@@ -11387,3 +11387,16 @@ preserved. Controller ready, connector discovery200/anonymous401. Installed
 read-only preview recognizes exact gcloud conversation at25:gcloud (saved32).
 No operator restore, config apply, native update or forced client restart.
 Hosted CI skipped; local Linux/Python3.12 focused qualification. Plan0282/deployment.json.
+
+## P283 | Current tab absent from pinned layout
+
+Pinned state predates botswarma-sdk; old13 was unrelated mail-receipts. Native
+catalog and codex-recent agree on one exact-cwd saved session. --here selection
+previously required an old saved native row before catalog resolution. New fallback
+requires a unique current local tab and unique native catalog conversation, exact
+native identity and selected-build resume capability; no version gate or recency
+guess. Existing assignments stay authoritative. Read-only replay selects expected
+UUID at13:botswarma-sdk. Source03e73018: final five package regressions PASS1.774s,
+438files match. Earlier18affected tests are precursor evidence. Retain failed
+package CLI PID-field receipt and its corrected regression. No operator launch,
+move, pin abandon or installation. Plan0283/validation.json; source branch only.
