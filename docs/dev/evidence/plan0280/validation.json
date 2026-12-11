@@ -1,0 +1,83 @@
+{
+  "status": "QUALIFIED_BRANCH",
+  "work_item": 854,
+  "runtime_source": "3cd302f384ed007f5fe0e4e224e57dbf99f6a9ad",
+  "base": "0b87dc2a3baf2440897e7cae7c285f0004bbb918",
+  "tier": "focused_and_disposable_installed",
+  "red_green_cycles": [
+    {
+      "red": "red-1.log",
+      "green": "green-1.log",
+      "behavior": "legacy pinned reconciliation preserves logical store and home"
+    },
+    {
+      "red": "red-2.log",
+      "green": "green-2-final.log",
+      "behavior": "same-filesystem device change retains store and invalidates old operation target"
+    },
+    {
+      "red": "red-3.log",
+      "green": "green-3.log",
+      "behavior": "CLI preview/apply path"
+    },
+    {
+      "red": "red-4.log",
+      "green": "green-4.log",
+      "behavior": "revoked admin cannot publish"
+    },
+    {
+      "red": "red-5.log",
+      "green": "green-5.log",
+      "behavior": "remote unexpected arguments rejected"
+    }
+  ],
+  "focused": {
+    "tests": 92,
+    "seconds": 121.508,
+    "status": "PASS",
+    "command": "PYTHONPATH=src:tests python -m unittest test_store_reconciliation test_independent_stores test_stock_account_resolution test_session_identity_config test_profile_transport_parity test_configuration_sync test_profile_sync_reload test_controller_accounts test_controller_history test_controller_history_import test_controller_migration test_unified_contract test_unified_lifecycle test_command_shortcuts",
+    "source_note": "Dirty precommit runtime; final descriptive contract wording subsequently covered by installed checks."
+  },
+  "installed": {
+    "source": "3cd302f384ed007f5fe0e4e224e57dbf99f6a9ad",
+    "tests": 8,
+    "seconds": 3.675,
+    "status": "PASS",
+    "command": "PYTHONPATH=INSTALLED_TARGET:SOURCE/tests python -m unittest test_store_reconciliation -v",
+    "python_files_matched": 434,
+    "wheel_sha256": "a405dd40dcdcdfc6cc21c53cf8f46a74446a43e6c50e9349fc12b4d9cab856e5"
+  },
+  "stdio_mcp": {
+    "status": "PASS",
+    "tools": 557,
+    "real_sdk_preview_and_apply": true,
+    "disposable_state_only": true,
+    "store_id_preserved": true,
+    "home_unchanged": true
+  },
+  "checks": {
+    "ruff_0_14_2": "PASS F821,F822,F823",
+    "policy_wiring": "PASS",
+    "command_reference": "PASS generated check",
+    "unified_contract": "PASS generated check",
+    "whitespace": "PASS"
+  },
+  "production": {
+    "writes": 0,
+    "clients_restarted": 0,
+    "deployments": 0,
+    "read_only_canonical_stock_and_named_profile_reconciliation_previews": "PASS; no registry writes"
+  },
+  "limits": [
+    "No actual reboot, mount operation, provider traffic or live reconciliation executed. Device-only change simulated at filesystem stat seam.",
+    "Persistent filesystem-ID evidence is Linux-specific; unavailable identifiers retain conservative legacy checks. Filesystem-ID changes remain held.",
+    "Legacy registration migration is explicit and snapshot-pinned. No automatic trust of an unrecorded filesystem identity.",
+    "No new comprehensive suite pass claimed. Hosted CI skipped by policy.",
+    "Generated contracts also catch up existing main operations; no new execution authority for those operations."
+  ],
+  "harness_corrections": [
+    "Legacy-key fixture initially failed to strip quoted TOML keys; corrected input, retained failures.",
+    "Initial stale-plan fixtures exactly reconstructed original registry bytes; corrected to true legacy registrations.",
+    "Default interpreters lacked project/ruff/pip; used exact installed interpreter, pinned Ruff via uv, and uv wheel installation."
+  ]
+}

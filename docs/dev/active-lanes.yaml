@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0280-2026-12-10-store-generation-recovery.md
     branch: fix/store-generation-recovery
     target: origin/main
-    plan_state: OPEN
-    custody_state: IMPLEMENTING
+    plan_state: CLOSED
+    custody_state: HANDED_OFF
     dependencies: []
     overlaps: []
     updated_at: 2026-12-10
-    disposition: TDD public store and identity-config seams; no live effects.
+    disposition: Qualified branch: 92affected and8installed tests PASS, real stdio PASS; no live effects. Issue854 awaits integration.
   - id: NATIVE-BINDINGS-0837
     owner: primary / ecochran76
     objective: Implement spec837 native catalog and accurate terminal attachments

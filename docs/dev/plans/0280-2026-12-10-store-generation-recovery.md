@@ -1,13 +1,17 @@
 # P280 | Reconcile persistent stores after device-number changes
 
-State: OPEN
+State: CLOSED
 Owner: primary / ecochran76. Work item: #854. WIP: one implementation lane.
 Branch: fix/store-generation-recovery. Target: qualified branch, not deployment.
 
 ## Current State
 
-Read-only installed diagnosis reproduced device-only mismatch for all five
-stores. No working-account writes. User requested TDD implementation.
+TDD implementation and qualified branch delivery complete. Source3cd302f3;
+92affected tests PASS121.508s, installed8PASS3.675s, real stdio preview/apply
+PASS on disposable state.434source/package files match. Read-only source previews
+for canonical stock and named profile succeed against actual legacy registrations.
+No working-account writes, merge or deployment. Issue854 remains open pending
+integration; evidence/plan0280/validation.json owns qualification and limits.
 
 ## Scope and seams
 
