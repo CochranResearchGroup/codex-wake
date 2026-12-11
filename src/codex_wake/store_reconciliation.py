@@ -36,7 +36,7 @@ def _preview(owner, selector):
     return dict(owner='codex-wake', status='preview', snapshot=snapshot, **pin)
 
 
-def execute(owner, operation, arguments, *, guard=None):
+def execute(owner, operation, arguments, *, guard=None, authorized_snapshot=None):
     from .controller_accounts import _registry_lock
     from .profile_stores import _record, _resolve
     allowed = {'stores.reconcile.preview': {'selector'},
@@ -45,7 +45,10 @@ def execute(owner, operation, arguments, *, guard=None):
         raise InventoryError('invalid_argument', 'unsupported store reconciliation arguments')
     selector = arguments.get('selector')
     if operation == 'stores.reconcile.preview':
-        return _preview(owner, selector)
+        preview = _preview(owner, selector)
+        if authorized_snapshot is not None and preview['snapshot'] != authorized_snapshot:
+            raise InventoryError('stale_target', 'registry or home changed after authorization')
+        return preview
     expected = arguments.get('expected_snapshot')
     if not isinstance(expected, str) or len(expected) != 64:
         raise InventoryError('invalid_argument', 'apply requires the exact reconciliation preview snapshot')
@@ -53,6 +56,8 @@ def execute(owner, operation, arguments, *, guard=None):
         if guard is not None:
             guard()
         preview = _preview(owner, selector)
+        if authorized_snapshot is not None and preview['snapshot'] != authorized_snapshot:
+            raise InventoryError('stale_target', 'registry or home changed after authorization')
         if preview['snapshot'] != expected:
             raise InventoryError('stale_target', 'registry or home changed after preview; preview again')
         record = dict(preview['previous'], home_generation=preview['current']['home_generation'],

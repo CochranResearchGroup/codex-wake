@@ -51,7 +51,7 @@ def execute(root, operation, arguments, *, accounts, actor, authorize):
             raise AuthError('insufficient_scope')
         guard()
         from .store_reconciliation import execute as reconcile
-        result = reconcile(accounts, operation, arguments, guard=guard)
+        result = reconcile(accounts, operation, arguments, guard=guard, authorized_snapshot=preview['snapshot'])
     elif operation == 'stores.register':
         from .account_management import registry_target
         target = dict(registry_target(accounts), home=arguments.get('home'))

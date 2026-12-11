@@ -198,3 +198,27 @@ class StoreReconciliationTests(unittest.TestCase):
             with self.assertRaises(AuthError):
                 execute(root,'stores.reconcile.apply',dict(selector='stock',expected_snapshot=preview['snapshot']),accounts=owner,actor=actor,authorize=authorize)
             self.assertEqual(owner.path.read_bytes(),before,'revoked grant must not change registry bytes')
+
+    def test_registry_change_cannot_apply_another_stores_snapshot_under_old_grant(self):
+        import time
+        from codex_wake.account_management import registry_target
+        from codex_wake.controller_auth import Actor, AuthError
+        from codex_wake.profile_operations import execute
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);owner, home, original=self.fixture(root)
+            owner.path.write_text('\n'.join(line for line in owner.path.read_text().splitlines() if line.split('=',1)[0].strip().strip(chr(34))!='home_identity')+'\n')
+            original_bytes=owner.path.read_bytes()
+            target=dict(registry_target(owner),home=str(home),home_generation=original['home_generation'],store_id=original['store_id'])
+            replacement=original_bytes.replace(original['store_id'].encode(),b'another-store')
+            owner.path.write_bytes(replacement)
+            other=owner.execute('stores.reconcile.preview',dict(selector='stock'))
+            owner.path.write_bytes(original_bytes)
+            actor=Actor('fixture','service','fixture','grant','fixture','fixture',frozenset({'admin'}),[target],time.time()+600)
+            checks=[]
+            def authorize():
+                checks.append(True)
+                if len(checks)==2:owner.path.write_bytes(replacement)
+                return actor
+            with self.assertRaises((InventoryError,AuthError)):
+                execute(root,'stores.reconcile.apply',dict(selector='stock',expected_snapshot=other['snapshot']),accounts=owner,actor=actor,authorize=authorize)
+            self.assertEqual(owner.path.read_bytes(),replacement)

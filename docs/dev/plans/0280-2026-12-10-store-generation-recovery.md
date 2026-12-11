@@ -57,3 +57,12 @@ Generated unified metadata was already behind main for catalog/bindings, tab
 operations and schedule restoration. Standard regeneration carries their existing
 contracts as well as the two new reconciliation operations; execution owners and
 permissions for those existing operations are unchanged.
+
+## Authorized release | 2026-12-11
+
+Operator requested review, merge and deploy. Fixed review base0b87dc2a/head36228421.
+Standards no blockers; SpecR1 authorized/locked snapshot mismatch reproduced red
+and corrected by carrying exact authorization snapshot into reconciliation.
+Release source/installed acceptance follows in evidence. Working-account effect
+is bounded to exact package activation and supported snapshot-pinned reconciliation
+of the existing unchanged homes; no native upgrade or title/client force-reload.
