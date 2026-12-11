@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: RESTORE-RETIRED-BUILD-P282
+    owner: primary / ecochran76
+    objective: Recover exact saved conversation after stock executable retirement
+    work_items: ['LOCAL-P282']
+    plan: docs/dev/plans/0282-2026-12-11-restore-retired-build.md
+    branch: fix/restore-retired-build
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: HANDED_OFF
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-11
+    disposition: Source-qualified20dfd716; packaged3 and affected12 pass, live preview already_attached. Not integrated/deployed; native launch acceptance remains.
   - id: STOCK-FOLLOW-0857
     owner: primary / ecochran76
     objective: Follow installed stock and detect title capabilities without per-version approvals

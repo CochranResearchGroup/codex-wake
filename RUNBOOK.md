@@ -11363,3 +11363,14 @@ activated; controller ready/connector discovery200/anonymous401.27native clients
 and30panes preserved. Six guarded title config applies cover seven accounts;
 shared physical config processed once. Existing clients activate on normal launch;
 no native update/restart or live restore. Hosted CI skipped. Plan0281/deployment.json.
+
+## P282 | Retired stock restore TDD
+
+Public regression reproduces held/local_evidence_unavailable when saved stock
+executable is removed. Manual restore now resolves selected registered stock for
+the exact home, checks resume parser capability and exact native thread identity,
+and holds on build-selection cutover. No version gate. Custom/modified paths retain
+captured selection. Source20dfd716; affected12PASS6.427s, packaged3PASS0.386s,
+437files match. Source/package read-only previews recognize existing25:gcloud;
+no launch/move/native update/config apply. Source branch only; native launch
+acceptance/integration/deployment remain. Plan0282/validation.json.

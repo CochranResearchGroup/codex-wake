@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P282 | Restore across stock build replacement
+
+LOCAL-P282 source-qualified20dfd716, not merged/deployed. Retired historical stock
+paths no longer gate exact manual restore; selected registered capable stock used.
+Public source/package preview recognizes current25:gcloud without launching. Three
+package regressions and12affected checks pass. See Plan0282/validation.json.
+
 ## P281 | Automatic stock compatibility
 
 PR858 merged and deployed5910a24f. Stock follows the registered installer automatically;
