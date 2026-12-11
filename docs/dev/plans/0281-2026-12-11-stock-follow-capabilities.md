@@ -1,14 +1,17 @@
 # P281 | Automatic stock selection and native title capabilities
 
-State: OPEN
+State: CLOSED
 Owner: primary / ecochran76. Work item: #857; related #369. WIP: one lane.
 Branch: fix/stock-follow-capabilities. Target: qualified source/PR, not deployment.
 
 ## Current State
 
-Controller167 executable gone, installed launcher has advanced to177.1. User
-explicitly rejects per-version approvals. No working-account mutation authorized
-by this implementation packet. Scratch native capability probes in progress.
+Qualified source f5590256: automatic global stock following and version-independent
+native title capability.16final installed checks and9real native identity checks
+PASS31.729s, zero provider turns/owned leftovers. Real stdio preview/apply/rollback
+PASS for an unseen synthetic version.436source/package files match. No working
+settings/manifest change, native update, client restart, merge or deployment.
+Issue857 remains open for integration; validation.json owns exact evidence.
 
 ## Scope and seams
 
@@ -76,3 +79,12 @@ Native cold capability probes PASS for explicitly pinned174 and177.1; initial
 un-pinned comparison correctly followed177 twice and is retained as a harness
 selection correction. Working stock source preview now supported177.1 without
 manifest/config changes. No live apply, native update or client force-reload.
+
+## Final delivery
+
+Final cutover regression red5/green5 rechecks current context after capability
+observation in preview and apply guards. Original98PASS is precursor evidence;
+final installed16PASS13.367s and native9PASS31.729s bind f5590256. Actual stock
+source preview supports177.1 without manifest/settings mutation; explicit native
+controls support174/177. Positive capabilities are automatic, not an approved
+release list. Candidate source/evidence ready for review. Hosted CI skipped.

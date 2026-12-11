@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P281 | Automatic stock compatibility
+
+Qualified branch for #857. Ordinary installer-selected stock follows updates
+automatically; explicit pins stay pinned. Native title support is detected from
+behavior without a version allowlist or per-build approval. Final16installed,
+native9 and real stdio checks PASS. Not merged/deployed. See Plan0281.
+
 ## P280 | Store registration recovery
 
 PR855 merged and deployed6f2b527c. All five legacy registrations reconciled with

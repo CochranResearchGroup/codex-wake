@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0281-2026-12-11-stock-follow-capabilities.md
     branch: fix/stock-follow-capabilities
     target: origin/main
-    plan_state: OPEN
-    custody_state: IMPLEMENTING
+    plan_state: CLOSED
+    custody_state: HANDED_OFF
     dependencies: []
     overlaps: []
     updated_at: 2026-12-11
-    disposition: TDD stock resolution and offline native capability; no live effects.
+    disposition: Qualified source f5590256; final16installed/native9/stdio PASS. Automatic compatible stock updates, no per-version approvals; no live effects.
   - id: STORE-RECOVERY-0854
     owner: primary / ecochran76
     objective: Recover registered stores after mount device-number changes
