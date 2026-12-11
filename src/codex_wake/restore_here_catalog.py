@@ -27,7 +27,7 @@ def select_unbound(root, sessions, target):
             or current[0]['panes'][0]['pane_id']!=target['pane_id']):return None
     pane=current[0]['panes'][0]
     if pane.get('pane_current_command') in ('ssh','mosh','tmux','byobu'):return None
-    if 'pane_pid' in target and str(pane['pane_pid'])!=str(target['pane_pid']):
+    if 'pane_pid' in target and str(pane['pid'])!=str(target['pane_pid']):
         raise ValueError('Invoking pane process changed during selection.')
     cwd=target.get('cwd')
     peers=[row for row in _terminal_rows(target['server']) if any(p.get('cwd')==cwd for p in row['panes'])]

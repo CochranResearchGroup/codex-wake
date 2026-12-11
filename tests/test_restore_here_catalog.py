@@ -64,10 +64,10 @@ class HereCatalogTests(unittest.TestCase):
                         output=root/'preview.json'
                         command=shlex.join(['env','PYTHONPATH='+str(Path(codex_wake.__file__).resolve().parent.parent),sys.executable,
                             '-m','codex_wake.entrypoint','--wake-root',str(root),'restore','--here','--preview','--json'])
-                        tmux('respawn-pane','-k','-t',pane,'-c',str(cwd),command+' > '+shlex.quote(str(output))+'; sleep 30')
+                        tmux('respawn-pane','-k','-t',pane,'-c',str(cwd),command+' > '+shlex.quote(str(output))+' 2> '+shlex.quote(str(output)+'.stderr')+'; sleep 30')
                         until=time.monotonic()+10
                         while not output.exists() or not output.stat().st_size:
-                            self.assertLess(time.monotonic(),until)
+                            self.assertLess(time.monotonic(),until,(Path(str(output)+'.stderr').read_text() if Path(str(output)+'.stderr').exists() else 'no stderr',tmux('capture-pane','-p','-t',pane)))
                             time.sleep(.02)
                         return json.loads(output.read_text())
                     row=select_current(root,groups,target)
