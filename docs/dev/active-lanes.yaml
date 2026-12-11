@@ -9,11 +9,11 @@ lanes:
     branch: fix/restore-here-unbound-catalog
     target: origin/main
     plan_state: CLOSED
-    custody_state: HANDED_OFF
+    custody_state: INTEGRATED
     dependencies: ['P282']
     overlaps: []
     updated_at: 2026-12-11
-    disposition: Source-qualified03e73018, five final package checks pass. Not integrated/deployed; native launch acceptance remains.
+    disposition: PR862 deployed0e992fe6; native6 and merged installed21 pass. Read-only SDK selection correct;25protected native processes/34panes preserved, external SDK service untouched.
   - id: RESTORE-RETIRED-BUILD-P282
     owner: primary / ecochran76
     objective: Recover exact saved conversation after stock executable retirement

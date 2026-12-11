@@ -1,0 +1,74 @@
+{
+  "status": "DEPLOYED",
+  "source": "0e992fe6267f3bc96f51ce526aad3802e58e13b3",
+  "pr": 862,
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-0e992fe6",
+  "rollback_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-d505d31f",
+  "review": "review.md",
+  "native_qualified_source": "d60f3cb01b18967022dcea7e4b408e443629ee2e",
+  "runtime_tree_identical": true,
+  "merged_installed_tests": {
+    "passed": 21,
+    "seconds": 9.246,
+    "command": "PYTHONPATH=tests <merged-prefix>/bin/python -m unittest test_restore_here_catalog test_restore_retired_build test_restore_here test_manual_restore_placement test_restore_binding_evidence -v"
+  },
+  "native": {
+    "checks": 6,
+    "seconds": 10.046,
+    "command": "<qualified-prefix>/bin/python scripts/restore_selection_acceptance.py --unbound-here-only --binary <native> --catalog <offline-catalog> --source d60f3cb0 --output <receipt>",
+    "provider_turns": 0,
+    "owned_leftovers": 0
+  },
+  "package_parity": {
+    "status": "PASS",
+    "source": "0e992fe6267f3bc96f51ce526aad3802e58e13b3",
+    "files": 438,
+    "unchanged_dependencies": 33,
+    "runtime_tree_matches_native_qualified_source": "d60f3cb01b18967022dcea7e4b408e443629ee2e",
+    "wheel_sha256": "d921cf6455abdad41bd3c399900b91a01aec81f8af3bf32d97be14cb5e7b9120"
+  },
+  "launchers_on_release": 9,
+  "wake_services_on_release": 4,
+  "protected_native_processes_preserved": 25,
+  "panes_preserved": 34,
+  "native_restarts": 0,
+  "native_upgrade": false,
+  "operator_live_restore": false,
+  "settings_writes": 0,
+  "rollout": {
+    "attempts": 3,
+    "initial_rollbacks": 2,
+    "first_failures": "Broad native process census observed one exit in each attempt; original exit causes not established",
+    "first_attempt_panes": "unchanged on readback",
+    "final_census": "All other native processes protected; exclude only positively identified Scrapaper app-server helpers in isolated home and service, with no pane ancestry",
+    "excluded_external_helpers": 1,
+    "external_sdk_service": "active with unchanged MainPID before/after; untouched",
+    "adapter_sha256": "a183a257ab0d39a248aa0a222fa91c727470aa51314e7c6cdda2b2b657590d57"
+  },
+  "health": {
+    "controller": "ready",
+    "connector_discovery": 200,
+    "anonymous_mcp": 401
+  },
+  "installed_readonly_selection": {
+    "exact_expected_conversation": true,
+    "index": 13,
+    "title": "botswarma-sdk",
+    "kind": "Selection API replay; no operator command injected"
+  },
+  "checks": [
+    "Ruff fatal names PASS",
+    "command-reference check PASS",
+    "unified-contract check PASS",
+    "policy wiring PASS",
+    "diff check PASS"
+  ],
+  "hosted_ci": "Skipped by operator cost policy; local focused Linux/WSL Python3.12.13 only, no hosted Python3.11 matrix",
+  "limits": [
+    "No new Windows or SSH native qualification",
+    "Working tab not restored by deployment; actual invoking CLI exercised only in disposable fixture",
+    "Long-lived stdio clients load new modules on normal reconnect"
+  ],
+  "unrelated_dirty_main": "P276 plan and later concurrent glossary edit retained",
+  "rollback": "Private original and retry receipts, scoped successful activation backups and previous immutable release retained"
+}
