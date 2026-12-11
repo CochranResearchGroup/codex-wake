@@ -58,8 +58,12 @@ def load_build(manifest: Path, channel: str = 'modded', account_home: Path | Non
         if payload.get('schema_version') != 1:
             raise BuildError('unsupported build manifest version')
         row = payload.get('builds', {}).get(channel)
+        explicit = False
         if account_home is not None:
-            row = payload.get('tenants', {}).get(str(account_home.resolve()), {}).get('builds', {}).get(channel, row)
+            overrides = payload.get('tenants', {}).get(str(account_home.resolve()), {}).get('builds', {})
+            if channel in overrides:
+                row = overrides[channel]
+                explicit = True
         if row is None:
             raise BuildError('selected build is not registered for this tenant')
         path = Path(row['executable'])
@@ -80,6 +84,16 @@ def load_build(manifest: Path, channel: str = 'modded', account_home: Path | Non
         backend = row.get('backend', 'private')
         if backend not in ('private', 'managed'):
             raise BuildError('registered backend must be private or managed')
+        if channel == 'stock' and not explicit:
+            from .stock_installation import resolve
+            try:
+                selection = resolve(row)
+            except (OSError, ValueError, TypeError) as error:
+                raise BuildError('installer-selected stock unavailable: '+str(error)) from None
+            if selection is not None:
+                return Build(channel, selection['executable'], selection['sha256'], selection['version'],
+                             selection['revision'], selection['source'],
+                             tuple(schemas) if schemas is not None else None, row.get('tenant_home'), backend)
         return Build(channel, path.resolve(strict=True), digest, *fields,
                      tuple(schemas) if schemas is not None else None, row.get('tenant_home'), backend)
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:

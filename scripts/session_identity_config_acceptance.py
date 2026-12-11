@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import subprocess
 import time
 import tomllib
 
@@ -14,11 +15,12 @@ def identity_config_case(tmux, ids, windows, workspace, report, root, env, wake,
     from codex_wake.session_binding_cli import request
     from codex_wake.managed_inventory import InventoryError
     home=Path(env['CODEX_HOME']);config=home/'config.toml';original=config.read_bytes()
+    version=subprocess.check_output([str(binary),'--version'],text=True).strip().removeprefix('codex-cli ')
     manifest=root/'identity-builds.json'
     manifest.write_text(json.dumps(dict(schema_version=1,builds=dict(stock=dict(
         executable=str(binary),sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
-        upstream_version='0.174.0',revision='stock-identity-acceptance',
-        source='https://github.com/openai/codex/releases/download/rust-v0.174.0/qualified-fixture')))))
+        upstream_version=version,revision='stock-identity-acceptance',selection='pinned',
+        source='https://github.com/openai/codex/releases/download/rust-v'+version+'/qualified-fixture')))))
     registry=wake/'controller-accounts.toml';registry.write_text(registry.read_text()+'\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
     def op(verb,**arguments):return execute(wake,PREFIX+verb,dict(account='test',**arguments))
     def layout():return tmux('list-windows','-t','fixture','-F','#{window_id}:#{window_name}').splitlines()
@@ -83,4 +85,4 @@ def identity_config_case(tmux, ids, windows, workspace, report, root, env, wake,
         'custom-title-order-statusline-and-existing-window-names-preserved',
         'running-client-processes-unchanged-activation-on-normal-stock-launch',
         'ordinary-stock-client-outside-wake-reports-exact-native-conversation',
-        'concurrent-edit-held-without-clobbering-and-unsupported-version-held'])
+        'concurrent-edit-held-without-clobbering-and-mismatched-version-held'])

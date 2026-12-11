@@ -20,8 +20,7 @@ from .controller_accounts import _set_registry_value
 from .managed_inventory import InventoryError
 from .shortcut_store import locked, read, write
 
-# Reviewed official rust-v0.174.0 status_surfaces.rs, not guessed newer defaults.
-_SUPPORTED = {'0.174.0': ['activity', 'thread-name', 'project-name']}
+from .native_title_capability import TITLE_ITEMS
 _TOKEN = re.compile(r'[a-f0-9]{64}\Z')
 _MAX = 1024 * 1024
 
@@ -99,14 +98,13 @@ class IdentityConfiguration:
         if self.authorize is not None:
             self.authorize(deepcopy(pin['affected_targets']))
 
-    @staticmethod
-    def _capability(pin):
-        if pin['version'] not in _SUPPORTED:return False
+    def _capability(self,pin):
         path=Path(pin['build']['executable'])
         info=path.stat()
         if not stat.S_ISREG(info.st_mode) or info.st_size>512*1024*1024:
             raise InventoryError('selected_build_unavailable','native build is not a bounded regular executable')
-        if _digest(path.read_bytes())!=pin['build']['build_sha256']:
+        from codex_profiles.stock_installation import executable_digest
+        if executable_digest(path)!=pin['build']['build_sha256']:
             raise InventoryError('stale_target','selected native bytes no longer match their registration')
         try:
             result=subprocess.run([str(path),'--version'],capture_output=True,text=True,timeout=3,
@@ -114,7 +112,11 @@ class IdentityConfiguration:
         except subprocess.SubprocessError as error:
             raise InventoryError('selected_build_unavailable','native version probe failed: '+type(error).__name__) from None
         if result.returncode or result.stdout.strip()!='codex-cli '+pin['version']:
-            raise InventoryError('unsupported_native_version','selected binary version does not match qualified title capabilities')
+            raise InventoryError('unsupported_native_version','selected binary version does not match registered build metadata')
+        from .native_title_capability import observe
+        capability=observe(self.root,path,pin['build']['build_sha256'])
+        if not capability.get('supported'):
+            raise InventoryError(capability.get('reason','native_title_capability_unavailable'),'native title capability could not be verified offline')
         return True
 
     def preview(self,account,channel='stock'):
@@ -123,8 +125,13 @@ class IdentityConfiguration:
                   channel=channel,version=pin['version'],affected_accounts=pin['affected_accounts'],
                   activation='next_normal_launch',pending_activation=True,running_clients_restarted=False,
                   live_activation_verified=False,binding_evidence='not_observed')
-        if not self._capability(pin):
-            return dict(base,status='held',reason='unsupported_native_version',supported=False)
+        self._admit(pin)
+        try:
+            self._capability(pin)
+        except InventoryError as error:
+            if error.code in ('unsupported_native_version','native_title_capability_unavailable','native_title_probe_unavailable'):
+                return dict(base,status='held',reason=error.code,supported=False)
+            raise
         self._admit(pin)
         before=_file(Path(pin['config']))
         raw=bytes.fromhex(before['bytes']).decode()
@@ -132,7 +139,7 @@ class IdentityConfiguration:
             parsed=tomllib.loads(raw)
             tui=parsed.get('tui',{})
             items=tui.get('terminal_title')
-            if items is None:items=list(_SUPPORTED[pin['version']])
+            if items is None:items=list(TITLE_ITEMS)
             if not isinstance(items,list) or any(not isinstance(item,str) for item in items):raise ValueError('title items must be strings')
             proposed=list(items)
             if 'session-id' not in proposed:proposed.append('session-id')
@@ -173,6 +180,7 @@ class IdentityConfiguration:
     def _guard(self,plan,account,channel):
         if self._context(account,channel)!=plan['pin']:
             raise InventoryError('stale_target','registered home, build or settings target changed')
+        self._admit(plan['pin'])
         if not self._capability(plan['pin']):
             raise InventoryError('unsupported_native_version','selected native capability unavailable')
         self._admit(plan['pin'])
