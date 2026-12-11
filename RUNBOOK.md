@@ -11352,3 +11352,14 @@ invalidates old previews. Source98precursor, final16installed PASS13.367s and
 native9PASS31.729s, zero providers/owned leftovers. SDK future-version preview/
 apply/rollback PASS.436package files matchf5590256. No live settings, registration,
 native update/restart or deployment. Plan0281/validation.json owns limits.
+
+## P281 | Reviewed deployment
+
+PR858 merged5910a24f after public red/green corrections for guest-clock-dependent
+probe timeout and surviving child groups. Merged installed19PASS27.584s; native
+nine PASS15.372s on identical runtime tree; real SDK unknown-version round trip
+PASS.436source/package files and33dependency pins match. Nine links/four services
+activated; controller ready/connector discovery200/anonymous401.27native clients
+and30panes preserved. Six guarded title config applies cover seven accounts;
+shared physical config processed once. Existing clients activate on normal launch;
+no native update/restart or live restore. Hosted CI skipped. Plan0281/deployment.json.

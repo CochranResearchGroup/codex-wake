@@ -2,10 +2,11 @@
 
 ## P281 | Automatic stock compatibility
 
-Qualified branch for #857. Ordinary installer-selected stock follows updates
-automatically; explicit pins stay pinned. Native title support is detected from
-behavior without a version allowlist or per-build approval. Final16installed,
-native9 and real stdio checks PASS. Not merged/deployed. See Plan0281.
+PR858 merged and deployed5910a24f. Stock follows the registered installer automatically;
+explicit pins stay pinned. Native capabilities need no per-version approval.
+19merged installed tests,9native checks and SDK round trip PASS. Seven accounts,
+six distinct title configs enabled; activation on normal client launch.27native
+clients/30panes preserved. See Plan0281/deployment.json.
 
 ## P280 | Store registration recovery
 

@@ -1,0 +1,48 @@
+{
+  "status": "DEPLOYED",
+  "source": "5910a24f7a9c127e5488c9653ff0d41156ecbeb8",
+  "pr": 858,
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-5910a24f",
+  "review": "review.md",
+  "merged_installed_tests": {
+    "passed": 19,
+    "seconds": 27.584
+  },
+  "native_checks": {
+    "passed": 9,
+    "seconds": 15.372,
+    "source": "3142d41fbce85ca0c2483efd09130c450cbadfcc",
+    "identical_runtime_tree": true,
+    "provider_turns": 0,
+    "owned_processes_remaining": 0
+  },
+  "stdio_future_version": "PASS preview/apply/rollback",
+  "package_files": 436,
+  "unchanged_dependencies": 33,
+  "launchers": 9,
+  "services": 4,
+  "native_clients_preserved": 27,
+  "panes_preserved": 30,
+  "native_restarts": 0,
+  "native_upgrade": false,
+  "live_restores": 0,
+  "configuration": {
+    "accounts": 7,
+    "distinct_configs_applied": 6,
+    "shared_config_deduplicated": true,
+    "activation": "next normal client launch; no forced restart",
+    "rollback": "guarded receipt per config retained privately"
+  },
+  "health": {
+    "controller": "ready",
+    "connector_discovery": 200,
+    "anonymous_mcp": 401
+  },
+  "hosted_ci": "skipped by operator cost policy; focused local validation",
+  "limits": [
+    "Linux qualification only; no new Windows or SSH parity claim",
+    "Existing stdio clients reconnect normally to load installed modules",
+    "Existing native clients activate session-id title on next normal launch"
+  ],
+  "rollback": "Previous immutable release and exact link/unit/config receipts retained privately"
+}
