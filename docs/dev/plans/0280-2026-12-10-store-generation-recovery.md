@@ -6,12 +6,22 @@ Branch: fix/store-generation-recovery. Target: qualified branch, not deployment.
 
 ## Current State
 
-TDD implementation and qualified branch delivery complete. Source3cd302f3;
-92affected tests PASS121.508s, installed8PASS3.675s, real stdio preview/apply
-PASS on disposable state.434source/package files match. Read-only source previews
-for canonical stock and named profile succeed against actual legacy registrations.
-No working-account writes, merge or deployment. Issue854 remains open pending
-integration; evidence/plan0280/validation.json owns qualification and limits.
+PR855 merged6f2b527c; exact immutable Wake package deployed to nine scripts and
+four services.25native clients/30existing panes preserved. All five legacy
+registrations reconciled via fresh per-store previews and supported apply;
+store IDs and native configuration bytes preserved. Seven readable inventory
+stores include two inferred legacy stores. No apply repeated after correcting
+the initial inventory-count check. Controller/connector/monitor healthy.
+
+Review Standards0blockers; SpecR1 snapshot-binding race reproduced and fixed.
+Focused26PASS9.443s; exact merged package9PASS2.960s and real SDK557tool preview/
+apply PASS. Source/package434files and33dependency pins verified. Issue854 closed.
+Prior92test evidence remains historical, not a new comprehensive result.
+
+Identity-title setup remains held selected_build_unavailable: existing manifest
+points to a removed0.167.0 native executable. No build selection, native upgrade,
+profile settings write or forced client restart. Deployment.json owns exact
+activation, registry, rollback and qualification limits.
 
 ## Scope and seams
 
@@ -66,3 +76,10 @@ and corrected by carrying exact authorization snapshot into reconciliation.
 Release source/installed acceptance follows in evidence. Working-account effect
 is bounded to exact package activation and supported snapshot-pinned reconciliation
 of the existing unchanged homes; no native upgrade or title/client force-reload.
+
+## Deployment verification | 2026-12-11
+
+Operator-authorized package activation and explicit legacy migration complete.
+The native build-registration hold is now separately visible after stale_target
+was removed. No direct metadata override used to bypass it. Local rollback and
+registry backup retained; final service identities match exact merged prefix.

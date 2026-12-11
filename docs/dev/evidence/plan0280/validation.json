@@ -1,5 +1,5 @@
 {
-  "status": "QUALIFIED_BRANCH",
+  "status": "QUALIFIED_AND_DEPLOYED",
   "work_item": 854,
   "runtime_source": "3cd302f384ed007f5fe0e4e224e57dbf99f6a9ad",
   "base": "0b87dc2a3baf2440897e7cae7c285f0004bbb918",
@@ -79,5 +79,6 @@
     "Legacy-key fixture initially failed to strip quoted TOML keys; corrected input, retained failures.",
     "Initial stale-plan fixtures exactly reconstructed original registry bytes; corrected to true legacy registrations.",
     "Default interpreters lacked project/ruff/pip; used exact installed interpreter, pinned Ruff via uv, and uv wheel installation."
-  ]
+  ],
+  "release_receipt": "deployment.json"
 }
