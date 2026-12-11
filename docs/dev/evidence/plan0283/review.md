@@ -25,4 +25,11 @@ Real native apply/placement and repeat attachment evidence remains a release gat
 source preview evidence alone is not sufficient for merge/deployment.
 
 Summary Standards1accepted blocker remediated; Spec0accepted blockers, native
-qualification gate pending. Closed-world validation after remediation only.
+qualification gate passed; installed21/native6 checks successful. Closed-world validation after remediation only.
+
+Installed source d60f3cb0:21checks PASS9.219s,438source/package files match.
+Real native six-check acceptance PASS10.046s: actual --here resumes exact thread
+absent from old pin into original tab, name/count unchanged, one client; subsequent
+read-only selection/attachment recognition finds that client without new launch.
+Zero provider requests/owned leftovers. Native apply gate satisfied; no further
+accepted findings. Review bounds unchanged.
