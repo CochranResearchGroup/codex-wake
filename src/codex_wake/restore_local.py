@@ -297,6 +297,9 @@ class LocalRecovery:
             # Historical rows may predate ownership capture. A newly owned
             # destination cannot receive a generic exact-resume launch.
             return dict(status='held', reason='saved_owner_binding_unavailable')
+        if (tab.get('binding_selection') or {}).get('evidence')=='unbound_unique_catalog':
+            from .restore_here_catalog import revalidate
+            revalidate(self.root,tab)
         if runtime.identity(saved, context) != saved['identity']:
             return dict(status='held', reason='native_identity_changed')
         selection = tab.get('binding_selection') or {}
@@ -393,6 +396,9 @@ class LocalRecovery:
                                       index=int(candidate['window_index']) if candidate else destination))
 
         def guard():
+            if selection.get('evidence')=='unbound_unique_catalog':
+                from .restore_here_catalog import revalidate
+                revalidate(self.root,tab)
             fresh = runtime.context(workspace)
             if (_restore_context(fresh) != _restore_context(context) or runtime.identity(saved, fresh) != saved['identity']
                     or runtime.binding(saved, fresh) != binding):
