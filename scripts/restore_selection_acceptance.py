@@ -30,6 +30,7 @@ def main():
     parser.add_argument('--recent-overlap-only', action='store_true', help='Qualify overlapping same-title session lineages')
     parser.add_argument('--recent-single-pin-only', action='store_true', help='Qualify old one-tab pin with newer same-cwd peers')
     parser.add_argument('--recent-only', action='store_true', help='Qualify current-store per-tab recency selection')
+    parser.add_argument('--retired-build-only', action='store_true', help='Qualify exact restore after historical stock executable retirement')
     parser.add_argument('--home-store-only', action='store_true', help='Qualify restored store with changed filesystem generation')
     parser.add_argument('--in-place', action='store_true', help='Qualify normal existing-tab recovery')
     parser.add_argument('--here-only', action='store_true', help='Qualify the invoking-tab shortcut using this native fixture')
@@ -37,7 +38,7 @@ def main():
     parser.add_argument('--corrections-only', action='store_true', help='Qualify explicit correction against native store with protected terminal state')
     parser.add_argument('--bound-restore-only', action='store_true')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only, args.corrections_only, args.launches_only, args.binding_observer_only, args.bound_restore_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.retired_build_only, args.recent_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only, args.corrections_only, args.launches_only, args.binding_observer_only, args.bound_restore_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -63,6 +64,8 @@ def main():
     modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement', 'restore_batch', 'restore_assignment', 'restore_history', 'restore_in_place']
     if args.recent_only or args.recent_single_pin_only or args.recent_overlap_only or args.recent_stale_context_only or args.recent_pending_only:
         modules.extend(['restore_recent', 'environment_roster'])
+    if args.retired_build_only:
+        modules.append('restore_build')
     if args.here_only:
         modules.append('restore_here')
     if args.corrections_only:
@@ -261,6 +264,9 @@ def main():
             elif args.recent_only:
                 from restore_recent_acceptance import recent_case
                 recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
+            elif args.retired_build_only:
+                from restore_retired_build_acceptance import retired_build_case
+                retired_build_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, args.binary, endpoint)
             elif args.home_store_only:
                 from restore_in_place_acceptance import home_store_case
                 home_store_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake)

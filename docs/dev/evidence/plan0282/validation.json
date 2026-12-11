@@ -1,0 +1,60 @@
+{
+  "status": "SOURCE_QUALIFIED",
+  "source": "20dfd716",
+  "work_item": "LOCAL-P282",
+  "seams": [
+    "public reconcile_selection preview",
+    "native exact thread read",
+    "registered stock build selection",
+    "selection change during native read holds before effects"
+  ],
+  "red": {
+    "command": "PYTHONPATH=tests <installed-python> -m unittest test_restore_retired_build -v",
+    "baseline": "5910a24f",
+    "result": "held local_evidence_unavailable; expected restoreable",
+    "fixture_correction": "explicit clean bash replaces default interactive shell; corrected regression reconfirmed red against pristine installed package"
+  },
+  "green": {
+    "command": "PYTHONPATH=src:tests <python> -m unittest test_restore_retired_build -v",
+    "passed": 3
+  },
+  "affected": {
+    "command": "PYTHONPATH=src:tests <python> -m unittest test_restore_client_image test_restore_retired_build test_manual_restore_placement test_restore_here test_restore_binding_evidence -v",
+    "passed": 12,
+    "seconds": 6.427,
+    "qualification": "includes first regression; later two capability/cutover tests separately pass"
+  },
+  "packaged": {
+    "files": 437,
+    "regressions_passed": 3,
+    "seconds": 0.386
+  },
+  "live_read_only": {
+    "source_preview": "already_attached",
+    "packaged_preview": "already_attached",
+    "same_expected_conversation": true,
+    "actual_index": 25,
+    "saved_index": 32,
+    "launches": 0,
+    "moves": 0
+  },
+  "invariants": [
+    "No version comparison or allowlist",
+    "Current registered stock respects per-account explicit selections",
+    "Unknown custom/modified paths retain captured selection; never guessed as stock",
+    "Exact native store/thread identity remains required",
+    "Selected target revalidated before launch profile use"
+  ],
+  "limits": [
+    "No live restore or provider turn performed",
+    "No real-native launch acceptance for this change yet",
+    "Source branch only; not merged or deployed",
+    "Existing inherited workspace-recovery behavior outside manual restore unchanged"
+  ],
+  "checks": [
+    "diff --check PASS",
+    "Ruff F821,F822,F823 PASS",
+    "policy wiring PASS"
+  ],
+  "hosted_ci": "skipped per operator policy"
+}

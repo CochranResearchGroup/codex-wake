@@ -1,0 +1,41 @@
+{
+  "status": "QUALIFIED_FOR_INTEGRATION",
+  "source": "a291490da3f57e2b64a0ff4b6b3eb3c983d1c2b8",
+  "review": {
+    "base": "25b0b51b",
+    "head": "6cde33ae",
+    "standards_accepted": 1,
+    "spec_accepted": 1,
+    "blockers_remaining": 0,
+    "report": "review.md"
+  },
+  "installed_tests": {
+    "passed": 16,
+    "seconds": 11.743
+  },
+  "source_package_files": 437,
+  "native": {
+    "status": "PASS",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "current-native-client-recognized-with-retired-captured-build",
+      "retired-captured-build-resumes-exact-thread-in-former-tab",
+      "selected-capable-build-with-unseen-version-is-accepted",
+      "restore-repeat-reuses-one-client-with-no-new-or-renamed-tabs",
+      "restored-client-executable-matches-current-selected-native"
+    ],
+    "seconds": 15.968,
+    "provider_turns": 0,
+    "trap_requests": [],
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "budget_breach": false
+  },
+  "limitations": [
+    "Linux only",
+    "No working native update or forced client restart",
+    "Hosted CI skipped; local checks used",
+    "Historical custom/modified paths keep captured behavior"
+  ]
+}
