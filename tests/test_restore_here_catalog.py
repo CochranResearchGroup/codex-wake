@@ -1,0 +1,105 @@
+"""An explicitly selected current tab can recover a unique store-only conversation."""
+import hashlib
+import json
+import shlex
+import sys
+import time
+from pathlib import Path
+import shutil
+import socket
+import sqlite3
+import subprocess
+import tempfile
+import threading
+import unittest
+
+import codex_wake
+from websockets.sync.server import unix_serve
+from codex_wake.restore_batch import select_current
+from test_session_identity_config import fixture
+
+A='11111111-1111-4111-8111-111111111111'
+B='22222222-2222-4222-8222-222222222222'
+
+
+@unittest.skipUnless(shutil.which('tmux'),'tmux required')
+class HereCatalogTests(unittest.TestCase):
+    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=fixture(root,version='99.0.0',native_version='99.0.0')
+            selected=root/'codex'
+            selected.write_text('#!/bin/sh\necho "Usage: codex resume [SESSION_ID] --remote --no-alt-screen --cd"\n');selected.chmod(0o700)
+            if not capable:selected.write_text('#!/bin/sh\necho "Usage: codex resume [SESSION_ID] --cd"\n')
+            manifest=root/'builds.json';data=json.loads(manifest.read_text());data['builds']['stock']['sha256']=hashlib.sha256(selected.read_bytes()).hexdigest();manifest.write_text(json.dumps(data))
+            cwd=root/'new-project' ;cwd.mkdir();old=root/'old-project';old.mkdir()
+            with sqlite3.connect(home/'state_5.sqlite') as db:
+                db.execute('CREATE TABLE threads(id TEXT PRIMARY KEY,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
+                for identifier in [A,B][:sessions]:db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(identifier,'Project notes',str(cwd),'cli',0,50))
+            server=str(root/'tmux');endpoint='unix://'+str(home/'app-server-control/app-server-control.sock');Path(endpoint[7:]).parent.mkdir()
+            def tmux(*args):return subprocess.check_output(['tmux','-f','/dev/null','-S',server,*args],text=True).strip()
+            window,pane=tmux('new-session','-dP','-F','#{window_id}\t#{pane_id}','-s','fixture','-n','new-project','-c',str(cwd),'/bin/bash --noprofile --norc').split('\t')
+            for index in range(peers-1):tmux('new-window','-d','-t','fixture','-n','peer'+str(index),'-c',str(cwd),'/bin/bash --noprofile --norc')
+            target=dict(server=server,session='fixture',session_id=tmux('display-message','-p','-t',pane,'#{session_id}'),window_id=window,pane_id=pane,index=0,title='new-project',cwd=str(cwd))
+            saved=dict(server=server,session='fixture',workspace='fixture',host=socket.gethostname(),environment='posix',presentation='tmux',title='old-project',index=0,panes=[dict(cwd=str(old))])
+            groups=[dict(workspace='fixture',name='fixture',tabs=[saved])]
+            def handler(connection):
+                for raw in connection:
+                    m=json.loads(raw);method=m.get('method')
+                    if method=='initialized':continue
+                    if method=='initialize':result=dict(codexHome=str(home) if native_home else None,userAgent='fixture')
+                    elif method in ('thread/loaded/list','thread/list'):result=dict(data=[],nextCursor=None)
+                    elif method=='thread/read':result=dict(thread=dict(id=m['params']['threadId'],cwd=str(cwd),modelProvider='fixture'))
+                    else:raise AssertionError(method)
+                    connection.send(json.dumps(dict(id=m['id'],result=result)))
+            with unix_serve(handler,path=endpoint[7:]) as native:
+                thread=threading.Thread(target=native.serve_forever,daemon=True);thread.start()
+                try:
+                    before=tmux('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}')
+                    if cli_preview:
+                        from codex_wake.environment_roster import EnvironmentRoster
+                        resource=dict(target=dict(workspace='fixture',host=socket.gethostname(),environment='posix',presentation='tmux'),
+                            terminal_session='fixture',terminal_server=server,server_generation='old-server',
+                            window=dict(window_id='@old',name='old-project',index=0,panes=[dict(pane_id='%old',pane_current_path=str(old))]))
+                        EnvironmentRoster(root).observe(dict(observed_at=1),[resource])
+                        output=root/'preview.json'
+                        command=shlex.join(['env','PYTHONPATH='+str(Path(codex_wake.__file__).resolve().parent.parent),sys.executable,
+                            '-m','codex_wake.entrypoint','--wake-root',str(root),'restore','--here','--preview','--json'])
+                        tmux('respawn-pane','-k','-t',pane,'-c',str(cwd),command+' > '+shlex.quote(str(output))+' 2> '+shlex.quote(str(output)+'.stderr')+'; sleep 30')
+                        until=time.monotonic()+10
+                        while not output.exists() or not output.stat().st_size:
+                            self.assertLess(time.monotonic(),until,(Path(str(output)+'.stderr').read_text() if Path(str(output)+'.stderr').exists() else 'no stderr',tmux('capture-pane','-p','-t',pane)))
+                            time.sleep(.02)
+                        return json.loads(output.read_text())
+                    row=select_current(root,groups,target)
+                    self.assertEqual(tmux('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}'),before)
+                    return row
+                finally:native.shutdown();thread.join(2);tmux('kill-server')
+
+    def test_current_tab_absent_from_pin_selects_unique_exact_native_conversation(self):
+        row=self.scenario()
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],A)
+        self.assertEqual(row['title'],'new-project')
+        self.assertEqual(row['binding_selection']['evidence'],'unbound_unique_catalog')
+
+    def test_two_catalog_conversations_without_binding_are_not_ranked_by_recency(self):
+        with self.assertRaisesRegex(ValueError,'No unique saved conversation'):
+            self.scenario(sessions=2)
+
+    def test_other_tab_with_same_cwd_requires_saved_binding_evidence(self):
+        with self.assertRaisesRegex(ValueError,'No unique current tab'):
+            self.scenario(peers=2)
+
+    def test_real_here_cli_preview_reaches_catalog_when_pin_has_no_matching_tab(self):
+        value=self.scenario(cli_preview=True)
+        self.assertEqual(value['status'],'completed',value)
+        self.assertEqual(value['outcomes'][0]['status'],'restoreable',value)
+        self.assertEqual(value['outcomes'][0]['conversation_id'],A)
+        self.assertEqual(value['outcomes'][0]['expected']['title'],'new-project')
+
+    def test_unbound_catalog_selection_requires_resume_capability_without_version_gate(self):
+        with self.assertRaisesRegex(ValueError,'required exact-resume'):
+            self.scenario(capable=False)
+
+    def test_missing_native_store_metadata_is_a_selection_error(self):
+        with self.assertRaisesRegex(ValueError,'Native server'):
+            self.scenario(native_home=False)

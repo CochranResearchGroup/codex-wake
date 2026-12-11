@@ -1,0 +1,39 @@
+{
+  "status": "QUALIFIED_FOR_INTEGRATION",
+  "source": "d60f3cb01b18967022dcea7e4b408e443629ee2e",
+  "review": {
+    "base": "87080474",
+    "head": "ad070293",
+    "standards_accepted": 1,
+    "spec_accepted": 0,
+    "blockers_remaining": 0
+  },
+  "installed_tests": {
+    "passed": 21,
+    "seconds": 9.219
+  },
+  "source_package_files": 438,
+  "native": {
+    "status": "PASS",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "real-here-preview-finds-exact-conversation-absent-from-active-pin",
+      "real-here-resumes-selected-native-in-former-tab-with-unchanged-names-and-count",
+      "single-exact-native-client-after-unbound-here-restore",
+      "repeat-readonly-selection-recognizes-existing-client-without-duplicate"
+    ],
+    "seconds": 10.046,
+    "provider_turns": 0,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": []
+  },
+  "limits": [
+    "Linux local qualification",
+    "Repeat is read-only selection and attachment recognition, not typing into active TUI",
+    "Unrelated dirty P276 plan preserved",
+    "No operator restore or native update",
+    "Hosted CI skipped by operator policy"
+  ]
+}

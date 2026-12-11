@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P283 | Unbound current-tab catalog recovery
+
+LOCAL-P283 source-qualified03e73018, not integrated/deployed. --here can use one
+exact native catalog conversation when its current tab is absent from the old pin.
+Shared-cwd tabs or multiple sessions hold; capability, not version, gates selection.
+Five package regressions pass, including real isolated --here --preview. See Plan0283.
+
 ## P282 | Restore across stock build replacement
 
 PR860 merged and deployed d505d31f. Manual restore resolves the selected capable

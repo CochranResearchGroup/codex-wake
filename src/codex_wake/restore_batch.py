@@ -76,6 +76,10 @@ def select_current(root, sessions, target):
                 record, reason = capture_record(tab)
                 if record and not reason and not tab.get('app_owner'):
                     matches.append(tab)
+    if not matches:
+        from .restore_here_catalog import select_unbound
+        fallback=select_unbound(root,sessions,target)
+        if fallback is not None:matches.append(fallback)
     if len(matches) != 1:
         raise ValueError('No unique saved conversation is assigned to the invoking tab.')
     return matches[0]

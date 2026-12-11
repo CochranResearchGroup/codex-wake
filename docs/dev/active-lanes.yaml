@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: UNBOUND-HERE-P283
+    owner: primary / ecochran76
+    objective: Reach exact current native catalog from a tab absent from the old pin
+    work_items: ['LOCAL-P283']
+    plan: docs/dev/plans/0283-2026-12-11-unbound-here-catalog.md
+    branch: fix/restore-here-unbound-catalog
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: HANDED_OFF
+    dependencies: ['P282']
+    overlaps: []
+    updated_at: 2026-12-11
+    disposition: Source-qualified03e73018, five final package checks pass. Not integrated/deployed; native launch acceptance remains.
   - id: RESTORE-RETIRED-BUILD-P282
     owner: primary / ecochran76
     objective: Recover exact saved conversation after stock executable retirement
