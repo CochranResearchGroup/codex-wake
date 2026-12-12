@@ -68,7 +68,7 @@ def main():
     if args.recent_moved_only or args.recent_only or args.recent_single_pin_only or args.recent_overlap_only or args.recent_stale_context_only or args.recent_pending_only:
         modules.extend(['restore_recent', 'environment_roster'])
     if args.unbound_here_only or args.associated_here_only:
-        modules.extend(['restore_here_catalog','session_binding_corrections'])
+        modules.extend(['restore_here_catalog','session_binding_corrections','session_catalog'])
     if args.retired_build_only:
         modules.append('restore_build')
     if args.here_only:

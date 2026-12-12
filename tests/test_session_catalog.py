@@ -128,3 +128,37 @@ class SessionCatalogTests(unittest.TestCase):
             self.assertFalse(missing['complete'])
             self.assertEqual(missing['sessions'],[])
             self.assertEqual(missing['reason'],'native_catalog_unavailable')
+
+    def test_first_page_uses_sqlite_snapshot_while_unrelated_session_writes(self):
+        from codex_wake.session_catalog import recent
+        from codex_wake.managed_inventory import InventoryError
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            home=Path(directory);database=home/'state_7.sqlite'
+            connect=sqlite3.connect
+            with connect(database) as db:
+                db.execute('PRAGMA journal_mode=WAL')
+                db.execute('CREATE TABLE threads(id TEXT PRIMARY KEY,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
+                db.executemany('INSERT INTO threads VALUES(?,?,?,?,?,?)',[
+                    (f'00000000-0000-4000-8000-{i:012x}','Target','/work','cli',0,i) for i in range(4096)])
+                db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',('ffffffff-ffff-4fff-8fff-ffffffffffff','Other','/other','cli',0,1))
+            writes=[]
+            class ConcurrentConnection(sqlite3.Connection):
+                def set_progress_handler(self,callback,steps):
+                    def interleave():
+                        if not writes:
+                            with connect(database) as writer:
+                                writer.execute("UPDATE threads SET updated_at=2 WHERE cwd='/other'")
+                            writes.append(True)
+                        return callback()
+                    super().set_progress_handler(interleave,steps)
+            # Instrument the SQLite driver to schedule a real concurrent WAL
+            # write inside the read transaction, rather than mock catalog data.
+            with patch('codex_wake.session_catalog.sqlite3.connect',side_effect=lambda *a,**kw:connect(*a,factory=ConcurrentConnection,**kw)):
+                page=recent(home,cwd='/work',limit=1)
+            self.assertEqual(writes,[True])
+            self.assertTrue(page['complete'],page)
+            self.assertEqual(page['sessions'][0]['id'],'00000000-0000-4000-8000-000000000fff')
+            with self.assertRaises(InventoryError) as caught:
+                recent(home,cwd='/work',limit=1,cursor=page['next_cursor'])
+            self.assertEqual(caught.exception.code,'stale_cursor')

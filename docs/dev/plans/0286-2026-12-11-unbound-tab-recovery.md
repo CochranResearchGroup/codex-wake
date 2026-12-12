@@ -22,3 +22,10 @@ Live read-only evidence: old pin contains only im2. im1/im3 have unknown binding
 without last-confirmed conversation. Existing preview returns global20sessions
 and omits im-receipts. Exact intended im1 conversation question pending; no
 operator association or launch until selection established. Regression first.
+
+## Evidence-driven scope update
+
+Candidate read-only im1 preview twice fails stale_cursor while native writers
+update unrelated sessions. Include first-page SQLite snapshot acceptance under
+concurrent writes; retain stale pagination rejection. Deterministic real WAL
+write injected during actual SQL scan, no synthetic catalog rows returned.
