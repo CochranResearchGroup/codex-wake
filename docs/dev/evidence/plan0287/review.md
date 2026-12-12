@@ -77,3 +77,10 @@ window/pane, PID and process birth. Owned client stays under the original pendin
 intent and existing placement reuses it; no journal discard or temporary-window
 kill added. This also avoids treating displaced placeholders as fresh user tabs.
 Native crash-retry journey is the regression; qualify exact updated package.
+
+Batch stage journaling now adds the same PID/birth proof already used by invoking
+restores before transfer. This is additive optional schema1 metadata; older
+records remain on existing guarded reconciliation paths and gain no invented
+ownership proof. Native pending test failed exit2 after its exact owned client
+was launched; new proof lets allocation exclude that temporary view. No change
+to final input/process checks or retrospective journal edits. Qualification pending.
