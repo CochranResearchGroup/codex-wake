@@ -11460,3 +11460,20 @@ No operator restore/input/association or receipt discard. Remaining shared-cwd,
 pending launch and SSH cases held. Preserve first placement timeout with passing
 control/final receipts; do not attribute independent fleet activity to this fix.
 Dirty GLOSSARY/P276 and unrelated worktrees preserved. Hosted CI skipped.
+
+## P286 | Current tab absent from old pin
+
+im1/im3 share cwd but old pin contains only im2; native binding history never
+confirmed IDs for either missing tab. No safe automatic assignment inferred.
+Public regressions reproduce unscoped candidate limit, ignored explicit correction,
+and concurrent-WAL false first-page stale_cursor. Recovery now consumes a scoped
+current-tab correction, with receipt revalidation and pane-process/server-generation
+isolation. Invalid selection offers read-only preview commands. Candidate directory
+filter precedes limit; SQLite first-page snapshot accepted while stale continuations
+remain rejected. PR8689a7e457a deployed,22 merged installed35.457s/7native31.84s.
+430 codex_wake files/33deps match. Actual installed im1 preview scoped successfully.
+First activation rolled back on three disappearing old shell panes; native births
+unchanged, actor unknown. Fresh unchanged strict guard succeeds28native/33panes.
+Controller/monitor updated; already stopped connector/supervisor preserved. No
+operator association/input/restore or native build change. User session choice
+pending. Dirty main GLOSSARY/P276 preserved; hosted CI skipped. Plan0286/deployment.json.

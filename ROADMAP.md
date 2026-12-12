@@ -1,5 +1,14 @@
 # Codex Wake Roadmap
 
+## P286 | Unbound current-tab recovery
+
+PR868 deployed9a7e457a. Same-cwd tabs absent from the old pin can use an explicit
+current-tab association; selection errors offer recovery preview commands.
+Candidate discovery scopes to pane cwd before limiting; coherent first-page
+SQLite snapshots remain usable during native writes, stale cursors still rejected.
+22 installed/7 real-native checks pass; installed im1 scoped preview verified.
+Exact intended im1 conversation still needs operator choice. Plan0286/deployment.json.
+
 ## P285 | Current-view uniqueness after renumbering
 
 PR866 deployed a3d157c1. Separate stale saved geometry from fresh physical views,

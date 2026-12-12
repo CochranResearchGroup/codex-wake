@@ -1,0 +1,38 @@
+{
+  "status": "DEPLOYED",
+  "pr": 868,
+  "source": "9a7e457a137ec5d3eb5baa471037fc808913ec9e",
+  "prefix_version": "0.22.0.dev45-9a7e457a",
+  "codex_wake_source_files": 430,
+  "unchanged_dependencies": 33,
+  "merged_installed_tests": {
+    "passed": 22,
+    "seconds": 35.457
+  },
+  "native_checks": 7,
+  "native_seconds": 31.84,
+  "provider_turns": 0,
+  "native_clients_preserved": 28,
+  "existing_panes_preserved": 33,
+  "restarted_units": [
+    "codex-wake-controller.service",
+    "codex-wake-tabs-6da35833587f.service"
+  ],
+  "preexisting_inactive_units_preserved": [
+    "connector",
+    "supervisor"
+  ],
+  "installed_live_preview": {
+    "status": "candidates",
+    "candidates": 20,
+    "all_cwd_scoped": true,
+    "terminal_effects": false
+  },
+  "first_activation": "Automatic rollback after three old shell panes disappeared; native births preserved. Actor not established. Failed receipt retained; fresh strict baseline succeeded.",
+  "operator_associations": 0,
+  "operator_restores": 0,
+  "operator_terminal_input": 0,
+  "native_binary_changed": false,
+  "hosted_ci": "skipped per operator policy",
+  "remaining": "im1/im3 never recorded in old pin; explicit intended conversation selection needed. No automatic shared-directory assignment or pending receipt discard."
+}
