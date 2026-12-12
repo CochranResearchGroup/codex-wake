@@ -1,8 +1,8 @@
 # P284 | Read-only recovery previews report readiness
 
-Work item LOCAL-P284. Priority high. Owner primary. State DONE (source qualification only).
+Work item LOCAL-P284. Priority high. Owner primary. State DONE (merged and deployed3bcea1f1).
 Branch fix/binding-preview-readiness. WIP one lane, dependency P283 integrated.
-Source qualification target; no live association write or operator session launch.
+Source qualified, then operator explicitly authorized deployment; no live association write or operator session launch.
 Problem: pairing preview is held by terminal state although it changes no input.
 Do not attribute original failure to a later pager: operator clarified chronology.
 Outcome: public binding preview returns the proposed association and separate
@@ -35,3 +35,24 @@ validation.json owns exact receipts. Broader pair-apply UX and current-target
 correction consumption across old pin renumbering remain separate follow-up,
 not solved by this display/readiness fix. Publish source branch, then normally
 release checkout after exact remote custody. Unrelated main edits retained.
+
+## Authorized deployment
+
+PR864 merged/deployed3bcea1f1. Native10PASS6.958s: readable conflicting proposal,
+strict rejected correction, valid corrections/history/retry/stale guards and draft/
+window preservation, no provider calls or owned leftovers. Merged installed2PASS
+4.116s across CLI/MCP/protected API;438files/33unchanged dependencies verified.
+Nine links/four unit paths updated. Only running controller and monitor restarted;
+connector/supervisor were already inactive and remain so. Preflight first stopped
+before mutation on that state. An initial rollout automatically rolled back on
+controller identity publication race with unchanged native/pane readback. Bounded
+startup readiness wait fixed deployment adapter; final activation preserved five
+protected native processes/28panes and external SDK service continuity. Controller
+ready; no external connector probe while it is intentionally left inactive.
+
+Installed mr1/mr2 previews show selected proposals and held recording readiness,
+including alternate-screen detail, with unchanged association store and no terminal
+effects. No operator association write, restore, native update or forced native
+restart. Unrelated dirty GLOSSARY/P276 edits retained. deployment.json owns receipt;
+private checkpoint retains preflight/rollback/final adapter custody. Broader
+pair-apply and shifted-pin correction integration remain follow-up.

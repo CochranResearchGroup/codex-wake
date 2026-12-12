@@ -11430,3 +11430,18 @@ Source2PASS3.259s/package2PASS3.789s across CLI/MCP/protected API;438files match
 Actual mr1/mr2 packaged previews return correct proposed sessions, readiness held;
 no live associations/input/restore, install or deployment. Pair-apply workflow and
 renumbered-pin consumption remain follow-up. Plan0284/validation.json.
+
+## P284 | Preview fix deployed
+
+PR864 merged/deployed3bcea1f1. Native10PASS6.958s and merged installed2PASS4.116s;
+438source/package files,33dependency pins match. Read-only preview now reports
+recording readiness separately, while conflicting/busy corrections retain strict
+checks. Installed mr1/mr2 previews succeed with alternate-screen readiness detail;
+association store unchanged. No terminal input, actual association writes or live
+operator restore. Nine links/four unit paths updated; only active controller and
+monitor restarted. Already inactive connector/supervisor preserved. Initial startup
+identity race caused automatic rollback with native/pane state unchanged; bounded
+readiness polling then activated successfully. Five protected Codex processes/
+28panes and unrelated SDK service preserved. Controller ready; external connector
+not probed while inactive. Dirty GLOSSARY/P276 edits retained. Hosted CI skipped.
+Plan0284/deployment.json; private final receipt is ready/activation.json.
