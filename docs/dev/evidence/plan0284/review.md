@@ -21,3 +21,9 @@ existing fixture to expect readable preview plus rejected correction, without
 loosening active-client write protection. No pairing application claimed.
 
 Summary Standards0/Spec0 accepted blockers; installed qualification pending.
+
+Installed source085a4711 native10PASS6.958s: conflicting live-native proposal is
+readable with held readiness; correction still rejects it. Valid corrections,
+retry/history, stale pin and draft/window preservation pass, no provider requests
+or owned leftovers. Installed2PASS3.652s cover CLI/MCP/protected API and alternate
+screen preview.438source/package files match. Qualification gate satisfied.

@@ -1,0 +1,49 @@
+{
+  "status": "QUALIFIED_FOR_INTEGRATION",
+  "source": "085a471177d3ff0cf79cce9232e3d8882ab2182d",
+  "installed_tests": {
+    "passed": 2,
+    "seconds": 3.652,
+    "surfaces": [
+      "CLI",
+      "MCP",
+      "protected API"
+    ]
+  },
+  "native": {
+    "status": "PASS",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "live-native-conflict-preview-readable-with-separate-readiness",
+      "contradictory-live-native-correction-held-without-terminal-effects",
+      "read-only-candidate-preview-exact-native-store-id",
+      "explicit-correction-and-supersession-are-not-fabricated-live-bindings",
+      "retry-reuses-correction-receipt-without-any-client-launch",
+      "draft-and-window-count-names-preserved",
+      "public-mcp-inspection-retains-attributable-correction-history",
+      "stale-correction-preview-held"
+    ],
+    "seconds": 6.958,
+    "provider_turns": 0,
+    "owned_leftovers": 0,
+    "trap_requests": []
+  },
+  "source_package_files": 438,
+  "review": {
+    "standards_blockers": 0,
+    "spec_blockers": 0,
+    "report": "review.md"
+  },
+  "checks": [
+    "Ruff fatal names PASS",
+    "generated command/contract checks PASS",
+    "policy wiring PASS",
+    "diff check PASS"
+  ],
+  "limits": [
+    "Linux Python3.12 focused qualification",
+    "No operator association/session changes",
+    "Hosted CI skipped by operator policy"
+  ]
+}
