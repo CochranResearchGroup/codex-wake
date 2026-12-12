@@ -69,9 +69,6 @@ def _select_unbound(root, sessions, target):
     if len(accounts)>128:raise ValueError('Registered account capacity exceeded.')
     correction=_current_correction(root,template,target,context,pane)
     peers=[row for row in _terminal_rows(target['server']) if any(p.get('cwd')==cwd for p in row['panes'])]
-    if not correction and (len(peers)!=1 or peers[0]['session']!=target['session']
-            or peers[0]['title']!=target['title'] or peers[0]['index']!=target['index']):
-        raise UnboundSelectionError('No unique current tab owns this working directory; saved binding evidence is required.',root,template,target,accounts)
     candidates=[];seen=set()
     for account in accounts:
         home=Path(account['home']).resolve()
@@ -81,16 +78,28 @@ def _select_unbound(root, sessions, target):
         if not any(p.stem[6:].isdigit() for p in home.glob('state_*.sqlite')):continue
         for attempt in range(2):
             try:
-                catalog=recent(home,cwd=cwd,thread_id=correction['conversation_id'] if correction else None,archived=bool(correction),limit=2)
+                catalog=recent(home,cwd=cwd,thread_id=correction['conversation_id'] if correction else None,archived=bool(correction),limit=128)
                 break
             except InventoryError as error:
                 if attempt or error.code!='stale_cursor':raise
         if not catalog['complete']:raise ValueError('Current native catalog evidence is unavailable.')
         candidates.extend((account,home,row) for row in catalog['sessions'])
-        if catalog['next_cursor'] or len(candidates)>1:
-            raise UnboundSelectionError('No unique saved conversation matches this unbound tab; select an exact session.',root,template,target,accounts)
-    if len(candidates)!=1:return None
-    account,home,session=candidates[0]
+        if len({str(h) for _,h,_ in candidates})>1:
+            raise UnboundSelectionError('Several native stores match this tab; select an exact store association.',root,template,target,accounts)
+    if not candidates:return None
+    account,home,_=candidates[0]
+    from .restore_recency_assignment import allocate
+    from .restore_recent import _logical_key
+    scope_record=dict(native=dict(home=str(home)),identity=dict(root=cwd))
+    for view in peers:
+        role=dict(template,**{k:view[k] for k in ('server','session','index','title','window_id')},server_generation=context.get('server_generation'))
+        view['logical_tab_key']=_logical_key(role,scope_record)
+    assignment,_,_=allocate(root,home,cwd,target['server'],target['session'],context.get('server_generation'),
+        peers,[r for _,_,r in candidates])
+    selected=(correction['conversation_id'],'operator_correction') if correction else assignment.get(target['window_id'])
+    if not selected:raise ValueError('No unused recent conversation is available for this tab.')
+    session=next((r for _,_,r in candidates if r['id']==selected[0]),None)
+    if session is None:raise ValueError('Recorded conversation is unavailable in the selected store.')
     endpoint='unix://'+str((home/'app-server-control/app-server-control.sock').resolve(strict=True))
     with SharedAppServerReader(endpoint,timeout=3) as reader:
         thread=reader.read_thread(session['id']);metadata=reader.server_metadata
@@ -113,13 +122,15 @@ def _select_unbound(root, sessions, target):
         home_generation=account['target']['home_generation'],endpoint=endpoint,
         executable=build['executable'],build_sha256=build['build_sha256'],
         model_provider=thread['modelProvider'],conversation_id=identifier,root=cwd)
-    return dict(workspace=template['workspace'],session=target['session'],server=target['server'],
+    tab=dict(workspace=template['workspace'],session=target['session'],server=target['server'],
         host=template['host'],environment=template.get('environment',os.name),presentation=template['presentation'],
         server_generation=context.get('server_generation'),window_id=target['window_id'],
         index=target['index'],title=target['title'],panes=[dict(pane_id=target['pane_id'],cwd=cwd,harness='codex',account=home.name,binding=binding)],
-        binding_selection=dict(source='native_catalog',evidence='unbound_unique_catalog',
+        binding_selection=dict(source='native_catalog',evidence='unbound_unique_catalog',assignment_evidence=selected[1],
             previous_conversation_id=None,selected_conversation_id=identifier,
             **({'recovery_association':correction['receipt_id']} if correction else {})))
+    tab['binding_selection']['logical_tab_key']=_logical_key(tab,scope_record)
+    return tab
 
 
 def revalidate(root, tab):

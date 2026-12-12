@@ -109,6 +109,13 @@ def launch(terminal, saved, cwd, start, destination, reserved_indices=(), retain
         raise PlacementError('live_restore_launch_identity_unverified')
     staged = dict(session=saved['session'], session_id=rows[0]['session_id'], window_id=window, pane_id=pane,
                   index=index, title=name, placeholder=None)
+    actual=[row for row in _panes(terminal,None,rows[0]['session_id'])
+            if row['window_id']==window and row['pane_id']==pane]
+    birth=process_identity(int(actual[0]['pane_pid'])) if len(actual)==1 else None
+    if birth:
+        staged['staging']=dict(window_id=window,pane_id=pane,pane_pid=int(actual[0]['pane_pid']),
+            start_ticks=str(birth['start_time_ticks']),boot_id=birth['boot_id'])
     if retain:
         retain(dict(staged, destination=destination))
+    if not birth:raise PlacementError('restore_staging_changed')
     return transfer(terminal, saved, staged, destination) if destination else staged

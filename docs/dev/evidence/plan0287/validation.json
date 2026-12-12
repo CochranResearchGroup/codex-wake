@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "source_commit": "dc0720563947498c31916d974e106c11d62a441f",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "real-here-in-zsh-matches-global-shared-cwd-pool",
+    "old-one-view-pin-discovers-three-current-shell-views-with-distinct-newest-sessions",
+    "three-real-native-resumes-reuse-original-names-and-window-count",
+    "repeat-retains-exact-bindings-no-recency-reshuffle-or-duplicate-client"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "elapsed_seconds": 40.97,
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "trap_requests": [],
+  "installed_tests": {
+    "passed": 36,
+    "seconds": 46.76
+  },
+  "pending_native": {
+    "status": "PASS",
+    "source_commit": "dc0720563947498c31916d974e106c11d62a441f",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "interrupted-store-only-choice-reuses-owned-client-in-original-tab"
+    ],
+    "provider_turns": 0,
+    "production_touched": false,
+    "elapsed_seconds": 29.73,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": []
+  },
+  "native_checks_executed": 9,
+  "hosted_ci": "skipped per operator cost policy",
+  "operator_restores": 0,
+  "operator_input": 0,
+  "operator_associations": 0,
+  "compatibility": "Schema1 batch placement adds optional staging PID/birth evidence. Older records retain guarded reconciliation; no migration or invented ownership.",
+  "retained_failures": [
+    "Preceding native pending helper failed before injection with no child output; updated controlled build fixture retained.",
+    "Next pending journey injected crash then retry exit2 due temporary view synthesized as another same-title tab; staging ownership fixed.",
+    "Initial native invocation and predicate-collision failures retained; corrected before source-qualified package."
+  ]
+}
