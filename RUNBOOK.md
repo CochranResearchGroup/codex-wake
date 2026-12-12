@@ -1,5 +1,20 @@
 # Codex Wake Runbook
 
+## Turn | 2026-12-12 | P288 deployed and verified
+
+PR871 merged09ea7f14; exact remote-main dev46 package matches443qualified
+runtime files.24merged installed recovery checks pass13.411s;48disposable
+installed supervisor checks pass42.461s after explicit sibling-CLI correction.
+Guarded supported upgrade activated supervisor PID2296023 and independent native
+watchdog, verified newer completed expected-build polls, preserved30native
+identities and unrelated service PIDs, and updated9launchers. No Codex binary
+replacement. Existing schedule revision7 armed/ready/restoration-configured,
+nextmidnight Chicago; old ownership failure/skipped8pm retained. No cursor,
+classifier, moderation or ban change. Bot root9995/thread9996 independently
+mirrored2items. Native fixture evidence archived, owned processes0, fixture
+cleanup performed; exact deployment and limits in Plan0288 evidence. Memory
+forbidden. Clean lane checkout retires after final docs remote custody.
+
 ## Turn | 2026-12-12 | P288 native recovery qualification
 
 PR871 continuation: main8cb98a30 integrated; real disposable UID1000 systemd
