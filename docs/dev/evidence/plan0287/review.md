@@ -89,3 +89,12 @@ Final dc072056 package:36 installed tests PASS46.760s; shared native6PASS40.970s
 and crash-recovery native3PASS29.730s. Crash injected after launch, original client
 PID retained through recovery, no duplicate window/client. All owned namespaces/
 processes removed, provider turns0. R1-R5 resolved; no remaining accepted blocker.
+
+R6 blocking accepted from installed pair preview: old unresolved im2 references
+the conversation now independently running in im1. ID-only alias matching let
+the old attempt consume/hide the current im1 entry. Public pending-record/current-
+correction regression red/green. Pending choices now match only original server
+and window generation, and cannot take a differently bound current view. Current
+independent bindings remain visible even when they share that historical ID.
+No old intent discarded or retried. Requalify exact narrowed matcher and verify
+actual installed im1/im3 read-only selection before closeout.

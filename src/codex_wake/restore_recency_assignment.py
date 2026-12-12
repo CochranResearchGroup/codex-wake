@@ -101,11 +101,19 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
         used=set();destinations={}
         for i in sorted(scoped,key=lambda i:tabs[i]['index']):
             tab=tabs[i]
-            matches=[v for v in available if v['window_id'] not in used and (
-                tab.get('server_generation')==context['server_generation'] and tab.get('window_id')==v['window_id']
-                or tab['title']==v['title']
-                or assignments.get(v['window_id'],(None,None))[0]==native[i]['identity']['conversation_id']
-                   and assignments.get(v['window_id'],(None,None))[1]!='current_cwd_recency')]
+            interrupted=pending.get(_logical_key(tab,native[i]))
+            matches=[]
+            for v in available:
+                if v['window_id'] in used:continue
+                stable=tab.get('server_generation')==context['server_generation'] and tab.get('window_id')==v['window_id']
+                identifier,proof=assignments.get(v['window_id'],(None,'current_cwd_recency'))
+                if interrupted:
+                    # A prior launch owns its original view, not every later
+                    # attachment that happens to use the same conversation.
+                    if not stable or proof!='current_cwd_recency' and identifier!=interrupted[0][1]['identity']['conversation_id']:continue
+                    matches.append(v)
+                elif stable or tab['title']==v['title'] or proof!='current_cwd_recency' and identifier==native[i]['identity']['conversation_id']:
+                    matches.append(v)
             if matches:
                 destination=min(matches,key=lambda v:(v['index']!=tab['index'],v['index']))
                 destinations[i]=destination;used.add(destination['window_id'])
