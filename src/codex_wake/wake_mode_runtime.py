@@ -47,7 +47,7 @@ def observe_mode_presence(target, *, resumed=False):
     if not rows or not rows[0].get('attachments'):
         return 'background'
     row = rows[0]
-    if row.get('binding_status') != 'metadata_matched' or len(row['attachments']) != 1:
+    if row.get('binding_status') not in ('metadata_matched', 'identity_matched') or len(row['attachments']) != 1:
         raise RuntimeTargetError('unavailable', 'recipient_ownership_unknown')
     attachment = row['attachments'][0]
     if not attachment.get('client_pid') or not attachment.get('client_start_time_ticks'):
