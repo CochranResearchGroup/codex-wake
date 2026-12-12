@@ -147,28 +147,81 @@ def render_supervisor_unit(config: SupervisorConfig) -> str:
     )
 
 
-def install_supervisor(config: SupervisorConfig, runner: CommandRunner | None = None, *, start: bool = True) -> None:
+def supervisor_build_digest() -> str:
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def install_supervisor(config: SupervisorConfig, runner: CommandRunner | None = None, *, start: bool = True, restart: bool = False) -> None:
     config.unit_path.parent.mkdir(parents=True, exist_ok=True)
     config.log_path.parent.mkdir(parents=True, exist_ok=True)
     config.registry_dir.mkdir(parents=True, exist_ok=True)
     config.state_dir.mkdir(parents=True, exist_ok=True)
     config.unit_path.write_text(render_supervisor_unit(config), encoding="utf-8")
+    install_recovery_units(config)
     systemctl(["daemon-reload"], runner)
     if start:
-        systemctl(["enable", "--now", config.name], runner)
+        from .supervisor_recovery import recovery_status
+        recovery = recovery_status(config)
+        # Upgrading definitions does not turn an explicit stop into start intent.
+        # A missing desired-state record defaults to running, not OS inactivity.
+        systemctl(["enable", "--now", recovery_timer_name(config)], runner)
+        if recovery.get("status") == "held":
+            raise WakeError("supervisor recovery state requires reconciliation")
+        if recovery["intent"]["mode"] != "running":
+            return
+        from .supervisor_recovery import begin_upgrade
+        begin_upgrade(config)
+        if restart:
+            systemctl(["enable", config.name], runner)
+            systemctl(["restart", config.name], runner)
+        else:
+            systemctl(["enable", "--now", config.name], runner)
         active = systemctl(["is-active", config.name], runner, check=False).stdout.strip()
         if active != "active":
             raise WakeError(f"supervisor service did not become active: {config.name} ({active or 'unknown'})")
 
 
 def stop_supervisor(config: SupervisorConfig, runner: CommandRunner | None = None) -> None:
-    systemctl(["disable", "--now", config.name], runner, check=False)
+    from .supervisor_recovery import set_recovery_intent
+    try:
+        set_recovery_intent(config, mode="stopped")
+    finally:
+        # Malformed durable state already holds the watchdog; it must not prevent
+        # the operator from stopping the real process.
+        systemctl(["disable", "--now", config.name], runner, check=False)
 
 
 def uninstall_supervisor(config: SupervisorConfig, runner: CommandRunner | None = None) -> None:
     stop_supervisor(config, runner)
+    systemctl(["disable", "--now", recovery_timer_name(config)], runner, check=False)
+    for suffix in (".service", ".timer"):
+        config.unit_path.with_name(recovery_timer_name(config).removesuffix(".timer") + suffix).unlink(missing_ok=True)
     config.unit_path.unlink(missing_ok=True)
     systemctl(["daemon-reload"], runner)
+
+
+def recovery_timer_name(config: SupervisorConfig) -> str:
+    return config.name.removesuffix(".service") + "-watchdog.timer"
+
+
+def install_recovery_units(config: SupervisorConfig) -> None:
+    """Independent native timer survives a stopped supervisor and host reboot."""
+    name = recovery_timer_name(config).removesuffix(".timer")
+    command = (f"{systemd_quote(config.codex_wake_path)} supervisor watchdog "
+               f"--name {systemd_quote(config.name)} "
+               f"--unit-dir {systemd_quote(config.unit_path.parent)} "
+               f"--registry-dir {systemd_quote(config.registry_dir)} "
+               f"--state-dir {systemd_quote(config.state_dir)}")
+    config.unit_path.with_name(name + ".service").write_text(
+        "[Unit]\nDescription=Codex Wake independent scheduler recovery\n"
+        "[Service]\nType=oneshot\nUMask=0077\n"
+        f"ExecStart={command}\nTimeoutStartSec=45\n"
+        f"StandardOutput=append:{config.log_path}\nStandardError=append:{config.log_path}\n",
+        encoding="utf-8")
+    config.unit_path.with_name(name + ".timer").write_text(
+        "[Unit]\nDescription=Check persistent Wake scheduler availability\n"
+        "[Timer]\nOnBootSec=60\nOnUnitActiveSec=60\nAccuracySec=1\n"
+        f"Unit={name}.service\n[Install]\nWantedBy=timers.target\n", encoding="utf-8")
 
 
 def supervisor_service_status(config: SupervisorConfig, runner: CommandRunner | None = None) -> tuple[str, str]:

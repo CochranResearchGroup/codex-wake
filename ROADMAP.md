@@ -2079,3 +2079,10 @@ No reporting/subscription implementation or configuration rollout is claimed.
 CLOSED source/document reconciliation: #845, bounded from #420. Main synchronized after exact dirty-file
 archive custody; unique P276 design and missing glossary meaning retained.
 See [Plan0278](docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md).
+
+## P288 | Persistent scheduler recovery
+
+OPEN LOCAL-P288: docs/dev/plans/0288-2026-12-12-persistent-scheduler-recovery.md.
+Enabled schedules drive bounded independent recovery; explicit stop/maintenance
+and identity gates retained. Native lifecycle qualified; exact merged release
+activation and guarded closeout remain.

@@ -91,6 +91,9 @@ def write_monitor_health(
     }
     if current is None:
         payload["time_status"] = "not_observed"
+    if source == "supervisor":
+        from .supervisor import supervisor_build_digest
+        payload["supervisor_build_digest"] = supervisor_build_digest()
     signal_sources = (poll_result or {}).get("signal_sources")
     if isinstance(signal_sources, list):
         payload["signal_sources"] = signal_sources

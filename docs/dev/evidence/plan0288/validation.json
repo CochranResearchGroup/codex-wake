@@ -1,0 +1,153 @@
+{
+  "state": "QUALIFIED_FOR_MERGE_AND_OPERATOR_AUTHORIZED_DEPLOY",
+  "baseline": "b7b314cfee8a740c5ef86e33f9dc4b4251aae3e6",
+  "version": "0.22.0.dev46",
+  "focused": {
+    "tests": 22,
+    "passed": 22,
+    "seconds": 14.763
+  },
+  "recurring": {
+    "tests": 19,
+    "passed": 19,
+    "seconds": 28.823
+  },
+  "earlier_supervisor_suite": {
+    "tests": 43,
+    "passed": 43,
+    "seconds": 68.24
+  },
+  "final_supervisor_suite": {
+    "tests": 48,
+    "passed": 48,
+    "seconds": 45.182
+  },
+  "unchanged_baseline_consolidation": {
+    "passed": true,
+    "seconds": 43.405
+  },
+  "static_checks": [
+    "fatal-name lint",
+    "diff check",
+    "policy wiring",
+    "generated command reference",
+    "unified contract"
+  ],
+  "review": {
+    "axes": [
+      "Standards",
+      "Spec"
+    ],
+    "accepted_findings": [
+      "private-state symlink guards",
+      "durable uncertain notice outcomes",
+      "explicit upgrade activation versus staging",
+      "strictly increasing root-bound progress",
+      "operator stop even with invalid state",
+      "cadence-aware healthy waiting",
+      "post-upgrade watermark and expected-build progress",
+      "actual upgrade restarts selected unit"
+    ],
+    "remaining": [
+      "merge exact main and guarded activation"
+    ]
+  },
+  "runtime_candidate_installed": false,
+  "existing_release_availability_recovery": {
+    "version": "0.22.0.dev45-9a7e457a",
+    "action": "start existing supervisor only",
+    "schedule_armed": true,
+    "monitor_ready": true,
+    "next_due_utc": "2026-12-12T06:00:00Z",
+    "review_cursor_advanced": false
+  },
+  "memory_disposition": "forbidden",
+  "draft_pr": 871,
+  "source_commit": "54cfe056da8b220bb863c6b88ecf740a9c58b22b",
+  "wheel": {
+    "source": "54cfe056da8b220bb863c6b88ecf740a9c58b22b",
+    "wheel_sha256": "b00417785afb18b53bcc7d1730c498e1e70a40f85e0f7abc6fe7d404d27c1e04",
+    "matched_source_files": 430,
+    "installed": false,
+    "focused_tests_passed": 22
+  },
+  "review_core": {
+    "tests": 16,
+    "passed": 16,
+    "seconds": 5.84
+  },
+  "prior_failed_aggregate_retained": true,
+  "integrated_main": "8cb98a30b637d725e80468155f1849c0efa3edf7",
+  "native_access": {
+    "environment": "wsl-test",
+    "uid": 1000,
+    "manager": "running",
+    "clock": "existing StableTime client qualified NTS sources"
+  },
+  "runtime_source": "e36c017b75fa963c8683ea6ccb84b1300abb7779",
+  "source_python_files": 441,
+  "native_lifecycle": {
+    "clean_stop_recovered": true,
+    "stalled_alive_recovered": true,
+    "completed_progress_cleared_incident": true,
+    "durable_stop": true,
+    "maintenance_and_qualified_expiry": true,
+    "upgrade_previous_package_rollback": true,
+    "two_clients_conversation_preserved": true,
+    "native_unit_startup": true,
+    "model_inference": 0,
+    "owned_processes_remaining": 0,
+    "whole_distro_reboot": false
+  },
+  "native_history": {
+    "profiles": [
+      "default",
+      "account",
+      "shared"
+    ],
+    "checks": [
+      "history_visibility",
+      "private_client_ownership",
+      "failed_start_recovery",
+      "compatible_rollback",
+      "reconnect",
+      "incompatible_history_refused"
+    ],
+    "model_requests": 0,
+    "scripted_local_responses": 3,
+    "owned_processes_remaining": 0
+  },
+  "remaining": [
+    "merge exact main and guarded activation"
+  ],
+  "notice": {
+    "workspace": "soylei",
+    "channel_id": "C06L8DVBWQP",
+    "verified_action": 9991,
+    "ts": "1797053251.562529",
+    "stable_incident_reason_key": true,
+    "first_check_missing_key_retained_without_resend": true
+  },
+  "failed_receipts_retained": [
+    "relative-prefix history invocation",
+    "incomplete synthetic schedule fixture",
+    "verification before first post-upgrade poll",
+    "two-second maintenance expiry race",
+    "expiry before minimum qualified observation cadence",
+    "ambient PATH omitted sibling CLI"
+  ],
+  "native_installed_supervisor": {
+    "tests": 48,
+    "passed": 48,
+    "seconds": 42.461,
+    "sibling_CLI_explicit": true,
+    "ambient_PATH_excluded": true
+  },
+  "path_regression": {
+    "red": "1 failure, migrated health missing; process log executable absent on PATH",
+    "green": {
+      "tests": 1,
+      "seconds": 41.604
+    }
+  }
+}

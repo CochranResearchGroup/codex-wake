@@ -1,5 +1,16 @@
 # Codex Wake Runbook
 
+## Turn | 2026-12-12 | P288 native recovery qualification
+
+PR871 continuation: main8cb98a30 integrated; real disposable UID1000 systemd
+watchdog clean-stop/stalled-live recovery, completed poll acceptance, durable
+stop/maintenance/expiry and package upgrade/rollback passed. Native histories,
+ownership and reconnect retained, zero model inference. Existing fixture PATH
+dependency reproduced and corrected with explicit sibling CLI. Failed evidence
+retained; final aggregate and exact merged activation follow. Bot route confirmed
+through scoped existing machine client; no monitor cursor or account change.
+Memory forbidden. See Plan0288/validation and source note.
+
 ## Turn | 2026-12-11 | P287 shared-cwd recency recovery
 
 PR870/872 followed by final PR873 deployed3bbfdf09. Recorded bindings first;
@@ -11492,3 +11503,31 @@ unchanged, actor unknown. Fresh unchanged strict guard succeeds28native/33panes.
 Controller/monitor updated; already stopped connector/supervisor preserved. No
 operator association/input/restore or native build change. User session choice
 pending. Dirty main GLOSSARY/P276 preserved; hosted CI skipped. Plan0286/deployment.json.
+
+## P288 | Persistent scheduler recovery source
+
+Operator confirmed durable demand/stop/maintenance/watchdog contract. New0.22dev46
+source adds independent native timer, bounded progress-based recovery, private
+intent/incidents, explicit upgrade/verify operations and safe notice adapter.
+Public red/green plus focused/recurring/supervisor checks; exact final receipts
+follow. Original stop sender and separate recipient identity defect unresolved.
+Existing installeddev45supervisor restored: schedule7armed/ready,nextmidnight;
+old4pmfailed/8pmskipped,cursor preserved. New package NOT installed; native test
+user manager inactive and sudo unavailable, so Policy0006 qualification blocks
+field acceptance. See P288 and notes/2026-12-12-p287-scheduler-recovery.md.
+Memory forbidden.
+
+P288 draftPR871 source54cfe056 pushed; wheel430Python files match and22focused
+package checks pass. Final46supervisor checks45pass/1existing qualification
+fixture timeout; source plan BLOCKED/native gate and alert binding remain.
+No merge/candidate install. Existing runtime restored independently.
+
+## P288 | PR871 review/merge/deploy continuation
+
+Explicit operator merge/deploy authority received. Concurrent plan0287 source
+integrated and this lane renamed0288. Independent review finds healthy slow-root
+restart and pre-upgrade receipt false-acceptance; both red/green corrected. Native
+upgrade now restarts selected unit, verifier binds post-effect watermark/build
+proof.48supervisor tests pass45.182s;16core pass5.840s, static/contract checks pass.
+No merge/install yet: UID1017 user manager inactive, sudo unavailable, wsl-test
+vsock timeout110. Access question pending; preserve gates and original failed logs.

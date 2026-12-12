@@ -698,6 +698,8 @@ def build_parser() -> argparse.ArgumentParser:
     supervisor_install = supervisor_subparsers.add_parser("install", help="install and start the user supervisor service")
     add_supervisor_options(supervisor_install)
     supervisor_install.add_argument("--no-start", action="store_true", help="write the unit but do not enable or start it")
+    supervisor_upgrade = supervisor_subparsers.add_parser("upgrade", help="upgrade supervisor/watchdog units preserving durable stop intent")
+    add_supervisor_options(supervisor_upgrade)
 
     supervisor_status_cmd = supervisor_subparsers.add_parser("status", help="show supervisor service and registered roots")
     add_supervisor_options(supervisor_status_cmd)
@@ -713,6 +715,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     supervisor_stop = supervisor_subparsers.add_parser("stop", help="stop and disable the user supervisor service")
     add_supervisor_options(supervisor_stop)
+
+    supervisor_watchdog = supervisor_subparsers.add_parser("watchdog", help="independent bounded scheduler recovery check")
+    add_supervisor_options(supervisor_watchdog)
+    supervisor_watchdog.add_argument("--json", action="store_true", dest="as_json")
+    supervisor_verify = supervisor_subparsers.add_parser("verify", help="verify completed scheduler progress after upgrade or recovery")
+    add_supervisor_options(supervisor_verify)
+    supervisor_verify.add_argument("--json", action="store_true", dest="as_json")
+    supervisor_maintenance = supervisor_subparsers.add_parser("maintenance", help="persist a bounded scheduler maintenance hold")
+    add_supervisor_options(supervisor_maintenance)
+    supervisor_maintenance.add_argument("--seconds", type=int, default=900)
 
     supervisor_uninstall = supervisor_subparsers.add_parser("uninstall", help="stop, disable, and remove the supervisor service")
     add_supervisor_options(supervisor_uninstall)
@@ -902,6 +914,7 @@ def add_supervisor_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--registry-dir", type=Path, default=None, help="root registry directory; defaults to ~/.config/codex-wake/roots.d")
     parser.add_argument("--state-dir", type=Path, default=None, help="supervisor state directory; defaults to ~/.local/state/codex-wake/supervisor")
     parser.add_argument("--log-path", type=Path, default=None, help="supervisor service log path")
+    parser.add_argument("--unit-dir", type=Path, default=None, help="native supervisor unit directory")
 
 
 def add_hook_options(parser: argparse.ArgumentParser) -> None:
@@ -2456,6 +2469,7 @@ def supervisor_config_for_args(args: argparse.Namespace, *, validate_executable:
         registry_dir=args.registry_dir,
         state_dir=args.state_dir,
         log_path=args.log_path,
+        unit_dir=args.unit_dir,
         validate_executable=validate_executable,
     )
 
@@ -2464,11 +2478,14 @@ def supervisor_command(args: argparse.Namespace, root: Path) -> int:
     command = args.supervisor_command
     config = supervisor_config_for_args(
         args,
-        validate_executable=command in {"install", "start", "run"},
+        validate_executable=command in {"install", "upgrade", "start", "run"},
     )
-    if command == "install":
-        install_supervisor(config, start=not args.no_start)
-        action = "installed" if args.no_start else "installed and started"
+    if command in {"install", "upgrade"}:
+        no_start = command == "install" and args.no_start
+        install_supervisor(config, start=not no_start, restart=command == "upgrade")
+        from .supervisor_recovery import recovery_status
+        mode = recovery_status(config).get("intent", {}).get("mode", "unknown")
+        action = "staged" if no_start else f"installed; recovery intent={mode}; run supervisor verify for progress acceptance"
         print(f"{action} {config.name}")
         print(f"unit={config.unit_path}")
         print(f"log={config.log_path}")
@@ -2476,12 +2493,28 @@ def supervisor_command(args: argparse.Namespace, root: Path) -> int:
         print(f"state_dir={config.state_dir}")
         return 0
     if command == "start":
+        from .supervisor_recovery import set_recovery_intent
+        set_recovery_intent(config, mode="running")
         install_supervisor(config, start=True)
         print(f"started {config.name}")
         return 0
     if command == "stop":
         stop_supervisor(config)
         print(f"stopped {config.name}")
+        return 0
+    if command == "verify":
+        from .supervisor_recovery import verify_recovery
+        result = verify_recovery(config)
+        print(json.dumps(result, sort_keys=True))
+        return 0 if result["ready"] else 1
+    if command in {"watchdog", "maintenance"}:
+        from .supervisor_recovery import recovery_tick, set_recovery_intent
+        if command == "maintenance":
+            result = set_recovery_intent(config, mode="maintenance", seconds=args.seconds)
+        else:
+            from .supervisor_recovery_notices import configured_notifier
+            result = recovery_tick(config, notify=configured_notifier(config))
+        print(json.dumps(result, sort_keys=True))
         return 0
     if command == "uninstall":
         uninstall_supervisor(config)
@@ -2496,6 +2529,8 @@ def supervisor_command(args: argparse.Namespace, root: Path) -> int:
         return 0
     if command == "status":
         summary = supervisor_status(config)
+        from .supervisor_recovery import recovery_status
+        summary["recovery"] = recovery_status(config)
         if args.as_json:
             print(json.dumps(summary, indent=2, sort_keys=True))
             return 0

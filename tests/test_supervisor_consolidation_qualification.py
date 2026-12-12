@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,8 @@ class ConsolidationQualificationTests(unittest.TestCase):
             result = subprocess.run([
                 sys.executable, str(repo / 'scripts/supervisor_consolidation_qualification.py'),
                 '--python', sys.executable, '--source-root', str(repo), '--output', str(output),
-            ], capture_output=True, text=True, timeout=55)
+            ], capture_output=True, text=True, timeout=55,
+                env=dict(os.environ, PATH=os.defpath))
             diagnostic = output.read_text() if output.exists() else 'qualification receipt missing'
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr + diagnostic)
             receipt = json.loads(output.read_text())
