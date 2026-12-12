@@ -1,0 +1,63 @@
+{
+  "status": "DEPLOYED",
+  "pr": 866,
+  "source": "a3d157c1072d60aeb374122d08e95d9277470c9c",
+  "prefix_version": "0.22.0.dev45-a3d157c1",
+  "source_package_files": 430,
+  "python_files": 428,
+  "unchanged_dependencies": 33,
+  "installed_tests": {
+    "passed": 19,
+    "seconds": 7.006
+  },
+  "native_checks": 5,
+  "native_provider_turns": 0,
+  "native_clients_preserved": 22,
+  "existing_panes_preserved": 36,
+  "active_units_restarted": [
+    "codex-wake-controller.service",
+    "codex-wake-tabs-6da35833587f.service"
+  ],
+  "preexisting_inactive_units_preserved": [
+    "connector",
+    "supervisor"
+  ],
+  "hosted_ci": "skipped per operator policy",
+  "live_preview": {
+    "counts": {
+      "uncertain": 4,
+      "restoreable": 6,
+      "held": 8,
+      "already_attached": 12,
+      "layout_present": 5
+    },
+    "fixed_single_view_scopes": [
+      "scrapaper",
+      "docs",
+      "litscout",
+      "graphiti"
+    ],
+    "remaining_ambiguity": [
+      "WebB",
+      "Fd2",
+      "mr1",
+      "mr2"
+    ],
+    "uncertain_launches": [
+      "ssvps",
+      "devbrws",
+      "im2",
+      "wake2"
+    ]
+  },
+  "operator_effects": {
+    "restores": 0,
+    "associations": 0,
+    "terminal_input": 0
+  },
+  "limits": [
+    "Live fleet changed during audit; aggregate count differences are not all attributable to this fix.",
+    "No repair of unresolved launch receipts or unregistered SSH routes.",
+    "No new Codex version gate or native binary change."
+  ]
+}

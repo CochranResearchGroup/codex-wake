@@ -1,6 +1,6 @@
 # P285 | Current view uniqueness after layout renumbering
 
-Work item LOCAL-P285. Owner primary. Priority high. State OPEN.
+Work item LOCAL-P285. Owner primary. Priority high. State CLOSED.
 Branch fix/restore-current-view-uniqueness. One lane; preserve dirty main and other worktrees.
 Problem: fleet read-only preview has nine recency ambiguities, including projects
 with a single current tab and a clearly newer stored conversation after renumbering.
@@ -15,8 +15,14 @@ Checkout isolated for implementation; publish exact custody and normally release
 
 ## Current State
 
-Reviewed candidate342be2bc passes19 installed tests and5 real-native checks.
-Source/package parity verified. Four false single-view ambiguities clear in fleet
-preview. Remaining shared-view ambiguity and pending-launch holds are preserved.
-Next: publish, merge exact head, install immutable merged package, then read-only
-fleet preview. No operator session launch or association application authorized here.
+PR866 merged and deployed a3d157c1.19 merged installed tests and5 real-native
+checks pass;438 source/package files and33 dependency versions match. Installed
+read-only fleet preview clears the four false single-view ambiguities: scrapaper
+and ls already attached; docs and graphiti restoreable in existing tabs. Current
+shared-view holds WebB/Fd2/mr1/mr2 remain. Four unresolved launch attempts were
+observed at final preview, including a newly seen ssvps attempt during this audit;
+no journal receipt discarded. The unregistered SSH route remains held. Aggregate
+fleet differences include independent operator activity. No operator sessions
+launched, tab moves/input or associations applied.22 native processes/36 panes
+preserved; already-inactive connector/supervisor remain inactive. See deployment.json.
+This bounded bug is closed; broader recovery handling remains separate work.
