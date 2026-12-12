@@ -1,7 +1,7 @@
 # P288 | Persistent scheduler recovery
 
-Work item LOCAL-P288. Owner primary. Priority critical. State OPEN.
-Branch fix/persistent-scheduler-recovery. Work state integration-ready. WIP1.
+Work item LOCAL-P288. Owner primary. Priority critical. State CLOSED.
+Branch fix/persistent-scheduler-recovery. Work state integrated/deployed. WIP1.
 PR871. Operator explicitly authorized review, merge and deployment.
 
 ## Current State
@@ -12,7 +12,10 @@ watchdog recovered clean-stop and stalled-live-process cases. Post-restart
 completed polls cleared incidents; stop, maintenance, expiry, native unit startup,
 upgrade and previous complete-package rollback passed. Native history/ownership/
 reconnect checks passed with zero model inference. No owned processes remain.
-Working-account activation remains pending exact merged-main artifact and guards.
+PR871 merged09ea7f14; exact remote-main package activated. Supervisor and
+independent timer are active, newer build-bound polls verified, all30 protected
+native identities and unrelated services preserved,9launchers updated. Existing
+calendar revision7 remains armed/ready/restoration-configured, nextmidnight Chicago.
 
 ## Contract and acceptance
 
@@ -48,10 +51,13 @@ No whole-distro reboot or production fault injection: native unit startup and
 persistent enablement were exercised while unrelated WSL services stayed running.
 The original clean-stop sender remains unknown; recipient ownership is separate.
 
-## Definition of done / next action
+## Definition of done / closeout
 
-Passing local and native evidence; reviewed merged source; exact remote-main
-package activated through supported supervisor upgrade with rollback; independent
-completed-poll/build, calendar, protected-process and bot readbacks. Then record
-release, close this plan and remove the clean task checkout after verified custody.
-Memory disposition forbidden by the standing monitor-session boundary.
+Completed: local/native qualification, reviewed merged source, exact immutable
+package activation, independent completed-poll/build and calendar readbacks, and
+bot root/thread delivery with2independently mirrored items. See deployment.json.
+Earlier4pm ownership failure and skipped8pm are retained; no next-delivery proof
+is invented. No new review/moderation/ban or full-review cursor change. Disposable
+fixtures are removed after archived receipts and zero-owned-process readback.
+Close clean task checkout after final documentation remote custody. Memory
+forbidden by the standing monitor-session instruction.
