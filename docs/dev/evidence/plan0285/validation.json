@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "source": "342be2bccc03fdeb41ded0a04fc8a1c66d78978a",
+  "python_files": 428,
+  "installed_tests": {
+    "count": 19,
+    "seconds": 4.188,
+    "status": "PASS"
+  },
+  "native": {
+    "status": "PASS",
+    "source_commit": "342be2bccc03fdeb41ded0a04fc8a1c66d78978a",
+    "checks": [
+      "installed-roster-three-exact-native-conversations",
+      "cwd-account-build-remote-endpoint-observed",
+      "fresh-single-view-selects-newest-after-pinned-view-replacement-and-rename",
+      "actual-resume-uses-existing-renamed-window-without-duplicate",
+      "repeat-recognizes-exact-newest-client-despite-stale-pinned-index-and-title"
+    ],
+    "provider_turns": 0,
+    "production_touched": false,
+    "owned_processes_remaining": [],
+    "owned_environment_processes_remaining": [],
+    "trap_requests": [],
+    "elapsed_seconds": 11.579
+  },
+  "hosted_ci": "skipped per cost policy",
+  "earlier_failure": "First packaged run 17/18: unchanged self-SIGHUP placement fixture timeout. Candidate focused retry and pristine control pass; final installed19 pass.",
+  "fleet": {
+    "false_ambiguities_before": 9,
+    "false_ambiguities_after": 5,
+    "resolved": [
+      "scrapaper",
+      "docs",
+      "litscout",
+      "graphiti"
+    ],
+    "remaining_ambiguous": [
+      "WebB",
+      "Fd2",
+      "mr1",
+      "mr2",
+      "amazon-ads"
+    ],
+    "pending_launches": [
+      "devbrws",
+      "im2",
+      "wake2"
+    ]
+  },
+  "operator_effects": {
+    "restores": 0,
+    "associations": 0,
+    "terminal_input": 0
+  }
+}
