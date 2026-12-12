@@ -667,3 +667,12 @@ explicit tenant selections and global `selection: pinned` records remain pinned.
 Current bytes, package identity and operation targets are observed again rather
 than renewing a previous authorization. Title support is an observed native
 capability, not an approved-version list.
+
+**Scheduler recovery intent**:
+Durable operator state for scheduler availability: running, explicitly stopped,
+or maintenance until a qualified expiry. Process inactivity is an observation,
+not an operator stop decision. Enabled schedules supply demand within this intent.
+
+**Scheduler recovery acceptance**:
+Fresh completed scheduling progress after a recovery attempt. A process starting
+or a successful updater exit alone does not establish this acceptance.

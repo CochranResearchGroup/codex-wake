@@ -11477,3 +11477,16 @@ unchanged, actor unknown. Fresh unchanged strict guard succeeds28native/33panes.
 Controller/monitor updated; already stopped connector/supervisor preserved. No
 operator association/input/restore or native build change. User session choice
 pending. Dirty main GLOSSARY/P276 preserved; hosted CI skipped. Plan0286/deployment.json.
+
+## P287 | Persistent scheduler recovery source
+
+Operator confirmed durable demand/stop/maintenance/watchdog contract. New0.22dev46
+source adds independent native timer, bounded progress-based recovery, private
+intent/incidents, explicit upgrade/verify operations and safe notice adapter.
+Public red/green plus focused/recurring/supervisor checks; exact final receipts
+follow. Original stop sender and separate recipient identity defect unresolved.
+Existing installeddev45supervisor restored: schedule7armed/ready,nextmidnight;
+old4pmfailed/8pmskipped,cursor preserved. New package NOT installed; native test
+user manager inactive and sudo unavailable, so Policy0006 qualification blocks
+field acceptance. See P287 and notes/2026-12-12-p287-scheduler-recovery.md.
+Memory forbidden.

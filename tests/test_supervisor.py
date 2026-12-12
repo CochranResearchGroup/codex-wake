@@ -367,6 +367,7 @@ for line in sys.stdin:
                 runner.calls,
                 [
                     ["systemctl", "--user", "daemon-reload"],
+                    ["systemctl", "--user", "enable", "--now", "codex-wake-supervisor-watchdog.timer"],
                     ["systemctl", "--user", "enable", "--now", config.name],
                     ["systemctl", "--user", "is-active", config.name],
                 ],
