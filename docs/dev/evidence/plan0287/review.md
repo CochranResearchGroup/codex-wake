@@ -68,3 +68,12 @@ explicit selected capable binary and captures unexpected child output. Its
 store-only scenario clears only disposable fixture binding history, so it tests
 absence of a binding under the operator's new binding-first policy. No production
 journal changed. Requalify exact final package; don't relabel the failed run.
+
+R5 blocking accepted: actual injected-crash journey reaches a retained owned native
+client, but retry synthesizes its temporary staging window as another saved view,
+making --title ambiguous. Observed exit2 at repeat after child exit-9. Recency now
+excludes journaled staging/pending-cleanup views only with matching server epoch,
+window/pane, PID and process birth. Owned client stays under the original pending
+intent and existing placement reuses it; no journal discard or temporary-window
+kill added. This also avoids treating displaced placeholders as fresh user tabs.
+Native crash-retry journey is the regression; qualify exact updated package.

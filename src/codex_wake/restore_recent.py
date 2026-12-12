@@ -79,7 +79,7 @@ def _logical_key(tab, record):
         'server_generation', 'window_id', 'index', 'title')}, scope=_scope(record)))
 
 
-def _pending(roster):
+def _pending(roster, *, staging=None):
     result = defaultdict(list)
     paths = list((roster.directory.parent / 'tab-recovery').glob('restore-*.json'))
     if len(paths) > 1024:
@@ -96,6 +96,12 @@ def _pending(roster):
         if (not record or len(rows) != 1 or record['identity']['conversation_id'] != rows[0].get('conversation_id')
                 or trace.get('selected_conversation_id') != rows[0].get('conversation_id')):
             raise ValueError('Pending restore selection is invalid')
+        if staging is not None:
+            placement=rows[0].get('placement') or {}
+            generation=attempt.get('target',{}).get('server_generation')
+            for stage in (placement.get('staging'),placement.get('pending_cleanup')):
+                if generation and isinstance(stage,dict) and all(k in stage for k in ('window_id','pane_id','pane_pid','start_ticks','boot_id')):
+                    staging.append(dict(stage,server_generation=generation))
         result[trace['logical_tab_key']].append((panes, record))
     return result
 

@@ -29,5 +29,16 @@
   "native_binary_changed": false,
   "hosted_ci": "skipped per operator policy",
   "semantics": "Confirmed binding first; when absent, most-recent distinct sessions fill current same-directory views by tab order. Relative historical order may differ.",
-  "current_fleet_preview": "In progress; exact result reconciliation pending before turn cleanup."
+  "current_fleet_preview": {
+    "status": "partial",
+    "counts": {
+      "held": 18,
+      "restoreable": 6,
+      "already_attached": 13,
+      "uncertain": 1,
+      "layout_present": 4
+    },
+    "same_cwd_im1_im3": "already_attached",
+    "limitations": "Global native-inventory and prior launch holds remain; installed preview prompted R2-R4 follow-up."
+  }
 }

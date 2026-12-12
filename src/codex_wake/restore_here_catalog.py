@@ -94,7 +94,7 @@ def _select_unbound(root, sessions, target):
     for view in peers:
         role=dict(template,**{k:view[k] for k in ('server','session','index','title','window_id')},server_generation=context.get('server_generation'))
         view['logical_tab_key']=_logical_key(role,scope_record)
-    assignment,_=allocate(root,home,cwd,target['server'],target['session'],context.get('server_generation'),
+    assignment,_,_=allocate(root,home,cwd,target['server'],target['session'],context.get('server_generation'),
         peers,[r for _,_,r in candidates])
     selected=(correction['conversation_id'],'operator_correction') if correction else assignment.get(target['window_id'])
     if not selected:raise ValueError('No unused recent conversation is available for this tab.')

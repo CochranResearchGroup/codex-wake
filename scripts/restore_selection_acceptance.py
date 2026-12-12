@@ -419,6 +419,7 @@ def main():
             report.update(status='FAIL', error=str(error)[:3000])
             if isinstance(error, subprocess.CalledProcessError):
                 report['command_stderr'] = (error.stderr or '')[-2000:]
+                report['command_stdout'] = (error.stdout or '')[-6000:]
             raise
         finally:
             tmux('kill-server', check=False)
