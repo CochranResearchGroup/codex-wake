@@ -1,6 +1,6 @@
 # Persistent scheduler availability
 
-LOCAL-P287 / ADR0012. Scheduler availability and native recipient authorization
+LOCAL-P288 / ADR0012. Scheduler availability and native recipient authorization
 are separate. A successful installation or an active PID is not proof that
 recurring schedules are being evaluated.
 

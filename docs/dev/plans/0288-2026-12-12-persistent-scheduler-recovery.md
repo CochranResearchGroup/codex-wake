@@ -1,6 +1,6 @@
-# P287 | Persistent scheduler recovery
+# P288 | Persistent scheduler recovery
 
-Work item LOCAL-P287. Owner primary. Priority critical. State BLOCKED.
+Work item LOCAL-P288. Owner primary. Priority critical. State BLOCKED.
 Branch fix/persistent-scheduler-recovery. Work state BLOCKED. WIP1.
 Problem: enabled recurring spam monitor stopped progressing after its supervisor
 exited cleanly; upgrades preserved inactivity without verifying schedule demand.

@@ -1,6 +1,6 @@
 # Enabled schedules own scheduler availability
 
-Accepted by operator, 2026-12-12 (LOCAL-P287). Enabled persistent schedules require
+Accepted by operator, 2026-12-12 (LOCAL-P288). Enabled persistent schedules require
 scheduler progress unless durable explicit stop or bounded maintenance applies.
 A stopped process, including clean SIGTERM exit, does not establish operator intent.
 

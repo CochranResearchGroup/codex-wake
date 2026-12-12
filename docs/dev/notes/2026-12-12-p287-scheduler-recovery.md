@@ -1,6 +1,6 @@
-# P287 | Recovery contract and source implementation
+# P288 | Recovery contract and source implementation
 
-LOCAL-P287/ADR0012. Baseline b7b314cfee8a740c5ef86e33f9dc4b4251aae3e6.
+LOCAL-P288/ADR0012. Baseline b7b314cfee8a740c5ef86e33f9dc4b4251aae3e6.
 Primary Standards review: runtime/source proof boundaries, owned-state handling,
 existing public interfaces and unrelated dirty custody checked. Spec review:
 confirmed six operator decisions/final contract checked against source. Bounded

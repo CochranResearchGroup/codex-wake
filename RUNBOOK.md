@@ -11478,7 +11478,7 @@ Controller/monitor updated; already stopped connector/supervisor preserved. No
 operator association/input/restore or native build change. User session choice
 pending. Dirty main GLOSSARY/P276 preserved; hosted CI skipped. Plan0286/deployment.json.
 
-## P287 | Persistent scheduler recovery source
+## P288 | Persistent scheduler recovery source
 
 Operator confirmed durable demand/stop/maintenance/watchdog contract. New0.22dev46
 source adds independent native timer, bounded progress-based recovery, private
@@ -11488,10 +11488,10 @@ follow. Original stop sender and separate recipient identity defect unresolved.
 Existing installeddev45supervisor restored: schedule7armed/ready,nextmidnight;
 old4pmfailed/8pmskipped,cursor preserved. New package NOT installed; native test
 user manager inactive and sudo unavailable, so Policy0006 qualification blocks
-field acceptance. See P287 and notes/2026-12-12-p287-scheduler-recovery.md.
+field acceptance. See P288 and notes/2026-12-12-p287-scheduler-recovery.md.
 Memory forbidden.
 
-P287 draftPR871 source54cfe056 pushed; wheel430Python files match and22focused
+P288 draftPR871 source54cfe056 pushed; wheel430Python files match and22focused
 package checks pass. Final46supervisor checks45pass/1existing qualification
 fixture timeout; source plan BLOCKED/native gate and alert binding remain.
 No merge/candidate install. Existing runtime restored independently.
