@@ -13,6 +13,21 @@ def view_eligible(view):
     except (KeyError,OSError):return False
 
 
+def _resume_intent(pane,identifier,home,control):
+    """Corroborate an explicit stock resume request, without calling it ID output."""
+    import os
+    from .process import process_identity
+    from .restore_local import _client_scope
+    try:
+        pid=int(pane['client_pid']);birth=process_identity(pid);process=Path('/proc')/str(pid)
+        argv=[os.fsdecode(a) for a in (process/'cmdline').read_bytes().split(b'\0') if a]
+        if (not birth or str(birth['start_time_ticks'])!=str(pane['client_start_time_ticks'])
+                or process.stat().st_uid!=os.getuid() or 'resume' not in argv):return False
+        requested=argv[argv.index('resume')+1:]
+        return identifier in requested and _client_scope(process,dict(codex_home=str(home),app_server='unix://'+str(control)),identifier)
+    except (OSError,KeyError,ValueError,TypeError):return False
+
+
 def allocate(root, home, cwd, server, session, generation, views, catalog, *, claims=None):
     """Return assignments, unused IDs and owned stages, without terminal effects."""
     from .session_bindings import BindingHistory
@@ -56,11 +71,16 @@ def allocate(root, home, cwd, server, session, generation, views, catalog, *, cl
         live=observe(endpoint='unix://'+str(control),socket_path=server,timeout=3,shell_metadata=True)
         if live.get('sources',{}).get('app_server',{}).get('home')==str(home):
             for row in live['sessions']:
-                if row.get('binding_status')!='identity_matched' or row.get('cwd')!=cwd:continue
-                identifier=row['thread_id'];reserved.add(identifier)
+                if row.get('cwd')!=cwd:continue
+                identifier=row['thread_id']
                 for pane in row['attachments']:
+                    evidence=('current_native_binding' if row.get('binding_status')=='identity_matched' else
+                              'native_resume_intent' if row.get('binding_status')=='metadata_matched'
+                              and _resume_intent(pane,identifier,home,control) else None)
+                    if not evidence:continue
+                    reserved.add(identifier)
                     if (pane['window_id'],pane['pane_id']) in physical:
-                        chosen[pane['window_id']]=(identifier,'current_native_binding')
+                        chosen[pane['window_id']]=(identifier,evidence)
     for key,attempts in pending.items():
         for _,record in attempts:
             if record['native']['home']==str(home) and record['identity']['root']==cwd:

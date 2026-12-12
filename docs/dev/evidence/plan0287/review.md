@@ -98,3 +98,13 @@ and window generation, and cannot take a differently bound current view. Current
 independent bindings remain visible even when they share that historical ID.
 No old intent discarded or retried. Requalify exact narrowed matcher and verify
 actual installed im1/im3 read-only selection before closeout.
+
+R7 native regression accepted: a stock client without UUID title output was
+recognized by existing restore binding checks but ignored by allocation, so a
+historical pending ID could shadow its current view during --here selection.
+The real native alias test red reaches select_current and returns old-pending.
+Allocation now also reserves explicit resume UUID intent corroborated with native
+metadata, live client birth, owner, home and exact endpoint. It is tagged
+native_resume_intent, never client-ID output or a persisted confirmed observation.
+Bare titles/CWD alone still do not establish identity. Client-emitted UUID output
+keeps its stronger evidence. Requalify exact final package; no input guard relaxed.
