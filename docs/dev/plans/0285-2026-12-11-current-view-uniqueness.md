@@ -16,7 +16,7 @@ Checkout isolated for implementation; publish exact custody and normally release
 ## Current State
 
 PR866 merged and deployed a3d157c1.19 merged installed tests and5 real-native
-checks pass;438 source/package files and33 dependency versions match. Installed
+checks pass;430 source/package files and33 dependency versions match. Installed
 read-only fleet preview clears the four false single-view ambiguities: scrapaper
 and ls already attached; docs and graphiti restoreable in existing tabs. Current
 shared-view holds WebB/Fd2/mr1/mr2 remain. Four unresolved launch attempts were

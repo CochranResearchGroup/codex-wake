@@ -11452,7 +11452,7 @@ PR866 merged/deployed a3d157c1. Saved positions mixed with fresh positions false
 multiplied views after renumbering; ordinary saved shell also blocked docs. Public
 real-tmux/native-store red/green regressions and same-session review guard pass.
 Final19 installed checks7.006s;5 real-native checks11.579s at342be2bc, merged runtime
-diff empty.438 files/33 dependency versions match. Installed fleet preview confirms
+diff empty.430 files/33 dependency versions match. Installed fleet preview confirms
 scrapaper/ls attached newest, docs/graphiti restoreable existing destinations.
 22 native clients/36panes preserved; controller/monitor updated, preexisting stopped
 connector/supervisor remain stopped. Native binary unchanged; capability governs.
