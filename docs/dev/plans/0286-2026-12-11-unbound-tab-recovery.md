@@ -1,6 +1,6 @@
 # P286 | Recovery for a current tab absent from the pin
 
-Work item LOCAL-P286. Owner primary. Priority high. State OPEN.
+Work item LOCAL-P286. Owner primary. Priority high. State CLOSED.
 Branch fix/restore-here-recovery-discovery; one serial lane.
 Problem: im1/im3 absent from old pin, same cwd; --here gives dead-end selection
 error and binding preview lists global recent sessions rather than target cwd.
@@ -29,3 +29,14 @@ Candidate read-only im1 preview twice fails stale_cursor while native writers
 update unrelated sessions. Include first-page SQLite snapshot acceptance under
 concurrent writes; retain stale pagination rejection. Deterministic real WAL
 write injected during actual SQL scan, no synthetic catalog rows returned.
+
+## Delivery
+
+PR868 merged/deployed9a7e457a.22 merged installed tests and7 real-native checks
+pass.430 codex_wake files/33 dependency versions match; native build unchanged.
+Installed im1 candidate preview succeeds and contains only im-receipts sessions.
+Initial activation rolled back on three disappearing old shell panes; actor
+unknown, all native births preserved. Retained failed receipt; fresh identical
+guards succeeded with28 native processes/33 panes preserved. Connector/supervisor
+remain preexisting inactive. No operator associations, input or restores applied.
+Engineering repair closed; actual im1 conversation choice remains pending.
