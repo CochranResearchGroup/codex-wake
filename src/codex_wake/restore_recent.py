@@ -130,29 +130,32 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             trace['logical_tab_key']=key
             if pending.get(key) and any(r['identity']['conversation_id']!=trace['selected_conversation_id'] for _,r in pending[key]):
                 tabs[i]['binding_resolution_error']='recent_session_restore_pending'
+    all_native={i:(_native(tabs[i]) or r) for i,r in native.items()}
     native={i:r for i,r in native.items() if i not in authoritative}
     by_slot = defaultdict(list)
     for tab in history:
         if record := _native(tab):
             by_slot[_slot(tab)].append((tab, record))
     groups = defaultdict(list)
-    for i, record in native.items():
+    for i, record in all_native.items():
         groups[_scope(record)].append(i)
     for (home, cwd), members in groups.items():
         try:
             catalog = _catalog(home, cwd)
         except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError):
             for i in members:
-                tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
+                if i not in authoritative:tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
             continue
         from .restore_recency_assignment import group_plan
         try:
-            plans,extras=group_plan(roster.directory.parent,tabs,members,native,fresh_current,home,cwd,catalog,pending,authoritative)
+            plans,extras=group_plan(roster.directory.parent,tabs,members,all_native,fresh_current,home,cwd,catalog,pending,authoritative)
         except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):
             plans,extras={},[]
         for extra in extras:
             group=next(g for g in result if g['tabs'] and g['tabs'][0]['server']==extra['server'] and g['tabs'][0]['session']==extra['session'])
             if not any(t.get('window_id')==extra['window_id'] and t.get('server_generation')==extra['server_generation'] for t in group['tabs']):group['tabs'].append(extra)
+        members=[i for i in members if i not in authoritative]
+        if not members:continue
         names = Counter(tabs[i]['title'] for i in members)
         _, current_names = _roles([*tabs, *current], home, cwd, tabs[members[0]].get('host'))
         intended=[tab for tab in tabs if any(p.get('harness')=='codex' or

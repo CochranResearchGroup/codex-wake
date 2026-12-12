@@ -54,3 +54,17 @@ journal-replay regression red/green retains that exact ID; execution still uses
 existing pending-outcome guards. No launch retry/discard authorized by this fix.
 Narrow adjudication only; final source/native qualification follows. No broad
 second review. Initial installed fleet result retained, not relabeled clean.
+
+R4 blocking accepted: filtering all authoritative saved records out of recency
+planning also hid unbound current peers when the only pinned view was bound.
+Public confirmed-view/two-current-view regression red/green; discovery now retains
+scope templates from authoritative records while excluding them from reassignment.
+Cloned new views drop original logical/assignment metadata. Exact binding remains
+untouched and the free peer receives a distinct current session.
+
+The older native pending helper failed before injected crash (exit assertion,
+without child detail). Retain that result. Qualification fixture now pins the
+explicit selected capable binary and captures unexpected child output. Its
+store-only scenario clears only disposable fixture binding history, so it tests
+absence of a binding under the operator's new binding-first policy. No production
+journal changed. Requalify exact final package; don't relabel the failed run.

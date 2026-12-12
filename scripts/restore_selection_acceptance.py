@@ -260,7 +260,7 @@ def main():
                 binding_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
             elif args.recent_pending_only:
                 from restore_recent_acceptance import pending_case
-                pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
+                pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native, args.binary)
             elif args.recent_stale_context_only:
                 from restore_recent_acceptance import stale_context_case
                 stale_context_case(tmux, bindings, ids, windows, workspace, report, cli, env, prefix, wake)

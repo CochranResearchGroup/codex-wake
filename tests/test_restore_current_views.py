@@ -18,7 +18,7 @@ C='33333333-3333-4333-8333-333333333333'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class CurrentViewTests(unittest.TestCase):
-    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False,bound_peer=False,pending=False):
+    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False,bound_peer=False,pending=False,bound_saved=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=root/'codex';home.mkdir();server=str(root/'tmux')
             with sqlite3.connect(home/'state_5.sqlite') as db:
@@ -32,14 +32,15 @@ class CurrentViewTests(unittest.TestCase):
                 tabs=[dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=27+index,title='project' if not index else 'other-saved',window_id='@old'+str(index),server_generation='old-server',panes=[dict(pane_id='%old',cwd=directory,harness='codex',account='codex',binding=dict(binding,conversation_id=A if index==0 else B if index==1 else C))]) for index in range(saved_views)]
                 if layout_peer:
                     tabs.append(dict(tabs[0],index=99,title='ordinary-layout',panes=[dict(pane_id='%layout',cwd=directory)]))
-                if bound_peer:
+                if bound_peer or bound_saved:
                     from codex_wake.session_binding_corrections import Corrections
                     with sqlite3.connect(home/'state_5.sqlite') as db:
                         db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(C,'Bound peer',directory,'cli',0,3))
                     (root/'controller-tabs.json').write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(kind='tmux',socket_path=server,session_id=tm('display-message','-p','-t','fixture:','#{session_id}'))))))
                     (root/'controller-tabs.json').chmod(0o600)
-                    pane=tm('display-message','-p','-t','fixture:1','#{pane_id}')
-                    arguments=dict(home=str(home),workspace='fixture',pane=pane,thread_id=C)
+                    pane=tm('display-message','-p','-t','fixture:'+('0' if bound_saved else '1'),'#{pane_id}')
+                    if bound_saved:tabs[0]['index']=0
+                    arguments=dict(home=str(home),workspace='fixture',pane=pane,thread_id=A if bound_saved else C)
                     corrections=Corrections(root);proposal=corrections.execute('environment.discovery.bindings.preview',arguments)
                     corrections.execute('environment.discovery.bindings.correct',dict(arguments,expected_snapshot=proposal['snapshot'],idempotency_key='bound-peer'))
                 if pending:
@@ -111,3 +112,11 @@ class CurrentViewTests(unittest.TestCase):
         self.assertNotIn('binding_resolution_error',row,row)
         self.assertEqual(row['panes'][0]['binding']['conversation_id'],A)
         self.assertEqual(row['binding_selection']['evidence'],'interrupted_restore')
+
+    def test_confirmed_saved_view_does_not_hide_its_unbound_current_peers(self):
+        rows=self.scenario(peers=2,bound_saved=True)
+        self.assertEqual(len(rows),2,rows)
+        self.assertEqual(rows[0]['panes'][0]['binding']['conversation_id'],A)
+        self.assertEqual(rows[0]['binding_selection']['evidence'],'operator_correction')
+        self.assertEqual(rows[1]['panes'][0]['binding']['conversation_id'],C)
+        self.assertEqual(rows[1]['requested_destination'],dict(index=1,title='peer0'))

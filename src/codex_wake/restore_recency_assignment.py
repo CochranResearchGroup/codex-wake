@@ -73,8 +73,9 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
     from .restore_recent import _logical_key
     plans={};extras=[]
     for server,session in sorted({(tabs[i]['server'],tabs[i]['session']) for i in members}):
-        scoped=[i for i in members if (tabs[i]['server'],tabs[i]['session'])==(server,session)]
-        template=tabs[scoped[0]]
+        candidates=[i for i in members if (tabs[i]['server'],tabs[i]['session'])==(server,session)]
+        scoped=[i for i in candidates if i not in authoritative]
+        template=tabs[candidates[0]]
         views=[deepcopy(v) for v in fresh if v['server']==server and v['session']==session
                and [p.get('cwd') for p in v['panes']]==[cwd] and view_eligible(v)]
         if not views:continue
@@ -82,7 +83,7 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
         for v in views:
             v['server_generation']=context['server_generation']
             role=dict(template,**{k:v[k] for k in ('server','session','index','title','window_id')},server_generation=context['server_generation'])
-            v['logical_tab_key']=_logical_key(role,native[scoped[0]])
+            v['logical_tab_key']=_logical_key(role,native[candidates[0]])
         assignments,pool=allocate(root,home,cwd,server,session,context['server_generation'],views,catalog)
         protected={tabs[i]['panes'][0]['binding']['conversation_id'] for i in authoritative
                    if tabs[i]['panes'][0].get('binding',{}).get('home')==home}
@@ -112,13 +113,16 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
         for v in available:
             if v['window_id'] in used or v['window_id'] not in assignments:continue
             identifier,evidence=assignments[v['window_id']]
-            tab=deepcopy(template);tab.update({k:v[k] for k in ('server','session','index','title','window_id')})
+            tab=deepcopy(template)
+            for field in ('logical_id','binding_resolution_error','assignment_reason','destination_window','allow_mirror'):
+                tab.pop(field,None)
+            tab.update({k:v[k] for k in ('server','session','index','title','window_id')})
             tab['server_generation']=context['server_generation'];tab['panes'][0].update(pane_id=v['panes'][0]['pane_id'],cwd=cwd)
             tab['panes'][0]['binding']['conversation_id']=identifier
             tab['requested_destination']=dict(index=v['index'],title=v['title'])
             tab['binding_selection']=dict(source='native_catalog',evidence=evidence,
                 previous_conversation_id=None,selected_conversation_id=identifier,
-                logical_tab_key=_logical_key(tab,native[scoped[0]]),
+                logical_tab_key=_logical_key(tab,native[candidates[0]]),
                 attachment=dict(server_generation=context['server_generation'],window_id=v['window_id'],pane_id=v['panes'][0]['pane_id']))
             extras.append(tab)
     return plans,extras
