@@ -92,13 +92,16 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
             tab=tabs[i]
             matches=[v for v in available if v['window_id'] not in used and (
                 tab.get('server_generation')==context['server_generation'] and tab.get('window_id')==v['window_id']
-                or tab['title']==v['title'])]
+                or tab['title']==v['title']
+                or assignments.get(v['window_id'],(None,None))[0]==native[i]['identity']['conversation_id']
+                   and assignments.get(v['window_id'],(None,None))[1]!='current_cwd_recency')]
             if matches:
                 destination=min(matches,key=lambda v:(v['index']!=tab['index'],v['index']))
                 destinations[i]=destination;used.add(destination['window_id'])
         for i in sorted(scoped,key=lambda i:tabs[i]['index']):
             if i in destinations or pending.get(_logical_key(tabs[i],native[i])):continue
-            remaining=[v for v in available if v['window_id'] not in used]
+            remaining=[v for v in available if v['window_id'] not in used
+                       and assignments.get(v['window_id'],(None,'current_cwd_recency'))[1]=='current_cwd_recency']
             if remaining:
                 destinations[i]=remaining[0];used.add(remaining[0]['window_id'])
         for i,v in destinations.items():

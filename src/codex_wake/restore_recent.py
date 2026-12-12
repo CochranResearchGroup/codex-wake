@@ -190,9 +190,11 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                     tab['requested_destination']=dict(index=destination['index'],title=destination['title'])
             if interrupted:
                 identifier = interrupted[0][1]['identity']['conversation_id']
-                if len(interrupted) != 1 or identifier not in options[i] or options[i][0] != identifier:
+                if (len(interrupted)!=1 or _scope(interrupted[0][1])!=(home,cwd)
+                        or not any(row['id']==identifier for row in catalog)):
                     tab['binding_resolution_error'] = 'recent_session_restore_pending'
                 else:
+                    options[i]=[identifier]
                     evidence[i] = 'interrupted_restore'
             if not options[i]:
                 tab.setdefault('binding_resolution_error','recent_session_not_identified')
@@ -205,7 +207,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         rank = {row['id']: position for position, row in enumerate(catalog)}
         unassigned = [rank[row['id']] for row in catalog if row['id'] not in known]
         for i, choices in options.items():
-            if i not in plans and choices and unassigned and min(unassigned) < rank[choices[0]]:
+            if i not in plans and evidence[i]!='interrupted_restore' and choices and unassigned and min(unassigned) < rank[choices[0]]:
                 tabs[i].setdefault('binding_resolution_error', 'recent_session_assignment_ambiguous')
         first = defaultdict(list)
         for i, choices in options.items():
@@ -247,7 +249,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             tab['binding_selection'] = dict(source='native_catalog', evidence=evidence[i],
                 previous_conversation_id=previous, selected_conversation_id=selected,
                 logical_tab_key=_logical_key(tab, native[i]))
-            if i in plans and plans[i][1]:
+            if i in plans and plans[i][1] and evidence[i]!='interrupted_restore':
                 destination=plans[i][1]
                 tab['binding_selection']['attachment']=dict(server_generation=destination['server_generation'],window_id=destination['window_id'],pane_id=destination['panes'][0]['pane_id'])
     return result

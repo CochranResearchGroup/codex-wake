@@ -39,3 +39,18 @@ superseded conservative assertions; second included one nonexistent test-module
 selection. These are retained distinctly from product failures and passing gates.
 
 Accepted Standards0/Spec1 blocking resolved; no unresolved accepted blocker.
+
+## Installed-preview findings
+
+R2 blocking accepted: a missing saved view could consume a differently bound
+current peer solely by position. Real private tmux/current correction regression
+red demonstrates lost peer entry; matching now requires original geometry/name
+or the same exact recorded ID. Positional fallback consumes unbound views only;
+strongly bound peers remain their own entries. R2 regression green.
+
+R3 accepted: an exact outstanding launch ID was vetoed by newer unassigned catalog
+rows, reporting ambiguity instead of preserving the pending attempt. Public
+journal-replay regression red/green retains that exact ID; execution still uses
+existing pending-outcome guards. No launch retry/discard authorized by this fix.
+Narrow adjudication only; final source/native qualification follows. No broad
+second review. Initial installed fleet result retained, not relabeled clean.
