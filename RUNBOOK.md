@@ -11531,3 +11531,15 @@ upgrade now restarts selected unit, verifier binds post-effect watermark/build
 proof.48supervisor tests pass45.182s;16core pass5.840s, static/contract checks pass.
 No merge/install yet: UID1017 user manager inactive, sudo unavailable, wsl-test
 vsock timeout110. Access question pending; preserve gates and original failed logs.
+
+## P289 | 2026-12-12 | Pending restore aliases
+
+Operator batch JSON exposed duplicate historical/current rows: a verified current
+client was hidden by inferred mirror filtering against a vanished staging pane.
+LOCAL-P289 on fix/restore-pending-alias distinguishes discovered replacements
+from saved mirror multiplicity, keeps --here unique using exact attachment proof,
+and reconciles the pending exact conversation already attached elsewhere.
+46focused tests PASS; real native8checks PASS, zero provider requests/survivors.
+Evidence docs/dev/evidence/plan0289. No working install, live restore or receipt
+discard. Primary dirty GLOSSARY/P276 and unrelated worktrees preserved. Original
+all-tabs local_evidence_unavailable remains unproven; delivery pending.

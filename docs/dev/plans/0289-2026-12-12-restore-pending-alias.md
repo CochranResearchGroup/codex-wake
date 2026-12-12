@@ -21,3 +21,20 @@ absent, while the same runtime without mirror filtering verifies current @205.
 Working checkout main has unrelated GLOSSARY/P276 edits. Lane checkout is needed
 for the installed 09ea7f14 baseline ahead of main; retain until committed handoff
 or integration, then close after durable custody. Next: regression then minimal fix.
+
+## Validation and delivery boundary
+
+Source fix implemented at71c65596. Multiplicity regression observed red then
+green; real-native public reconciliation observed attached-elsewhere red then
+green.46focused tests PASS11.304s, native8checks PASS22.805s with zero provider
+requests/owned survivors. Fatal-name lint and diff checks PASS. Receipts under
+ docs/dev/evidence/plan0289/. Primary review preserves explicit saved mirrors,
+identity/home/build and unknown-launch guards; no native build changes.
+Candidate production read-only preview correctly reports historical ssvps/im2
+attached and ach2 staged relocation pending. Private preview evidence remains in
+user state, outside Git. No production restore or receipt changes by this agent.
+Working prefix remains dev46-09ea7f14. Branch is local committed custody, not
+integrated, published or installed. Retain checkout for integration/installation
+handoff; owner primary, next review at operator installation direction. Active
+plan remains OPEN until delivery decision; original all-tabs generic error is
+unproven, and genuinely absent prior clients are still fenced without replay.
