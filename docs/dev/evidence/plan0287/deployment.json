@@ -1,0 +1,46 @@
+{
+  "status": "DEPLOYED",
+  "source_commit": "3bbfdf0917aceda49b08823244cf527bc3844a12",
+  "pr": 873,
+  "prefix_version": "0.22.0.dev45-3bbfdf09",
+  "qualified_runtime": "39ff2ed4372f8cdb9c3bdfe10a1b00fca2ff1654",
+  "installed_tests": {
+    "passed": 39,
+    "seconds": 45.068
+  },
+  "source_files": 431,
+  "unchanged_dependencies": 33,
+  "native_checks": 10,
+  "native_clients_preserved": 31,
+  "panes_preserved": 33,
+  "launcher_count": 9,
+  "services": {
+    "controller": "active",
+    "monitor": "active",
+    "supervisor": "active baseline preserved",
+    "connector": "inactive baseline preserved"
+  },
+  "operator_preview": {
+    "status": "completed",
+    "titles": [
+      "im1",
+      "im3"
+    ],
+    "already_attached": 2
+  },
+  "operator_restores": 0,
+  "operator_input": 0,
+  "operator_associations": 0,
+  "provider_turns": 0,
+  "native_binary_changed": false,
+  "hosted_ci": "skipped per operator cost policy",
+  "rollback": {
+    "retained": true,
+    "reason": "One shell pane disappeared during first activation continuity check; all protected native births unchanged. Fresh identical guards passed."
+  },
+  "limits": [
+    "Recency does not prove historical order.",
+    "Existing inventory, ownership, SSH and uncertain-launch guards remain.",
+    "Local Python3.12 focused tests and native journeys, not full hosted matrix."
+  ]
+}
