@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "source_commit": "3ca4c7820532901f87d2758c7cdb5fa4cb03a7c4",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "same-cwd-recovery-candidates-scoped-and-explicit-correction-recorded-without-launch",
+    "real-here-preview-finds-exact-conversation-absent-from-active-pin",
+    "real-here-resumes-selected-native-in-former-tab-with-unchanged-names-and-count",
+    "single-exact-native-client-after-unbound-here-restore",
+    "explicit-selected-client-only-peer-process-preserved-no-duplicate-window"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "elapsed_seconds": 19.91,
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "trap_requests": [],
+  "installed_tests": {
+    "passed": 18,
+    "seconds": 15.795
+  },
+  "source_tests": {
+    "passed": 18,
+    "seconds": 12.815
+  },
+  "hosted_ci": "skipped per cost policy",
+  "operator_associations": 0,
+  "operator_restores": 0,
+  "limits": [
+    "Explicit selection is needed when original session/tab evidence never existed.",
+    "No automatic shared-directory recency pairing.",
+    "Current-pane process and server generation must match the correction."
+  ]
+}
