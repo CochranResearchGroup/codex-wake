@@ -1,0 +1,87 @@
+{
+  "status": "SOURCE_QUALIFIED",
+  "source": "b385102f",
+  "work_item": "LOCAL-P284",
+  "root_cause": "Read-only preview shared strict association-write terminal readiness guard",
+  "chronology": "Operator clarified pager started after original failure; later live snapshot is not original-cause evidence",
+  "feedback_loop": "PYTHONPATH=src:tests <python> -m unittest test_session_binding_corrections.BindingCorrectionTests.test_preview_reports_alternate_screen_readiness_without_blocking_or_changing_terminal -v",
+  "red": "Exit2 binding_target_busy at public CLI despite read-only intent",
+  "minimization": {
+    "same_shell_pid": true,
+    "children_present": false,
+    "same_catalog_and_selection": true,
+    "alternate_off": "preview",
+    "alternate_on": "binding_target_busy",
+    "artifact": "mode-control-red.json"
+  },
+  "hypotheses": {
+    "shared_write_guard": "confirmed by mode-only probe",
+    "foreground_child_required": "falsified: no children",
+    "stale_catalog": "not required: same catalog/target, mode-only change reproduces"
+  },
+  "green": {
+    "source_tests": 2,
+    "seconds": 3.259,
+    "packaged_tests": 2,
+    "packaged_seconds": 3.789,
+    "surfaces": [
+      "CLI",
+      "MCP",
+      "protected API"
+    ],
+    "assertions": [
+      "Preview succeeds with alternate screen and preserves draft/screen/pid",
+      "Separate readiness explains alternate-screen blocker",
+      "Correction with same preview snapshot is still held while target unready",
+      "Existing correction/authorization/stale-target/idempotency/supersession behavior passes"
+    ]
+  },
+  "source_package_files": 438,
+  "working_readonly_previews": {
+    "mr1": {
+      "status": "preview",
+      "readiness": {
+        "can_record": false,
+        "message": "Active work is preserved; retry from an eligible shell",
+        "reason": "binding_target_busy",
+        "status": "held",
+        "terminal_state": {
+          "alternate_screen": true,
+          "command": "zsh",
+          "copy_mode": false,
+          "linked_window": false
+        }
+      },
+      "expected_selection_matched": true
+    },
+    "mr2": {
+      "status": "preview",
+      "readiness": {
+        "can_record": false,
+        "message": "Active work is preserved; retry from an eligible shell",
+        "reason": "binding_target_busy",
+        "status": "held",
+        "terminal_state": {
+          "alternate_screen": true,
+          "command": "zsh",
+          "copy_mode": false,
+          "linked_window": false
+        }
+      },
+      "expected_selection_matched": true
+    }
+  },
+  "debug_instrumentation": "none added; minimized reproducer retained privately",
+  "checks": [
+    "Ruff F821/F822/F823 PASS",
+    "git diff --check PASS",
+    "policy wiring PASS"
+  ],
+  "limits": [
+    "Not merged or deployed; stable installed release remains0e992fe6",
+    "No operator association writes, terminal input or session launches",
+    "Broader one-to-one pairing workflow and renumbered-pin correction consumption are separate follow-up",
+    "Readiness is association-recording eligibility, not permission to overwrite terminal input"
+  ],
+  "hosted_ci": "skipped by operator policy"
+}

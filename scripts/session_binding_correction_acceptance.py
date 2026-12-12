@@ -13,17 +13,22 @@ def run_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, pr
             env=env,capture_output=True,text=True,timeout=10)
         assert value.returncode==expected,(value.stdout,value.stderr)
         return json.loads(value.stdout)
-    blocked=call('preview',ids[1],expected=2)
-    assert blocked['error']['code'] in ('active_client_unverified','active_conversation_conflict'),blocked
+    blocked=call('preview',ids[1])
+    assert blocked['status']=='preview' and not blocked['readiness']['can_record'],blocked
+    assert blocked['readiness']['reason'] in ('active_client_unverified','active_conversation_conflict'),blocked
+    assert not (wake/'tab-binding-corrections').exists()
+    denied=call('correct',ids[1],extra=('--expected-snapshot',blocked['snapshot'],'--idempotency-key','live-conflict'),expected=2)
+    assert denied['error']['code'] in ('active_client_unverified','active_conversation_conflict'),denied
     assert tmux('list-windows','-t','fixture','-F','#{window_id}:#{window_name}')==before
-    report['checks'].append('contradictory-live-native-client-held-without-terminal-effects')
+    report['checks'].extend(['live-native-conflict-preview-readable-with-separate-readiness','contradictory-live-native-correction-held-without-terminal-effects'])
     tmux('respawn-pane','-k','-t',windows[0],'-c',str(workspace),"env PS1='fixture$ ' bash --noprofile --norc -i")
     until=time.monotonic()+5
     while bindings().get(ids[0]):
         assert time.monotonic()<until,'original fixture client still present'
         time.sleep(.05)
     preview=call('preview',ids[0]);assert preview['selected']['id']==ids[0]
-    assert not (wake/'tab-binding-corrections').exists()
+    from codex_wake.session_binding_corrections import Corrections
+    assert Corrections(wake).list()==[]
     tmux('send-keys','-t',pane,'-l','echo retained-native-fixture-draft')
     until=time.monotonic()+5
     while 'retained-native-fixture-draft' not in tmux('capture-pane','-p','-t',pane):

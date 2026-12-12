@@ -82,3 +82,52 @@ class BindingCorrectionTests(unittest.TestCase):
                         expected_snapshot=next_preview['snapshot'],idempotency_key='unprivileged'))
                 self.assertEqual(mux('list-windows','-t','fixture','-F','#{window_name}'),'Old')
             finally:subprocess.run(['tmux','-S',server,'kill-server'],capture_output=True)
+
+    def test_preview_reports_alternate_screen_readiness_without_blocking_or_changing_terminal(self):
+        import time
+        with tempfile.TemporaryDirectory(prefix='wake-preview-') as directory:
+            root=Path(directory);home=root/'home';home.mkdir();server=str(root/'tmux')
+            def mux(*args):return subprocess.check_output(['tmux','-f','/dev/null','-S',server,*args],text=True).strip()
+            try:
+                mux('new-session','-d','-s','fixture','-n','mr1','-x','100','-y','24',
+                    'printf "\\033[?1049h"; exec bash --noprofile --norc -i')
+                pane=mux('display-message','-p','-t','fixture:','#{pane_id}')
+                session=mux('display-message','-p','-t',pane,'#{session_id}')
+                until=time.monotonic()+5
+                while mux('display-message','-p','-t',pane,'#{alternate_on}')!='1':
+                    self.assertLess(time.monotonic(),until)
+                    time.sleep(.01)
+                (root/'controller-tabs.json').write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(kind='tmux',socket_path=server,session_id=session)))))
+                (root/'controller-tabs.json').chmod(0o600)
+                with sqlite3.connect(home/'state_7.sqlite') as db:
+                    db.execute('CREATE TABLE threads(id TEXT,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
+                    db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(A,'Review native release',directory,'cli',0,1))
+                # Draft belongs only to this disposable terminal; preview must
+                # never submit it or switch out of its alternate screen.
+                mux('send-keys','-t',pane,'-l','DRAFT_MUST_REMAIN')
+                before=mux('capture-pane','-p','-t',pane)
+                birth=mux('display-message','-p','-t',pane,'#{pane_pid} #{alternate_on}')
+                result=subprocess.run([sys.executable,'-m','codex_wake.entrypoint','--wake-root',str(root),
+                    'sessions','bindings','preview','--home',str(home),'--workspace','fixture','--pane',pane,
+                    '--thread-id',A,'--json'],capture_output=True,text=True,timeout=10)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                preview=json.loads(result.stdout)
+                self.assertEqual(preview['status'],'preview')
+                self.assertEqual(preview['selected']['id'],A)
+                self.assertEqual(preview['readiness']['reason'],'binding_target_busy')
+                self.assertFalse(preview['readiness']['can_record'])
+                self.assertTrue(preview['readiness']['terminal_state']['alternate_screen'])
+                self.assertFalse(preview['terminal_effects'])
+                self.assertEqual(mux('capture-pane','-p','-t',pane),before)
+                self.assertEqual(mux('display-message','-p','-t',pane,'#{pane_pid} #{alternate_on}'),birth)
+                self.assertFalse((root/'tab-binding-corrections').exists())
+                write=subprocess.run([sys.executable,'-m','codex_wake.entrypoint','--wake-root',str(root),
+                    'sessions','bindings','correct','--home',str(home),'--workspace','fixture','--pane',pane,
+                    '--thread-id',A,'--expected-snapshot',preview['snapshot'],'--idempotency-key','must-hold','--json'],
+                    capture_output=True,text=True,timeout=10)
+                self.assertEqual(write.returncode,2,write.stdout+write.stderr)
+                self.assertEqual(json.loads(write.stdout)['error']['code'],'binding_target_busy')
+                from codex_wake.session_binding_corrections import Corrections
+                self.assertEqual(Corrections(root).list(),[])
+                self.assertEqual(mux('capture-pane','-p','-t',pane),before)
+            finally:subprocess.run(['tmux','-S',server,'kill-server'],capture_output=True)
