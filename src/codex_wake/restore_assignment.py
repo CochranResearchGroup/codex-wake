@@ -15,7 +15,12 @@ def intended_views(tabs):
             record,reason=capture_record(tab)
             if reason or tab.get('app_owner'):continue
             key=(tab['server'],record['identity']['namespace'],record['identity']['conversation_id'])
-            keys[i]=key;counts[key]+=1
+            keys[i]=key
+            selection=tab.get('binding_selection')
+            # Current rows appended by recency discovery describe replacements,
+            # not additional saved views requested by the operator.
+            if not selection or selection.get('previous_conversation_id') is not None:
+                counts[key]+=1
         except (ValueError,OSError,KeyError,subprocess.SubprocessError):continue
     for i,key in keys.items():result[i]['allow_mirror']=bool(result[i].get('allow_mirror') or counts[key]>1)
     return result

@@ -84,3 +84,26 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     selected=select_current(wake,resolved,target)
     assert selected['title']=='im2' and selected['panes'][0]['binding']['conversation_id']==expected[1],selected
     report['checks'].append('old-pending-id-cannot-shadow-exact-current-tab-selection')
+
+    # Batch recovery must also reconcile that retained historical alias, even
+    # when its selected conversation differs from the original saved binding.
+    from codex_wake.restore_local import capture_record, manual_receipt
+    from codex_wake.restore_batch import reconcile_selection
+    record,_=capture_record(old)
+    intent,receipt=manual_receipt(wake/'tab-recovery',old,record['identity'])
+    attempt=json.loads(retained.read_text())
+    attempt.update(intent=intent,target=dict(workspace_identity='old-workspace'))
+    attempt['rows'][0].update(namespace=record['identity']['namespace'],placement=dict(
+        window_id='@999999',pane_id='%999999',session='fixture',index=99,title='old-pending'))
+    retained.unlink()
+    receipt.write_text(json.dumps(attempt));receipt.chmod(0o600)
+    old['panes'][0]['binding']['conversation_id']=expected[0]
+    resolved=resolve(EnvironmentRoster(wake),groups)
+    selected=[t for g in resolved for t in g['tabs']]
+    outcomes=reconcile_selection(wake,selected,resolved,preview=True)
+    historical=next(r for r in outcomes if r['title']=='old-pending')
+    assert historical['status']=='already_attached',historical
+    assert historical['actual']['pane_id']==pane,historical
+    assert tmux('list-windows','-a','-F','#{window_id} #{window_name}')==before
+    assert all(len(bindings()[identifier])==1 for identifier in expected)
+    report['checks'].append('pending-historical-alias-reconciles-current-client-without-inventing-a-mirror')
