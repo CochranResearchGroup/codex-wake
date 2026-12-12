@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "source_commit": "3ca4c7820532901f87d2758c7cdb5fa4cb03a7c4",
+  "source_commit": "2fb0b6b01d28a6fb49129941078d4b92f6ecc3ae",
   "checks": [
     "installed-roster-three-exact-native-conversations",
     "cwd-account-build-remote-endpoint-observed",
@@ -12,13 +12,13 @@
   ],
   "provider_turns": 0,
   "production_touched": false,
-  "elapsed_seconds": 19.91,
+  "elapsed_seconds": 31.84,
   "owned_processes_remaining": [],
   "owned_environment_processes_remaining": [],
   "trap_requests": [],
   "installed_tests": {
-    "passed": 18,
-    "seconds": 15.795
+    "passed": 22,
+    "seconds": 29.185
   },
   "source_tests": {
     "passed": 18,
@@ -31,5 +31,11 @@
     "Explicit selection is needed when original session/tab evidence never existed.",
     "No automatic shared-directory recency pairing.",
     "Current-pane process and server generation must match the correction."
+  ],
+  "live_candidate_preview": "PASS correct im-receipts candidates; no terminal effects",
+  "retained_failures": [
+    "Global20candidate selection reproduced red",
+    "Explicit correction ignored among unbound peers reproduced red",
+    "First-page concurrent WAL-write stale_cursor reproduced red; two live failures retained; final live preview succeeds"
   ]
 }

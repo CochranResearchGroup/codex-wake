@@ -25,3 +25,14 @@ bindings still need operator choice; no guessed assignment is introduced.
 
 Accepted findings Standards0/Spec0; no highest-severity finding. Qualification
 is focused Linux/Python3.12; source/installed and real-native proofs are separate.
+
+## Evidence-driven catalog finding
+
+Accepted Spec blocker R1: actual im1 preview twice rejected its first page during
+unrelated native WAL writes. Deterministic real SQLite interleaving reproduces
+stale_cursor after a successful read transaction.2fb0b6b0 retains that coherent
+snapshot while cursor continuation still rejects source changes. Existing
+cross-store/scope and changed-page checks remain green. Narrow review of this
+added hunk finds no standard violation: SQLite owns snapshot isolation; no new
+clock, retry loop, lock or background work. Final installed/native qualification
+follows this accepted blocker. No repeated broad review.
