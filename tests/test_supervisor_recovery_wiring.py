@@ -126,11 +126,12 @@ class PublicUpgrade(unittest.TestCase):
             with patch('codex_wake.service.SubprocessRunner',return_value=manager),contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(run(args),0)
                 self.assertIn(['systemctl','--user','enable','--now','codex-wake-supervisor-watchdog.timer'],manager.calls)
-                self.assertIn(['systemctl','--user','enable','--now','codex-wake-supervisor.service'],manager.calls)
+                self.assertIn(['systemctl','--user','enable','codex-wake-supervisor.service'],manager.calls)
+                self.assertIn(['systemctl','--user','restart','codex-wake-supervisor.service'],manager.calls)
                 stop=args.copy();stop[stop.index('upgrade')]='stop';self.assertEqual(run(stop),0)
                 manager.calls.clear();self.assertEqual(run(args),0)
             self.assertIn(['systemctl','--user','enable','--now','codex-wake-supervisor-watchdog.timer'],manager.calls)
-            self.assertNotIn(['systemctl','--user','enable','--now','codex-wake-supervisor.service'],manager.calls)
+            self.assertNotIn(['systemctl','--user','restart','codex-wake-supervisor.service'],manager.calls)
 
 class IntentSafety(unittest.TestCase):
     def test_malformed_state_does_not_prevent_operator_process_stop(self):

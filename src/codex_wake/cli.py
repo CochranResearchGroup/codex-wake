@@ -2482,7 +2482,7 @@ def supervisor_command(args: argparse.Namespace, root: Path) -> int:
     )
     if command in {"install", "upgrade"}:
         no_start = command == "install" and args.no_start
-        install_supervisor(config, start=not no_start)
+        install_supervisor(config, start=not no_start, restart=command == "upgrade")
         from .supervisor_recovery import recovery_status
         mode = recovery_status(config).get("intent", {}).get("mode", "unknown")
         action = "staged" if no_start else f"installed; recovery intent={mode}; run supervisor verify for progress acceptance"

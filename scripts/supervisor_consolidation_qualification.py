@@ -129,10 +129,10 @@ class Pilot:
         return [identity(value['pid']) for value in live
                 if identity(value['pid']) and identity(value['pid'])['state'] != 'Z']
 
-    def supervisor(self):
+    def supervisor(self, poll_timeout=1.5):
         return self.start('codex_wake.entrypoint', 'supervisor', 'run',
             '--registry-dir', self.registry, '--state-dir', self.state,
-            '--interval', '0.05', '--max-workers', '2', '--poll-timeout', '1.5', '--no-dispatch')
+            '--interval', '0.05', '--max-workers', '2', '--poll-timeout', str(poll_timeout), '--no-dispatch')
 
     def health(self, root):
         self.observe()
@@ -283,10 +283,15 @@ def qualify(args):
             # A malformed synthetic root-local dispatch configuration must not
             # abort unrelated roots or the coordinator's polling pass.
             error_root = base/'error-root'
-            pilot.enroll('error-root', error_root)
+            # Publish the malformed fixture atomically before it is eligible.
+            # A coordinator must never observe the transient valid setup state.
+            pilot.enroll('error-root', error_root, disabled=True)
             error_entry = read_json(pilot.registry/'error-root.json')
             error_entry['dispatch'] = ['deliberately-invalid-synthetic-config']
-            (pilot.registry/'error-root.json').write_text(json.dumps(error_entry))
+            error_entry['enabled'] = True
+            staged = pilot.registry/'error-root.setup'
+            staged.write_text(json.dumps(error_entry))
+            staged.replace(pilot.registry/'error-root.json')
             wait_for(lambda: (pilot.health(error_root) or {}).get('last_error'), 'root-local setup error')
             assert supervisor.poll() is None and pilot.health(root)
             receipt['checks']['root_setup_error_isolated'] = True
@@ -334,11 +339,11 @@ def qualify(args):
             crash_root = base/'crash-root'; (crash_root/'pending').mkdir(parents=True)
             os.mkfifo(crash_root/'pending/wake_blocked.json')
             pilot.enroll('crash-root', crash_root)
-            supervisor = pilot.supervisor()
+            supervisor = pilot.supervisor(poll_timeout=30)
             wait_for(lambda: (pilot.observe(), read_json(crash_root/'locks/monitor.lock'))[1],
                      'crash fixture polling owner')
             pilot.stop(supervisor, hard=True)
-            supervisor = pilot.supervisor()
+            supervisor = pilot.supervisor(poll_timeout=30)
             crash_hold = wait_for(lambda: (pilot.observe(), read_json(crash_root/'monitor-reconciliation.json'))[1],
                                   'abandoned poll recovered to hold')
             assert crash_hold['reason'] == 'coordinator_restarted_with_inflight_poll'

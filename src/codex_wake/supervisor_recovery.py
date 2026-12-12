@@ -138,7 +138,7 @@ def recovery_status(config):
         return dict(status='held', reason=str(exc))
 
 
-def _observe(config, lower, upper, previous):
+def _observe(config, lower, upper, previous, *, expected_build=None):
     from .supervisor import iter_registry_entries
     from .recurring_schedules import ScheduleStore
     from .monitor import read_monitor_health, parse_health_time
@@ -157,6 +157,8 @@ def _observe(config, lower, upper, previous):
         roots.append(key)
         health = read_monitor_health(root, config.state_dir.parent / 'monitors')
         if not isinstance(health, dict):
+            continue
+        if expected_build is not None and health.get('supervisor_build_digest') != expected_build:
             continue
         checked = parse_health_time(health.get('checked_at'))
         result = health.get('poll_result')
@@ -222,6 +224,12 @@ def recovery_tick(config, runner=None, notify=None):
                         _notice(config, state, 'recovery_notification', notify,
                             dict(incident_id=recovered_incident, service=config.name, roots=roots,
                                  reason='scheduler_progress_recovered', attempts=0))
+            elif not state['attempts'] and all(key in progress for key in roots):
+                # Completed evidence is still within each root's configured
+                # cadence. Lack of another poll at the watchdog's faster
+                # cadence is not a failure, nor is it new recovery proof.
+                state['failures'] = 0
+                _event(state, 'waiting_for_poll', upper)
             elif state['attempts'] >= 3:
                 _event(state, 'escalated', upper, reason='recovery_attempts_exhausted')
                 if not state['notified']:
@@ -267,9 +275,32 @@ def verify_recovery(config):
             lower, upper = _bounds()
             if state['intent']['mode'] == 'maintenance' and lower < state['intent']['until']:
                 return dict(ready=False, intentional=True, reason='maintenance')
-            roots, progress, held, changed = _observe(config, lower, upper, {})
+            upgrade = state.get('upgrade', {})
+            anchor = upgrade.get('started_upper')
+            from .supervisor import supervisor_build_digest
+            roots, progress, held, changed = _observe(config, lower, upper, upgrade.get('progress', {}),
+                                                    expected_build=supervisor_build_digest())
+            from .monitor import parse_health_time
+            changed = changed and _number(anchor) and all(
+                parse_health_time(progress[key]).timestamp() > anchor for key in roots)
             return dict(ready=changed and not held, intentional=False,
                         reason='verified' if changed and not held else 'scheduler_progress_unverified',
                         roots=roots, completed_progress=progress, held_roots=held)
     except (OSError, ValueError, TypeError, KeyError, WakeError) as exc:
         return dict(ready=False, reason='recovery_evidence_unavailable', error=type(exc).__name__)
+
+
+def begin_upgrade(config):
+    """Persist a post-upgrade acceptance watermark before native activation."""
+    with _locked(config):
+        state = _read(config)
+        try:
+            lower, upper = _bounds()
+            _, progress, _, _ = _observe(config, lower, upper, {})
+        except measurements.TimeUnavailable:
+            # Installing definitions is not a time-dependent authorization.
+            # Without a qualified anchor verification must remain held.
+            upper, progress = None, {}
+        state['upgrade'] = dict(id=str(uuid4()), started_upper=upper, progress=progress)
+        _save(config, state)
+        return state['upgrade']

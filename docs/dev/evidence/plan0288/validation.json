@@ -1,5 +1,5 @@
 {
-  "state": "SOURCE_IMPLEMENTED_QUALIFICATION_BLOCKED",
+  "state": "REVIEWED_SOURCE_NATIVE_ACCESS_BLOCKED",
   "baseline": "b7b314cfee8a740c5ef86e33f9dc4b4251aae3e6",
   "version": "0.22.0.dev46",
   "focused": {
@@ -18,11 +18,9 @@
     "seconds": 68.24
   },
   "final_supervisor_suite": {
-    "tests": 46,
-    "passed": 45,
-    "failed": 1,
-    "seconds": 44.935,
-    "failure": "consolidation qualification timed out waiting for root-local setup-error health"
+    "tests": 48,
+    "passed": 48,
+    "seconds": 45.182
   },
   "unchanged_baseline_consolidation": {
     "passed": true,
@@ -45,11 +43,13 @@
       "durable uncertain notice outcomes",
       "explicit upgrade activation versus staging",
       "strictly increasing root-bound progress",
-      "operator stop even with invalid state"
+      "operator stop even with invalid state",
+      "cadence-aware healthy waiting",
+      "post-upgrade watermark and expected-build progress",
+      "actual upgrade restarts selected unit"
     ],
     "remaining": [
-      "native lifecycle qualification",
-      "aggregate consolidation fixture variability",
+      "native lifecycle qualification access",
       "actual configured Slack bot delivery"
     ]
   },
@@ -71,5 +71,17 @@
     "matched_source_files": 430,
     "installed": false,
     "focused_tests_passed": 22
+  },
+  "review_core": {
+    "tests": 16,
+    "passed": 16,
+    "seconds": 5.84
+  },
+  "prior_failed_aggregate_retained": true,
+  "integrated_main": "e4241a9f",
+  "native_access": {
+    "sudo": "password required",
+    "test_user_manager": "inactive",
+    "wsl_test": "UtilAcceptVsock accept4 timeout110"
   }
 }

@@ -85,9 +85,10 @@ class RecoveryTests(unittest.TestCase):
         self.tick()
         self.health = dict(checked_at='1970-01-01T00:18:40Z', source='supervisor', poll_result={})
         self.assertEqual(self.tick()['status'], 'healthy')
-        self.assertEqual(self.tick()['status'], 'suspect')
+        self.assertEqual(self.tick()['status'], 'waiting_for_poll')
         self.health['checked_at'] = '1970-01-01T00:20:40Z'
         self.health['last_error'] = 'identity rejected'
+        self.assertEqual(self.tick()['status'], 'suspect')
         self.assertEqual(self.tick()['status'], 'recovering')
 
     def test_malformed_state_and_reconciliation_do_not_restart(self):
@@ -191,3 +192,39 @@ class RecoveryTests(unittest.TestCase):
             return dict(status='sent', id='notice-1', secret='must not retain')
         result = self.tick(notify=deliver)
         self.assertEqual(result['notification']['receipt'], dict(status='sent', id='notice-1'))
+
+    def test_healthy_slow_root_waits_for_its_configured_poll(self):
+        from codex_wake.supervisor import enroll_root
+        enroll_root(wake_root=self.root,registry_dir=self.config.registry_dir,root_id='one',
+                    poll_interval=300,now=datetime(2020,1,1,tzinfo=UTC))
+        self.health=dict(checked_at=datetime.fromtimestamp(self.now+60,UTC).isoformat(),source='supervisor',poll_result={})
+        self.assertEqual(self.tick()['status'],'healthy')
+        for _ in range(4):
+            self.assertEqual(self.tick()['status'],'waiting_for_poll')
+        self.assertFalse(self.calls,'healthy 300s cadence must not be restarted at120s')
+        self.health['checked_at']=datetime.fromtimestamp(self.now+60,UTC).isoformat()
+        self.assertEqual(self.tick()['status'],'healthy')
+
+    def test_upgrade_does_not_accept_a_preupgrade_poll(self):
+        import sys
+        from codex_wake.supervisor import build_supervisor_config,install_supervisor
+        from codex_wake.supervisor_recovery import verify_recovery
+        base=Path(self.temp.name)
+        self.config=build_supervisor_config(name='fixture.service',codex_wake_path=sys.executable,
+            registry_dir=self.config.registry_dir,state_dir=self.config.state_dir,
+            unit_dir=base/'units',log_path=base/'supervisor.log')
+        self.health=dict(checked_at=datetime.fromtimestamp(self.now+60,UTC).isoformat(),source='supervisor',poll_result={})
+        self.assertEqual(self.tick()['status'],'healthy')
+        original=self.runner.run
+        self.runner.run=lambda argv,**kw: subprocess.CompletedProcess(argv,0,'active\n','') if 'is-active' in argv else original(argv,**kw)
+        install_supervisor(self.config,self.runner)
+        self.assertFalse(verify_recovery(self.config)['ready'],'pre-upgrade receipt must not qualify replacement')
+        self.health['checked_at']=datetime.fromtimestamp(self.now+60,UTC).isoformat()
+        self.health['supervisor_build_digest']='old-build'
+        self.tick()
+        self.assertFalse(verify_recovery(self.config)['ready'],'later old-build poll must not qualify replacement')
+        from codex_wake.supervisor import supervisor_build_digest
+        self.health['checked_at']=datetime.fromtimestamp(self.now+60,UTC).isoformat()
+        self.health['supervisor_build_digest']=supervisor_build_digest()
+        self.tick()
+        self.assertTrue(verify_recovery(self.config)['ready'],'new-build post-upgrade poll must qualify')

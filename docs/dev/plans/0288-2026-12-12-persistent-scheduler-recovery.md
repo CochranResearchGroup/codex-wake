@@ -80,3 +80,17 @@ Draft PR871 source54cfe056. Wheel source parity430Python files; wheel-focused
 aggregate fixture resolution and real notice-route qualification. No candidate
 installed; existing scheduler availability restored separately. Checkout retired
 after remote custody; reuse fix/persistent-scheduler-recovery for next packet.
+
+## Review/merge/deploy continuation
+
+Operator explicitly authorized review, merge and deploy. Integrated current main
+and reconciled concurrent plan0287 ownership by moving this lane to0288.
+Independent Standards+Spec review accepted two P1 findings: slow-root cadence
+false restart and pre-upgrade receipt false acceptance. Both reproduced red;
+fixed with per-root freshness waiting and durable activation watermark plus
+candidate-build digest and actual upgrade restart.16core checks green;48full
+supervisor checks green45.182s, including consolidation qualification after
+atomic fixture setup and separated crash/timeout windows. Previous failures
+retained, not relabeled. Native Linux test UID1017 manager remains inactive and
+sudo unavailable; alternate wsl-test route returned vsock accept timeout110.
+Technical access question pending; no merge/deploy before native acceptance.

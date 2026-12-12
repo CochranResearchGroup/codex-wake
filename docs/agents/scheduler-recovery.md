@@ -16,7 +16,9 @@ Use `codex-wake supervisor upgrade` after changing installed executables. It
 rewrites/enables the watchdog and honors durable intent rather than copying
 accidental process inactivity. It does not reset escalation attempts or rearm
 an explicit stop. Use `codex-wake supervisor verify --json` as the post-upgrade
-progress gate. Its nonzero result is a release/readiness failure, not evidence
+progress gate. Upgrade persists a pre-activation watermark and explicitly restarts
+the selected supervisor build. Verification requires each completed poll to be
+newer than that watermark and to carry the expected build digest. Its nonzero result is a release/readiness failure, not evidence
 that active schedules have been restored. Run it after a normal completed poll.
 
 `install --no-start` is staging only: it writes definitions without enabling

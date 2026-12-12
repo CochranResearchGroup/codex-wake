@@ -11495,3 +11495,13 @@ P288 draftPR871 source54cfe056 pushed; wheel430Python files match and22focused
 package checks pass. Final46supervisor checks45pass/1existing qualification
 fixture timeout; source plan BLOCKED/native gate and alert binding remain.
 No merge/candidate install. Existing runtime restored independently.
+
+## P288 | PR871 review/merge/deploy continuation
+
+Explicit operator merge/deploy authority received. Concurrent plan0287 source
+integrated and this lane renamed0288. Independent review finds healthy slow-root
+restart and pre-upgrade receipt false-acceptance; both red/green corrected. Native
+upgrade now restarts selected unit, verifier binds post-effect watermark/build
+proof.48supervisor tests pass45.182s;16core pass5.840s, static/contract checks pass.
+No merge/install yet: UID1017 user manager inactive, sudo unavailable, wsl-test
+vsock timeout110. Access question pending; preserve gates and original failed logs.

@@ -147,7 +147,11 @@ def render_supervisor_unit(config: SupervisorConfig) -> str:
     )
 
 
-def install_supervisor(config: SupervisorConfig, runner: CommandRunner | None = None, *, start: bool = True) -> None:
+def supervisor_build_digest() -> str:
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def install_supervisor(config: SupervisorConfig, runner: CommandRunner | None = None, *, start: bool = True, restart: bool = False) -> None:
     config.unit_path.parent.mkdir(parents=True, exist_ok=True)
     config.log_path.parent.mkdir(parents=True, exist_ok=True)
     config.registry_dir.mkdir(parents=True, exist_ok=True)
@@ -165,7 +169,13 @@ def install_supervisor(config: SupervisorConfig, runner: CommandRunner | None = 
             raise WakeError("supervisor recovery state requires reconciliation")
         if recovery["intent"]["mode"] != "running":
             return
-        systemctl(["enable", "--now", config.name], runner)
+        from .supervisor_recovery import begin_upgrade
+        begin_upgrade(config)
+        if restart:
+            systemctl(["enable", config.name], runner)
+            systemctl(["restart", config.name], runner)
+        else:
+            systemctl(["enable", "--now", config.name], runner)
         active = systemctl(["is-active", config.name], runner, check=False).stdout.strip()
         if active != "active":
             raise WakeError(f"supervisor service did not become active: {config.name} ({active or 'unknown'})")
