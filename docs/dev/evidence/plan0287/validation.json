@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "source_commit": "eb4a8d7bc1c50a73c4282e434e13465c3951aae3",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "real-here-in-zsh-matches-global-shared-cwd-pool",
+    "old-one-view-pin-discovers-three-current-shell-views-with-distinct-newest-sessions",
+    "three-real-native-resumes-reuse-original-names-and-window-count",
+    "repeat-retains-exact-bindings-no-recency-reshuffle-or-duplicate-client"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "elapsed_seconds": 54.55,
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "trap_requests": [],
+  "installed_tests": {
+    "passed": 33,
+    "seconds": 52.109
+  },
+  "tier": "focused Linux Python3.12",
+  "hosted_ci": "skipped per operator cost policy",
+  "operator_restores": 0,
+  "operator_associations": 0,
+  "semantics": "Confirmed binding first; absent binding assigns distinct most-recent store sessions to current tab order. Relative session/tab order may differ from lost history.",
+  "retained_failures": [
+    "Initial native red missing structured selection detail",
+    "Native second: invoking foreground excluded",
+    "Native third: introduced predicate/list collision; corrected before release",
+    "Earlier source assertions superseded by operator recency instruction; erroneous test-module selection retained separately"
+  ]
+}
