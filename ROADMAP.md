@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P284 | Binding preview readiness
+
+LOCAL-P284 source-qualifiedb385102f, not merged/deployed. Read-only association
+preview remains available with terminal readiness reported separately. Writes
+retain fresh guards. Two packaged cross-surface checks pass; mr1/mr2 proposals
+preview without terminal effects. See Plan0284/validation.json.
+
 ## P283 | Unbound current-tab catalog recovery
 
 PR862 merged and deployed0e992fe6. --here reaches the unique native catalog session

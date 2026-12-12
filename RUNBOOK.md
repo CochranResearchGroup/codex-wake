@@ -11418,3 +11418,15 @@ exclusion and verifies external service MainPID unchanged. All other25protected
 native processes/34panes preserved at final activation. No native update/restart,
 operator settings change or unrelated-service restart. Retain all attempt/rollback
 receipts. Unrelated dirty P276 and glossary edits preserved. Plan0283/deployment.json.
+
+## P284 | Read-only preview diagnosis
+
+Public CLI reproduces binding_target_busy with an idle alternate-screen shell.
+Minimized mode-only probe uses same PID/catalog/ID and no children: modeoff passes,
+modeon fails. Pager was started after original failure, per operator; later live
+snapshot is not causal history. Sourceb385102f separates preview from recording
+readiness, reports terminal state, and enforces fresh strict readiness for writes.
+Source2PASS3.259s/package2PASS3.789s across CLI/MCP/protected API;438files match.
+Actual mr1/mr2 packaged previews return correct proposed sessions, readiness held;
+no live associations/input/restore, install or deployment. Pair-apply workflow and
+renumbered-pin consumption remain follow-up. Plan0284/validation.json.
