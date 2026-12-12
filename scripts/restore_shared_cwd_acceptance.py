@@ -59,3 +59,27 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert [r['conversation_id'] for r in rows]==expected,repeated
     assert all(len(bindings()[identifier])==1 for identifier in expected)
     report['checks'].append('repeat-retains-exact-bindings-no-recency-reshuffle-or-duplicate-client')
+
+    # A retained historical attempt may name a conversation independently
+    # restored into a current view. --here must select the current binding.
+    from copy import deepcopy
+    from codex_wake.restore_recent import resolve
+    from codex_wake.restore_batch import select_current
+    from codex_wake.process import process_identity
+    old=deepcopy(next(t for g in initial['sessions'] for t in g['tabs'] if t['panes'][0].get('binding')))
+    old.update(index=99,title='old-pending',window_id='@old',server_generation='old-epoch')
+    old['panes'][0]['pane_id']='%old';old['panes'][0]['binding']['conversation_id']=expected[1]
+    groups=[dict(name='fixture',server=initial['server'],workspace='fixture',tabs=[old])]
+    observed=resolve(EnvironmentRoster(wake),groups)[0]['tabs'][0]
+    retained=wake/'tab-recovery/restore-pending-alias-fixture.json'
+    retained.write_text(json.dumps(dict(schema_version=1,status='partial',selection=dict(
+        binding_selection=dict(logical_tab_key=observed['binding_selection']['logical_tab_key'],selected_conversation_id=expected[1]),
+        selected_panes=old['panes']),rows=[dict(conversation_id=expected[1],status='uncertain',effects_attempted=1)])))
+    retained.chmod(0o600)
+    raw=tmux('display-message','-p','-t',targets[1],'#{window_id}\t#{pane_id}\t#{pane_pid}\t#{window_index}\t#{window_name}\t#{session_id}').split('\t')
+    window,pane,pid,index,title,session=raw;birth=process_identity(int(pid))
+    target=dict(server=initial['server'],session='fixture',session_id=session,window_id=window,pane_id=pane,
+        pane_pid=int(pid),pane_start_ticks=str(birth['start_time_ticks']),boot_id=birth['boot_id'],index=int(index),title=title,cwd=str(workspace))
+    selected=select_current(wake,resolve(EnvironmentRoster(wake),groups),target)
+    assert selected['title']=='im2' and selected['panes'][0]['binding']['conversation_id']==expected[1],selected
+    report['checks'].append('old-pending-id-cannot-shadow-exact-current-tab-selection')
