@@ -124,3 +124,14 @@ supported control symlink as an explicit endpoint; explicit readers reject links
 Resolve that known home-owned control alias before reading, as unbound selection
 already does, then require reported home to match. Birth/UUID/endpoint diagnostic
 receipts retained. Do not claim prior explicit-resume-only change fixed it.
+
+R9 blocking accepted from actual pair preview: selected current index can collide
+with an unselected old layout index. Batch code used (server, session, index) as
+identity, returning extra outcomes (zip length error) and potentially widening a
+selection. Fast public real-CLI regression reproduces exact zip error. Assignment,
+mirror flags, requested destinations and selected-result filtering now carry full
+canonical tab keys through planning, stripping transient tags before recovery.
+Initial collision fixture required corrected account evidence; qualified fixture
+then reproduced the exact product error and passes after fix. Temporary R7 debug
+instrumentation removed; private diagnostic receipts retained. Final qualification
+must cover current alias + collision + crash reuse, not just initial recency case.

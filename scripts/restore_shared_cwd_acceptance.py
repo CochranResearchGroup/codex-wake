@@ -81,26 +81,6 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     target=dict(server=initial['server'],session='fixture',session_id=session,window_id=window,pane_id=pane,
         pane_pid=int(pid),pane_start_ticks=str(birth['start_time_ticks']),boot_id=birth['boot_id'],index=int(index),title=title,cwd=str(workspace))
     resolved=resolve(EnvironmentRoster(wake),groups)
-    report['debug_p287_alias_rows']=[dict(title=t['title'],index=t['index'],window=t.get('window_id'),
-        identifier=t['panes'][0].get('binding',{}).get('conversation_id'),selection=t.get('binding_selection'),
-        destination=t.get('requested_destination')) for g in resolved for t in g['tabs']]
-    from pathlib import Path
-    import os
-    from codex_wake.sessions import observe
-    from codex_wake.restore_local import _client_scope
-    control=Path(env['CODEX_HOME'])/'app-server-control/app-server-control.sock'
-    frame=observe(endpoint='unix://'+str(control),socket_path=initial['server'],timeout=3,shell_metadata=True)
-    report['debug_p287_alias_source']=frame['sources']['app_server']
-    details=[]
-    for r in frame['sessions']:
-        for a in r['attachments']:
-            process=Path('/proc')/str(a['client_pid']);born=process_identity(int(a['client_pid']))
-            argv=[os.fsdecode(v) for v in (process/'cmdline').read_bytes().split(b'\0') if v]
-            details.append(dict(identifier=r['thread_id'],evidence=r['binding_status'],pane=a['pane_id'],
-                birth_matches=bool(born and str(born['start_time_ticks'])==str(a['client_start_time_ticks'])),
-                owner_matches=process.stat().st_uid==os.getuid(),has_resume='resume' in argv,
-                requested_id=r['thread_id'] in argv,scope_matches=_client_scope(process,dict(codex_home=env['CODEX_HOME'],app_server='unix://'+str(control)),r['thread_id'])))
-    report['debug_p287_alias_clients']=details
     selected=select_current(wake,resolved,target)
     assert selected['title']=='im2' and selected['panes'][0]['binding']['conversation_id']==expected[1],selected
     report['checks'].append('old-pending-id-cannot-shadow-exact-current-tab-selection')
