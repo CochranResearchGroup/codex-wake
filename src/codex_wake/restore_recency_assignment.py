@@ -139,8 +139,7 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
                 destinations[i]=destination;used.add(destination['window_id'])
         for i in sorted(scoped,key=lambda i:tabs[i]['index']):
             if i in destinations or pending.get(_logical_key(tabs[i],native[i])):continue
-            remaining=[v for v in available if v['window_id'] not in used
-                       and assignments.get(v['window_id'],(None,'current_cwd_recency'))[1]=='current_cwd_recency']
+            remaining=[v for v in available if v['window_id'] not in used]
             if remaining:
                 destinations[i]=remaining[0];used.add(remaining[0]['window_id'])
         for i,v in destinations.items():

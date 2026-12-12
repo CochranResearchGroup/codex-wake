@@ -26,6 +26,14 @@ def selected_server(sessions, session):
     return next(iter(servers), None)
 
 
+def _titles(tab):
+    names={tab['title']}
+    destination=tab.get('requested_destination')
+    if destination and (tab.get('binding_selection') or {}).get('attachment'):
+        names.add(destination['title'])
+    return names
+
+
 def select(sessions, args, default_session):
     tokens = []
     for token in args.selectors:
@@ -52,7 +60,7 @@ def select(sessions, args, default_session):
     for token, literal in tokens:
         destination = None if literal else re.fullmatch(r'([0-9]+):(.+)', token)
         if destination:
-            matches = [i for i, tab in enumerate(rows) if tab['title'] == destination[2]]
+            matches = [i for i, tab in enumerate(rows) if destination[2] in _titles(tab)]
             if len(matches) != 1:
                 raise ValueError('Current INDEX:TITLE requires one saved conversation with that title; use saved numbers for duplicate titles.')
             target = dict(index=int(destination[1]), title=destination[2])
@@ -69,7 +77,7 @@ def select(sessions, args, default_session):
             if len({rows[i]['index'] for i in matches}) != len(matches):
                 raise ValueError(f'Ambiguous saved number in {token!r}')
         else:
-            matches = [i for i, tab in enumerate(rows) if tab['title'] == token]
+            matches = [i for i, tab in enumerate(rows) if token in _titles(tab)]
             if len(matches) > 1:
                 raise ValueError(f'Ambiguous saved title {token!r}. Select a saved number.')
         if not matches:

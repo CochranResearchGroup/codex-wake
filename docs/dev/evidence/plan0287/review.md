@@ -108,3 +108,12 @@ metadata, live client birth, owner, home and exact endpoint. It is tagged
 native_resume_intent, never client-ID output or a persisted confirmed observation.
 Bare titles/CWD alone still do not establish identity. Client-emitted UUID output
 keeps its stronger evidence. Requalify exact final package; no input guard relaxed.
+
+R8 spec correction: old labels alone do not prove a missing window when the cwd
+already has enough physical homes. R2's initial conservative interpretation could
+recreate an old label alongside a differently bound peer. Revised public red/
+green checks keep two existing homes as two views and preserve the peer's exact
+ID; no new window solely for old-name mismatch. Historical slots may project onto
+current homes while current recorded IDs win. Current names are selectable aliases
+only when a qualified current attachment/destination exists. Pending older roles
+still cannot consume unrelated current bindings (R6). Requalify final package.

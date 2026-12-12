@@ -101,12 +101,11 @@ class CurrentViewTests(unittest.TestCase):
         self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows[:2]],[B,A])
         self.assertEqual(rows[2]['binding_resolution_error'],'recent_sessions_exhausted')
 
-    def test_missing_saved_tab_does_not_take_a_differently_bound_current_peer(self):
+    def test_existing_bound_peer_keeps_its_session_when_old_slot_names_differ(self):
         rows=self.scenario(peers=2,saved_views=2,bound_peer=True)
-        self.assertEqual(len(rows),3,rows)
-        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A,C])
-        self.assertNotIn('requested_destination',rows[1])
-        self.assertEqual(rows[2]['requested_destination'],dict(index=1,title='peer0'))
+        self.assertEqual(len(rows),2,rows)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,C])
+        self.assertEqual(rows[1]['requested_destination'],dict(index=1,title='peer0'))
 
     def test_pending_exact_session_is_not_vetoed_by_newer_unassigned_work(self):
         row=self.scenario(pending=True)[0]
@@ -129,3 +128,12 @@ class CurrentViewTests(unittest.TestCase):
         self.assertEqual(rows[1]['title'],'peer0')
         self.assertEqual(rows[1]['panes'][0]['binding']['conversation_id'],A)
         self.assertEqual(rows[1]['binding_selection']['evidence'],'operator_correction')
+
+    def test_current_tab_title_selects_its_projected_saved_slot(self):
+        from types import SimpleNamespace
+        from codex_wake.restore_selection import select
+        rows=self.scenario(peers=2,saved_views=2,bound_peer=True)
+        selected=select([dict(name='fixture',server=rows[0]['server'],tabs=rows)],
+            SimpleNamespace(selectors=[],title=['peer0'],all=False,session=None),'fixture')
+        self.assertEqual(len(selected),1)
+        self.assertEqual(selected[0]['panes'][0]['binding']['conversation_id'],C)
