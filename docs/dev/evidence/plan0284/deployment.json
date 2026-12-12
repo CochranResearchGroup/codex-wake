@@ -1,0 +1,121 @@
+{
+  "status": "DEPLOYED",
+  "source": "3bcea1f1fa99c64b7482e7b68cda2b9c88f844fa",
+  "pr": 864,
+  "prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-3bcea1f1",
+  "rollback_prefix": "/home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev45-0e992fe6",
+  "review": "review.md",
+  "native_qualified_source": "085a471177d3ff0cf79cce9232e3d8882ab2182d",
+  "runtime_tree_identical": true,
+  "merged_installed_tests": {
+    "passed": 2,
+    "seconds": 4.116,
+    "surfaces": [
+      "CLI",
+      "MCP",
+      "protected API"
+    ],
+    "command": "PYTHONPATH=tests <merged-prefix>/bin/python -m unittest test_session_binding_corrections -v"
+  },
+  "native": {
+    "checks": 10,
+    "seconds": 6.958,
+    "provider_turns": 0,
+    "owned_leftovers": 0,
+    "command": "<qualified-prefix>/bin/python scripts/restore_selection_acceptance.py --corrections-only --binary <native> --catalog <offline-catalog> --source 085a4711 --output <receipt>"
+  },
+  "package_parity": {
+    "status": "PASS",
+    "source": "3bcea1f1fa99c64b7482e7b68cda2b9c88f844fa",
+    "files": 438,
+    "unchanged_dependencies": 33,
+    "runtime_tree_matches_native_qualified_source": "085a471177d3ff0cf79cce9232e3d8882ab2182d",
+    "wheel_sha256": "9cbca0ed9132335084ed18cefcd17d973f3b6280addeeea24373fae89cfae7e2"
+  },
+  "launchers_on_release": 9,
+  "unit_configs_on_release": 4,
+  "running_units_updated": [
+    "codex-wake-controller.service",
+    "codex-wake-tabs-6da35833587f.service"
+  ],
+  "preexisting_inactive_units_preserved": [
+    "codex-wake-connector.service",
+    "codex-wake-supervisor.service"
+  ],
+  "protected_native_processes_preserved": 5,
+  "panes_preserved": 28,
+  "external_sdk_service": "unchanged; isolated helper exclusions recorded separately",
+  "health": {
+    "controller": {
+      "status": "ready",
+      "pid": 1840372,
+      "uid": 1000
+    },
+    "local_tools": 84,
+    "connector_state": "preexisting_inactive_preserved",
+    "connector_discovery": null,
+    "anonymous_mcp": null
+  },
+  "activation": {
+    "preflight": "Stopped before mutation on preexisting inactive units; adapter changed to preserve their state",
+    "initial_attempt": "Automatically rolled back on stale controller identity publication race; native/pane readback unchanged",
+    "final_attempt": "Ready after three bounded startup checks; strict continuity preserved",
+    "rollback_receipt": "retained privately",
+    "adapter_sha256": "571dfa267b78717b35fafe9268bbe65b58be078bcf076a24b98c8f1052a75537"
+  },
+  "installed_live_previews": {
+    "mr1": {
+      "status": "preview",
+      "recording_readiness": {
+        "can_record": false,
+        "message": "Active work is preserved; retry from an eligible shell",
+        "reason": "binding_target_busy",
+        "status": "held",
+        "terminal_state": {
+          "alternate_screen": true,
+          "command": "zsh",
+          "copy_mode": false,
+          "linked_window": false
+        }
+      },
+      "expected_selection_matched": true,
+      "terminal_effects": false
+    },
+    "mr2": {
+      "status": "preview",
+      "recording_readiness": {
+        "can_record": false,
+        "message": "Active work is preserved; retry from an eligible shell",
+        "reason": "binding_target_busy",
+        "status": "held",
+        "terminal_state": {
+          "alternate_screen": true,
+          "command": "zsh",
+          "copy_mode": false,
+          "linked_window": false
+        }
+      },
+      "expected_selection_matched": true,
+      "terminal_effects": false
+    }
+  },
+  "association_store_unchanged": true,
+  "operator_terminal_input": 0,
+  "operator_association_writes": 0,
+  "operator_session_launches": 0,
+  "native_upgrade": false,
+  "native_restarts": 0,
+  "hosted_ci": "Skipped by operator cost policy; local Linux/WSL Python3.12 only; no hosted Python3.11 matrix",
+  "checks": [
+    "Ruff fatal names PASS",
+    "generated command/contract checks PASS",
+    "policy wiring PASS",
+    "diff check PASS"
+  ],
+  "limits": [
+    "Pairing remains preview only; apply/restore not performed",
+    "Previously stopped connector/supervisor not started; external connector acceptance not run",
+    "Long-lived stdio clients load new code on normal reconnect"
+  ],
+  "unrelated_dirty_main": "GLOSSARY and P276 plan edits preserved"
+}

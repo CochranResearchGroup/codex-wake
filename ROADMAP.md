@@ -2,10 +2,11 @@
 
 ## P284 | Binding preview readiness
 
-LOCAL-P284 source-qualifiedb385102f, not merged/deployed. Read-only association
-preview remains available with terminal readiness reported separately. Writes
-retain fresh guards. Two packaged cross-surface checks pass; mr1/mr2 proposals
-preview without terminal effects. See Plan0284/validation.json.
+PR864 merged and deployed3bcea1f1. Read-only pairing previews now display with
+separate recording readiness; writes remain guarded. Two merged cross-surface
+tests and10native checks pass. Installed mr1/mr2 previews verified, no associations
+changed. Controller/monitor updated; already-stopped connector/supervisor preserved.
+Five protected Codex processes/28panes unchanged. See Plan0284/deployment.json.
 
 ## P283 | Unbound current-tab catalog recovery
 

@@ -9,11 +9,11 @@ lanes:
     branch: fix/binding-preview-readiness
     target: origin/main
     plan_state: CLOSED
-    custody_state: HANDED_OFF
+    custody_state: INTEGRATED
     dependencies: ['P283']
     overlaps: []
     updated_at: 2026-12-11
-    disposition: Source-qualifiedb385102f, source/package2 checks pass; no association writes or deployment.
+    disposition: PR864 deployed3bcea1f1; merged2/native10 pass, installed previews available. No live association writes; stopped services preserved.
   - id: UNBOUND-HERE-P283
     owner: primary / ecochran76
     objective: Reach exact current native catalog from a tab absent from the old pin
