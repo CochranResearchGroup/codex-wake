@@ -1,6 +1,6 @@
 # P287 review
 
-Frozen base b7b314cf, reviewed candidate eb4a8d7b. Spec LOCAL-P287 and operator
+Frozen base b7b314cf; initial review eb4a8d7b, final qualified runtime39ff2ed4. Spec LOCAL-P287 and operator
 correction: bindings first, recency absent binding; same-cwd order may be mixed.
 Primary serial Standards/Spec review; no workers. Sources AGENTS, policies0005,
 0006,0014,0016,0017, docs/agents/runtime-proof.md and Fowler smell baseline.
@@ -89,3 +89,60 @@ Final dc072056 package:36 installed tests PASS46.760s; shared native6PASS40.970s
 and crash-recovery native3PASS29.730s. Crash injected after launch, original client
 PID retained through recovery, no duplicate window/client. All owned namespaces/
 processes removed, provider turns0. R1-R5 resolved; no remaining accepted blocker.
+
+R6 blocking accepted from installed pair preview: old unresolved im2 references
+the conversation now independently running in im1. ID-only alias matching let
+the old attempt consume/hide the current im1 entry. Public pending-record/current-
+correction regression red/green. Pending choices now match only original server
+and window generation, and cannot take a differently bound current view. Current
+independent bindings remain visible even when they share that historical ID.
+No old intent discarded or retried. Requalify exact narrowed matcher and verify
+actual installed im1/im3 read-only selection before closeout.
+
+R7 native regression accepted: a stock client without UUID title output was
+recognized by existing restore binding checks but ignored by allocation, so a
+historical pending ID could shadow its current view during --here selection.
+The real native alias test red reaches select_current and returns old-pending.
+Allocation now also reserves explicit resume UUID intent corroborated with native
+metadata, live client birth, owner, home and exact endpoint. It is tagged
+native_resume_intent, never client-ID output or a persisted confirmed observation.
+Bare titles/CWD alone still do not establish identity. Client-emitted UUID output
+keeps its stronger evidence. Requalify exact final package; no input guard relaxed.
+
+R8 spec correction: old labels alone do not prove a missing window when the cwd
+already has enough physical homes. R2's initial conservative interpretation could
+recreate an old label alongside a differently bound peer. Revised public red/
+green checks keep two existing homes as two views and preserve the peer's exact
+ID; no new window solely for old-name mismatch. Historical slots may project onto
+current homes while current recorded IDs win. Current names are selectable aliases
+only when a qualified current attachment/destination exists. Pending older roles
+still cannot consume unrelated current bindings (R6). Requalify final package.
+
+R7 diagnostic resolved: app-server source was unavailable (SharedSourceError),
+so the allocator saw no live attachment evidence at all. It had passed the
+supported control symlink as an explicit endpoint; explicit readers reject links.
+Resolve that known home-owned control alias before reading, as unbound selection
+already does, then require reported home to match. Birth/UUID/endpoint diagnostic
+receipts retained. Do not claim prior explicit-resume-only change fixed it.
+
+R9 blocking accepted from actual pair preview: selected current index can collide
+with an unselected old layout index. Batch code used (server, session, index) as
+identity, returning extra outcomes (zip length error) and potentially widening a
+selection. Fast public real-CLI regression reproduces exact zip error. Assignment,
+mirror flags, requested destinations and selected-result filtering now carry full
+canonical tab keys through planning, stripping transient tags before recovery.
+Initial collision fixture required corrected account evidence; qualified fixture
+then reproduced the exact product error and passes after fix. Temporary R7 debug
+instrumentation removed; private diagnostic receipts retained. Final qualification
+must cover current alias + collision + crash reuse, not just initial recency case.
+
+## Final adjudication
+
+Exact source39ff2ed4:39 installed tests PASS28.027s, native shared-cwd7PASS26.820s,
+native injected-crash3PASS18.094s. All fixture-owned processes/namespaces removed,
+provider turns0. Actual operator im1/im3 preview completed with2 distinct exact
+current attachments and no effects. R1-R9 resolved. R8 supersedes initial R2
+positional restriction: preserve current ID/name when projecting older slots.
+R7 explicit-resume intent alone was insufficient; resolved control alias is also
+required. No unresolved accepted blocker. Other native-inventory, uncertain prior
+launch, SSH and application-ownership safeguards remain outside this bounded fix.

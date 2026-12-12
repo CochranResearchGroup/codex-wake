@@ -25,7 +25,7 @@ C='33333333-3333-4333-8333-333333333333'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class HereCatalogTests(unittest.TestCase):
-    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True, correction=False, selected_index=0):
+    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True, correction=False, selected_index=0, collision=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=fixture(root,version='99.0.0',native_version='99.0.0')
             selected=root/'codex'
@@ -64,10 +64,26 @@ class HereCatalogTests(unittest.TestCase):
                         resource=dict(target=dict(workspace='fixture',host=socket.gethostname(),environment='posix',presentation='tmux'),
                             terminal_session='fixture',terminal_server=server,server_generation='old-server',
                             window=dict(window_id='@old',name='old-project',index=0,panes=[dict(pane_id='%old',pane_current_path=str(old))]))
-                        EnvironmentRoster(root).observe(dict(observed_at=1),[resource])
+                        resources=[resource]
+                        if collision:
+                            from copy import deepcopy
+                            resource['window']['index']=1
+                            native_view=deepcopy(resource);native_view['window'].update(window_id='@native-old',name='old-native',index=9,
+                                panes=[dict(pane_id='%native-old',pane_current_path=str(cwd))])
+                            binding=dict(fresh=True,runtime='codex',namespace=home.name,conversation_id=A,account=home.name,
+                                root=str(cwd),source='native_metadata',native_source=dict(home=str(home),home_generation='old',
+                                    endpoint=endpoint,executable=str(selected),build_sha256=hashlib.sha256(selected.read_bytes()).hexdigest(),model_provider='fixture'))
+                            native_view['traits']=dict(panes=[dict(pane_id='%native-old',traits=dict(harness=dict(status='observed',value='codex'),account=dict(status='observed',value=home.name),session_presence=dict(status='observed',value='present')),binding=binding)])
+                            resources.append(native_view)
+                        EnvironmentRoster(root).observe(dict(observed_at=1),resources)
+                        if collision:
+                            from codex_wake.restore_local import capture_record
+                            saved_native=[t for g in EnvironmentRoster(root).inventory()['sessions'] for t in g['tabs'] if t['panes'][0].get('binding')]
+                            self.assertEqual(len(saved_native),1,EnvironmentRoster(root).inventory())
+                            self.assertIsNone(capture_record(saved_native[0])[1])
                         output=root/'preview.json'
                         command=shlex.join(['env','PYTHONPATH='+str(Path(codex_wake.__file__).resolve().parent.parent),sys.executable,
-                            '-m','codex_wake.entrypoint','--wake-root',str(root),'restore','--here','--preview','--json'])
+                            '-m','codex_wake.entrypoint','--wake-root',str(root),'restore',*(['--title','peer0'] if collision else ['--here']),'--preview','--json'])
                         tmux('respawn-pane','-k','-t',pane,'-c',str(cwd),command+' > '+shlex.quote(str(output))+' 2> '+shlex.quote(str(output)+'.stderr')+'; sleep 30')
                         until=time.monotonic()+10
                         while not output.exists() or not output.stat().st_size:
@@ -145,3 +161,10 @@ class HereCatalogTests(unittest.TestCase):
     def test_other_tabs_recorded_session_is_reserved_before_recency(self):
         row=self.scenario(sessions=3,peers=3,selected_index=1,correction='other')
         self.assertEqual(row['panes'][0]['binding']['conversation_id'],C)
+
+    def test_current_view_index_collision_does_not_restore_an_unselected_old_layout(self):
+        value=self.scenario(sessions=2,peers=2,cli_preview=True,collision=True)
+        self.assertEqual(value['status'],'completed',value)
+        self.assertEqual(len(value['outcomes']),1,value)
+        self.assertEqual(value['outcomes'][0]['conversation_id'],A)
+        self.assertEqual(value['outcomes'][0]['expected'],dict(index=1,session='fixture',title='peer0'))
