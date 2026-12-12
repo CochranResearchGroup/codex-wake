@@ -47,13 +47,16 @@ class CurrentViewTests(unittest.TestCase):
         row=self.scenario(renamed=True)[0]
         self.assertEqual(row['requested_destination'],dict(index=0,title='renamed'))
 
-    def test_two_current_views_do_not_claim_single_view_recency(self):
-        row=self.scenario(peers=2)[0]
-        self.assertEqual(row['binding_resolution_error'],'recent_session_assignment_ambiguous')
+    def test_current_shell_missing_from_pin_gets_its_own_recent_session(self):
+        rows=self.scenario(peers=2)
+        self.assertEqual(len(rows),2)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A])
+        self.assertTrue(all(r['binding_selection']['evidence']=='current_cwd_recency' for r in rows))
 
     def test_two_intended_saved_views_do_not_collapse_to_one_surviving_view(self):
         rows=self.scenario(saved_views=2)
-        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[A,B])
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A])
+        self.assertTrue(all(not r.get('binding_resolution_error') for r in rows),rows)
         self.assertTrue(all((r.get('binding_selection') or {}).get('evidence')!='current_single_tab_cwd' for r in rows))
 
     def test_layout_only_saved_shell_is_not_an_intended_native_session_view(self):
@@ -64,3 +67,8 @@ class CurrentViewTests(unittest.TestCase):
     def test_unique_directory_in_another_session_does_not_steal_saved_view(self):
         row=self.scenario(different_session=True)[0]
         self.assertEqual(row.get('binding_resolution_error'),'recent_session_assignment_ambiguous')
+
+    def test_shared_saved_tabs_fall_back_to_distinct_recent_sessions(self):
+        rows=self.scenario(peers=2,saved_views=2)
+        self.assertTrue(all(not r.get('binding_resolution_error') for r in rows),rows)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A])

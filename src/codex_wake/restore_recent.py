@@ -40,7 +40,7 @@ def _slot(tab):
 
 
 def _terminal_rows(server):
-    fields = ('session_name', 'window_id', 'window_index', 'window_name', 'pane_current_path')
+    fields = ('session_name', 'window_id', 'window_index', 'window_name', 'pane_current_path', 'pane_id', 'pane_pid', 'pane_current_command', 'window_linked', '@codex-bots-owner')
     value = subprocess.run(['tmux', '-S', server, 'list-panes', '-a', '-F',
                             '\t'.join('#{' + field + '}' for field in fields)],
                            text=True, capture_output=True, timeout=2)
@@ -53,8 +53,8 @@ def _terminal_rows(server):
             raise ValueError('Current terminal index is invalid')
         key = row['session_name'], row['window_id']
         window = windows.setdefault(key, dict(server=server, session=row['session_name'],window_id=row['window_id'],
-            index=int(row['window_index']), title=row['window_name'], panes=[]))
-        window['panes'].append(dict(cwd=row['pane_current_path']))
+            index=int(row['window_index']), title=row['window_name'],linked=row['window_linked']!='0',app_owner=row['@codex-bots-owner'] or None,panes=[]))
+        window['panes'].append(dict(cwd=row['pane_current_path'],pane_id=row['pane_id'],pid=row['pane_pid'],command=row['pane_current_command']))
     return list(windows.values())
 
 
@@ -145,6 +145,14 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             for i in members:
                 tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
             continue
+        from .restore_recency_assignment import group_plan
+        try:
+            plans,extras=group_plan(roster.directory.parent,tabs,members,native,fresh_current,home,cwd,catalog,pending,authoritative)
+        except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):
+            plans,extras={},[]
+        for extra in extras:
+            group=next(g for g in result if g['tabs'] and g['tabs'][0]['server']==extra['server'] and g['tabs'][0]['session']==extra['session'])
+            if not any(t.get('window_id')==extra['window_id'] and t.get('server_generation')==extra['server_generation'] for t in group['tabs']):group['tabs'].append(extra)
         names = Counter(tabs[i]['title'] for i in members)
         _, current_names = _roles([*tabs, *current], home, cwd, tabs[members[0]].get('host'))
         intended=[tab for tab in tabs if any(p.get('harness')=='codex' or
@@ -173,6 +181,12 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
                 evidence[i] = ('exact_session_name' if options[i] and options[i][0] in named
                                else 'recorded_tab_lineage')
+            if i in plans and not interrupted:
+                (identifier,proof),destination=plans[i]
+                options[i]=[identifier]
+                evidence[i]=('current_single_tab_cwd' if len(saved_positions)==1 and len(fresh_positions)==1 else proof)
+                if destination:
+                    tab['requested_destination']=dict(index=destination['index'],title=destination['title'])
             if interrupted:
                 identifier = interrupted[0][1]['identity']['conversation_id']
                 if len(interrupted) != 1 or identifier not in options[i] or options[i][0] != identifier:
@@ -190,7 +204,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         rank = {row['id']: position for position, row in enumerate(catalog)}
         unassigned = [rank[row['id']] for row in catalog if row['id'] not in known]
         for i, choices in options.items():
-            if choices and unassigned and min(unassigned) < rank[choices[0]]:
+            if i not in plans and choices and unassigned and min(unassigned) < rank[choices[0]]:
                 tabs[i].setdefault('binding_resolution_error', 'recent_session_assignment_ambiguous')
         first = defaultdict(list)
         for i, choices in options.items():
@@ -232,4 +246,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             tab['binding_selection'] = dict(source='native_catalog', evidence=evidence[i],
                 previous_conversation_id=previous, selected_conversation_id=selected,
                 logical_tab_key=_logical_key(tab, native[i]))
+            if i in plans and plans[i][1]:
+                destination=plans[i][1]
+                tab['binding_selection']['attachment']=dict(server_generation=destination['server_generation'],window_id=destination['window_id'],pane_id=destination['panes'][0]['pane_id'])
     return result
