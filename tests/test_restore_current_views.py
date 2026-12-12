@@ -12,6 +12,7 @@ from codex_wake.restore_recent import resolve
 
 A='11111111-1111-4111-8111-111111111111'
 B='22222222-2222-4222-8222-222222222222'
+C='33333333-3333-4333-8333-333333333333'
 
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
@@ -27,7 +28,7 @@ class CurrentViewTests(unittest.TestCase):
             try:
                 for index in range(peers-1):tm('new-window','-d','-t','fixture:','-n','peer'+str(index),'-c',directory,'bash --noprofile --norc -i')
                 binding=dict(runtime='codex',source='native_metadata',account='codex',home=str(home),home_generation='old',endpoint='unix:///missing/native',executable='/bin/true',build_sha256='a'*64,model_provider='fixture',conversation_id=A,root=directory)
-                tabs=[dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=27+index,title='project' if not index else 'other-saved',window_id='@old'+str(index),server_generation='old-server',panes=[dict(pane_id='%old',cwd=directory,harness='codex',account='codex',binding=dict(binding,conversation_id=A if index==0 else B))]) for index in range(saved_views)]
+                tabs=[dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=27+index,title='project' if not index else 'other-saved',window_id='@old'+str(index),server_generation='old-server',panes=[dict(pane_id='%old',cwd=directory,harness='codex',account='codex',binding=dict(binding,conversation_id=A if index==0 else B if index==1 else C))]) for index in range(saved_views)]
                 if layout_peer:
                     tabs.append(dict(tabs[0],index=99,title='ordinary-layout',panes=[dict(pane_id='%layout',cwd=directory)]))
                 if different_session:tm('rename-session','-t','fixture','other-session')
@@ -72,3 +73,9 @@ class CurrentViewTests(unittest.TestCase):
         rows=self.scenario(peers=2,saved_views=2)
         self.assertTrue(all(not r.get('binding_resolution_error') for r in rows),rows)
         self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A])
+
+    def test_exhausted_batch_pool_holds_only_extra_view_without_blocking_assigned_peers(self):
+        rows=self.scenario(peers=3,saved_views=3)
+        self.assertTrue(all(not r.get('binding_resolution_error') for r in rows[:2]),rows)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows[:2]],[B,A])
+        self.assertEqual(rows[2]['binding_resolution_error'],'recent_sessions_exhausted')

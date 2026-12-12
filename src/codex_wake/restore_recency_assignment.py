@@ -96,10 +96,10 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
             if remaining:
                 destinations[i]=remaining[0];used.add(remaining[0]['window_id'])
         for i,v in destinations.items():
-            if v['window_id'] in assignments:plans[i]=(assignments[v['window_id']],v)
+            plans[i]=(assignments.get(v['window_id'],(None,'current_cwd_recency')),v)
         for i in scoped:
-            if i not in destinations and not pending.get(_logical_key(tabs[i],native[i])) and pool:
-                plans[i]=((pool.pop(0),'current_cwd_recency'),None)
+            if i not in destinations and not pending.get(_logical_key(tabs[i],native[i])):
+                plans[i]=((pool.pop(0) if pool else None,'current_cwd_recency'),None)
         for v in available:
             if v['window_id'] in used or v['window_id'] not in assignments:continue
             identifier,evidence=assignments[v['window_id']]

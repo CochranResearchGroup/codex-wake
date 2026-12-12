@@ -183,7 +183,8 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                                else 'recorded_tab_lineage')
             if i in plans and not interrupted:
                 (identifier,proof),destination=plans[i]
-                options[i]=[identifier]
+                options[i]=[identifier] if identifier else []
+                if not identifier:tab['binding_resolution_error']='recent_sessions_exhausted'
                 evidence[i]=('current_single_tab_cwd' if len(saved_positions)==1 and len(fresh_positions)==1 else proof)
                 if destination:
                     tab['requested_destination']=dict(index=destination['index'],title=destination['title'])
@@ -194,7 +195,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 else:
                     evidence[i] = 'interrupted_restore'
             if not options[i]:
-                tab['binding_resolution_error'] = 'recent_session_not_identified'
+                tab.setdefault('binding_resolution_error','recent_session_not_identified')
         known = {identifier for values in records.values() for identifier in values}
         known.update(identifier for i in members if evidence[i] == 'exact_session_name' for identifier in options[i])
         for row in current:

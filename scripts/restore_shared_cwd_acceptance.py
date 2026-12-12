@@ -41,7 +41,9 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     until=time.monotonic()+30
     while not output.exists() or not output.stat().st_size:
         assert time.monotonic()<until;time.sleep(.05)
-    here=json.loads(output.read_text());assert here['outcomes'][0]['conversation_id']==expected[1],here
+    here=json.loads(output.read_text());report['here_preview']=here
+    assert 'outcomes' in here,here
+    assert here['outcomes'][0]['conversation_id']==expected[1],here
     assert here['outcomes'][0]['status']=='restoreable',here
     preview=restore('--all','--preview');rows=[r for r in preview['outcomes'] if r.get('conversation_id')]
     assert [r['conversation_id'] for r in rows]==expected,preview
