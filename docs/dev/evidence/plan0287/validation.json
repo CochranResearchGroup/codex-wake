@@ -1,27 +1,29 @@
 {
   "status": "PASS",
-  "source_commit": "dc0720563947498c31916d974e106c11d62a441f",
+  "source_commit": "39ff2ed4372f8cdb9c3bdfe10a1b00fca2ff1654",
   "checks": [
     "installed-roster-three-exact-native-conversations",
     "cwd-account-build-remote-endpoint-observed",
     "real-here-in-zsh-matches-global-shared-cwd-pool",
     "old-one-view-pin-discovers-three-current-shell-views-with-distinct-newest-sessions",
     "three-real-native-resumes-reuse-original-names-and-window-count",
-    "repeat-retains-exact-bindings-no-recency-reshuffle-or-duplicate-client"
+    "repeat-retains-exact-bindings-no-recency-reshuffle-or-duplicate-client",
+    "old-pending-id-cannot-shadow-exact-current-tab-selection"
   ],
   "provider_turns": 0,
   "production_touched": false,
-  "elapsed_seconds": 40.97,
+  "elapsed_seconds": 26.82,
   "owned_processes_remaining": [],
   "owned_environment_processes_remaining": [],
   "trap_requests": [],
   "installed_tests": {
-    "passed": 36,
-    "seconds": 46.76
+    "passed": 39,
+    "seconds": 28.027,
+    "command": "PYTHONPATH=tests python -m unittest test_restore_here_catalog test_restore_current_views test_restore_binding_evidence test_manual_restore_placement test_session_catalog test_session_binding_corrections -v"
   },
   "pending_native": {
     "status": "PASS",
-    "source_commit": "dc0720563947498c31916d974e106c11d62a441f",
+    "source_commit": "39ff2ed4372f8cdb9c3bdfe10a1b00fca2ff1654",
     "checks": [
       "installed-roster-three-exact-native-conversations",
       "cwd-account-build-remote-endpoint-observed",
@@ -29,12 +31,12 @@
     ],
     "provider_turns": 0,
     "production_touched": false,
-    "elapsed_seconds": 29.73,
+    "elapsed_seconds": 18.094,
     "owned_processes_remaining": [],
     "owned_environment_processes_remaining": [],
     "trap_requests": []
   },
-  "native_checks_executed": 9,
+  "native_checks_executed": 10,
   "hosted_ci": "skipped per operator cost policy",
   "operator_restores": 0,
   "operator_input": 0,
@@ -43,6 +45,16 @@
   "retained_failures": [
     "Preceding native pending helper failed before injection with no child output; updated controlled build fixture retained.",
     "Next pending journey injected crash then retry exit2 due temporary view synthesized as another same-title tab; staging ownership fixed.",
-    "Initial native invocation and predicate-collision failures retained; corrected before source-qualified package."
-  ]
+    "Initial native invocation and predicate-collision failures retained; corrected before source-qualified package.",
+    "Historical pending ID shadowed a separately bound current tab; current stable attachment identity now retained.",
+    "Supported control alias was rejected by explicit reader; known alias is resolved before reading and reported home validated.",
+    "Current and old layout numeric index collision broadened selection and raised zip length error; complete tab identity now used."
+  ],
+  "operator_preview": {
+    "status": "completed",
+    "selected": 2,
+    "already_attached": 2,
+    "selection": "--title im1 --title im3 --preview --json",
+    "effects": 0
+  }
 }

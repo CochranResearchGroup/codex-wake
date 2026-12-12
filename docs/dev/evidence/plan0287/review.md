@@ -1,6 +1,6 @@
 # P287 review
 
-Frozen base b7b314cf, reviewed candidate eb4a8d7b. Spec LOCAL-P287 and operator
+Frozen base b7b314cf; initial review eb4a8d7b, final qualified runtime39ff2ed4. Spec LOCAL-P287 and operator
 correction: bindings first, recency absent binding; same-cwd order may be mixed.
 Primary serial Standards/Spec review; no workers. Sources AGENTS, policies0005,
 0006,0014,0016,0017, docs/agents/runtime-proof.md and Fowler smell baseline.
@@ -135,3 +135,14 @@ Initial collision fixture required corrected account evidence; qualified fixture
 then reproduced the exact product error and passes after fix. Temporary R7 debug
 instrumentation removed; private diagnostic receipts retained. Final qualification
 must cover current alias + collision + crash reuse, not just initial recency case.
+
+## Final adjudication
+
+Exact source39ff2ed4:39 installed tests PASS28.027s, native shared-cwd7PASS26.820s,
+native injected-crash3PASS18.094s. All fixture-owned processes/namespaces removed,
+provider turns0. Actual operator im1/im3 preview completed with2 distinct exact
+current attachments and no effects. R1-R9 resolved. R8 supersedes initial R2
+positional restriction: preserve current ID/name when projecting older slots.
+R7 explicit-resume intent alone was insufficient; resolved control alias is also
+required. No unresolved accepted blocker. Other native-inventory, uncertain prior
+launch, SSH and application-ownership safeguards remain outside this bounded fix.
