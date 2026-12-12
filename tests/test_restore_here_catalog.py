@@ -24,7 +24,7 @@ B='22222222-2222-4222-8222-222222222222'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class HereCatalogTests(unittest.TestCase):
-    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True):
+    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True, correction=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=fixture(root,version='99.0.0',native_version='99.0.0')
             selected=root/'codex'
@@ -70,6 +70,17 @@ class HereCatalogTests(unittest.TestCase):
                             self.assertLess(time.monotonic(),until,(Path(str(output)+'.stderr').read_text() if Path(str(output)+'.stderr').exists() else 'no stderr',tmux('capture-pane','-p','-t',pane)))
                             time.sleep(.02)
                         return json.loads(output.read_text())
+                    if correction:
+                        from codex_wake.session_binding_corrections import Corrections
+                        session=target['session_id']
+                        (root/'controller-tabs.json').write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(kind='tmux',socket_path=server,session_id=session)))))
+                        (root/'controller-tabs.json').chmod(0o600)
+                        args=dict(home=str(home),workspace='fixture',pane=pane,thread_id=A)
+                        corrections=Corrections(root)
+                        proposal=corrections.execute('environment.discovery.bindings.preview',args)
+                        corrections.execute('environment.discovery.bindings.correct',dict(args,expected_snapshot=proposal['snapshot'],idempotency_key='explicit-current-tab'))
+                        if correction=='replaced':
+                            tmux('respawn-pane','-k','-t',pane,'-c',str(cwd),'/bin/bash --noprofile --norc')
                     row=select_current(root,groups,target)
                     self.assertEqual(tmux('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}'),before)
                     return row
@@ -103,3 +114,16 @@ class HereCatalogTests(unittest.TestCase):
     def test_missing_native_store_metadata_is_a_selection_error(self):
         with self.assertRaisesRegex(ValueError,'Native server'):
             self.scenario(native_home=False)
+
+    def test_explicit_current_tab_correction_recovers_among_shared_cwd_peers_absent_from_pin(self):
+        row=self.scenario(sessions=2,peers=2,correction=True)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],A)
+        self.assertEqual(row['title'],'new-project')
+        self.assertTrue(row['binding_selection']['recovery_association'])
+
+    def test_correction_does_not_transfer_to_replaced_pane_process(self):
+        with self.assertRaisesRegex(ValueError,'No unique current tab') as caught:
+            self.scenario(sessions=2,peers=2,correction='replaced')
+        self.assertEqual(caught.exception.recovery['action'],'preview_and_choose_exact_session')
+        self.assertIn('sessions bindings preview',caught.exception.recovery['commands'][0])
+        self.assertFalse(caught.exception.recovery['terminal_effects'])

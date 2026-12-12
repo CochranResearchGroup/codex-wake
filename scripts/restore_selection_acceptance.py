@@ -31,6 +31,7 @@ def main():
     parser.add_argument('--recent-single-pin-only', action='store_true', help='Qualify old one-tab pin with newer same-cwd peers')
     parser.add_argument('--recent-moved-only', action='store_true', help='Qualify single-view recency after replacement and renumbering')
     parser.add_argument('--recent-only', action='store_true', help='Qualify current-store per-tab recency selection')
+    parser.add_argument('--associated-here-only', action='store_true', help='Qualify explicit current-tab recovery among same-cwd peers absent from pin')
     parser.add_argument('--unbound-here-only', action='store_true', help='Qualify real invoking-tab restore absent from an older pinned layout')
     parser.add_argument('--retired-build-only', action='store_true', help='Qualify exact restore after historical stock executable retirement')
     parser.add_argument('--home-store-only', action='store_true', help='Qualify restored store with changed filesystem generation')
@@ -40,7 +41,7 @@ def main():
     parser.add_argument('--corrections-only', action='store_true', help='Qualify explicit correction against native store with protected terminal state')
     parser.add_argument('--bound-restore-only', action='store_true')
     args = parser.parse_args()
-    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.retired_build_only, args.unbound_here_only, args.recent_only, args.recent_moved_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only, args.corrections_only, args.launches_only, args.binding_observer_only, args.bound_restore_only)) > 1:
+    if sum((args.here_only, args.partial_history, args.in_place, args.home_store_only, args.retired_build_only, args.associated_here_only, args.unbound_here_only, args.recent_only, args.recent_moved_only, args.recent_single_pin_only, args.recent_overlap_only, args.recent_stale_context_only, args.recent_pending_only, args.bindings_only, args.identity_config_only, args.corrections_only, args.launches_only, args.binding_observer_only, args.bound_restore_only)) > 1:
         parser.error('--here-only and --partial-history select different acceptance journeys')
     os.umask(0o077)
     import codex_wake
@@ -66,8 +67,8 @@ def main():
     modules = ['cli', 'restore_cli', 'restore_local', 'restore_selection', 'tab_recovery', 'wake_restore_placement', 'restore_batch', 'restore_assignment', 'restore_history', 'restore_in_place']
     if args.recent_moved_only or args.recent_only or args.recent_single_pin_only or args.recent_overlap_only or args.recent_stale_context_only or args.recent_pending_only:
         modules.extend(['restore_recent', 'environment_roster'])
-    if args.unbound_here_only:
-        modules.append('restore_here_catalog')
+    if args.unbound_here_only or args.associated_here_only:
+        modules.extend(['restore_here_catalog','session_binding_corrections'])
     if args.retired_build_only:
         modules.append('restore_build')
     if args.here_only:
@@ -272,6 +273,9 @@ def main():
             elif args.recent_only:
                 from restore_recent_acceptance import recent_case
                 recent_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
+            elif args.associated_here_only:
+                from restore_here_catalog_acceptance import unbound_here_case
+                unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake,args.binary,seed_native,associated=True)
             elif args.unbound_here_only:
                 from restore_here_catalog_acceptance import unbound_here_case
                 unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake,args.binary,seed_native)

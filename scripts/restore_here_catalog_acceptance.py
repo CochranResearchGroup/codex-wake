@@ -7,7 +7,7 @@ import subprocess
 import time
 
 
-def unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake,binary,seed_native):
+def unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake,binary,seed_native,*,associated=False):
     from codex_wake.environment_roster import EnvironmentRoster
     from codex_wake.restore_history import RecoveryHistory
     manifest=root/'builds.json'
@@ -26,6 +26,22 @@ def unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,pr
     identifier,_=seed_native('unbound-sdk',cwd=project);ids.append(identifier)
     target=tmux('new-window','-dP','-F','#{window_id}','-t','fixture:','-n','unbound-sdk','-c',str(project),
         "env PS1='fixture$ ' bash --noprofile --norc -i")
+    if associated:
+        second,_=seed_native('second-same-directory',cwd=project);ids.append(second)
+        peer=tmux('new-window','-dP','-F','#{window_id}','-t','fixture:','-n','peer','-c',str(project),
+            "env PS1='fixture$ ' bash --noprofile --norc -i")
+        pane=tmux('display-message','-p','-t',target,'#{pane_id}')
+        def association(verb,*extra):
+            return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),
+                'sessions','bindings',verb,'--home',env['CODEX_HOME'],'--workspace','fixture','--pane',pane,*extra,'--json'],env=env,text=True,timeout=10))
+        candidates=association('preview')
+        assert {r['id'] for r in candidates['candidates']}=={identifier,second},candidates
+        assert not (wake/'tab-binding-corrections').exists()
+        proposal=association('preview','--thread-id',identifier)
+        correction=association('correct','--thread-id',identifier,'--expected-snapshot',proposal['snapshot'],'--idempotency-key','fixture-current-unbound')
+        assert correction['status']=='corrected' and correction['terminal_effects'] is False,correction
+        peer_before=tmux('display-message','-p','-t',peer,'#{window_id} #{pane_id} #{pane_pid}')
+        report['checks'].append('same-cwd-recovery-candidates-scoped-and-explicit-correction-recorded-without-launch')
     before=tmux('list-windows','-a','-F','#{window_id} #{window_name}')
     def invoke(label, preview=False):
         output=root/(label+'.json')
@@ -41,6 +57,7 @@ def unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,pr
     row=preview['outcomes'][0]
     assert preview['selected_state']==pin and row['conversation_id']==identifier and row['status']=='restoreable',preview
     assert row['binding_selection']['evidence']=='unbound_unique_catalog',row
+    if associated:assert row['binding_selection']['recovery_association']==correction['receipt_id'],row
     report['checks'].append('real-here-preview-finds-exact-conversation-absent-from-active-pin')
     restored=invoke('unbound-apply')
     row=restored['outcomes'][0]
@@ -53,6 +70,11 @@ def unbound_here_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,pr
         time.sleep(.05)
     assert len(bindings()[identifier])==1
     report['checks'].append('single-exact-native-client-after-unbound-here-restore')
+    if associated:
+        assert tmux('display-message','-p','-t',peer,'#{window_id} #{pane_id} #{pane_pid}')==peer_before
+        assert not bindings().get(second)
+        report['checks'].append('explicit-selected-client-only-peer-process-preserved-no-duplicate-window')
+        return
     # Recheck the live native attachment without typing into the active TUI.
     from codex_wake.restore_local import LocalRecovery,capture_record
     from codex_wake.restore_here_catalog import select_unbound

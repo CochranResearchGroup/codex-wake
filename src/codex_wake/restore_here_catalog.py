@@ -1,5 +1,6 @@
 """Exact current-store fallback for an invoking tab absent from an older pin."""
 import os
+import shlex
 import subprocess
 import time
 from pathlib import Path
@@ -13,6 +14,31 @@ from .restore_recent import _terminal_rows
 from .runtime_identity_key import codex_identity
 from .session_catalog import recent
 from .shared_app_server import SharedAppServerReader
+
+
+class UnboundSelectionError(ValueError):
+    def __init__(self, message, root, template, target, accounts):
+        super().__init__(message)
+        self.recovery=dict(action='preview_and_choose_exact_session',terminal_effects=False,
+            commands=[shlex.join(['codex-wake','--wake-root',str(root),'sessions','bindings','preview',
+                '--home',account['home'],'--workspace',template['workspace'],'--pane',target['pane_id']])
+                for account in accounts])
+
+
+def _current_correction(root,template,target,context,pane):
+    from .session_binding_corrections import Corrections
+    from .process import process_identity
+    expected=dict(host=template['host'],environment=template.get('environment',os.name),
+        uid=os.getuid(),provider='codex',workspace=template['workspace'],server=target['server'],
+        server_generation=context.get('server_generation'),session=target['session'],
+        session_id=target['session_id'],window_id=target['window_id'],pane_id=target['pane_id'],
+        process=process_identity(int(pane['pid'])))
+    if not expected['server_generation'] or not expected['process']:return None
+    matches=[r for r in Corrections(root).list() if r['cwd']==target.get('cwd') and
+             all(r['target'].get(k)==v for k,v in expected.items())]
+    homes={r['home'] for r in matches}
+    if len(homes)>1:raise ValueError('Multiple native stores claim this current tab; choose an exact store association.')
+    return max(matches,key=lambda r:r['sequence'],default=None)
 
 
 def select_unbound(root, sessions, target):
@@ -38,29 +64,31 @@ def _select_unbound(root, sessions, target):
     if 'pane_pid' in target and str(pane['pid'])!=str(target['pane_pid']):
         raise ValueError('Invoking pane process changed during selection.')
     cwd=target.get('cwd')
-    peers=[row for row in _terminal_rows(target['server']) if any(p.get('cwd')==cwd for p in row['panes'])]
-    if (len(peers)!=1 or peers[0]['session']!=target['session']
-            or peers[0]['title']!=target['title'] or peers[0]['index']!=target['index']):
-        raise ValueError('No unique current tab owns this working directory; saved binding evidence is required.')
     owner=owner_from_root(root)
     accounts=owner.accounts.execute('accounts.list',{})['accounts']
     if len(accounts)>128:raise ValueError('Registered account capacity exceeded.')
+    correction=_current_correction(root,template,target,context,pane)
+    peers=[row for row in _terminal_rows(target['server']) if any(p.get('cwd')==cwd for p in row['panes'])]
+    if not correction and (len(peers)!=1 or peers[0]['session']!=target['session']
+            or peers[0]['title']!=target['title'] or peers[0]['index']!=target['index']):
+        raise UnboundSelectionError('No unique current tab owns this working directory; saved binding evidence is required.',root,template,target,accounts)
     candidates=[];seen=set()
     for account in accounts:
         home=Path(account['home']).resolve()
+        if correction and str(home)!=correction['home']:continue
         if home in seen:continue
         seen.add(home)
         if not any(p.stem[6:].isdigit() for p in home.glob('state_*.sqlite')):continue
         for attempt in range(2):
             try:
-                catalog=recent(home,cwd=cwd,limit=2)
+                catalog=recent(home,cwd=cwd,thread_id=correction['conversation_id'] if correction else None,archived=bool(correction),limit=2)
                 break
             except InventoryError as error:
                 if attempt or error.code!='stale_cursor':raise
         if not catalog['complete']:raise ValueError('Current native catalog evidence is unavailable.')
         candidates.extend((account,home,row) for row in catalog['sessions'])
         if catalog['next_cursor'] or len(candidates)>1:
-            raise ValueError('No unique saved conversation matches this unbound tab; select an exact session.')
+            raise UnboundSelectionError('No unique saved conversation matches this unbound tab; select an exact session.',root,template,target,accounts)
     if len(candidates)!=1:return None
     account,home,session=candidates[0]
     endpoint='unix://'+str((home/'app-server-control/app-server-control.sock').resolve(strict=True))
@@ -90,12 +118,14 @@ def _select_unbound(root, sessions, target):
         server_generation=context.get('server_generation'),window_id=target['window_id'],
         index=target['index'],title=target['title'],panes=[dict(pane_id=target['pane_id'],cwd=cwd,harness='codex',account=home.name,binding=binding)],
         binding_selection=dict(source='native_catalog',evidence='unbound_unique_catalog',
-            previous_conversation_id=None,selected_conversation_id=identifier))
+            previous_conversation_id=None,selected_conversation_id=identifier,
+            **({'recovery_association':correction['receipt_id']} if correction else {})))
 
 
 def revalidate(root, tab):
     target=dict(server=tab['server'],session=tab['session'],session_id=tab['restore_target']['session_id'],
         window_id=tab['window_id'],pane_id=tab['panes'][0]['pane_id'],index=tab['index'],title=tab['title'],cwd=tab['panes'][0]['cwd'])
     selected=select_unbound(root,[dict(tabs=[tab])],target)
-    if not selected or selected['panes'][0]['binding']!=tab['panes'][0]['binding']:
+    if (not selected or selected['panes'][0]['binding']!=tab['panes'][0]['binding']
+            or selected['binding_selection'].get('recovery_association')!=tab['binding_selection'].get('recovery_association')):
         raise ValueError('Unbound catalog selection changed during restore; rerun from the tab.')
