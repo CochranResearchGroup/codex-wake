@@ -166,7 +166,8 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             unique_name = (current_complete and names[tab['title']] == 1
                            and len(current_names[tab['title']]) == 1)
             named = [row['id'] for row in catalog if row['name'] == tab['title']] if unique_name else []
-            if current_complete and len(saved_positions)==1 and len(fresh_positions)==1:
+            if (current_complete and len(saved_positions)==1 and len(fresh_positions)==1
+                    and next(iter(fresh_positions))[:2]==(tab['server'],tab['session'])):
                 options[i], evidence[i] = [row['id'] for row in catalog], 'current_single_tab_cwd'
             else:
                 options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]

@@ -16,7 +16,7 @@ B='22222222-2222-4222-8222-222222222222'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class CurrentViewTests(unittest.TestCase):
-    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False):
+    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=root/'codex';home.mkdir();server=str(root/'tmux')
             with sqlite3.connect(home/'state_5.sqlite') as db:
@@ -30,6 +30,7 @@ class CurrentViewTests(unittest.TestCase):
                 tabs=[dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=27+index,title='project' if not index else 'other-saved',window_id='@old'+str(index),server_generation='old-server',panes=[dict(pane_id='%old',cwd=directory,harness='codex',account='codex',binding=dict(binding,conversation_id=A if index==0 else B))]) for index in range(saved_views)]
                 if layout_peer:
                     tabs.append(dict(tabs[0],index=99,title='ordinary-layout',panes=[dict(pane_id='%layout',cwd=directory)]))
+                if different_session:tm('rename-session','-t','fixture','other-session')
                 before=tm('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}:#{window_name}')
                 rows=resolve(EnvironmentRoster(root),[dict(tabs=tabs)],current=tabs,current_complete=True)[0]['tabs']
                 self.assertEqual(tm('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}:#{window_name}'),before)
@@ -59,3 +60,7 @@ class CurrentViewTests(unittest.TestCase):
         row=self.scenario(layout_peer=True)[0]
         self.assertNotIn('binding_resolution_error',row,row)
         self.assertEqual(row['panes'][0]['binding']['conversation_id'],B)
+
+    def test_unique_directory_in_another_session_does_not_steal_saved_view(self):
+        row=self.scenario(different_session=True)[0]
+        self.assertEqual(row.get('binding_resolution_error'),'recent_session_assignment_ambiguous')
