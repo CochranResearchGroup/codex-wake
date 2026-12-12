@@ -55,6 +55,9 @@ def _binding_in_tab(tab, context, binding, prior, cwd):
     target = tab.get('restore_target')
     if target:
         return binding['window_id'] == target['window_id']
+    if (tab.get('binding_selection') or {}).get('evidence')=='current_single_tab_cwd':
+        matches=[w for w in context['windows'] if any(p['pane_current_path']==cwd for p in w['panes'])]
+        return len(matches)==1 and matches[0]['window_id']==binding['window_id']
     proof=(tab.get('binding_selection') or {}).get('attachment')
     if proof and proof.get('server_generation')==context.get('server_generation') and all(
             proof.get(k)==binding.get(k) for k in ('window_id','pane_id')):return True
@@ -312,7 +315,7 @@ class LocalRecovery:
         if not pending and selection.get('evidence') == 'current_single_tab_cwd':
             current = [window for window in context['windows'] if any(
                 pane['pane_current_path'] == saved['identity']['root'] for pane in window['panes'])]
-            if (len(current) > 1 or binding['state'] == 'ready'
+            if (len(current) != 1 or binding['state'] == 'ready'
                     and binding['window_id'] not in {window['window_id'] for window in current}):
                 return dict(status='held', reason='recent_session_assignment_ambiguous')
         resume_stage = None
