@@ -117,3 +117,10 @@ ID; no new window solely for old-name mismatch. Historical slots may project ont
 current homes while current recorded IDs win. Current names are selectable aliases
 only when a qualified current attachment/destination exists. Pending older roles
 still cannot consume unrelated current bindings (R6). Requalify final package.
+
+R7 diagnostic resolved: app-server source was unavailable (SharedSourceError),
+so the allocator saw no live attachment evidence at all. It had passed the
+supported control symlink as an explicit endpoint; explicit readers reject links.
+Resolve that known home-owned control alias before reading, as unbound selection
+already does, then require reported home to match. Birth/UUID/endpoint diagnostic
+receipts retained. Do not claim prior explicit-resume-only change fixed it.

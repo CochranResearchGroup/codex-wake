@@ -68,7 +68,7 @@ def allocate(root, home, cwd, server, session, generation, views, catalog, *, cl
     control=Path(home)/'app-server-control/app-server-control.sock'
     if control.exists():
         from .sessions import observe
-        live=observe(endpoint='unix://'+str(control),socket_path=server,timeout=3,shell_metadata=True)
+        live=observe(endpoint='unix://'+str(control.resolve(strict=True)),socket_path=server,timeout=3,shell_metadata=True)
         if live.get('sources',{}).get('app_server',{}).get('home')==str(home):
             for row in live['sessions']:
                 if row.get('cwd')!=cwd:continue
