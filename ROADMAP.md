@@ -2073,6 +2073,6 @@ See [Plan0278](docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md).
 
 ## P287 | Persistent scheduler recovery
 
-OPEN LOCAL-P287: docs/dev/plans/0287-2026-12-12-persistent-scheduler-recovery.md.
+BLOCKED LOCAL-P287: docs/dev/plans/0287-2026-12-12-persistent-scheduler-recovery.md.
 Enabled schedules drive bounded independent recovery; explicit stop/maintenance
 and identity gates retained. Single primary lane plus disjoint recovery worker.

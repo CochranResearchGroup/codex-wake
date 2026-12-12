@@ -1,7 +1,7 @@
 # P287 | Persistent scheduler recovery
 
-Work item LOCAL-P287. Owner primary. Priority critical. State OPEN.
-Branch fix/persistent-scheduler-recovery. Work state IN_PROGRESS. WIP1.
+Work item LOCAL-P287. Owner primary. Priority critical. State BLOCKED.
+Branch fix/persistent-scheduler-recovery. Work state BLOCKED. WIP1.
 Problem: enabled recurring spam monitor stopped progressing after its supervisor
 exited cleanly; upgrades preserved inactivity without verifying schedule demand.
 Outcome: enabled persistent schedules drive independent bounded recovery, while
@@ -72,3 +72,11 @@ Final aggregate:46tests/45pass/1failure (existing consolidation fixture timed ou
 on root-local setup-error receipt); earlier43pass and unchanged baseline pass
 retained. Timing/qualification variability unresolved; keep draft blocked.
 Focused22/recurring19 and static/contract checks pass. No installation or merge.
+
+## Remote custody
+
+Draft PR871 source54cfe056. Wheel source parity430Python files; wheel-focused
+22tests pass (see private wheel receipt). State BLOCKED until native acceptance,
+aggregate fixture resolution and real notice-route qualification. No candidate
+installed; existing scheduler availability restored separately. Checkout retired
+after remote custody; reuse fix/persistent-scheduler-recovery for next packet.

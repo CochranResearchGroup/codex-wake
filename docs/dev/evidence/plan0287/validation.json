@@ -2,14 +2,74 @@
   "state": "SOURCE_IMPLEMENTED_QUALIFICATION_BLOCKED",
   "baseline": "b7b314cfee8a740c5ef86e33f9dc4b4251aae3e6",
   "version": "0.22.0.dev46",
-  "focused": {"tests": 22, "passed": 22, "seconds": 14.763},
-  "recurring": {"tests": 19, "passed": 19, "seconds": 28.823},
-  "earlier_supervisor_suite": {"tests": 43, "passed": 43, "seconds": 68.240},
-  "final_supervisor_suite": {"tests": 46, "passed": 45, "failed": 1, "seconds": 44.935, "failure": "consolidation qualification timed out waiting for root-local setup-error health"},
-  "unchanged_baseline_consolidation": {"passed": true, "seconds": 43.405},
-  "static_checks": ["fatal-name lint", "diff check", "policy wiring", "generated command reference", "unified contract"],
-  "review": {"axes": ["Standards", "Spec"], "accepted_findings": ["private-state symlink guards", "durable uncertain notice outcomes", "explicit upgrade activation versus staging", "strictly increasing root-bound progress", "operator stop even with invalid state"], "remaining": ["native lifecycle qualification", "aggregate consolidation fixture variability", "actual configured Slack bot delivery"]},
+  "focused": {
+    "tests": 22,
+    "passed": 22,
+    "seconds": 14.763
+  },
+  "recurring": {
+    "tests": 19,
+    "passed": 19,
+    "seconds": 28.823
+  },
+  "earlier_supervisor_suite": {
+    "tests": 43,
+    "passed": 43,
+    "seconds": 68.24
+  },
+  "final_supervisor_suite": {
+    "tests": 46,
+    "passed": 45,
+    "failed": 1,
+    "seconds": 44.935,
+    "failure": "consolidation qualification timed out waiting for root-local setup-error health"
+  },
+  "unchanged_baseline_consolidation": {
+    "passed": true,
+    "seconds": 43.405
+  },
+  "static_checks": [
+    "fatal-name lint",
+    "diff check",
+    "policy wiring",
+    "generated command reference",
+    "unified contract"
+  ],
+  "review": {
+    "axes": [
+      "Standards",
+      "Spec"
+    ],
+    "accepted_findings": [
+      "private-state symlink guards",
+      "durable uncertain notice outcomes",
+      "explicit upgrade activation versus staging",
+      "strictly increasing root-bound progress",
+      "operator stop even with invalid state"
+    ],
+    "remaining": [
+      "native lifecycle qualification",
+      "aggregate consolidation fixture variability",
+      "actual configured Slack bot delivery"
+    ]
+  },
   "runtime_candidate_installed": false,
-  "existing_release_availability_recovery": {"version": "0.22.0.dev45-9a7e457a", "action": "start existing supervisor only", "schedule_armed": true, "monitor_ready": true, "next_due_utc": "2026-12-12T06:00:00Z", "review_cursor_advanced": false},
-  "memory_disposition": "forbidden"
+  "existing_release_availability_recovery": {
+    "version": "0.22.0.dev45-9a7e457a",
+    "action": "start existing supervisor only",
+    "schedule_armed": true,
+    "monitor_ready": true,
+    "next_due_utc": "2026-12-12T06:00:00Z",
+    "review_cursor_advanced": false
+  },
+  "memory_disposition": "forbidden",
+  "draft_pr": 871,
+  "source_commit": "54cfe056da8b220bb863c6b88ecf740a9c58b22b",
+  "wheel": {
+    "source": "54cfe056da8b220bb863c6b88ecf740a9c58b22b",
+    "wheel_sha256": "b00417785afb18b53bcc7d1730c498e1e70a40f85e0f7abc6fe7d404d27c1e04",
+    "matched_source_files": 430,
+    "installed": false,
+    "focused_tests_passed": 22
+  }
 }
