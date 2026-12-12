@@ -52,7 +52,7 @@ def _terminal_rows(server):
         if not row['window_index'].isdigit():
             raise ValueError('Current terminal index is invalid')
         key = row['session_name'], row['window_id']
-        window = windows.setdefault(key, dict(server=server, session=row['session_name'],
+        window = windows.setdefault(key, dict(server=server, session=row['session_name'],window_id=row['window_id'],
             index=int(row['window_index']), title=row['window_name'], panes=[]))
         window['panes'].append(dict(cwd=row['pane_current_path']))
     return list(windows.values())
@@ -108,11 +108,12 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
     if not native:
         return result
     try:
-        current = [*current, *(row for server in {tabs[i]['server'] for i in native}
-                               for row in _terminal_rows(server))]
+        fresh_current=[row for server in {tabs[i]['server'] for i in native} for row in _terminal_rows(server)]
+        current = [*current, *fresh_current]
         current_complete = True
     except (ValueError, OSError, TypeError, subprocess.SubprocessError):
         current_complete = False
+        fresh_current=[]
     try:
         history = roster.binding_history([tabs[i] for i in native])
         pending = _pending(roster)
@@ -145,7 +146,11 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
             continue
         names = Counter(tabs[i]['title'] for i in members)
-        positions, current_names = _roles([*tabs, *current], home, cwd, tabs[members[0]].get('host'))
+        _, current_names = _roles([*tabs, *current], home, cwd, tabs[members[0]].get('host'))
+        intended=[tab for tab in tabs if any(p.get('harness')=='codex' or
+                  (p.get('binding') or {}).get('runtime')=='codex' for p in tab['panes'])]
+        saved_positions,_=_roles(intended,home,cwd,tabs[members[0]].get('host'))
+        fresh_positions,_=_roles(fresh_current,home,cwd,tabs[members[0]].get('host'))
         options, records, evidence = {}, {}, {}
         for i in members:
             tab = tabs[i]
@@ -161,7 +166,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             unique_name = (current_complete and names[tab['title']] == 1
                            and len(current_names[tab['title']]) == 1)
             named = [row['id'] for row in catalog if row['name'] == tab['title']] if unique_name else []
-            if current_complete and len(positions) == 1:
+            if current_complete and len(saved_positions)==1 and len(fresh_positions)==1:
                 options[i], evidence[i] = [row['id'] for row in catalog], 'current_single_tab_cwd'
             else:
                 options[i] = [row['id'] for row in catalog if row['id'] in records[i] or row['id'] in named]
@@ -220,6 +225,9 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                 source = records[i].get(selected, tab)
                 tab['panes'] = deepcopy(source['panes'])
                 tab['panes'][0]['binding']['conversation_id'] = selected
+            if evidence[i]=='current_single_tab_cwd':
+                destination=next(row for row in fresh_current if (row['server'],row['session'],row['index']) in fresh_positions)
+                tab.setdefault('requested_destination',dict(index=destination['index'],title=destination['title']))
             tab['binding_selection'] = dict(source='native_catalog', evidence=evidence[i],
                 previous_conversation_id=previous, selected_conversation_id=selected,
                 logical_tab_key=_logical_key(tab, native[i]))

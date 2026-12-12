@@ -1,0 +1,61 @@
+"""Fresh terminal geometry proves single-view recency after a saved tab moves."""
+from pathlib import Path
+import socket
+import sqlite3
+import subprocess
+import tempfile
+import shutil
+import unittest
+
+from codex_wake.environment_roster import EnvironmentRoster
+from codex_wake.restore_recent import resolve
+
+A='11111111-1111-4111-8111-111111111111'
+B='22222222-2222-4222-8222-222222222222'
+
+
+@unittest.skipUnless(shutil.which('tmux'),'tmux required')
+class CurrentViewTests(unittest.TestCase):
+    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);home=root/'codex';home.mkdir();server=str(root/'tmux')
+            with sqlite3.connect(home/'state_5.sqlite') as db:
+                db.execute('CREATE TABLE threads(id TEXT,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
+                db.executemany('INSERT INTO threads VALUES(?,?,?,?,?,?)',[(A,'Old conversation',directory,'cli',0,1),(B,'Recent conversation',directory,'cli',0,2)])
+            def tm(*args):return subprocess.check_output(['tmux','-f','/dev/null','-S',server,*args],text=True).strip()
+            tm('new-session','-d','-s','fixture','-n','renamed' if renamed else 'project','-c',directory,'bash --noprofile --norc -i')
+            try:
+                for index in range(peers-1):tm('new-window','-d','-t','fixture:','-n','peer'+str(index),'-c',directory,'bash --noprofile --norc -i')
+                binding=dict(runtime='codex',source='native_metadata',account='codex',home=str(home),home_generation='old',endpoint='unix:///missing/native',executable='/bin/true',build_sha256='a'*64,model_provider='fixture',conversation_id=A,root=directory)
+                tabs=[dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=27+index,title='project' if not index else 'other-saved',window_id='@old'+str(index),server_generation='old-server',panes=[dict(pane_id='%old',cwd=directory,harness='codex',account='codex',binding=dict(binding,conversation_id=A if index==0 else B))]) for index in range(saved_views)]
+                if layout_peer:
+                    tabs.append(dict(tabs[0],index=99,title='ordinary-layout',panes=[dict(pane_id='%layout',cwd=directory)]))
+                before=tm('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}:#{window_name}')
+                rows=resolve(EnvironmentRoster(root),[dict(tabs=tabs)],current=tabs,current_complete=True)[0]['tabs']
+                self.assertEqual(tm('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}:#{window_name}'),before)
+                return rows
+            finally:subprocess.run(['tmux','-S',server,'kill-server'],capture_output=True)
+
+    def test_renumbered_single_view_selects_latest_without_counting_saved_slot_as_peer(self):
+        row=self.scenario()[0]
+        self.assertNotIn('binding_resolution_error',row,row)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],B)
+        self.assertEqual(row['binding_selection']['evidence'],'current_single_tab_cwd')
+
+    def test_renamed_single_view_keeps_its_existing_destination(self):
+        row=self.scenario(renamed=True)[0]
+        self.assertEqual(row['requested_destination'],dict(index=0,title='renamed'))
+
+    def test_two_current_views_do_not_claim_single_view_recency(self):
+        row=self.scenario(peers=2)[0]
+        self.assertEqual(row['binding_resolution_error'],'recent_session_assignment_ambiguous')
+
+    def test_two_intended_saved_views_do_not_collapse_to_one_surviving_view(self):
+        rows=self.scenario(saved_views=2)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[A,B])
+        self.assertTrue(all((r.get('binding_selection') or {}).get('evidence')!='current_single_tab_cwd' for r in rows))
+
+    def test_layout_only_saved_shell_is_not_an_intended_native_session_view(self):
+        row=self.scenario(layout_peer=True)[0]
+        self.assertNotIn('binding_resolution_error',row,row)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],B)
