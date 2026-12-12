@@ -55,7 +55,7 @@ class Corrections:
         rows=[read(p) for p in paths]
         return [r for r in rows if home is None or r['home']==str(Path(home).expanduser().resolve())]
 
-    def _preview(self,args):
+    def _preview(self,args,*,require_ready=False):
         catalog=recent(args['home'],thread_id=args.get('thread_id'),archived=True,limit=20)
         if not catalog['complete']:raise InventoryError('native_catalog_unavailable','Selected native store is unavailable')
         if args.get('thread_id') and not catalog['sessions']:
@@ -88,21 +88,29 @@ class Corrections:
         from .records import codex_client_identity_for_tty
         try:client=codex_client_identity_for_tty(raw['pane_tty'])
         except Exception:client=None
-        if client:
-            # A correction is not authority to contradict a currently verified
-            # client. Unknown native clients are equally protected.
-            from .sessions import observe
-            control=Path(catalog['scope']['home'])/'app-server-control/app-server-control.sock'
-            endpoint='unix://'+str(control) if control.exists() else 'unix://'
-            live=observe(endpoint=endpoint,socket_path=transport.socket,timeout=3)
-            matches=[r for r in live['sessions'] if r.get('binding_status')=='identity_matched' and
-                any(a['pane_id']==args['pane'] and a.get('client_pid')==client[0] and str(a.get('client_start_time_ticks'))==str(client[1]) for a in r['attachments'])]
-            if (not live['complete'] or live['sources']['app_server'].get('home')!=catalog['scope']['home'] or len(matches)!=1):
-                raise InventoryError('active_client_unverified','Active client identity must be verified before correction')
-            if args.get('thread_id') and matches[0]['thread_id']!=args['thread_id']:
-                raise InventoryError('active_conversation_conflict','Active conversation differs; leave it untouched')
-        elif not (_idle_shell(raw) or _invocation_shell(raw,invoker)):
-            raise InventoryError('binding_target_busy','Active work is preserved; retry from an eligible shell')
+        readiness=dict(status='ready',can_record=bool(args.get('thread_id')),
+                       reason=None if args.get('thread_id') else 'conversation_selection_required')
+        try:
+            if client:
+                # A correction is not authority to contradict a currently verified
+                # client. Unknown native clients are equally protected.
+                from .sessions import observe
+                control=Path(catalog['scope']['home'])/'app-server-control/app-server-control.sock'
+                endpoint='unix://'+str(control) if control.exists() else 'unix://'
+                live=observe(endpoint=endpoint,socket_path=transport.socket,timeout=3)
+                matches=[r for r in live['sessions'] if r.get('binding_status')=='identity_matched' and
+                    any(a['pane_id']==args['pane'] and a.get('client_pid')==client[0] and str(a.get('client_start_time_ticks'))==str(client[1]) for a in r['attachments'])]
+                if (not live['complete'] or live['sources']['app_server'].get('home')!=catalog['scope']['home'] or len(matches)!=1):
+                    raise InventoryError('active_client_unverified','Active client identity must be verified before correction')
+                if args.get('thread_id') and matches[0]['thread_id']!=args['thread_id']:
+                    raise InventoryError('active_conversation_conflict','Active conversation differs; leave it untouched')
+            elif not (_idle_shell(raw) or _invocation_shell(raw,invoker)):
+                raise InventoryError('binding_target_busy','Active work is preserved; retry from an eligible shell')
+        except InventoryError as error:
+            if require_ready:raise
+            readiness=dict(status='held',can_record=False,reason=error.code,message=str(error),
+                terminal_state=dict(command=raw['pane_current_command'],alternate_screen=raw['alternate_on']=='1',
+                                    copy_mode=raw['pane_in_mode']!='0',linked_window=raw['window_linked']!='0'))
         from .restore_history import server_generation
         target=dict(host=owner.host,environment=owner.environment,uid=os.getuid(),provider='codex',
             home=catalog['scope']['home'],account=Path(catalog['scope']['home']).name,workspace=args['workspace'],
@@ -116,7 +124,7 @@ class Corrections:
         pin=dict(target=target,selected=identity,home=catalog['scope']['home'],previous=previous and previous['receipt_id'])
         return dict(status='preview' if selected else 'candidates',target=target,role=role,selected=selected,
             candidates=catalog['sessions'],snapshot=_digest(pin) if selected else None,
-            previous=previous and previous['receipt_id'],live_verified=False,terminal_effects=False)
+            previous=previous and previous['receipt_id'],readiness=readiness,live_verified=False,terminal_effects=False)
 
     def _publish(self, receipt):
         correction=receipt['correction'];state=self._state()
@@ -152,7 +160,7 @@ class Corrections:
                 if previous['payload']!=payload:raise InventoryError('idempotency_conflict','Intent already names a different correction')
                 if authorize:authorize(previous['correction']['target'])
                 return previous['result']
-            preview=self._preview(args)
+            preview=self._preview(args,require_ready=True)
             if preview['snapshot']!=args['expected_snapshot']:
                 raise InventoryError('stale_target','Target, selected conversation or previous correction changed')
             if authorize:authorize(preview['target'])
