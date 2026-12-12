@@ -56,10 +56,6 @@ class Corrections:
         return [r for r in rows if home is None or r['home']==str(Path(home).expanduser().resolve())]
 
     def _preview(self,args,*,require_ready=False):
-        catalog=recent(args['home'],thread_id=args.get('thread_id'),archived=True,limit=20)
-        if not catalog['complete']:raise InventoryError('native_catalog_unavailable','Selected native store is unavailable')
-        if args.get('thread_id') and not catalog['sessions']:
-            raise InventoryError('conversation_not_found','Exact selected-store conversation does not exist')
         owner=controller_tabs_from_root(self.root)
         config=owner.workspaces.get(args['workspace'])
         if not config or config['kind'] not in ('tmux','byobu'):
@@ -73,6 +69,10 @@ class Corrections:
         if len(window['panes'])!=1 or window.get('linked'):
             raise InventoryError('binding_target_ambiguous','Select an unlinked single-pane attachment')
         pane=window['panes'][0]
+        catalog=recent(args['home'],thread_id=args.get('thread_id'),cwd=None if args.get('thread_id') else pane['pane_current_path'],archived=True,limit=20)
+        if not catalog['complete']:raise InventoryError('native_catalog_unavailable','Selected native store is unavailable')
+        if args.get('thread_id') and not catalog['sessions']:
+            raise InventoryError('conversation_not_found','Exact selected-store conversation does not exist')
         birth=process_identity(int(pane['pid']))
         if not birth:raise InventoryError('binding_process_unavailable','Selected pane process changed')
         from .wake_restore_placement import _panes, _idle_shell, _invocation_shell

@@ -123,7 +123,9 @@ def recent(home, *, cwd=None, archived=False, query='', limit=100, cursor=None, 
             if (str(UUID(row['id'])) != row['id'] or type(row['updated_ms']) is not int
                     or not isinstance(row['cwd'], str) or row['name'] is not None and not isinstance(row['name'], str)):
                 raise ValueError('invalid native session metadata')
-        if _source(database) != source:
+        # The read transaction already gives a coherent first-page snapshot.
+        # Concurrent native writers invalidate continuation, not that snapshot.
+        if cursor and _source(database) != source:
             raise InventoryError('stale_cursor', 'Catalog changed during observation; retry from the first page')
         next_cursor = None
         if len(rows) > limit:

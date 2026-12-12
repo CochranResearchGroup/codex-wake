@@ -107,6 +107,7 @@ def command(args):
             return 0
     except ValueError as error:
         failure = dict(status='invalid_selection', reason=str(error))
+        if getattr(error,'recovery',None):failure['recovery']=error.recovery
         if getattr(args, 'restore_target', None):
             failure['current_target'] = {key: args.restore_target[key] for key in
                                          ('server', 'session', 'session_id', 'window_id', 'pane_id', 'index', 'title')}

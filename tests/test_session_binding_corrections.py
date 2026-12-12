@@ -131,3 +131,28 @@ class BindingCorrectionTests(unittest.TestCase):
                 self.assertEqual(Corrections(root).list(),[])
                 self.assertEqual(mux('capture-pane','-p','-t',pane),before)
             finally:subprocess.run(['tmux','-S',server,'kill-server'],capture_output=True)
+
+    def test_candidate_discovery_uses_selected_pane_directory_before_global_limit(self):
+        with tempfile.TemporaryDirectory(prefix='wake-candidates-') as directory:
+            root=Path(directory);home=root/'home';home.mkdir();cwd=root/'project';cwd.mkdir()
+            server=str(root/'tmux')
+            def mux(*args):return subprocess.check_output(['tmux','-f','/dev/null','-S',server,*args],text=True).strip()
+            try:
+                mux('new-session','-d','-s','fixture','-n','im1','-c',str(cwd),'bash --noprofile --norc -i')
+                session=mux('display-message','-p','-t','fixture:','#{session_id}')
+                pane=mux('display-message','-p','-t','fixture:','#{pane_id}')
+                (root/'controller-tabs.json').write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(kind='tmux',socket_path=server,session_id=session)))))
+                (root/'controller-tabs.json').chmod(0o600)
+                with sqlite3.connect(home/'state_7.sqlite') as db:
+                    db.execute('CREATE TABLE threads(id TEXT,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
+                    db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(A,'My project',str(cwd),'cli',0,1))
+                    for n in range(25):
+                        db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(f'10000000-0000-4000-8000-{n:012d}','Other project',str(root/'other'),'cli',0,100+n))
+                before=mux('list-panes','-a','-F','#{pane_id} #{pane_pid} #{window_name}')
+                from codex_wake.session_binding_corrections import Corrections
+                preview=Corrections(root).execute('environment.discovery.bindings.preview',dict(home=str(home),workspace='fixture',pane=pane))
+                self.assertEqual([r['id'] for r in preview['candidates']],[A])
+                self.assertFalse(preview['terminal_effects'])
+                self.assertEqual(mux('list-panes','-a','-F','#{pane_id} #{pane_pid} #{window_name}'),before)
+                self.assertFalse((root/'tab-binding-corrections').exists())
+            finally:subprocess.run(['tmux','-S',server,'kill-server'],capture_output=True)

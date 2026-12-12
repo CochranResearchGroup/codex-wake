@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "source_commit": "2fb0b6b01d28a6fb49129941078d4b92f6ecc3ae",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed",
+    "same-cwd-recovery-candidates-scoped-and-explicit-correction-recorded-without-launch",
+    "real-here-preview-finds-exact-conversation-absent-from-active-pin",
+    "real-here-resumes-selected-native-in-former-tab-with-unchanged-names-and-count",
+    "single-exact-native-client-after-unbound-here-restore",
+    "explicit-selected-client-only-peer-process-preserved-no-duplicate-window"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "elapsed_seconds": 31.84,
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "trap_requests": [],
+  "installed_tests": {
+    "passed": 22,
+    "seconds": 29.185
+  },
+  "source_tests": {
+    "passed": 18,
+    "seconds": 12.815
+  },
+  "hosted_ci": "skipped per cost policy",
+  "operator_associations": 0,
+  "operator_restores": 0,
+  "limits": [
+    "Explicit selection is needed when original session/tab evidence never existed.",
+    "No automatic shared-directory recency pairing.",
+    "Current-pane process and server generation must match the correction."
+  ],
+  "live_candidate_preview": "PASS correct im-receipts candidates; no terminal effects",
+  "retained_failures": [
+    "Global20candidate selection reproduced red",
+    "Explicit correction ignored among unbound peers reproduced red",
+    "First-page concurrent WAL-write stale_cursor reproduced red; two live failures retained; final live preview succeeds"
+  ]
+}
