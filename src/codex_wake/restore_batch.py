@@ -23,10 +23,10 @@ def _assign_current(root, sessions):
     from .wake_restore_placement import _panes
     local = LocalRecovery(root)
     tabs = [tab for session in sessions for tab in session['tabs']]
-    source_keys = {(tab['server'], tab['session'], tab['index']): tab_key(tab) for tab in tabs}
-    planned = assign(local, tabs)
+    planned = assign(local, [dict(tab, _restore_selection_key=tab_key(tab)) for tab in tabs])
     assigned = {}
     for tab in planned:
+        key = tab.pop('_restore_selection_key')
         if tab.get('assignment_reason') or not tab.get('destination_window'):
             continue
         try:
@@ -40,7 +40,6 @@ def _assign_current(root, sessions):
             birth = process_identity(int(pane['pane_pid']))
             if not birth or not birth.get('boot_id'):
                 continue
-            key = source_keys[(tab['server'], tab['session'], tab['index'])]
             assigned[key] = dict(server=tab['server'], session=tab['session'],
                 session_id=pane['session_id'], window_id=pane['window_id'], pane_id=pane['pane_id'],
                 index=int(pane['window_index']), title=pane['window_name'], pane_pid=int(pane['pane_pid']),
@@ -87,27 +86,32 @@ def select_current(root, sessions, target):
 
 def reconcile_selection(root, tabs, sessions, *, preview, rebuild_nested=False):
     from .restore_assignment import intended_views
-    layout=intended_views([tab for session in sessions for tab in session['tabs']])
-    mirrored={(t['server'],t['session'],t['index']) for t in layout if t.get('allow_mirror')}
-    tabs=[dict(t,allow_mirror=(t['server'],t['session'],t['index']) in mirrored) for t in tabs]
+    from .restore_history import tab_key
+    originals=[tab for session in sessions for tab in session['tabs']]
+    layout=[dict(view,_restore_selection_key=tab_key(original))
+            for original,view in zip(originals,intended_views(originals),strict=True)]
+    mirrored={t['_restore_selection_key'] for t in layout if t.get('allow_mirror')}
+    tabs=[dict(t,allow_mirror=tab_key(t) in mirrored,_restore_selection_key=tab_key(t)) for t in tabs]
     local = LocalRecovery(root)
     local.rebuild_nested = rebuild_nested
     if not any(tab.get('restore_target') for tab in tabs):
         from .restore_assignment import assign
-        selected = {(tab['server'], tab['session'], tab['index']) for tab in tabs}
+        selected = {tab['_restore_selection_key'] for tab in tabs}
         scopes = {(tab['server'], tab['session']) for tab in tabs}
         layout = [tab for tab in layout if (tab['server'], tab['session']) in scopes]
-        requests = {(tab['server'], tab['session'], tab['index']): tab['requested_destination']
+        requests = {tab['_restore_selection_key']: tab['requested_destination']
                     for tab in tabs if 'requested_destination' in tab}
-        layout = [dict(tab, requested_destination=requests[(tab['server'], tab['session'], tab['index'])])
-                  if (tab['server'], tab['session'], tab['index']) in requests else tab for tab in layout]
+        layout = [dict(tab, requested_destination=requests[tab['_restore_selection_key']])
+                  if tab['_restore_selection_key'] in requests else tab for tab in layout]
         planned = assign(local, layout)
-        tabs = [tab for tab in planned if (tab['server'], tab['session'], tab['index']) in selected]
+        tabs = [tab for tab in planned if tab['_restore_selection_key'] in selected]
     indices = {session['workspace']: [tab['index'] for tab in session['tabs']] for session in sessions}
     titles = Counter((session['workspace'], tab['title']) for session in sessions for tab in session['tabs'])
     from .restore_app_owner import reconcile_owner
     outcomes = []
     for tab in tabs:
+        tab=dict(tab)
+        tab.pop('_restore_selection_key',None)
         target = tab.get('restore_target')
         tab = dict(tab, unique_saved_title=titles[tab['workspace'], tab['title']] == 1, **({'restore_target': target} if target else {}))
         if tab.get('app_owner'):

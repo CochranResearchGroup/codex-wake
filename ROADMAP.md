@@ -1,5 +1,13 @@
 # Codex Wake Roadmap
 
+## P287 | Binding-first recovery with one-to-one recency fallback
+
+PR873 deployed3bbfdf09. Exact recorded session/tab bindings win; absent bindings,
+newest distinct stored sessions fill current same-cwd tabs, accepting mixed order.
+Existing zsh homes/names reused; current identities survive renumbering and old
+pending aliases.39 merged installed tests and10native checks pass; no operator
+input/restore/association applied. Plan0287 and evidence/plan0287/deployment.json.
+
 ## P286 | Unbound current-tab recovery
 
 PR868 deployed9a7e457a. Same-cwd tabs absent from the old pin can use an explicit
@@ -7,7 +15,8 @@ current-tab association; selection errors offer recovery preview commands.
 Candidate discovery scopes to pane cwd before limiting; coherent first-page
 SQLite snapshots remain usable during native writes, stale cursors still rejected.
 22 installed/7 real-native checks pass; installed im1 scoped preview verified.
-Exact intended im1 conversation still needs operator choice. Plan0286/deployment.json.
+The former manual im1 choice is superseded by P287 binding-first/recency recovery.
+Plan0286/deployment.json retains historical evidence.
 
 ## P285 | Current-view uniqueness after renumbering
 

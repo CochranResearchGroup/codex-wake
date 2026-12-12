@@ -18,7 +18,7 @@ C='33333333-3333-4333-8333-333333333333'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class CurrentViewTests(unittest.TestCase):
-    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False,bound_peer=False,pending=False,bound_saved=False):
+    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False,bound_peer=False,pending=False,bound_saved=False,pending_peer=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=root/'codex';home.mkdir();server=str(root/'tmux')
             with sqlite3.connect(home/'state_5.sqlite') as db:
@@ -40,7 +40,7 @@ class CurrentViewTests(unittest.TestCase):
                     (root/'controller-tabs.json').chmod(0o600)
                     pane=tm('display-message','-p','-t','fixture:'+('0' if bound_saved else '1'),'#{pane_id}')
                     if bound_saved:tabs[0]['index']=0
-                    arguments=dict(home=str(home),workspace='fixture',pane=pane,thread_id=A if bound_saved else C)
+                    arguments=dict(home=str(home),workspace='fixture',pane=pane,thread_id=A if bound_saved or pending_peer else C)
                     corrections=Corrections(root);proposal=corrections.execute('environment.discovery.bindings.preview',arguments)
                     corrections.execute('environment.discovery.bindings.correct',dict(arguments,expected_snapshot=proposal['snapshot'],idempotency_key='bound-peer'))
                 if pending:
@@ -51,6 +51,7 @@ class CurrentViewTests(unittest.TestCase):
                         binding_selection=dict(logical_tab_key=observed['binding_selection']['logical_tab_key'],selected_conversation_id=A),
                         selected_panes=tabs[0]['panes']),rows=[dict(conversation_id=A,status='uncertain',effects_attempted=1)])))
                     path.chmod(0o600)
+                    if pending_peer:tm('kill-window','-t','fixture:0')
                 if different_session:tm('rename-session','-t','fixture','other-session')
                 before=tm('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}:#{window_name}')
                 rows=resolve(EnvironmentRoster(root),[dict(tabs=tabs)],current=tabs,current_complete=True)[0]['tabs']
@@ -100,12 +101,11 @@ class CurrentViewTests(unittest.TestCase):
         self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows[:2]],[B,A])
         self.assertEqual(rows[2]['binding_resolution_error'],'recent_sessions_exhausted')
 
-    def test_missing_saved_tab_does_not_take_a_differently_bound_current_peer(self):
+    def test_existing_bound_peer_keeps_its_session_when_old_slot_names_differ(self):
         rows=self.scenario(peers=2,saved_views=2,bound_peer=True)
-        self.assertEqual(len(rows),3,rows)
-        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A,C])
-        self.assertNotIn('requested_destination',rows[1])
-        self.assertEqual(rows[2]['requested_destination'],dict(index=1,title='peer0'))
+        self.assertEqual(len(rows),2,rows)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,C])
+        self.assertEqual(rows[1]['requested_destination'],dict(index=1,title='peer0'))
 
     def test_pending_exact_session_is_not_vetoed_by_newer_unassigned_work(self):
         row=self.scenario(pending=True)[0]
@@ -120,3 +120,20 @@ class CurrentViewTests(unittest.TestCase):
         self.assertEqual(rows[0]['binding_selection']['evidence'],'operator_correction')
         self.assertEqual(rows[1]['panes'][0]['binding']['conversation_id'],C)
         self.assertEqual(rows[1]['requested_destination'],dict(index=1,title='peer0'))
+
+    def test_old_pending_view_does_not_hide_a_current_binding_with_the_same_session(self):
+        rows=self.scenario(peers=2,bound_peer=True,pending=True,pending_peer=True)
+        self.assertEqual(len(rows),2,rows)
+        self.assertEqual(rows[0]['binding_selection']['evidence'],'interrupted_restore')
+        self.assertEqual(rows[1]['title'],'peer0')
+        self.assertEqual(rows[1]['panes'][0]['binding']['conversation_id'],A)
+        self.assertEqual(rows[1]['binding_selection']['evidence'],'operator_correction')
+
+    def test_current_tab_title_selects_its_projected_saved_slot(self):
+        from types import SimpleNamespace
+        from codex_wake.restore_selection import select
+        rows=self.scenario(peers=2,saved_views=2,bound_peer=True)
+        selected=select([dict(name='fixture',server=rows[0]['server'],tabs=rows)],
+            SimpleNamespace(selectors=[],title=['peer0'],all=False,session=None),'fixture')
+        self.assertEqual(len(selected),1)
+        self.assertEqual(selected[0]['panes'][0]['binding']['conversation_id'],C)

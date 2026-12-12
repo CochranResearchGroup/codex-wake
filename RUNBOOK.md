@@ -1,5 +1,20 @@
 # Codex Wake Runbook
 
+## Turn | 2026-12-11 | P287 shared-cwd recency recovery
+
+PR870/872 followed by final PR873 deployed3bbfdf09. Recorded bindings first;
+without bindings allocate newest distinct sessions across same-cwd zsh homes,
+accepting uncertain historical ordering. Reuse current homes/names, complete
+identity through batch selection, preserve current bindings despite old pending
+aliases. One serial review with evidence-driven R1-R9 corrections.39exact merged
+installed tests PASS45.068s and10stock-native checks PASS;431files/33deps match.
+First final activation rolled back for one disappearing shell pane, native births
+unchanged. Fresh identical guards preserved31native clients/33panes. Controller,
+monitor and already-active supervisor updated; connector remained inactive.
+Installed im1/im3 preview completed2already_attached with distinct IDs. No operator
+restore/input/association; no Codex binary change or version gate. P286 manual-ID
+question superseded. Plan0287/evidence retain exact qualification and limitations.
+
 ## Turn | 2026-11-20 | Adjacent placement / #716
 
 Primary719 and delegated720 integrated from42bbcb95;721installed qualification passed. One final review found S1 pinned sibling displacement, reopened720, and one bounded TDD pass fixed it. Final product64ff8b22;20checks eachPython3.11/3.12 and corrected exact-wheel CLI/SDK-MCP native acceptance PASS;353files match,3native bindings preserved,0provider requests and0owned processes. Three children closed again; parent716 and Grok628 remain open. Source, evidence and custody are in Plan0253. No working layout/service/provider effect; original dirty primary checkout preserved. Worker checkout normally removed after exact remote custody; integration checkout retires after final publication.

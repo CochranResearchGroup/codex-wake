@@ -40,3 +40,10 @@ unknown, all native births preserved. Retained failed receipt; fresh identical
 guards succeeded with28 native processes/33 panes preserved. Connector/supervisor
 remain preexisting inactive. No operator associations, input or restores applied.
 Engineering repair closed; actual im1 conversation choice remains pending.
+
+## Superseded recovery choice
+
+P287 closes the former manual im1-ID question: bindings take precedence and absent
+bindings use distinct recent sessions across same-cwd tabs, accepting mixed order.
+No operator association was applied by either delivery. Historical observations
+above remain evidence of the earlier conservative policy.
