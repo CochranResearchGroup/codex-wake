@@ -104,6 +104,10 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     historical=next(r for r in outcomes if r['title']=='old-pending')
     assert historical['status']=='already_attached',historical
     assert historical['actual']['pane_id']==pane,historical
+    applied=reconcile_selection(wake,selected,resolved,preview=False)
+    assert next(r for r in applied if r['title']=='old-pending')['status']=='already_attached',applied
+    completed=json.loads(receipt.read_text())
+    assert completed['status']=='completed' and completed['rows'][0]['effects_attempted']==1,completed
     assert tmux('list-windows','-a','-F','#{window_id} #{window_name}')==before
     assert all(len(bindings()[identifier])==1 for identifier in expected)
     report['checks'].append('pending-historical-alias-reconciles-current-client-without-inventing-a-mirror')
