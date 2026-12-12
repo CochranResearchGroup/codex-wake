@@ -61,6 +61,16 @@ class BackgroundMode(unittest.TestCase):
             self.assertEqual(observed.capabilities['active_tab'].state, 'supported')
             self.request.assert_not_called()
 
+    def test_identity_matched_tui_is_reused_without_background_resume(self):
+        snapshot = inventory(live=True)
+        snapshot['sessions'][0]['binding_status'] = 'identity_matched'
+        with tempfile.TemporaryDirectory() as d, patch('codex_wake.sessions.observe', return_value=snapshot):
+            adapter = self.adapter(Path(d), ['idle'])
+            observed = adapter.observe(adapter.resolve(TARGET))
+            self.assertEqual(observed.state, 'ready', observed.reason)
+            self.assertEqual(observed.capabilities['active_tab'].state, 'supported')
+            self.request.assert_not_called()
+
     def test_incomplete_inventory_never_starts_background_work(self):
         with tempfile.TemporaryDirectory() as d, patch('codex_wake.sessions.observe', return_value=inventory(complete=False)):
             adapter = self.adapter(Path(d), [])
