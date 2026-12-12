@@ -4,17 +4,24 @@ from pathlib import Path
 SHELL_OR_CODEX={'zsh','bash','sh','dash','ksh','fish','codex','codex-cli'}
 
 
+def eligible(view):
+    if len(view['panes'])!=1 or view.get('app_owner') or view.get('linked'):return False
+    pane=view['panes'][0];command=pane.get('command')
+    if command in ('ssh','mosh','tmux','byobu'):return False
+    if command in SHELL_OR_CODEX:return True
+    try:return (Path('/proc')/str(pane['pid'])/'exe').resolve(strict=True).name in SHELL_OR_CODEX
+    except (KeyError,OSError):return False
+
+
 def allocate(root, home, cwd, server, session, generation, views, catalog, *, claims=None):
-    """Return window -> (conversation, evidence), without recording or launching."""
+    """Return window assignments and unused IDs, without recording or launching."""
     from .session_bindings import BindingHistory
     from .session_binding_corrections import Corrections
     from .process import process_identity
     from .environment_roster import EnvironmentRoster
     from .restore_recent import _pending
     eligible=[v for v in views if v['server']==server and v['session']==session
-              and len(v['panes'])==1 and v['panes'][0].get('cwd')==cwd
-              and v['panes'][0].get('command') in SHELL_OR_CODEX
-              and not v.get('app_owner') and not v.get('linked')]
+              and eligible(v) and v['panes'][0].get('cwd')==cwd]
     if len(eligible)>128:raise ValueError('Current recovery view capacity exceeded')
     physical={(v['window_id'],v['panes'][0].get('pane_id')):v for v in eligible}
     chosen=dict(claims or {});ranks={};reserved=set()
@@ -69,8 +76,7 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
         scoped=[i for i in members if (tabs[i]['server'],tabs[i]['session'])==(server,session)]
         template=tabs[scoped[0]]
         views=[deepcopy(v) for v in fresh if v['server']==server and v['session']==session
-               and [p.get('cwd') for p in v['panes']]==[cwd] and not v.get('app_owner')
-               and not v.get('linked') and v['panes'][0].get('command') in SHELL_OR_CODEX]
+               and [p.get('cwd') for p in v['panes']]==[cwd] and eligible(v)]
         if not views:continue
         runtime=LocalRecovery(root).runtime(template);context=runtime.context(template['workspace'])
         for v in views:
