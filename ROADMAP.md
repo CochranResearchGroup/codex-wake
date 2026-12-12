@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P285 | Current-view uniqueness after renumbering
+
+PR866 deployed a3d157c1. Separate stale saved geometry from fresh physical views,
+exclude saved layout-only shells from coding-view uniqueness, reuse renamed tabs.
+Four fleet false ambiguities cleared;19 installed and5 real-native checks pass.
+Shared-view and unresolved-launch recovery remain. Plan0285/deployment.json.
+
 ## P284 | Binding preview readiness
 
 PR864 merged and deployed3bcea1f1. Read-only pairing previews now display with
