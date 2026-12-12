@@ -131,6 +131,7 @@ class Pilot:
 
     def supervisor(self, poll_timeout=1.5):
         return self.start('codex_wake.entrypoint', 'supervisor', 'run',
+            '--codex-wake-path', str(Path(self.python).parent/'codex-wake'),
             '--registry-dir', self.registry, '--state-dir', self.state,
             '--interval', '0.05', '--max-workers', '2', '--poll-timeout', str(poll_timeout), '--no-dispatch')
 

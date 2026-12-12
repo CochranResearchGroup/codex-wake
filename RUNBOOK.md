@@ -1,5 +1,16 @@
 # Codex Wake Runbook
 
+## Turn | 2026-12-12 | P288 native recovery qualification
+
+PR871 continuation: main8cb98a30 integrated; real disposable UID1000 systemd
+watchdog clean-stop/stalled-live recovery, completed poll acceptance, durable
+stop/maintenance/expiry and package upgrade/rollback passed. Native histories,
+ownership and reconnect retained, zero model inference. Existing fixture PATH
+dependency reproduced and corrected with explicit sibling CLI. Failed evidence
+retained; final aggregate and exact merged activation follow. Bot route confirmed
+through scoped existing machine client; no monitor cursor or account change.
+Memory forbidden. See Plan0288/validation and source note.
+
 ## Turn | 2026-12-11 | P287 shared-cwd recency recovery
 
 PR870/872 followed by final PR873 deployed3bbfdf09. Recorded bindings first;

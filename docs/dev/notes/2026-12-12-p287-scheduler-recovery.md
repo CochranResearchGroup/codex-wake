@@ -62,3 +62,24 @@ Fatal-name lint, policy wiring, unified contract and generated command checks pa
 Do not hide the failed aggregate check; investigate the qualification fixture using
 retained failure receipts before moving the draft to ready. Native test-user and
 actual Slack binding gates also remain open.
+
+## P288 native qualification continuation
+
+Disposable wsl-test access succeeded with explicit user selection; ordinary
+UID1000 has native systemd and its existing qualified StableTime client. Real
+clean stop and SIGSTOP stalled-live recovery passed. Fresh completed build-bound
+polls cleared incidents; durable stop, maintenance/expiry, service startup, exact
+package upgrade and previous-package rollback passed. Two native clients kept
+their conversation; three synthetic profile histories, reconnect, private locks
+and failed native launch recovery passed. Zero model inference and no remaining
+owned native processes. No shared distro reboot or working native binary update.
+
+The broader aggregate exposed an existing fixture dependency: supervisor run
+resolved its executable from ambient PATH. Its process log proves the missing
+command, and minimal-PATH regression reproduces it. The harness now supplies the
+exact interpreter-sibling CLI; production recovery modules are unchanged. Earlier
+failed setup/timing receipts remain retained; maintenance expiry is tested against
+qualified bounds and the existing observation cadence. Slack HTTP uses a flat
+idempotency field, unlike MCP options; corrected route action9991 is sent, first
+accepted check with missing key retained without resend. Integration/deployment
+still requires exact remote-main artifact and guarded readbacks.
