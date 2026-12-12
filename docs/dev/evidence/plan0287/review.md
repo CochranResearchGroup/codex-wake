@@ -1,0 +1,41 @@
+# P287 review
+
+Frozen base b7b314cf, reviewed candidate eb4a8d7b. Spec LOCAL-P287 and operator
+correction: bindings first, recency absent binding; same-cwd order may be mixed.
+Primary serial Standards/Spec review; no workers. Sources AGENTS, policies0005,
+0006,0014,0016,0017, docs/agents/runtime-proof.md and Fowler smell baseline.
+Diff git diff b7b314cf...eb4a8d7b, bounded to restore allocation and fixtures.
+
+## Standards
+
+No accepted hard-standard or consequential smell finding. New allocation owner
+is used by both current-tab and batch recovery; existing catalog, native identity,
+placement, pending-intent and capability seams remain responsible for effects.
+No monitor hot-path change, native build/version gate, clock service or per-tab
+background task. Explicit manual invocation does bounded metadata/roster reads.
+App-owned/linked/SSH windows and non-shell native work retain input safeguards.
+Private fixture tests and real stock journeys prove the user-facing call seam.
+
+## Spec
+
+R1 blocking accepted and fixed: old overlay discarded an exact confirmed binding
+once observation became unknown, letting recency supersede intent after a gap.
+Public regression red; eb4a8d7b retains last-confirmed ID. Live verified switches
+and operator corrections keep precedence. No claim that unknown means live.
+
+Three distinct recent sessions are allocated to three unbound views by current
+index, even if only one view appears in the old pin. Current shells are eligible
+while restore is foregrounded; root shell identity is inspected without relaxing
+placement input guards. Missing saved windows consume remaining sessions; pool
+shortage holds only extra slots. Known/pending IDs are reserved, inferred choices
+are tagged current_cwd_recency, native launch intent captures selected ID before
+input. Repeated live native selection retains exact attachments without shuffling.
+
+Native red history retained: first journey lacked detailed failure capture;
+second shows foreground invocation was excluded; third was an introduced predicate/
+local-list name collision, corrected before deployment. Fourth passes6checks.
+Final exact package qualification follows R1. Earlier affected first run includes
+superseded conservative assertions; second included one nonexistent test-module
+selection. These are retained distinctly from product failures and passing gates.
+
+Accepted Standards0/Spec1 blocking resolved; no unresolved accepted blocker.

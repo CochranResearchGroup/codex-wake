@@ -20,11 +20,12 @@ from test_session_identity_config import fixture
 
 A='11111111-1111-4111-8111-111111111111'
 B='22222222-2222-4222-8222-222222222222'
+C='33333333-3333-4333-8333-333333333333'
 
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class HereCatalogTests(unittest.TestCase):
-    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True, correction=False):
+    def scenario(self, *, sessions=1, peers=1, cli_preview=False, capable=True, native_home=True, correction=False, selected_index=0):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=fixture(root,version='99.0.0',native_version='99.0.0')
             selected=root/'codex'
@@ -34,12 +35,15 @@ class HereCatalogTests(unittest.TestCase):
             cwd=root/'new-project' ;cwd.mkdir();old=root/'old-project';old.mkdir()
             with sqlite3.connect(home/'state_5.sqlite') as db:
                 db.execute('CREATE TABLE threads(id TEXT PRIMARY KEY,title TEXT,cwd TEXT,source TEXT,archived INTEGER,updated_at INTEGER)')
-                for identifier in [A,B][:sessions]:db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(identifier,'Project notes',str(cwd),'cli',0,50))
+                for identifier in [A,B,C][:sessions]:db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(identifier,'Project notes',str(cwd),'cli',0,50))
             server=str(root/'tmux');endpoint='unix://'+str(home/'app-server-control/app-server-control.sock');Path(endpoint[7:]).parent.mkdir()
             def tmux(*args):return subprocess.check_output(['tmux','-f','/dev/null','-S',server,*args],text=True).strip()
             window,pane=tmux('new-session','-dP','-F','#{window_id}\t#{pane_id}','-s','fixture','-n','new-project','-c',str(cwd),'/bin/bash --noprofile --norc').split('\t')
             for index in range(peers-1):tmux('new-window','-d','-t','fixture','-n','peer'+str(index),'-c',str(cwd),'/bin/bash --noprofile --norc')
-            target=dict(server=server,session='fixture',session_id=tmux('display-message','-p','-t',pane,'#{session_id}'),window_id=window,pane_id=pane,index=0,title='new-project',cwd=str(cwd))
+            first_pane=pane
+            if selected_index:
+                window,pane=tmux('display-message','-p','-t','fixture:'+str(selected_index),'#{window_id}\t#{pane_id}').split('\t')
+            target=dict(server=server,session='fixture',session_id=tmux('display-message','-p','-t',pane,'#{session_id}'),window_id=window,pane_id=pane,index=selected_index,title='new-project' if not selected_index else 'peer'+str(selected_index-1),cwd=str(cwd))
             saved=dict(server=server,session='fixture',workspace='fixture',host=socket.gethostname(),environment='posix',presentation='tmux',title='old-project',index=0,panes=[dict(cwd=str(old))])
             groups=[dict(workspace='fixture',name='fixture',tabs=[saved])]
             def handler(connection):
@@ -75,12 +79,13 @@ class HereCatalogTests(unittest.TestCase):
                         session=target['session_id']
                         (root/'controller-tabs.json').write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(kind='tmux',socket_path=server,session_id=session)))))
                         (root/'controller-tabs.json').chmod(0o600)
-                        args=dict(home=str(home),workspace='fixture',pane=pane,thread_id=A)
+                        args=dict(home=str(home),workspace='fixture',pane=first_pane if correction=='other' else pane,thread_id=A)
                         corrections=Corrections(root)
                         proposal=corrections.execute('environment.discovery.bindings.preview',args)
                         corrections.execute('environment.discovery.bindings.correct',dict(args,expected_snapshot=proposal['snapshot'],idempotency_key='explicit-current-tab'))
                         if correction=='replaced':
                             tmux('respawn-pane','-k','-t',pane,'-c',str(cwd),'/bin/bash --noprofile --norc')
+                            before=tmux('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}')
                     row=select_current(root,groups,target)
                     self.assertEqual(tmux('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}'),before)
                     return row
@@ -92,13 +97,15 @@ class HereCatalogTests(unittest.TestCase):
         self.assertEqual(row['title'],'new-project')
         self.assertEqual(row['binding_selection']['evidence'],'unbound_unique_catalog')
 
-    def test_two_catalog_conversations_without_binding_are_not_ranked_by_recency(self):
-        with self.assertRaisesRegex(ValueError,'No unique saved conversation'):
-            self.scenario(sessions=2)
+    def test_unbound_tab_selects_most_recent_catalog_conversation(self):
+        row=self.scenario(sessions=2)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],B)
 
-    def test_other_tab_with_same_cwd_requires_saved_binding_evidence(self):
-        with self.assertRaisesRegex(ValueError,'No unique current tab'):
-            self.scenario(peers=2)
+    def test_fewer_sessions_than_tabs_never_reuses_a_conversation(self):
+        row=self.scenario(peers=2)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],A)
+        with self.assertRaisesRegex(ValueError,'No unused recent conversation'):
+            self.scenario(peers=2,selected_index=1)
 
     def test_real_here_cli_preview_reaches_catalog_when_pin_has_no_matching_tab(self):
         value=self.scenario(cli_preview=True)
@@ -121,9 +128,20 @@ class HereCatalogTests(unittest.TestCase):
         self.assertEqual(row['title'],'new-project')
         self.assertTrue(row['binding_selection']['recovery_association'])
 
-    def test_correction_does_not_transfer_to_replaced_pane_process(self):
-        with self.assertRaisesRegex(ValueError,'No unique current tab') as caught:
-            self.scenario(sessions=2,peers=2,correction='replaced')
-        self.assertEqual(caught.exception.recovery['action'],'preview_and_choose_exact_session')
-        self.assertIn('sessions bindings preview',caught.exception.recovery['commands'][0])
-        self.assertFalse(caught.exception.recovery['terminal_effects'])
+    def test_replaced_pane_uses_recency_without_inheriting_old_correction(self):
+        row=self.scenario(sessions=2,peers=2,correction='replaced')
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],B)
+        self.assertNotIn('recovery_association',row['binding_selection'])
+
+    def test_three_unbound_shell_tabs_get_distinct_recent_sessions_in_tab_order(self):
+        row=self.scenario(sessions=3,peers=3)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],C)
+        self.assertEqual(row['binding_selection']['assignment_evidence'],'current_cwd_recency')
+
+    def test_shared_directory_allocation_is_one_to_one_across_current_tabs(self):
+        selected=[self.scenario(sessions=3,peers=3,selected_index=i)['panes'][0]['binding']['conversation_id'] for i in range(3)]
+        self.assertEqual(selected,[C,B,A])
+
+    def test_other_tabs_recorded_session_is_reserved_before_recency(self):
+        row=self.scenario(sessions=3,peers=3,selected_index=1,correction='other')
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],C)
