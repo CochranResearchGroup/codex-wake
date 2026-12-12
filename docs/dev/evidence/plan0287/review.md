@@ -84,3 +84,8 @@ records remain on existing guarded reconciliation paths and gain no invented
 ownership proof. Native pending test failed exit2 after its exact owned client
 was launched; new proof lets allocation exclude that temporary view. No change
 to final input/process checks or retrospective journal edits. Qualification pending.
+
+Final dc072056 package:36 installed tests PASS46.760s; shared native6PASS40.970s
+and crash-recovery native3PASS29.730s. Crash injected after launch, original client
+PID retained through recovery, no duplicate window/client. All owned namespaces/
+processes removed, provider turns0. R1-R5 resolved; no remaining accepted blocker.
