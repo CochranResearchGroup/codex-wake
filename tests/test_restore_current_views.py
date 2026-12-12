@@ -1,6 +1,7 @@
 """Fresh terminal geometry proves single-view recency after a saved tab moves."""
 from pathlib import Path
 import socket
+import json
 import sqlite3
 import subprocess
 import tempfile
@@ -17,7 +18,7 @@ C='33333333-3333-4333-8333-333333333333'
 
 @unittest.skipUnless(shutil.which('tmux'),'tmux required')
 class CurrentViewTests(unittest.TestCase):
-    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False):
+    def scenario(self,*,peers=1,saved_views=1,renamed=False,layout_peer=False,different_session=False,bound_peer=False,pending=False,bound_saved=False):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);home=root/'codex';home.mkdir();server=str(root/'tmux')
             with sqlite3.connect(home/'state_5.sqlite') as db:
@@ -31,6 +32,25 @@ class CurrentViewTests(unittest.TestCase):
                 tabs=[dict(host=socket.gethostname(),environment='posix',server=server,session='fixture',workspace='fixture',presentation='tmux',index=27+index,title='project' if not index else 'other-saved',window_id='@old'+str(index),server_generation='old-server',panes=[dict(pane_id='%old',cwd=directory,harness='codex',account='codex',binding=dict(binding,conversation_id=A if index==0 else B if index==1 else C))]) for index in range(saved_views)]
                 if layout_peer:
                     tabs.append(dict(tabs[0],index=99,title='ordinary-layout',panes=[dict(pane_id='%layout',cwd=directory)]))
+                if bound_peer or bound_saved:
+                    from codex_wake.session_binding_corrections import Corrections
+                    with sqlite3.connect(home/'state_5.sqlite') as db:
+                        db.execute('INSERT INTO threads VALUES(?,?,?,?,?,?)',(C,'Bound peer',directory,'cli',0,3))
+                    (root/'controller-tabs.json').write_text(json.dumps(dict(schema_version=1,workspaces=dict(fixture=dict(kind='tmux',socket_path=server,session_id=tm('display-message','-p','-t','fixture:','#{session_id}'))))))
+                    (root/'controller-tabs.json').chmod(0o600)
+                    pane=tm('display-message','-p','-t','fixture:'+('0' if bound_saved else '1'),'#{pane_id}')
+                    if bound_saved:tabs[0]['index']=0
+                    arguments=dict(home=str(home),workspace='fixture',pane=pane,thread_id=A if bound_saved else C)
+                    corrections=Corrections(root);proposal=corrections.execute('environment.discovery.bindings.preview',arguments)
+                    corrections.execute('environment.discovery.bindings.correct',dict(arguments,expected_snapshot=proposal['snapshot'],idempotency_key='bound-peer'))
+                if pending:
+                    observed=resolve(EnvironmentRoster(root),[dict(tabs=tabs)])[0]['tabs'][0]
+                    directory=root/'tab-recovery';directory.mkdir(mode=0o700)
+                    path=directory/'restore-fixture.json'
+                    path.write_text(json.dumps(dict(schema_version=1,status='partial',selection=dict(
+                        binding_selection=dict(logical_tab_key=observed['binding_selection']['logical_tab_key'],selected_conversation_id=A),
+                        selected_panes=tabs[0]['panes']),rows=[dict(conversation_id=A,status='uncertain',effects_attempted=1)])))
+                    path.chmod(0o600)
                 if different_session:tm('rename-session','-t','fixture','other-session')
                 before=tm('list-panes','-a','-F','#{window_id}:#{pane_id}:#{pane_pid}:#{window_name}')
                 rows=resolve(EnvironmentRoster(root),[dict(tabs=tabs)],current=tabs,current_complete=True)[0]['tabs']
@@ -79,3 +99,24 @@ class CurrentViewTests(unittest.TestCase):
         self.assertTrue(all(not r.get('binding_resolution_error') for r in rows[:2]),rows)
         self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows[:2]],[B,A])
         self.assertEqual(rows[2]['binding_resolution_error'],'recent_sessions_exhausted')
+
+    def test_missing_saved_tab_does_not_take_a_differently_bound_current_peer(self):
+        rows=self.scenario(peers=2,saved_views=2,bound_peer=True)
+        self.assertEqual(len(rows),3,rows)
+        self.assertEqual([r['panes'][0]['binding']['conversation_id'] for r in rows],[B,A,C])
+        self.assertNotIn('requested_destination',rows[1])
+        self.assertEqual(rows[2]['requested_destination'],dict(index=1,title='peer0'))
+
+    def test_pending_exact_session_is_not_vetoed_by_newer_unassigned_work(self):
+        row=self.scenario(pending=True)[0]
+        self.assertNotIn('binding_resolution_error',row,row)
+        self.assertEqual(row['panes'][0]['binding']['conversation_id'],A)
+        self.assertEqual(row['binding_selection']['evidence'],'interrupted_restore')
+
+    def test_confirmed_saved_view_does_not_hide_its_unbound_current_peers(self):
+        rows=self.scenario(peers=2,bound_saved=True)
+        self.assertEqual(len(rows),2,rows)
+        self.assertEqual(rows[0]['panes'][0]['binding']['conversation_id'],A)
+        self.assertEqual(rows[0]['binding_selection']['evidence'],'operator_correction')
+        self.assertEqual(rows[1]['panes'][0]['binding']['conversation_id'],C)
+        self.assertEqual(rows[1]['requested_destination'],dict(index=1,title='peer0'))

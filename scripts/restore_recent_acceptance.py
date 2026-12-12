@@ -213,8 +213,14 @@ def stale_context_case(tmux, bindings, ids, windows, workspace, report, cli, env
     report['checks'].append('new-peer-after-cached-snapshot-prevents-false-cwd-uniqueness')
 
 
-def pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed):
+def pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed, binary):
     """A store-only choice remains the same owned client after interruption."""
+    import hashlib
+    manifest=root/'pending-builds.json'
+    manifest.write_text(json.dumps(dict(schema_version=1,builds=dict(stock=dict(
+        executable=str(binary.resolve()),sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),selection='pinned',
+        upstream_version='unseen-capability-qualified',revision='fixture',source='https://github.com/openai/codex/releases/download/fixture/native')))))
+    with (wake/'controller-accounts.toml').open('a') as out:out.write('\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
     for window in windows[1:]:
         tmux('kill-window','-t',window)
     cli('monitor-refresh')
@@ -230,6 +236,7 @@ def pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env
     while bindings().get(ids[0]):
         assert time.monotonic()<until
         time.sleep(.05)
+    shutil.rmtree(wake/'tab-bindings',ignore_errors=True)
     before=tmux('list-windows','-a','-F','#{window_id} #{window_name}')
     intercept=root/'pending-intercept'
     intercept.mkdir()
@@ -243,7 +250,10 @@ def pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env
     with (root/'pending-crash.log').open('w') as log:
         child=subprocess.Popen(command,env=dict(env,PATH=str(intercept)+os.pathsep+env['PATH']),stdout=log,stderr=log)
         pidfile.write_text(str(child.pid))
-        assert child.wait(timeout=30)==-9
+        code=child.wait(timeout=30)
+        report['pending_child_exit']=code
+        if code!=-9:report['pending_child_output']=(root/'pending-crash.log').read_text()[-6000:]
+        assert code==-9,report.get('pending_child_output')
     until=time.monotonic()+15
     while not bindings().get(new):
         assert time.monotonic()<until

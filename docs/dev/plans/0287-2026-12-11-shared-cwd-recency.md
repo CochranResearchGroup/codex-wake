@@ -24,3 +24,10 @@ Implementation beginning; no operator tab effects. Current-ID precedence and
 fresh-page catalog fixes retained. Recency is inferred recovery, not verified
 historical identity. Capture inferred assignment as soon as restore launches so
 future calls use exact binding rather than a fresh shuffle.
+
+## Installed-preview follow-up
+
+First PR870 deployed6febe1b1. Read-only fleet result preserves im1/im3 and mail
+bindings but finds R2 bound-peer destination stealing and R3 pending-ID recency
+veto. Reproduced at public seams and fixed in same lane; native/focused exact
+qualification and follow-up release pending. First release retained as rollback.

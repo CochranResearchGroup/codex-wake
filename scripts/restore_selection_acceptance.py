@@ -260,7 +260,7 @@ def main():
                 binding_case(tmux, ids, windows, workspace, report, root, env, wake, args.binary, endpoint)
             elif args.recent_pending_only:
                 from restore_recent_acceptance import pending_case
-                pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native)
+                pending_case(tmux, bindings, ids, windows, workspace, report, cli, root, env, prefix, wake, seed_native, args.binary)
             elif args.recent_stale_context_only:
                 from restore_recent_acceptance import stale_context_case
                 stale_context_case(tmux, bindings, ids, windows, workspace, report, cli, env, prefix, wake)
@@ -419,6 +419,7 @@ def main():
             report.update(status='FAIL', error=str(error)[:3000])
             if isinstance(error, subprocess.CalledProcessError):
                 report['command_stderr'] = (error.stderr or '')[-2000:]
+                report['command_stdout'] = (error.stdout or '')[-6000:]
             raise
         finally:
             tmux('kill-server', check=False)

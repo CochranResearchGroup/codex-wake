@@ -14,14 +14,24 @@ def view_eligible(view):
 
 
 def allocate(root, home, cwd, server, session, generation, views, catalog, *, claims=None):
-    """Return window assignments and unused IDs, without recording or launching."""
+    """Return assignments, unused IDs and owned stages, without terminal effects."""
     from .session_bindings import BindingHistory
     from .session_binding_corrections import Corrections
     from .process import process_identity
     from .environment_roster import EnvironmentRoster
     from .restore_recent import _pending
+    stages=[]
+    pending=_pending(EnvironmentRoster(root),staging=stages)
+    excluded=set()
+    for v in views:
+        if len(v['panes'])!=1:continue
+        pane=v['panes'][0]
+        if any(r['server_generation']==generation and r['window_id']==v['window_id']
+               and r['pane_id']==pane.get('pane_id') and str(r['pane_pid'])==str(pane.get('pid'))
+               and process_identity(int(r['pane_pid']))==dict(start_time_ticks=int(r['start_ticks']),boot_id=r['boot_id']) for r in stages):
+            excluded.add(v['window_id'])
     eligible=[v for v in views if v['server']==server and v['session']==session
-              and view_eligible(v) and v['panes'][0].get('cwd')==cwd]
+              and v['window_id'] not in excluded and view_eligible(v) and v['panes'][0].get('cwd')==cwd]
     if len(eligible)>128:raise ValueError('Current recovery view capacity exceeded')
     physical={(v['window_id'],v['panes'][0].get('pane_id')):v for v in eligible}
     chosen=dict(claims or {});ranks={};reserved=set()
@@ -51,7 +61,7 @@ def allocate(root, home, cwd, server, session, generation, views, catalog, *, cl
                 for pane in row['attachments']:
                     if (pane['window_id'],pane['pane_id']) in physical:
                         chosen[pane['window_id']]=(identifier,'current_native_binding')
-    for key,attempts in _pending(EnvironmentRoster(root)).items():
+    for key,attempts in pending.items():
         for _,record in attempts:
             if record['native']['home']==str(home) and record['identity']['root']==cwd:
                 identifier=record['identity']['conversation_id'];reserved.add(identifier)
@@ -63,7 +73,7 @@ def allocate(root, home, cwd, server, session, generation, views, catalog, *, cl
     for view in sorted(eligible,key=lambda v:(v['index'],v['window_id'])):
         if view['window_id'] not in chosen and pool:
             chosen[view['window_id']]=(pool.pop(0),'current_cwd_recency')
-    return chosen,pool
+    return chosen,pool,excluded
 
 
 def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authoritative):
@@ -73,8 +83,9 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
     from .restore_recent import _logical_key
     plans={};extras=[]
     for server,session in sorted({(tabs[i]['server'],tabs[i]['session']) for i in members}):
-        scoped=[i for i in members if (tabs[i]['server'],tabs[i]['session'])==(server,session)]
-        template=tabs[scoped[0]]
+        candidates=[i for i in members if (tabs[i]['server'],tabs[i]['session'])==(server,session)]
+        scoped=[i for i in candidates if i not in authoritative]
+        template=tabs[candidates[0]]
         views=[deepcopy(v) for v in fresh if v['server']==server and v['session']==session
                and [p.get('cwd') for p in v['panes']]==[cwd] and view_eligible(v)]
         if not views:continue
@@ -82,23 +93,26 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
         for v in views:
             v['server_generation']=context['server_generation']
             role=dict(template,**{k:v[k] for k in ('server','session','index','title','window_id')},server_generation=context['server_generation'])
-            v['logical_tab_key']=_logical_key(role,native[scoped[0]])
-        assignments,pool=allocate(root,home,cwd,server,session,context['server_generation'],views,catalog)
+            v['logical_tab_key']=_logical_key(role,native[candidates[0]])
+        assignments,pool,excluded=allocate(root,home,cwd,server,session,context['server_generation'],views,catalog)
         protected={tabs[i]['panes'][0]['binding']['conversation_id'] for i in authoritative
                    if tabs[i]['panes'][0].get('binding',{}).get('home')==home}
-        available=[v for v in views if assignments.get(v['window_id'],(None,))[0] not in protected]
+        available=[v for v in views if v['window_id'] not in excluded and assignments.get(v['window_id'],(None,))[0] not in protected]
         used=set();destinations={}
         for i in sorted(scoped,key=lambda i:tabs[i]['index']):
             tab=tabs[i]
             matches=[v for v in available if v['window_id'] not in used and (
                 tab.get('server_generation')==context['server_generation'] and tab.get('window_id')==v['window_id']
-                or tab['title']==v['title'])]
+                or tab['title']==v['title']
+                or assignments.get(v['window_id'],(None,None))[0]==native[i]['identity']['conversation_id']
+                   and assignments.get(v['window_id'],(None,None))[1]!='current_cwd_recency')]
             if matches:
                 destination=min(matches,key=lambda v:(v['index']!=tab['index'],v['index']))
                 destinations[i]=destination;used.add(destination['window_id'])
         for i in sorted(scoped,key=lambda i:tabs[i]['index']):
             if i in destinations or pending.get(_logical_key(tabs[i],native[i])):continue
-            remaining=[v for v in available if v['window_id'] not in used]
+            remaining=[v for v in available if v['window_id'] not in used
+                       and assignments.get(v['window_id'],(None,'current_cwd_recency'))[1]=='current_cwd_recency']
             if remaining:
                 destinations[i]=remaining[0];used.add(remaining[0]['window_id'])
         for i,v in destinations.items():
@@ -109,13 +123,16 @@ def group_plan(root,tabs,members,native,fresh,home,cwd,catalog,pending,authorita
         for v in available:
             if v['window_id'] in used or v['window_id'] not in assignments:continue
             identifier,evidence=assignments[v['window_id']]
-            tab=deepcopy(template);tab.update({k:v[k] for k in ('server','session','index','title','window_id')})
+            tab=deepcopy(template)
+            for field in ('logical_id','binding_resolution_error','assignment_reason','destination_window','allow_mirror'):
+                tab.pop(field,None)
+            tab.update({k:v[k] for k in ('server','session','index','title','window_id')})
             tab['server_generation']=context['server_generation'];tab['panes'][0].update(pane_id=v['panes'][0]['pane_id'],cwd=cwd)
             tab['panes'][0]['binding']['conversation_id']=identifier
             tab['requested_destination']=dict(index=v['index'],title=v['title'])
             tab['binding_selection']=dict(source='native_catalog',evidence=evidence,
                 previous_conversation_id=None,selected_conversation_id=identifier,
-                logical_tab_key=_logical_key(tab,native[scoped[0]]),
+                logical_tab_key=_logical_key(tab,native[candidates[0]]),
                 attachment=dict(server_generation=context['server_generation'],window_id=v['window_id'],pane_id=v['panes'][0]['pane_id']))
             extras.append(tab)
     return plans,extras

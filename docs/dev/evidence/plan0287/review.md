@@ -39,3 +39,53 @@ superseded conservative assertions; second included one nonexistent test-module
 selection. These are retained distinctly from product failures and passing gates.
 
 Accepted Standards0/Spec1 blocking resolved; no unresolved accepted blocker.
+
+## Installed-preview findings
+
+R2 blocking accepted: a missing saved view could consume a differently bound
+current peer solely by position. Real private tmux/current correction regression
+red demonstrates lost peer entry; matching now requires original geometry/name
+or the same exact recorded ID. Positional fallback consumes unbound views only;
+strongly bound peers remain their own entries. R2 regression green.
+
+R3 accepted: an exact outstanding launch ID was vetoed by newer unassigned catalog
+rows, reporting ambiguity instead of preserving the pending attempt. Public
+journal-replay regression red/green retains that exact ID; execution still uses
+existing pending-outcome guards. No launch retry/discard authorized by this fix.
+Narrow adjudication only; final source/native qualification follows. No broad
+second review. Initial installed fleet result retained, not relabeled clean.
+
+R4 blocking accepted: filtering all authoritative saved records out of recency
+planning also hid unbound current peers when the only pinned view was bound.
+Public confirmed-view/two-current-view regression red/green; discovery now retains
+scope templates from authoritative records while excluding them from reassignment.
+Cloned new views drop original logical/assignment metadata. Exact binding remains
+untouched and the free peer receives a distinct current session.
+
+The older native pending helper failed before injected crash (exit assertion,
+without child detail). Retain that result. Qualification fixture now pins the
+explicit selected capable binary and captures unexpected child output. Its
+store-only scenario clears only disposable fixture binding history, so it tests
+absence of a binding under the operator's new binding-first policy. No production
+journal changed. Requalify exact final package; don't relabel the failed run.
+
+R5 blocking accepted: actual injected-crash journey reaches a retained owned native
+client, but retry synthesizes its temporary staging window as another saved view,
+making --title ambiguous. Observed exit2 at repeat after child exit-9. Recency now
+excludes journaled staging/pending-cleanup views only with matching server epoch,
+window/pane, PID and process birth. Owned client stays under the original pending
+intent and existing placement reuses it; no journal discard or temporary-window
+kill added. This also avoids treating displaced placeholders as fresh user tabs.
+Native crash-retry journey is the regression; qualify exact updated package.
+
+Batch stage journaling now adds the same PID/birth proof already used by invoking
+restores before transfer. This is additive optional schema1 metadata; older
+records remain on existing guarded reconciliation paths and gain no invented
+ownership proof. Native pending test failed exit2 after its exact owned client
+was launched; new proof lets allocation exclude that temporary view. No change
+to final input/process checks or retrospective journal edits. Qualification pending.
+
+Final dc072056 package:36 installed tests PASS46.760s; shared native6PASS40.970s
+and crash-recovery native3PASS29.730s. Crash injected after launch, original client
+PID retained through recovery, no duplicate window/client. All owned namespaces/
+processes removed, provider turns0. R1-R5 resolved; no remaining accepted blocker.

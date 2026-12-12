@@ -79,7 +79,7 @@ def _logical_key(tab, record):
         'server_generation', 'window_id', 'index', 'title')}, scope=_scope(record)))
 
 
-def _pending(roster):
+def _pending(roster, *, staging=None):
     result = defaultdict(list)
     paths = list((roster.directory.parent / 'tab-recovery').glob('restore-*.json'))
     if len(paths) > 1024:
@@ -96,6 +96,12 @@ def _pending(roster):
         if (not record or len(rows) != 1 or record['identity']['conversation_id'] != rows[0].get('conversation_id')
                 or trace.get('selected_conversation_id') != rows[0].get('conversation_id')):
             raise ValueError('Pending restore selection is invalid')
+        if staging is not None:
+            placement=rows[0].get('placement') or {}
+            generation=attempt.get('target',{}).get('server_generation')
+            for stage in (placement.get('staging'),placement.get('pending_cleanup')):
+                if generation and isinstance(stage,dict) and all(k in stage for k in ('window_id','pane_id','pane_pid','start_ticks','boot_id')):
+                    staging.append(dict(stage,server_generation=generation))
         result[trace['logical_tab_key']].append((panes, record))
     return result
 
@@ -130,29 +136,32 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             trace['logical_tab_key']=key
             if pending.get(key) and any(r['identity']['conversation_id']!=trace['selected_conversation_id'] for _,r in pending[key]):
                 tabs[i]['binding_resolution_error']='recent_session_restore_pending'
+    all_native={i:(_native(tabs[i]) or r) for i,r in native.items()}
     native={i:r for i,r in native.items() if i not in authoritative}
     by_slot = defaultdict(list)
     for tab in history:
         if record := _native(tab):
             by_slot[_slot(tab)].append((tab, record))
     groups = defaultdict(list)
-    for i, record in native.items():
+    for i, record in all_native.items():
         groups[_scope(record)].append(i)
     for (home, cwd), members in groups.items():
         try:
             catalog = _catalog(home, cwd)
         except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError):
             for i in members:
-                tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
+                if i not in authoritative:tabs[i]['binding_resolution_error'] = 'recent_sessions_unavailable'
             continue
         from .restore_recency_assignment import group_plan
         try:
-            plans,extras=group_plan(roster.directory.parent,tabs,members,native,fresh_current,home,cwd,catalog,pending,authoritative)
+            plans,extras=group_plan(roster.directory.parent,tabs,members,all_native,fresh_current,home,cwd,catalog,pending,authoritative)
         except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):
             plans,extras={},[]
         for extra in extras:
             group=next(g for g in result if g['tabs'] and g['tabs'][0]['server']==extra['server'] and g['tabs'][0]['session']==extra['session'])
             if not any(t.get('window_id')==extra['window_id'] and t.get('server_generation')==extra['server_generation'] for t in group['tabs']):group['tabs'].append(extra)
+        members=[i for i in members if i not in authoritative]
+        if not members:continue
         names = Counter(tabs[i]['title'] for i in members)
         _, current_names = _roles([*tabs, *current], home, cwd, tabs[members[0]].get('host'))
         intended=[tab for tab in tabs if any(p.get('harness')=='codex' or
@@ -190,9 +199,11 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
                     tab['requested_destination']=dict(index=destination['index'],title=destination['title'])
             if interrupted:
                 identifier = interrupted[0][1]['identity']['conversation_id']
-                if len(interrupted) != 1 or identifier not in options[i] or options[i][0] != identifier:
+                if (len(interrupted)!=1 or _scope(interrupted[0][1])!=(home,cwd)
+                        or not any(row['id']==identifier for row in catalog)):
                     tab['binding_resolution_error'] = 'recent_session_restore_pending'
                 else:
+                    options[i]=[identifier]
                     evidence[i] = 'interrupted_restore'
             if not options[i]:
                 tab.setdefault('binding_resolution_error','recent_session_not_identified')
@@ -205,7 +216,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
         rank = {row['id']: position for position, row in enumerate(catalog)}
         unassigned = [rank[row['id']] for row in catalog if row['id'] not in known]
         for i, choices in options.items():
-            if i not in plans and choices and unassigned and min(unassigned) < rank[choices[0]]:
+            if i not in plans and evidence[i]!='interrupted_restore' and choices and unassigned and min(unassigned) < rank[choices[0]]:
                 tabs[i].setdefault('binding_resolution_error', 'recent_session_assignment_ambiguous')
         first = defaultdict(list)
         for i, choices in options.items():
@@ -247,7 +258,7 @@ def resolve(roster, sessions, *, current=(), current_complete=False):
             tab['binding_selection'] = dict(source='native_catalog', evidence=evidence[i],
                 previous_conversation_id=previous, selected_conversation_id=selected,
                 logical_tab_key=_logical_key(tab, native[i]))
-            if i in plans and plans[i][1]:
+            if i in plans and plans[i][1] and evidence[i]!='interrupted_restore':
                 destination=plans[i][1]
                 tab['binding_selection']['attachment']=dict(server_generation=destination['server_generation'],window_id=destination['window_id'],pane_id=destination['panes'][0]['pane_id'])
     return result
