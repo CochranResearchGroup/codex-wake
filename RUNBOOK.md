@@ -11566,3 +11566,11 @@ closed; PR carries integration, installation and live recovery remain separate.
 P289 integration: PR877 merged74dff75f; remote/main and merged runtime bytes
 verified. Primary fast-forward refused on unrelated dirty GLOSSARY; preserved
 GLOSSARY/P276. Task checkout cleanup follows verified closeout custody. No install.
+
+## P290 | 2026-12-13 | Deployment blocker: binding history capacity
+
+Authorized P289 deployment exact merged package passed46installed/8native checks.
+Monitor startup failed binding_history_capacity; rollback preserved all native
+and pane births, old version fails identically. current pointer9996 plus durable
+tail reaches10000. Crash loop stopped without altering evidence. P290 implements
+segment rollover while preserving all old files and sequence links.

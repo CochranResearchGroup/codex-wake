@@ -14,8 +14,16 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
         executable=str(binary.resolve()),sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),selection='pinned',
         upstream_version='unseen-capability-qualified',revision='fixture',source='https://github.com/openai/codex/releases/download/fixture/native')))))
     with (wake/'controller-accounts.toml').open('a') as out:out.write('\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
+    # Synthetic fixture rollover: production reached this lifetime boundary.
+    pointer=wake/'tab-bindings/current.json'
+    history=json.loads(pointer.read_text());history['next_sequence']=10001
+    pointer.write_text(json.dumps(history))
+    legacy_events={p:p.read_bytes() for p in (wake/'tab-bindings/events').glob('*.json')}
     for target in windows[1:]:tmux('kill-window','-t',target)
     cli('monitor-refresh')
+    assert all(p.read_bytes()==content for p,content in legacy_events.items())
+    assert list((wake/'tab-bindings/events').glob('segment-*/*.json'))
+    report['checks'].append('real-native-observation-crosses-10000-with-legacy-events-preserved')
     def restore(*args):
         return json.loads(subprocess.check_output([str(prefix/'bin/codex-wake'),'--wake-root',str(wake),
             'restore','--session','fixture',*args,'--json'],env=env,text=True,timeout=45))
@@ -111,3 +119,4 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert tmux('list-windows','-a','-F','#{window_id} #{window_name}')==before
     assert all(len(bindings()[identifier])==1 for identifier in expected)
     report['checks'].append('pending-historical-alias-reconciles-current-client-without-inventing-a-mirror')
+

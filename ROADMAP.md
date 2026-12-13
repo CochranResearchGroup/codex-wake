@@ -2093,3 +2093,10 @@ CLOSED LOCAL-P289, related #826: docs/dev/plans/0289-2026-12-12-restore-pending-
 Source-qualified exact-client reconciliation for historical/current aliases;
 46focused/native8 pass, no provider requests. PR877 merged74dff75f; no install.
 Original all-tabs generic evidence failure remains outside the proven fix.
+
+## P290 | Binding history rollover
+
+OPEN LOCAL-P290, related #826: docs/dev/plans/0290-2026-12-13-binding-history-segments.md.
+Deployment exposed monitor crash at the10000-event lifetime cap. Preserve flat
+history and continue append-only observations into bounded10000-event segments.
+P289 activation rolled back; all native/pane process births preserved.
