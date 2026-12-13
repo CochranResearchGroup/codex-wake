@@ -2091,5 +2091,5 @@ newer completed build-bound polls verified, calendar armed and bot receipts mirr
 
 CLOSED LOCAL-P289, related #826: docs/dev/plans/0289-2026-12-12-restore-pending-alias.md.
 Source-qualified exact-client reconciliation for historical/current aliases;
-46focused/native8 pass, no provider requests. PR877 reviewed for authorized merge; no install.
+46focused/native8 pass, no provider requests. PR877 merged74dff75f; no install.
 Original all-tabs generic evidence failure remains outside the proven fix.

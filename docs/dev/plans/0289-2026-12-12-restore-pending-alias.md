@@ -46,3 +46,12 @@ merge. Review fixed point origin/main1ae43b69; Standards0/Spec0 accepted code
 blockers, publication metadata corrected. Reviewed head7ae85010 has46focused
 checks PASS16.023s; lint/policy wiring/diff checks PASS. Runtime source hashes
 match native8 qualification. Source plan CLOSED; installation is not included.
+
+## Integration readback
+
+PR877 squash merged74dff75fd64bdec4c399a0c08aba2828c404b02d on origin/main.
+Remote main and PR merged state verified; merged runtime files equal qualified
+branch bytes. No install. Primary checkout fast-forward was safely refused due
+to unrelated GLOSSARY edits; original GLOSSARY/P276 bytes preserved. Task-owned
+checkout closes after this integration metadata is merged; remote branch retains
+the reviewed pre-squash source. No other worktrees or services changed.

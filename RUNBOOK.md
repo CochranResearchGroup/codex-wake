@@ -11562,3 +11562,7 @@ all-tabs local_evidence_unavailable remains unproven; delivery pending.
 P289 PR877 review: user authorized PR/review/merge. Standards0/Spec0 code blockers;
 46focused PASS16.023s on reviewed7ae85010, lint/policy/diff PASS. Source plan
 closed; PR carries integration, installation and live recovery remain separate.
+
+P289 integration: PR877 merged74dff75f; remote/main and merged runtime bytes
+verified. Primary fast-forward refused on unrelated dirty GLOSSARY; preserved
+GLOSSARY/P276. Task checkout cleanup follows verified closeout custody. No install.
