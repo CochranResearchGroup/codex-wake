@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: BINDING-HISTORY-P290
+    owner: primary / ecochran76
+    objective: Preserve full binding history while recovering observation past event 10000
+    work_items: ['LOCAL-P290', '#826']
+    plan: docs/dev/plans/0290-2026-12-13-binding-history-segments.md
+    branch: fix/binding-history-segments
+    target: origin/main
+    plan_state: CLOSED
+    custody_state: INTEGRATED
+    dependencies: ['P289']
+    overlaps: []
+    updated_at: 2026-12-13
+    disposition: PR879 merged181043a9 and deployed dev48; monitor fresh, all legacy event bytes preserved.
   - id: RESTORE-ALIASES-P289
     owner: primary / ecochran76
     objective: Reconcile historical pending aliases against verified current clients
