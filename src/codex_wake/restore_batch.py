@@ -61,6 +61,15 @@ def select_current(root, sessions, target):
                 if any(assigned[key] != target.get(key) for key in assigned):
                     raise ValueError('Invoking tab changed while resolving its saved conversation.')
                 matches.append(tab)
+    if len(matches) > 1:
+        # An old pending row and its discovered current replacement can both
+        # reconcile to one client. --here selects the row with exact current
+        # attachment evidence, rather than treating the alias as a second view.
+        current = [tab for tab in matches if all(
+            (tab.get('binding_selection', {}).get('attachment') or {}).get(key) == target[key]
+            for key in ('window_id', 'pane_id'))]
+        if len(current) == 1:
+            matches = current
     if not matches:
         from .restore_local import capture_record
         # --here explicitly identifies its destination. A renamed shell can

@@ -1,0 +1,34 @@
+{
+  "source_commit": "71c65596",
+  "tier": "focused",
+  "unit_tests": {
+    "command": "PYTHONWARNINGS=ignore PYTHONPATH=src:tests python -m unittest test_manual_restore_placement test_restore_here_catalog test_restore_current_views test_restore_binding_evidence test_restore_retired_build test_restore_history test_restore_alias_multiplicity test_restore_volatile_title -q",
+    "passed": 46,
+    "seconds": 11.304
+  },
+  "native": {
+    "command": "python scripts/restore_selection_acceptance.py --binary SELECTED_STOCK --catalog MODEL_CATALOG --source HEAD --output RECEIPT --shared-cwd-only",
+    "passed": 8,
+    "seconds": 22.805,
+    "external_provider_requests": 0,
+    "owned_processes_remaining": []
+  },
+  "lint": "uvx ruff check --select F821,F822,F823 touched Python files: PASS",
+  "diff_check": "PASS",
+  "review": "Primary review: preserved explicit mirrors, exact home/build/native binding guards, unknown-launch fences; no external evaluator requested.",
+  "hosted_ci": "skipped per cost policy",
+  "environment": "WSL Python 3.12.13, native stock 0.177.3; no Python 3.11 hosted matrix",
+  "working_install": "unchanged; source fix only",
+  "limits": [
+    "Original all-tabs local_evidence_unavailable cause remains unproven.",
+    "No operator restore or receipt mutation performed.",
+    "Separate live recovery needed for remaining genuine unobserved launches."
+  ],
+  "pr_review_head": "7ae850101fe22f46af0f16a5febb8338256da8b5",
+  "pr_review_tests": {
+    "passed": 46,
+    "seconds": 16.023,
+    "python": "3.12.13",
+    "result": "PASS"
+  }
+}

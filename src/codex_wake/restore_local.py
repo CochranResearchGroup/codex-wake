@@ -357,6 +357,7 @@ class LocalRecovery:
                 _save(receipt, dict(prior, status='completed', rows=[dict(prior['rows'][0], status='resumed', actual=actual)]))
                 return dict(status='resumed', actual=actual)
             if (selection and selection.get('selected_conversation_id') != selection.get('previous_conversation_id')
+                    and not (pending and selection.get('evidence') == 'interrupted_restore')
                     and not _binding_in_tab(tab, context, binding, prior, saved['identity']['root'])):
                 return dict(status='held', reason='recent_session_attached_elsewhere', actual=binding)
             if not preview and pending:
