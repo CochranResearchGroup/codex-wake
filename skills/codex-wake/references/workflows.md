@@ -230,14 +230,50 @@ configuration, accepted delivery and actual execution as separate claims.
 ## Native workflow first
 
 Use native Codex tools for ordinary immediate messages. Wake is for durable
-triggers, explicit tracked exchanges and visible tab lifecycle. When MCP is unavailable, resolve a human tab selector with
-`codex-wake sessions resolve SELECTOR --json` and retain the exact thread UUID. Do not persist a tab number as the recipient.
+triggers, explicit tracked exchanges and visible tab lifecycle.
+
+Before registering a native wake:
+
+1. Prefer the authenticated Wake MCP tools actually exposed to this conversation.
+   An enabled MCP configuration is not proof that those tools are available.
+   `CODEX_THREAD_ID` identifies a conversation; it does not authenticate a caller.
+2. Select the host's existing Wake root and verify its monitor with
+   `codex-wake --wake-root /ENROLLED/WAKE_ROOT monitor check --json`. Require
+   `monitor_ready: true`; do not infer the root from the current repository or
+   start a replacement monitor to compensate for selecting the wrong root.
+3. If MCP is unavailable, use the CLI only with the existing enrolled bus root,
+   actor capability bound to this caller, and app-server endpoint. Obtain these
+   from trusted host enrollment, not guessed paths or a peer/parent identity.
+   Verify the installed `native after --help` and `native file --help` contracts.
+   Ordinary agents use their actor capability, never an operator capability as
+   a fallback. Missing enrollment or tool exposure requires repair of the
+   existing caller connection; do not manufacture grants or weaken policy.
+
+The installed CLI rejects missing caller inputs as
+`permission_identity_unverified`. That means **registration is blocked**, not
+that the scheduler is down. Diagnose caller identity separately from monitor
+readiness and recipient/dispatch readiness. Preserve any original scheduling
+intent and reconcile uncertain outcomes before trying another registration.
+
+For an already-enrolled CLI caller, the following shell guards stop before any
+Wake invocation when required host inputs are absent. The variables must contain
+verified enrollment values; their presence alone is not authentication.
 
 ```bash
-codex-wake native after THREAD_UUID 10m -- "Inspect the saved result and continue."
-codex-wake native file --ttl 2h THREAD_UUID /absolute/condition -- "Read the result."
-codex-wake native reconcile WAKE_ID
+: "${WAKE_ROOT:?Use the existing monitored Wake root}"
+: "${WAKE_BUS_ROOT:?Use the existing enrolled bus root}"
+: "${WAKE_ACTOR_CAPABILITY:?Use the existing capability for this caller}"
+: "${WAKE_APP_SERVER:?Use the enrolled app-server endpoint}"
+wake_identity=(--bus-root "$WAKE_BUS_ROOT" --actor-capability "$WAKE_ACTOR_CAPABILITY" --app-server "$WAKE_APP_SERVER")
+codex-wake --wake-root "$WAKE_ROOT" native after "${wake_identity[@]}" --require-monitor THREAD_UUID 10m -- "Inspect the saved result and continue."
+codex-wake --wake-root "$WAKE_ROOT" native file "${wake_identity[@]}" --require-monitor --ttl 2h THREAD_UUID /absolute/condition -- "Read the result."
+codex-wake --wake-root "$WAKE_ROOT" native reconcile WAKE_ID
 ```
+
+Use your actual native thread UUID for an exact-self wake. For an operator-named
+human target, resolve it through the supported target workflow and retain the
+selected exact UUID; do not persist a tab number as the recipient. Registration
+still requires the initiating caller's verified identity.
 
 For a user-requested follow-up that must survive completion of the creating task,
 select `--wake-lifetime persistent` (MCP `wake_lifetime:"persistent"`) explicitly.

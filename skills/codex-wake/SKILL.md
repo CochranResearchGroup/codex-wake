@@ -1,6 +1,6 @@
 ---
 name: codex-wake
-description: Use Codex Wake for durable recurring clock/interval monitoring, one-shot follow-ups, exact saved-conversation tab recovery, tracked agent exchanges, session discovery, and optional resource supervision. Honor existing numeric ceilings, manual or supervised mode, host grants, exact identities and uncertain-effect reconciliation. Prefer scheduler-owned recurrence over worker self-rearming. Distinguish persistence, monitor readiness, restoration qualification and actual execution. Prefer configured MCP tools; use the supported CLI otherwise.
+description: Use Codex Wake for durable recurring clock/interval monitoring, one-shot follow-ups, exact saved-conversation tab recovery, tracked agent exchanges, session discovery, and optional resource supervision. Honor existing numeric ceilings, manual or supervised mode, host grants, exact identities and uncertain-effect reconciliation. Prefer scheduler-owned recurrence over worker self-rearming. Distinguish persistence, monitor readiness, restoration qualification and actual execution. Prefer authenticated MCP tools; use the enrolled CLI fallback only after caller-identity preflight.
 ---
 
 # Codex Wake
@@ -8,6 +8,13 @@ description: Use Codex Wake for durable recurring clock/interval monitoring, one
 Use durable triggers when work must resume after a defined event. Load the
 matching reference before acting; inspect the returned receipt before claiming
 registration, delivery, enforcement or refresh.
+
+Native registration requires a verified caller and an explicitly selected,
+monitored Wake root. An enabled MCP configuration or `CODEX_THREAD_ID` alone
+proves neither. Before any CLI fallback, follow the
+[caller-identity preflight](references/workflows.md#native-workflow-first).
+Do not borrow operator authority or report a caller-verification failure as a
+scheduler outage.
 
 In stock Codex or Wake Codex, an operator asking about “my tabs,” naming a tab
 such as “amazon ads,” or asking you to tell an agent in a named tab to do
