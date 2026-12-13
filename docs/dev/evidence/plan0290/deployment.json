@@ -1,0 +1,68 @@
+{
+  "status": "DEPLOYED",
+  "source_commit": "181043a90b112e278070a29d2ba07bf2e4433192",
+  "prs": [
+    877,
+    879
+  ],
+  "prefix_version": "0.22.0.dev48-181043a9",
+  "source_modules_matched": 441,
+  "dependency_versions_preserved": 9,
+  "installed_tests": {
+    "passed": 57,
+    "seconds": 9.229
+  },
+  "native_checks": {
+    "passed": 9,
+    "seconds": 17.481,
+    "qualification_source": "ed883671b800359f108210eafadcfa5da14236e2",
+    "installed_runtime_hashes_matched": true,
+    "provider_requests": 0,
+    "owned_survivors": 0
+  },
+  "activation": {
+    "launchers": 9,
+    "native_processes_preserved": 23,
+    "pane_processes_preserved": 25,
+    "controller": "active",
+    "monitor": "active",
+    "supervisor": "active",
+    "connector": "inactive baseline preserved"
+  },
+  "history": {
+    "legacy_events_byte_preserved": 10000,
+    "recovery_receipts_byte_preserved": 66,
+    "next_sequence_observed": 10044,
+    "history_reset": false
+  },
+  "monitor": {
+    "status": "running",
+    "snapshot": "complete",
+    "freshness": "fresh",
+    "last_error": null,
+    "pid": 3233326,
+    "restart_counter": 21,
+    "restart_counter_note": "Inherited count from retained failed old/candidate startup; unchanged across fresh post-deployment reads."
+  },
+  "operator_restore": {
+    "executed": false,
+    "preview": "fresh partial",
+    "already_attached": 20,
+    "restoreable": 2,
+    "uncertain_previous_launches": 4
+  },
+  "rollback": {
+    "initial_candidate": "dev47-e1009e4f",
+    "performed": true,
+    "reason": "Inherited binding_history_capacity monitor startup failure; previous version also failed.",
+    "native_and_pane_processes_preserved": true,
+    "all_history_retained": true
+  },
+  "hosted_ci": "skipped per operator cost policy",
+  "primary_checkout": "Unrelated GLOSSARY and P276 edits preserved; no forced fast-forward",
+  "limits": [
+    "Original live restore batch was not replayed.",
+    "Remaining held/uncertain assignments require their existing evidence and destination guards.",
+    "Old non-segment readers cannot traverse new event files; rollback preserves files and contains monitor rather than resetting history."
+  ]
+}

@@ -55,3 +55,11 @@ branch bytes. No install. Primary checkout fast-forward was safely refused due
 to unrelated GLOSSARY edits; original GLOSSARY/P276 bytes preserved. Task-owned
 checkout closes after this integration metadata is merged; remote branch retains
 the reviewed pre-squash source. No other worktrees or services changed.
+
+## Authorized deployment
+
+Operator requested deploy after merge. P289 initial dev47 activation exposed the
+inherited binding journal capacity crash and rolled back without client/pane loss.
+P290 repair merged via PR879; combined exact source181043a9 deployed as dev48.
+Monitor is fresh/complete. See plan0290 deployment receipt for exact counts and
+remaining live restore limits; no uncertain launch receipt was discarded.

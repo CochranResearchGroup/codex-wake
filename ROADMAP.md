@@ -2096,7 +2096,10 @@ Original all-tabs generic evidence failure remains outside the proven fix.
 
 ## P290 | Binding history rollover
 
-OPEN LOCAL-P290, related #826: docs/dev/plans/0290-2026-12-13-binding-history-segments.md.
+CLOSED LOCAL-P290, related #826: docs/dev/plans/0290-2026-12-13-binding-history-segments.md.
 Deployment exposed monitor crash at the10000-event lifetime cap. Preserve flat
 history and continue append-only observations into bounded10000-event segments.
 P289 activation rolled back; all native/pane process births preserved.
+
+P289/P290 deployed dev48-181043a9:57installed/native9 pass; monitor fresh/complete,
+10000legacy events and66restore receipts preserved. No live restore replay.

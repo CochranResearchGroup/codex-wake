@@ -11574,3 +11574,15 @@ Monitor startup failed binding_history_capacity; rollback preserved all native
 and pane births, old version fails identically. current pointer9996 plus durable
 tail reaches10000. Crash loop stopped without altering evidence. P290 implements
 segment rollover while preserving all old files and sequence links.
+
+## P290 | 2026-12-13 | Combined restore fixes deployed
+
+PR879 merged181043a9; exact merged dev48 package matches441source modules and
+retains9dependency versions.57installed tests PASS9.229s; native9 qualified runtime
+hashes match. Guarded activation changed9launchers/four unit commands, restarted
+only previously active controller/monitor/supervisor, connector remains inactive.
+23native and25pane process births preserved. All10000legacy event and66recovery
+receipt bytes unchanged; pointer progressed10044. Monitor fresh/complete/error-free
+and same PID/restart counter across readbacks. Operator restore not executed;
+preview fresh but partial with existing destination/uncertain-launch guards.
+Deployment receipt evidence/plan0290/deployment.json. Primary GLOSSARY/P276 retained.
