@@ -14,11 +14,26 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
         executable=str(binary.resolve()),sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),selection='pinned',
         upstream_version='unseen-capability-qualified',revision='fixture',source='https://github.com/openai/codex/releases/download/fixture/native')))))
     with (wake/'controller-accounts.toml').open('a') as out:out.write('\n[builds]\nmanifest='+json.dumps(str(manifest))+'\n')
-    # Synthetic fixture rollover: production reached this lifetime boundary.
+    # Seed from real native observations; finite monitor refresh does not create
+    # the persistent observer's binding journal in this fixture.
+    from codex_wake.session_bindings import BindingHistory
+    from codex_wake.sessions import observe
+    import socket
+    native_endpoint='unix://'+str((root/'native.sock').resolve())
+    mux=tmux('display-message','-p','#{socket_path}')
+    scope=dict(host=socket.gethostname(),environment='posix',home=env['CODEX_HOME'],
+        endpoint=native_endpoint,server=mux,server_generation='synthetic-rollover-generation')
+    def sample():
+        return observe(endpoint=native_endpoint,socket_path=mux,timeout=5,shell_metadata=True)
+    store=BindingHistory(wake);store.observe(sample(),scope=scope)
     pointer=wake/'tab-bindings/current.json'
     history=json.loads(pointer.read_text());history['next_sequence']=10001
     pointer.write_text(json.dumps(history))
     legacy_events={p:p.read_bytes() for p in (wake/'tab-bindings/events').glob('*.json')}
+    tmux('rename-window','-t',windows[0],'rollover-fixture')
+    store.observe(sample(),scope=scope)
+    tmux('rename-window','-t',windows[0],'native-0')
+    store.observe(sample(),scope=scope)
     for target in windows[1:]:tmux('kill-window','-t',target)
     cli('monitor-refresh')
     assert all(p.read_bytes()==content for p,content in legacy_events.items())
