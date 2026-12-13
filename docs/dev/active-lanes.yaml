@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: RESTORE-ALIASES-P289
+    owner: primary / ecochran76
+    objective: Reconcile historical pending aliases against verified current clients
+    work_items: ['LOCAL-P289', '#826']
+    plan: docs/dev/plans/0289-2026-12-12-restore-pending-alias.md
+    branch: fix/restore-pending-alias
+    target: origin/main
+    plan_state: OPEN
+    custody_state: REVIEW
+    dependencies: ['P287', 'P288']
+    overlaps: []
+    updated_at: 2026-12-12
+    disposition: Source qualified; PR review and merge authorized; working install excluded.
   - id: BINDING-PREVIEW-P284
     owner: primary / ecochran76
     objective: Show read-only association preview independently of write readiness

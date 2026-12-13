@@ -1,7 +1,7 @@
 # P289 | Reconcile pending recovery aliases with current native clients
 
 Work item LOCAL-P289. Owner primary. Priority high. State OPEN.
-Ticket state IN_PROGRESS. Branch fix/restore-pending-alias. Dependency P287/P288.
+Ticket state IN_PROGRESS. Related GitHub work item #826. Branch fix/restore-pending-alias. Dependency P287/P288.
 Scope: fix historical/current alias multiplicity hiding a verified attachment.
 Acceptance: old pending alias and current row agree on an already attached exact
 conversation without launching; genuine saved mirrors remain independent;

@@ -2086,3 +2086,10 @@ CLOSED LOCAL-P288: docs/dev/plans/0288-2026-12-12-persistent-scheduler-recovery.
 Enabled schedules drive bounded independent recovery; explicit stop/maintenance
 and identity gates retained. PR871/09ea7f14 deployed; independent timer active,
 newer completed build-bound polls verified, calendar armed and bot receipts mirrored.
+
+## P289 | Pending restore aliases
+
+OPEN LOCAL-P289, related #826: docs/dev/plans/0289-2026-12-12-restore-pending-alias.md.
+Source-qualified exact-client reconciliation for historical/current aliases;
+46focused/native8 pass, no provider requests. PR integration pending; no install.
+Original all-tabs generic evidence failure remains outside the proven fix.
