@@ -9,11 +9,11 @@ lanes:
     branch: fix/restore-pending-alias
     target: origin/main
     plan_state: CLOSED
-    custody_state: REVIEW
+    custody_state: INTEGRATED
     dependencies: ['P287', 'P288']
     overlaps: []
     updated_at: 2026-12-12
-    disposition: PR877 reviewed; source qualification complete; authorized merge pending; working install excluded.
+    disposition: PR877 merged74dff75f; source qualification complete; working install excluded.
   - id: BINDING-PREVIEW-P284
     owner: primary / ecochran76
     objective: Show read-only association preview independently of write readiness
