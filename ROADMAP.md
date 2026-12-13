@@ -2082,7 +2082,7 @@ See [Plan0278](docs/dev/plans/0278-2026-12-10-dirty-main-reconciliation.md).
 
 ## P288 | Persistent scheduler recovery
 
-OPEN LOCAL-P288: docs/dev/plans/0288-2026-12-12-persistent-scheduler-recovery.md.
+CLOSED LOCAL-P288: docs/dev/plans/0288-2026-12-12-persistent-scheduler-recovery.md.
 Enabled schedules drive bounded independent recovery; explicit stop/maintenance
-and identity gates retained. Native lifecycle qualified; exact merged release
-activation and guarded closeout remain.
+and identity gates retained. PR871/09ea7f14 deployed; independent timer active,
+newer completed build-bound polls verified, calendar armed and bot receipts mirrored.

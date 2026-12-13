@@ -83,3 +83,16 @@ qualified bounds and the existing observation cadence. Slack HTTP uses a flat
 idempotency field, unlike MCP options; corrected route action9991 is sent, first
 accepted check with missing key retained without resend. Integration/deployment
 still requires exact remote-main artifact and guarded readbacks.
+
+## P288 deployed outcome
+
+PR871/09ea7f14 exact merged runtime deployed as dev46.443runtime files match;
+24merged installed checks and48disposable aggregate checks pass. Supervisor
+and native watchdog active/enabled; acceptance independently verifies fresh
+expected-build completed polls.30protected native identities and unrelated
+services preserved;9launchers changed, native binary unchanged. Calendar7 is
+armed/ready with configured restoration; nextmidnight Chicago. Source/native
+recovery proof does not prove the next recipient delivery. Prior failed/skipped
+slots remain, cursor unchanged. Slack root9995/detail9996 mirrored. See
+validation/deployment.json for evidence boundaries and failed fixture history.
+Memory forbidden. Native fixture artifacts removed after private archive/census.

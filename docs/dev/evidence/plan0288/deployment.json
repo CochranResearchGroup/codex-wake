@@ -1,0 +1,48 @@
+{
+  "status": "DEPLOYED",
+  "pr": 871,
+  "source_commit": "09ea7f148ba01346a5fd21a1dd66c530c201b506",
+  "prefix_version": "0.22.0.dev46-09ea7f14",
+  "qualified_runtime_source": "e36c017b75fa963c8683ea6ccb84b1300abb7779",
+  "runtime_files_matched": 443,
+  "merged_installed_recovery_tests": {
+    "tests": 24,
+    "passed": 24,
+    "seconds": 13.411
+  },
+  "native_installed_supervisor_tests": {
+    "tests": 48,
+    "passed": 48,
+    "seconds": 42.461
+  },
+  "supervisor_pid": 2296023,
+  "watchdog": "active/enabled",
+  "completed_progress_verified": true,
+  "protected_native_processes_preserved": 30,
+  "other_service_pids_unchanged": true,
+  "launcher_count": 9,
+  "native_binary_changed": false,
+  "schedule": {
+    "id": "schedule_8888dc9492861418d5c4616e8206c867",
+    "revision": 7,
+    "armed": true,
+    "monitor_ready": true,
+    "restoration": "configured",
+    "next_due_utc": "2026-12-12T06:00:00Z",
+    "delivery_uncertain": false
+  },
+  "review_cursor_advanced": false,
+  "slack": {
+    "root_action": 9995,
+    "detail_action": 9996,
+    "thread_ts": "1797053579.675759",
+    "detail_ts": "1797053603.505529",
+    "independently_mirrored_items": 2
+  },
+  "limits": [
+    "Whole-distro reboot not exercised; real native units and persistent enablement exercised.",
+    "Prior ownership failures and skipped occurrences preserved; next delivery not yet observed.",
+    "No new form/comment review, classifier change or ban action in this scheduler release."
+  ],
+  "memory_disposition": "forbidden"
+}
