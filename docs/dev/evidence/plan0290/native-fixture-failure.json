@@ -1,0 +1,46 @@
+{
+  "status": "FAIL",
+  "source_commit": "2b58224a41a3808fc93c38e7b4c38fd210a66a2b",
+  "prefix": "/tmp/codex-wake-p290-qualification",
+  "native_sha256": "09896056e5ecc23fa753f5bc300cdde6bf0226f5d09aa2fe9f3e7271bfc72d5e",
+  "checks": [
+    "installed-roster-three-exact-native-conversations",
+    "cwd-account-build-remote-endpoint-observed"
+  ],
+  "provider_turns": 0,
+  "production_touched": false,
+  "tier": "focused",
+  "budget_seconds": 180,
+  "installed_files": {
+    "cli.py": "2cf9395ae9620303a4bebe0b59c10dd66f116b38d8d9a9c63af16d37975f7c23",
+    "restore_cli.py": "4e7acb8ae57e73a52762d7e5d624503330cee891f498190a696cc1074a0b2feb",
+    "restore_local.py": "d4ef2be39f85e3b2c645603f4e8e78be025f6e0707c90a2a22a79ade59943928",
+    "restore_selection.py": "f93bf3c9dab495a0a2d3fac28d1f25933f109b17d3cec2bdc562a8c499471ca4",
+    "tab_recovery.py": "1a1d99bf1b6bb1563ca2eb32390650a43f6fda924301fec6ac0342c51e4acdd9",
+    "wake_restore_placement.py": "a98933fe153e1f9c2453ae0355add9b13864cb863b096fbe060aa93a1922ded5",
+    "restore_batch.py": "70813f455c4f43ebdf804154aab1a59f87decf66ab3842cb2c23d6ebc5561b59",
+    "restore_assignment.py": "97e11213120d002e6c054043a6b8a06ad2a5c92cf6a9f991a9d3dfd8b96569a7",
+    "restore_history.py": "6b5626c68c10fad3a90b2abc3eb27741fb5d09663de5151dd282b654d7dd2f93",
+    "restore_in_place.py": "bce06b283f170d8c03b14daefb77271f7b59db9471b4c284e1d141efcae0d037",
+    "restore_recent.py": "9969ec7be632db12beddebe5dfb574b0bc9c2625cf63d10e25be71f9e02f3d36",
+    "restore_recency_assignment.py": "1050654afe999e29d1b0e36a869700c7878bf363cd3bccd2c7bfd5f0acc11ce8",
+    "session_bindings.py": "47b5da9079beaf81847d9c73e3239f105fa25bf2cfc28c434f43488e74095e7e",
+    "restore_here_catalog.py": "ac9075f5a62795fe925cc0b5d7b40d0f0637896d22ad9521486fcaa66dfbd53d",
+    "session_binding_corrections.py": "21f59bad9b08f37e532dfc54341232465b23477f9d1d8b683ba1adcfdadbeb60",
+    "session_catalog.py": "e4cef26a6a253871402fb54f3c793cdf444f3cbf0547fa4f6d9371a0011ac3c4"
+  },
+  "initial_capture_attempts": [
+    {
+      "status": "complete",
+      "unavailable": [],
+      "bindings": 3
+    }
+  ],
+  "error": "[Errno 2] No such file or directory: '/tmp/wake815-zc595i0j/wake/tab-bindings/current.json'",
+  "owned_processes_remaining": [],
+  "owned_environment_processes_remaining": [],
+  "trap_requests": [],
+  "elapsed_seconds": 4.758,
+  "budget_breach": false,
+  "owned_namespace_removed": true
+}

@@ -59,13 +59,22 @@ class BindingHistory:
     def __init__(self, root):
         self.directory = Path(root).absolute() / 'tab-bindings'
 
+    def _event_path(self, sequence):
+        name = '%020d.json' % sequence
+        legacy = self.directory / 'events' / name
+        if sequence <= 10000 or legacy.exists():
+            return legacy
+        # Bound each directory without imposing a lifetime observation limit.
+        # Existing events and their sequence links are never moved or rewritten.
+        return self.directory / 'events' / ('segment-%08d' % ((sequence - 1) // 10000)) / name
+
     def _state(self):
         path = self.directory / 'current.json'
         state = read(path) if path.exists() else dict(schema_version=1, next_sequence=1, latest={})
         if state.get('schema_version') != 1 or not isinstance(state.get('latest'), dict):
             raise ValueError('binding_history_invalid')
         # Recover a durable event whose pointer publication was interrupted.
-        while (path := self.directory / 'events' / ('%020d.json' % state['next_sequence'])).exists():
+        while (path := self._event_path(state['next_sequence'])).exists():
             event = read(path)
             if event.get('sequence') != state['next_sequence'] or not isinstance(event.get('attachment_key'), str):
                 raise ValueError('binding_history_invalid')
@@ -151,11 +160,9 @@ class BindingHistory:
         content = {k:v for k,v in (previous or {}).items() if k not in ('sequence', 'previous_sequence')}
         if content == record:
             return
-        if state['next_sequence'] > 10000:
-            raise ValueError('binding_history_capacity')
         if record['state']=='confirmed':record['last_confirmed_sequence']=state['next_sequence']
         event = dict(record, sequence=state['next_sequence'], previous_sequence=previous.get('sequence') if previous else None)
-        write(self.directory / 'events' / ('%020d.json' % event['sequence']), event, compact=True)
+        write(self._event_path(event['sequence']), event, compact=True)
         state['latest'][event['attachment_key']] = event
         state['next_sequence'] += 1
 
@@ -184,5 +191,5 @@ class BindingHistory:
             while event and len(rows) < limit:
                 rows.append(event)
                 previous = event.get('previous_sequence')
-                event = read(self.directory / 'events' / ('%020d.json' % previous)) if previous else None
+                event = read(self._event_path(previous)) if previous else None
         return dict(schema_version=1, events=deepcopy(rows), truncated=bool(event))
