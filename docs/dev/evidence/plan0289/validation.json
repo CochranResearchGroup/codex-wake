@@ -23,5 +23,12 @@
     "Original all-tabs local_evidence_unavailable cause remains unproven.",
     "No operator restore or receipt mutation performed.",
     "Separate live recovery needed for remaining genuine unobserved launches."
-  ]
+  ],
+  "pr_review_head": "7ae850101fe22f46af0f16a5febb8338256da8b5",
+  "pr_review_tests": {
+    "passed": 46,
+    "seconds": 16.023,
+    "python": "3.12.13",
+    "result": "PASS"
+  }
 }

@@ -8,12 +8,12 @@ lanes:
     plan: docs/dev/plans/0289-2026-12-12-restore-pending-alias.md
     branch: fix/restore-pending-alias
     target: origin/main
-    plan_state: OPEN
+    plan_state: CLOSED
     custody_state: REVIEW
     dependencies: ['P287', 'P288']
     overlaps: []
     updated_at: 2026-12-12
-    disposition: Source qualified; PR review and merge authorized; working install excluded.
+    disposition: PR877 reviewed; source qualification complete; authorized merge pending; working install excluded.
   - id: BINDING-PREVIEW-P284
     owner: primary / ecochran76
     objective: Show read-only association preview independently of write readiness
