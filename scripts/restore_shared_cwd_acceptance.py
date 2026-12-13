@@ -119,4 +119,3 @@ def run_case(tmux,bindings,ids,windows,workspace,report,cli,root,env,prefix,wake
     assert tmux('list-windows','-a','-F','#{window_id} #{window_name}')==before
     assert all(len(bindings()[identifier])==1 for identifier in expected)
     report['checks'].append('pending-historical-alias-reconciles-current-client-without-inventing-a-mirror')
-
