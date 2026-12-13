@@ -28,3 +28,9 @@ segment events. Source review Standards0/Spec0 accepted blockers. Native fixture
 now crosses the rollover boundary with real client observations. Event payload
 schema1 unchanged; old readers cannot traverse new segment files. Rollback must
 preserve files and contain the monitor rather than reset/truncate the journal.
+
+Native9checks PASS17.481s at ed883671, zero provider requests/survivors; fatal-name
+lint, policy wiring and diff checks PASS. First native attempt failed at fixture
+setup (missing persistent history under finite refresh), retained as evidence;
+fixture now seeds from real native observations. Source code unchanged by that
+fixture correction. Review confirmed all event readers use the shared resolver.
