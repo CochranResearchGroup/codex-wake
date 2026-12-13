@@ -19,3 +19,12 @@ unpublished tail to10000. All native and pane births survived failed activation
 and rollback. Monitor crash loop stopped while preserving all state. Retain this
 checkout for qualified merge/deploy; remove after durable custody. Next: public
 history regression crossing10000 then minimal bounded-segment implementation.
+
+## Source qualification
+
+Public API regression observed red then green.57focused tests PASS10.895s.
+Private journal replay retained10000legacy events unchanged and appended19new
+segment events. Source review Standards0/Spec0 accepted blockers. Native fixture
+now crosses the rollover boundary with real client observations. Event payload
+schema1 unchanged; old readers cannot traverse new segment files. Rollback must
+preserve files and contain the monitor rather than reset/truncate the journal.

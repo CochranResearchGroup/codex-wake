@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "retained_legacy_events": 10000,
+  "new_segment_events": 19,
+  "latest_bindings": 111,
+  "production_modified": false
+}
