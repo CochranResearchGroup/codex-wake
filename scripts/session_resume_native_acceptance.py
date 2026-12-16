@@ -193,15 +193,23 @@ with tempfile.TemporaryDirectory(prefix='cw-close-resume-', dir=output) as tmp:
                         raise TimeoutError('positive stale-shell evidence not observed')
                     time.sleep(0.1)
                 observer({'conversation_id': threads[0]})
+                shell_pid = candidates[0]['attachments'][0]['pane_pid']
                 target.update(_wake_permission_context=dict(subject=threads[0], role='session', tasks=[],
                               target=threads[0], task_id=None, revision=1),
                               _wake_occurrence_id='owned-stale-shell-once',
                               _wake_expires_at=datetime.fromtimestamp(time.time() + 120, timezone.utc).isoformat())
                 prepared = restorer.prepare(target)
+                restored_windows = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').stdout.splitlines()
                 repeated = restorer.prepare(target)
                 assert prepared['thread_id'] == repeated['thread_id'] == threads[0]
+                assert tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').stdout.splitlines() == restored_windows
+                fresh = observe(endpoint=endpoint, socket_path=sock, shell_metadata=True)
+                live = next(r for r in fresh['sessions'] if r.get('thread_id') == threads[0])
+                assert live['attachments'][0]['window_index'] == original['window_index'], live
+                assert any(p['pane_pid'] == shell_pid for r in fresh['sessions'] for p in r.get('attachments', []))
                 stale_result = dict(real_detach=True, positive_stale_shell=True,
                                     exact_restore=True, repeated_prepare_reused=True,
+                                    original_tab_index_restored=True, displaced_shell_preserved=True,
                                     provider_requests_unchanged=count == 2)
                 before = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').stdout.splitlines()
             closed = wake('close', 'thread:' + threads[0])
@@ -211,7 +219,7 @@ with tempfile.TemporaryDirectory(prefix='cw-close-resume-', dir=output) as tmp:
             restored = wake('open', '--resume', threads[0], '--name', 'conversation-0-restored', '--tmux-session', 'fixture', '--codex-path', binary)
             assert (restored.get('ready') is True or restored.get('action') == 'reused') and restored['thread_id'] == threads[0], restored
             after = tmux('list-windows', '-t', 'fixture', '-F', '#{window_id}').stdout.splitlines()
-            assert len(before) == len(after) == 3, (before, after)
+            assert len(before) == len(after) == (4 if options.stale_shell_recovery else 3), (before, after)
             assert count == 2, 'resume or close caused unexpected provider request'
             for t in threads:
                 assert rpc('thread/read', threadId=t, includeTurns=True)['thread']['turns'] == histories[t], 'saved history changed'

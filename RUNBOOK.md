@@ -1,3 +1,16 @@
+## 2026-12-15 | Detached recovery native review and package qualification
+
+PR883 native review exposed identity_matched rejection after successful restore;
+focused red/green correction now accepts both qualified binding types while
+retaining unique attachment/process checks.93affected tests pass; real UID1017
+native stale-shell restore/repeated reuse passes with two localhost responses,
+zero external inference and no surviving test processes.431runtime files match
+the exact candidate wheel. Real wsl-test public service upgrade, failed-start
+rollback and final candidate progress pass; owned units cleaned. No operator
+client detach, native binary replacement or monitor calendar change. Exact
+evidence and limits: docs/dev/notes/2026-12-15-stale-shell-wake-recovery.md.
+Working activation is separate. Memory forbidden.
+
 ## 2026-12-15 | Detached recovery stale-shell source repair
 
 Operator manually restored the frontend after the controlled test failed; retain

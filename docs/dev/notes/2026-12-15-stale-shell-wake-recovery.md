@@ -49,3 +49,27 @@ intent reconciliation, and a synthetic home outside the OS temporary directory.
 Earlier fixture failures and the native repeated-prepare failure remain private.
 Exact candidate native and service/package acceptance are pending at this point;
 this source review does not authorize claiming working-host installation.
+
+## Disposable qualification accepted
+
+Runtime source21d74c0f matches431Python files in the exact wheel and both isolated
+installations. Wheel SHA256:
+c93b2d49af4d86e3cd0dc1c4f27adb2b4d98054e426a3a35d85cfef245f5ef2b.
+The93affected tests pass80.873s. UID1017 real native0.177.4 acceptance passes66.719s:
+exact saved thread restored to original tab index, displaced idle shell retained,
+second client/history/name unchanged, repeated preparation and open reuse, no
+duplicate client or model request. Two scripted localhost responses seed history;
+zero external inference, final UID1017 process census empty.
+
+Disposable wsl-test UID1000 exercised public supervisor install/upgrade/verify:
+baseline181043a9, candidate, explicit failed-start (exit71), supported baseline
+rollback, then candidate. Each healthy phase has fresh completed root-bound polls
+and exact executable path readback. Real user units and watchdog/timer were
+disabled/removed; final owned service PIDs zero. StableTime reports authenticated
+UTC in that environment. Synthetic future schedule supplied demand only; no live
+calendar or provider operation. Earlier failed fixture receipts remain retained.
+
+These are Wake Python/service and selected native restoration checks, not a new
+native daemon package upgrade, all-profile migration, whole-WSL reboot, or live
+monitor delivery test. No native binary replacement is part of this release.
+Working-host activation remains a distinct operator-authorized next step.
