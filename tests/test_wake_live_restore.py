@@ -16,6 +16,50 @@ from codex_wake.wake_live_restore import LiveWakeRestorer
 THREAD = '11111111-1111-4111-8111-111111111111'
 
 class LiveWakeRestoreTests(unittest.TestCase):
+    def test_stale_shell_title_does_not_block_exact_saved_restore(self):
+        """A dead client's title is a suggestion, not another live owner."""
+        shell = dict(thread_id=None, binding_status='not_codex', candidates=[THREAD],
+                     attachments=[dict(pane_id='%7', client_pid=None,
+                                       client_start_time_ticks=None)])
+        with tempfile.TemporaryDirectory() as directory, patch(
+                'codex_wake.wake_restore_placement._idle_shell', return_value=True), patch(
+                'codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[shell])), patch.object(
+                LiveWakeRestorer, '_restore', return_value=self.target()) as restore:
+            result = LiveWakeRestorer(Path(directory)).prepare(self.target())
+        self.assertEqual(result['thread_id'], THREAD)
+        restore.assert_called_once()
+
+    def test_stale_title_requires_positive_idle_shell_evidence(self):
+        shell = dict(thread_id=None, binding_status='not_codex', candidates=[THREAD],
+                     attachments=[dict(pane_id='%7', client_pid=None,
+                                       client_start_time_ticks=None)])
+        for state, pid, idle, complete in [('not_codex', None, False, True),
+                                          ('candidate', 123, True, True),
+                                          ('not_codex', None, True, False)]:
+            with self.subTest(state=state, pid=pid, idle=idle, complete=complete):
+                row = dict(shell, binding_status=state, attachments=[dict(
+                    shell['attachments'][0], client_pid=pid)])
+                with tempfile.TemporaryDirectory() as directory, patch(
+                        'codex_wake.wake_restore_placement._idle_shell', return_value=idle), patch(
+                        'codex_wake.sessions.observe', return_value=dict(complete=complete, sessions=[row])), patch.object(
+                        LiveWakeRestorer, '_restore') as restore:
+                    with self.assertRaises(RuntimeTargetError):
+                        LiveWakeRestorer(Path(directory)).prepare(self.target())
+                    restore.assert_not_called()
+
+    def test_mode_presence_ignores_only_verified_idle_shell_title_candidate(self):
+        from codex_wake.wake_mode_runtime import observe_mode_presence
+        shell = dict(thread_id=None, binding_status='not_codex', candidates=[THREAD],
+                     attachments=[dict(pane_id='%7', client_pid=None,
+                                       client_start_time_ticks=None)])
+        with patch('codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[shell])), patch(
+                'codex_wake.wake_restore_placement._idle_shell', return_value=True):
+            self.assertEqual(observe_mode_presence(self.target()), 'background')
+        with patch('codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[shell])), patch(
+                'codex_wake.wake_restore_placement._idle_shell', return_value=False):
+            with self.assertRaises(RuntimeTargetError):
+                observe_mode_presence(self.target())
+
     def target(self):
         return dict(transport='native', session_mode='reopen_live', thread_id=THREAD,
                     endpoint='unix:///fixture', codex_cmd='/bin/true')

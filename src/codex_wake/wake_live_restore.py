@@ -50,13 +50,14 @@ class LiveWakeRestorer:
         return result
 
     def prepare(self, target):
-        from .sessions import observe, revalidate_attachment
+        from .sessions import observe, revalidate_attachment, may_have_native_client
         try:
             if target.get('session_mode') != 'reopen_live' or str(UUID(target['thread_id'])) != target['thread_id']:
                 raise RuntimeTargetError('unavailable', 'live_recipient_identity_unverified')
-            snapshot = observe(endpoint=target['endpoint'], socket_path=target.get('tmux_socket'), timeout=5)
+            snapshot = observe(endpoint=target['endpoint'], socket_path=target.get('tmux_socket'), timeout=5, shell_metadata=True)
             rows = [row for row in snapshot.get('sessions', []) if row.get('thread_id') == target['thread_id']]
-            ambiguous = any(target['thread_id'] in row.get('candidates', []) for row in snapshot.get('sessions', []))
+            ambiguous = any(target['thread_id'] in row.get('candidates', []) and may_have_native_client(row)
+                            for row in snapshot.get('sessions', []))
             if not snapshot.get('complete'):
                 from .wake_mode_runtime import observe_mode_presence
                 if observe_mode_presence(target) != 'background':

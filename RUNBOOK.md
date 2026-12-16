@@ -1,3 +1,15 @@
+## 2026-12-15 | Detached recovery stale-shell source repair
+
+Operator manually restored the frontend after the controlled test failed; retain
+that failed evidence. Installed dev48 regression now reproduces ownership refusal
+for a stale title on a positively idle shell. Source excludes only candidates
+passing existing foreground-shell/no-children checks; live/unknown candidates and
+incomplete snapshots stay held. Real isolated tmux-shell qualification passed,
+zero provider calls, owned server cleaned. Native detached Codex/release acceptance
+remains outstanding; no working install or monitor changes. See
+docs/dev/notes/2026-12-15-stale-shell-wake-recovery.md and Plan0266 follow-up.
+Memory forbidden.
+
 # Codex Wake Runbook
 
 ## Turn | 2026-12-12 | P288 deployed and verified

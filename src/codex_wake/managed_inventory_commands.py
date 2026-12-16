@@ -91,7 +91,7 @@ class RuntimeObserver:
         from .a2a_identity import RuntimeIdentity
         from .managed_inventory import Observation
         from .process import process_identity
-        from .sessions import observe, resolve
+        from .sessions import observe, resolve, may_have_native_client
         from .shared_app_server import SharedAppServerReader, locate_shared_endpoint
         endpoint = locate_shared_endpoint(timeout=self.timeout) if self.endpoint == 'unix://' else self.endpoint
         with SharedAppServerReader(endpoint, timeout=self.timeout) as reader:
@@ -99,7 +99,7 @@ class RuntimeObserver:
             if thread.get('id') != conversation_id:
                 raise InventoryError('identity_changed', 'native conversation identity changed')
             identity = RuntimeIdentity.from_metadata(thread, reader.server_metadata)
-            snapshot = observe(endpoint=endpoint, socket_path=self.socket_path, timeout=self.timeout)
+            snapshot = observe(endpoint=endpoint, socket_path=self.socket_path, timeout=self.timeout, shell_metadata=True)
             saved_only = not any(row.get('thread_id') == conversation_id for row in snapshot['sessions'])
             if saved_only:
                 # Loaded membership excludes saved recipients after their last TUI
@@ -108,9 +108,9 @@ class RuntimeObserver:
                 name = thread.get('name')
                 if (not snapshot.get('complete') or not isinstance(name, str) or not name
                         or thread.get('status', {}).get('type') != 'notLoaded'
-                        or any(conversation_id in row.get('candidates', []) or (
+                        or any(may_have_native_client(row) and (conversation_id in row.get('candidates', []) or (
                             row.get('attachments') and row.get('name') == name
-                            and row.get('cwd') == identity.cwd) for row in snapshot['sessions'])):
+                            and row.get('cwd') == identity.cwd)) for row in snapshot['sessions'])):
                     raise InventoryError('identity_unavailable', 'saved recipient absence is unverified')
                 row = dict(cwd=identity.cwd, attachments=[])
             else:
@@ -118,7 +118,7 @@ class RuntimeObserver:
             idle_detached = (
                 self.allow_idle_saved and not saved_only and not row['attachments']
                 and snapshot.get('complete') and thread.get('status', {}).get('type') == 'idle'
-                and not any(conversation_id in candidate.get('candidates', [])
+                and not any(conversation_id in candidate.get('candidates', []) and may_have_native_client(candidate)
                             for candidate in snapshot['sessions'])
             )
             current = reader.read_thread(conversation_id)
