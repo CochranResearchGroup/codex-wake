@@ -1,3 +1,21 @@
+## 2026-12-15 | PR883 Wake supervisor deployed and verified
+
+PR883 merged2e6948ac; qualified wheel matches431runtime Python files from freshly
+fetched origin/main. Activated0.22.0.dev48-2e6948ac through public supervisor
+upgrade, preserving interval/workers/poll timeout, updating9existing launchers
+and the existing effective service override. No additional override chain added.
+Supervisor PID3213650 and independent fresh completed polls verified; watchdog
+timer active/enabled. Installed4regressions and557-tool MCP startup pass.
+Operator client PID4039688/birth preserved; goal controller PID1482159 unchanged.
+21of23 pre-observed native PIDs remain;2exited during the interval without
+attribution, so blanket native-process preservation is not claimed.
+Native binary unchanged. Existing MCP/controller processes retain predecessor;
+no working-client refresh was performed. Monitor schedule remains attention
+revision7, byte-for-byte unchanged, as are both recovery profile registries.
+No spam review, cursor, moderation, ban or classifier action in this release.
+Original failure/history retained; private deployment receipts and checkpoint
+identify exact package, preimages and limits. Memory forbidden.
+
 ## 2026-12-15 | Detached recovery native review and package qualification
 
 PR883 native review exposed identity_matched rejection after successful restore;

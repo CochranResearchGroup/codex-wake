@@ -73,3 +73,23 @@ These are Wake Python/service and selected native restoration checks, not a new
 native daemon package upgrade, all-profile migration, whole-WSL reboot, or live
 monitor delivery test. No native binary replacement is part of this release.
 Working-host activation remains a distinct operator-authorized next step.
+
+## Operator-authorized activation
+
+PR883 merged2e6948ac. Fresh remote-main runtime matches the qualified wheel.
+Working prefix0.22.0.dev48-2e6948ac uses the exact qualified dependency versions;
+pip check,431source-file hashes, four installed regression tests and real MCP
+initialize/557-tool catalog pass. Supported supervisor upgrade activated the
+new executable and watchdog with fresh post-upgrade completed scheduling polls.
+Nine existing launchers and the existing final effective service override were
+updated; older override history and resource limits were preserved.
+
+The exact operator client remained attached with unchanged process generation.
+Goal controller was not restarted; existing MCP/controller processes retain
+their earlier installation until managed refresh.21of23 pre-observed native PIDs
+remain; two exited without attributable cause, not proof of a native restart.
+The native binary was not replaced. The held monitor schedule and both profile
+registries have identical before/after hashes. Schedule state remains attention,
+revision7: this deployment does not rearm it or claim monitor delivery acceptance.
+No customer mail, moderation, provider or spam-review cursor effect was requested
+or performed. Private checkpoint and deployment receipt retain the next boundary.
