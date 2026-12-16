@@ -16,6 +16,17 @@ from codex_wake.wake_live_restore import LiveWakeRestorer
 THREAD = '11111111-1111-4111-8111-111111111111'
 
 class LiveWakeRestoreTests(unittest.TestCase):
+    def test_client_identity_matched_recipient_is_reused_without_restore(self):
+        row = dict(thread_id=THREAD, binding_status='identity_matched',
+                   attachments=[dict(pane_id='%1', client_pid=123, client_start_time_ticks=456)])
+        with tempfile.TemporaryDirectory() as directory, patch(
+                'codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[row])), patch(
+                'codex_wake.sessions.revalidate_attachment', return_value=True), patch.object(
+                LiveWakeRestorer, '_restore') as restore:
+            result = LiveWakeRestorer(Path(directory)).prepare(self.target())
+        self.assertEqual(result['thread_id'], THREAD)
+        restore.assert_not_called()
+
     def test_stale_shell_title_does_not_block_exact_saved_restore(self):
         """A dead client's title is a suggestion, not another live owner."""
         shell = dict(thread_id=None, binding_status='not_codex', candidates=[THREAD],

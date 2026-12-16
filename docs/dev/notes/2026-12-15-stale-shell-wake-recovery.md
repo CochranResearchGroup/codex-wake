@@ -32,3 +32,20 @@ receipt; it did not repair scheduler discovery. Attention new_action permission
 and shared-supervisor uncertain outcomes remain separate boundaries.
 
 Memory disposition: forbidden; user prohibited memory writes.
+
+## Review continuation: native identity reuse
+
+Disposable UID1017 native acceptance restored the exact saved conversation from
+a positively idle stale-title shell, then exposed a second refusal on repeated
+preparation: the frontend emitted identity_matched while LiveWakeRestorer accepted
+only metadata_matched. Mode presence already accepts both. A focused regression
+reproduced live_recipient_ownership_unverified (one error, 0.009s); accepting both
+qualified binding kinds with unchanged single-attachment/process revalidation
+passed the same regression (0.007s). No live operator client was detached.
+
+The opt-in session_resume_native_acceptance harness now covers that journey.
+It uses a private owned Wake root, supported session-id title wiring, stable open
+intent reconciliation, and a synthetic home outside the OS temporary directory.
+Earlier fixture failures and the native repeated-prepare failure remain private.
+Exact candidate native and service/package acceptance are pending at this point;
+this source review does not authorize claiming working-host installation.

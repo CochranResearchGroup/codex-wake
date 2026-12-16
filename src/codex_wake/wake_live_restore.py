@@ -66,7 +66,7 @@ class LiveWakeRestorer:
                 raise RuntimeTargetError('unavailable', 'live_recipient_ownership_unverified')
             if rows and rows[0].get('attachments'):
                 row = rows[0]
-                if (row.get('binding_status') != 'metadata_matched' or len(row['attachments']) != 1
+                if (row.get('binding_status') not in ('metadata_matched', 'identity_matched') or len(row['attachments']) != 1
                         or not revalidate_attachment(row['attachments'][0])):
                     raise RuntimeTargetError('unavailable', 'live_recipient_ownership_unverified')
                 return dict(target, startup_policy='active_tab', resume_policy='hold')
