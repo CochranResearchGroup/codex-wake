@@ -1,3 +1,22 @@
+## 2026-12-16 | Existing spam checks explicitly reactivated
+
+Operator requested review/merge/deploy and reactivation. PR883/884 are merged;
+installed Wake supervisor/CLI still resolve the qualified2e6948ac package with
+fresh completed scheduling progress. Review of pending PR762 found its older
+taskless notice implementation superseded by current-main0a4c6e62/PR763;
+do not merge the conflicting older scope relaxation. Draft454 is unrelated.
+
+Authenticated exact-self schedules.revise re-enabled the existing spam calendar
+at revision8. Same ID, conversation, target, prompt, home/account and six local
+times preserved. Start anchor moved to2026-12-16T14:00:00Z (08:00Chicago);
+missed and overlapping slots skip, with no catch-up occurrence or one-shot chain.
+Independent MCP/file readbacks confirm enabled/armed, monitor ready and restoration
+configured.134historical occurrences retained; the scheduler reconciled the last
+failed child's state from attention to cancelled, retaining its failure details.
+Future delivery is not yet observed. No monitor content review, native replacement,
+classifier/provider action or review-cursor change. Private preimage/readback,
+receipt and restart checkpoint retained. Memory disposition forbidden.
+
 ## 2026-12-15 | PR883 Wake supervisor deployed and verified
 
 PR883 merged2e6948ac; qualified wheel matches431runtime Python files from freshly
