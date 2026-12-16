@@ -66,7 +66,7 @@ def tmux_inventory(socket_path: str | None, timeout: float, *, shell_metadata: b
     fields = ['session_id', 'session_name', 'window_id', 'window_index', 'window_name',
               'pane_id', 'pane_index', 'pane_title', 'pane_current_path', 'pane_tty', 'session_group']
     if shell_metadata:
-        fields += ['pane_current_command', 'pane_pid']
+        fields += ['pane_current_command', 'pane_pid', 'pane_in_mode', 'alternate_on', 'window_linked']
     try:
         result = subprocess.run(command + ['list-panes', '-a', '-F', '\t'.join('#{' + x + '}' for x in fields)],
                                 capture_output=True, text=True, timeout=timeout, check=True)
@@ -181,6 +181,25 @@ def build_snapshot(threads: list[dict[str, Any]], panes: list[dict[str, Any]], s
                              candidates=[x['thread_id'] for x in candidates]))
     return dict(schema_version=1, observed_at=now(), complete=all(
         value['availability'] == 'available' for value in sources.values()), sources=sources, sessions=rows)
+
+
+def may_have_native_client(row):
+    """A title match on a positively idle shell cannot claim a conversation.
+
+    Missing/ambiguous process evidence alone never proves absence. Reuse the
+    placement owner's same-user foreground-shell/no-children qualification.
+    """
+    if row.get('binding_status') != 'not_codex' or row.get('binding_reason'):
+        return True
+    panes = row.get('attachments')
+    if not isinstance(panes, list) or not panes or not all(isinstance(p, dict) for p in panes):
+        return True
+    from .wake_restore_placement import _idle_shell
+    try:
+        return not all(p.get('client_pid') is None and p.get('client_start_time_ticks') is None
+                       and _idle_shell(p) for p in panes)
+    except (KeyError, TypeError):
+        return True
 
 
 def observe(*, endpoint: str = 'unix://', socket_path: str | None = None, timeout: float = 10, shell_metadata: bool = False) -> dict[str, Any]:

@@ -25,6 +25,21 @@ class Reader:
 
 
 class ManagedInventoryCommandTests(unittest.TestCase):
+    def test_saved_recipient_with_stale_idle_shell_candidate_remains_recoverable(self):
+        class SavedReader(Reader):
+            def read_thread(self, identifier):
+                return dict(super().read_thread(identifier), name='saved-recipient', status={'type':'notLoaded'})
+        shell = dict(thread_id=None, name='saved-recipient', cwd='/fixture/repo',
+                     binding_status='not_codex', candidates=[THREAD], attachments=[dict(
+                         pane_id='%7', client_pid=None, client_start_time_ticks=None)])
+        snapshot = dict(complete=True, sessions=[shell])
+        with patch('codex_wake.shared_app_server.SharedAppServerReader', SavedReader), patch(
+                'codex_wake.sessions.observe', return_value=snapshot), patch(
+                'codex_wake.wake_restore_placement._idle_shell', return_value=True):
+            sample = RuntimeObserver(endpoint='unix:///fixture/server', now=lambda:1)({'conversation_id':THREAD})
+        self.assertEqual(sample.capabilities['saved_resume'], 'supported')
+        self.assertEqual(sample.attachments, [])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

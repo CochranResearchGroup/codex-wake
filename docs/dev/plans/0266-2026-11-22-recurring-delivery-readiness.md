@@ -54,3 +54,16 @@ observation does not establish that the recipient is active now.
 The target regression failed when the approval flag was discarded. The
 native delivery, wake mode, and recurring schedule selection passed all 41
 tests after preserving it through the public receipt path.
+
+## 2026-12-15 follow-up: stale shell candidates
+
+Bounded source repair on fix/wake-stale-shell-candidate. Scope: reuse the existing
+positive idle-shell qualification to distinguish stale title-only candidates
+from possible live native clients across presence, saved binding and restoration.
+Acceptance: installed dev48 reproduces live_recipient_ownership_unverified for
+a stale shell; corrected source reaches restoration, while live/unknown process
+and incomplete inventory remain held. No working-account deploy, profile changes,
+shared-supervisor reconciliation or real operator-tab experiments in this slice.
+The earlier operator-tab test killed the frontend and failed to recover; it is
+failed evidence, not native acceptance. Require disposable native qualification
+before a later installed release. Full plan remains OPEN.

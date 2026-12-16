@@ -676,3 +676,9 @@ not an operator stop decision. Enabled schedules supply demand within this inten
 **Scheduler recovery acceptance**:
 Fresh completed scheduling progress after a recovery attempt. A process starting
 or a successful updater exit alone does not establish this acceptance.
+
+**Title-only recovery candidate**:
+A metadata match between a saved conversation and a terminal title. It does not
+establish native ownership. Recovery may exclude it as a competing owner only
+when current process and foreground-shell checks positively establish an idle
+shell with no child work; unknown or live-client candidates remain blocking.

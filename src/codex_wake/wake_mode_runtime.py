@@ -8,12 +8,12 @@ from .runtime_delivery import RuntimeCapability, RuntimeObservation, RuntimeSubm
 
 
 def observe_mode_presence(target, *, resumed=False):
-    from .sessions import observe
+    from .sessions import observe, may_have_native_client
     from .shared_app_server import locate_shared_endpoint
     endpoint = target['endpoint']
     if endpoint == 'unix://':
         endpoint = locate_shared_endpoint(codex_cmd=target['codex_cmd'], timeout=5)
-    snapshot = observe(endpoint=endpoint, socket_path=target.get('tmux_socket'), timeout=SESSION_OBSERVATION_TIMEOUT)
+    snapshot = observe(endpoint=endpoint, socket_path=target.get('tmux_socket'), timeout=SESSION_OBSERVATION_TIMEOUT, shell_metadata=True)
     if not snapshot.get('complete'):
         # A missing *pinned* socket plus lost original client can qualify
         # absence, but only with available native inventory and no loaded
@@ -31,7 +31,8 @@ def observe_mode_presence(target, *, resumed=False):
                 pass
         old = dict(target, session_mode='session_only', session_owner=target.get('session_origin') or target.get('session_owner'))
         rows = [row for row in snapshot.get('sessions', []) if row.get('thread_id') == target['thread_id']]
-        ambiguous = any(target['thread_id'] in row.get('candidates', []) for row in snapshot.get('sessions', []))
+        ambiguous = any(target['thread_id'] in row.get('candidates', []) and may_have_native_client(row)
+                        for row in snapshot.get('sessions', []))
         saved_only = not rows or (len(rows) == 1 and not rows[0].get('attachments')
             and (rows[0].get('runtime_state') == 'not_loaded'
                  or (resumed and rows[0].get('runtime_state') in ('idle', 'active'))))
@@ -41,7 +42,8 @@ def observe_mode_presence(target, *, resumed=False):
             return 'background'
         raise RuntimeTargetError('unavailable', 'recipient_ownership_unknown')
     rows = [row for row in snapshot['sessions'] if row.get('thread_id') == target['thread_id']]
-    candidates = [row for row in snapshot['sessions'] if target['thread_id'] in row.get('candidates', [])]
+    candidates = [row for row in snapshot['sessions'] if target['thread_id'] in row.get('candidates', [])
+                  and may_have_native_client(row)]
     if candidates or len(rows) > 1:
         raise RuntimeTargetError('unavailable', 'recipient_ownership_unknown')
     if not rows or not rows[0].get('attachments'):
