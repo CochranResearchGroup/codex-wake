@@ -11717,3 +11717,23 @@ receipt bytes unchanged; pointer progressed10044. Monitor fresh/complete/error-f
 and same PID/restart counter across readbacks. Operator restore not executed;
 preview fresh but partial with existing destination/uncertain-launch guards.
 Deployment receipt evidence/plan0290/deployment.json. Primary GLOSSARY/P276 retained.
+
+## 2026-12-17 | Native identity outage stops recurring delivery
+
+Observed the spam calendar in attention after a wake_route_unavailable hold
+with identity_unavailable and both native tab routes unsupported. Current
+recipient observation succeeds; supervisor is active on release 2c37b9c1.
+The poller classified temporary native identity loss as permanent configuration
+failure, cancelled pending children and stopped future slots. An isolated
+reopen_live schedule regression reproduced enabled-to-attention in 0.447s.
+Treat identity_unavailable like existing temporary recipient uncertainty only
+when every route reports unsupported. Permission and configuration holds remain.
+Regression covers continued slot creation without duplicate child registration.
+Focused selection: test_recurring_schedules, test_recurring_calendar,
+test_wake_poll_record_reads, test_message_cutover; 32 tests passed, one skipped.
+Additional extended regression passed in 0.396s. No live session interruption,
+installation, schedule revision, missed-wake replay or monitor run performed.
+Existing attention schedules still require explicit supported revision after
+readiness verification. Retain fix/wake-native-restart-recovery checkout for
+review and runtime qualification; cleanup follows durable integration custody.
+Memory disposition: forbidden, operator prohibits memory writes.

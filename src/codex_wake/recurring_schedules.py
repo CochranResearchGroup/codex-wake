@@ -420,7 +420,9 @@ def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool 
                     reason = outcome.get('reason') or observation.get('reason')
                     transient_route = (
                         reason == 'wake_route_unavailable'
-                        and observation.get('reason') in ('recipient_ownership_unknown', 'mode_route_not_selected')
+                        and observation.get('reason') in ('recipient_ownership_unknown', 'mode_route_not_selected',
+                                                         'identity_unavailable')
+                        and (observation.get('reason') != 'identity_unavailable' or bool(outcome.get('routes')))
                         and all(route.endswith(':unsupported') for route in outcome.get('routes', ()))
                     )
                     routes = outcome.get('routes', ())
