@@ -1,3 +1,24 @@
+## 2026-12-17 | Bastion pilot issuer moved to merged split-ingress release
+
+Operator approved installing the merged release on Bastion's pilot. Wheel built
+on Cooper from main 9b909d4c (code identical to df4d3700), sha256 62b54ea8...,
+installed with [mcp,postgres] into
+~/.local/state/codex-wake-network-pilot/release-9b909d4c/venv on Bastion; 33
+dependency versions identical to release-81775880. Existing
+private-issuer-81775880.json validates unchanged under the new code. Drop-in
+96-main-9b909d4c.conf repins codex-wake-network-pilot-private.service only.
+First activation rolled back by my own faulty check (loopback metadata probe
+without the issuer Host header returns 400 on either release); second
+activation passed: service active, Tailnet 47994 and loopback 47995 listeners
+bound, public metadata 200, anonymous MCP 401, public peer path 404. The
+co-located Bastion spoke and the Cooper spoke (both still wheel 81775880)
+reported network_attention during each restart and then ready. Hub, spoke,
+stock Codex and PostgreSQL pilot units on Bastion untouched and active.
+Rollback: delete the drop-in, daemon-reload, restart. NOT done: no Bastion
+reboot to prove the boot-order fix live (covered by
+test_wake_network_peer_transport only); no end-to-end message; unit still has
+Restart=no; spokes not upgraded.
+
 ## 2026-12-17 | Wake network pilot restored on Bastion and Cooper
 
 Operator asked for the split ingress to work, then approved a Bastion restart
