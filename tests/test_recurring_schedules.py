@@ -40,7 +40,7 @@ class RecurringSchedules(unittest.TestCase):
             poll_schedules(root, clock)
             self.assertEqual(ScheduleStore(root).read(registered['id'])['state'], 'enabled',
                              'Temporary native loss permanently disarmed recurring checks')
-            # A later slot must be created without replaying the expired wake.
+            # A later slot is queued without duplicating the held wake.
             original_id = wake.record['id']
             clock['utc']['lower'] = clock['utc']['upper'] = 2000043200
             poll_schedules(root, clock)
@@ -50,6 +50,15 @@ class RecurringSchedules(unittest.TestCase):
             self.assertEqual(observed['occurrences'][0]['wake_id'], original_id)
             self.assertEqual(observed['occurrences'][1]['state'], 'queued')
             self.assertEqual(len(all_records(root)), 1)
+            # Mirror the monitor's expiry transition, then allow the later slot.
+            wake, = all_records(root)
+            replace_record(root, wake, dict(wake.record, status='expired'))
+            poll_schedules(root, clock)
+            observed = ScheduleStore(root).read(registered['id'])
+            self.assertEqual(observed['occurrences'][0]['state'], 'expired')
+            self.assertEqual(observed['occurrences'][1]['state'], 'pending')
+            self.assertNotEqual(observed['occurrences'][1]['wake_id'], original_id)
+            self.assertEqual(len(all_records(root)), 2)
 
     def cli(self, root, *args):
         out = io.StringIO()
@@ -343,6 +352,10 @@ class RecurringAttention(unittest.TestCase):
                 self.assertEqual(observed['state'], 'attention')
                 self.assertIn('attention_id', observed['occurrences'][0])
 
+    def test_identity_outage_without_route_evidence_preserves_attention(self):
+        observed = self.poll_after_route_hold('identity_unavailable', routes=[])
+        self.assertEqual(observed['state'], 'attention')
+
     def test_explicit_revision_does_not_relatch_previous_configuration_failure(self):
         observed = self.poll_after_route_hold('live_restore_account_home_changed', revise=True)
         self.assertEqual(observed['state'], 'enabled')
@@ -368,7 +381,7 @@ class RecurringAttention(unittest.TestCase):
             wake, = all_records(root)
             replace_record(root, wake, dict(wake.record,
                 policy_outcome={'state': 'held', 'reason': 'wake_route_unavailable',
-                                'routes': routes or ['existing_tab:unsupported', 'background:unsupported']},
+                                'routes': routes if routes is not None else ['existing_tab:unsupported', 'background:unsupported']},
                 runtime_observation={'state': 'unavailable', 'reason': reason,
                                      'capabilities': {'wake.background': {
                                          'state': 'supported' if background_supported else 'unsupported'}}}))
