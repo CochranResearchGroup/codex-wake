@@ -11,6 +11,25 @@ harness readiness. Local/private and protected routes retain their own admission
 and schemas; native MCP preserves its original verified caller requirements.
 The portable controller client gets operation/tool names from generated pure data.
 
+## Find an operation from an MCP session
+
+The native MCP server publishes instructions and five catalogue tools on every
+tool surface. `wake_catalog` lists families and operations under a dotted path,
+`wake_search` finds operations by words, and `wake_schema` returns one
+operation's description, input schema and the tool to call it with. `wake_read`
+runs a read-only operation and refuses one with effects; `wake_invoke` runs any
+operation. Both accept a dotted path, a canonical tool name or a legacy tool
+name, and dispatch through the operation's original owner with its schema,
+caller identity and grant checks unchanged.
+
+The host chooses what `tools/list` returns with `codex-wake-mcp --tool-surface`:
+`full` (default) lists every name, `canonical` lists one name per operation, and
+`catalog` lists the catalogue tools plus the wake, schedule, cancel, current
+session and message tools used daily. A narrower listing hides names; it does
+not remove them, and it is never a tool argument. Operations outside the seven
+canonical families keep their published name as the catalogue path, for example
+`messages.send`, `goal_limits.show` and `control.list` for `wake_list`.
+
 ## Navigate my tabs
 
 `codex-wake environment snapshot` returns terminal sessions, tabs, panes and

@@ -846,30 +846,70 @@ class CommandRunner:
         return value, result.returncode != 0
 
 
-def create_server(runner):
+def create_server(runner, surface='full'):
     from mcp.server.lowlevel import Server
     from mcp.types import CallToolResult, ListToolsResult, TextContent, Tool, ToolAnnotations
+    from jsonschema import Draft202012Validator
+    from . import mcp_catalog
+    catalog = mcp_catalog.Catalog(SPECS)
+    listed = catalog.listed(surface)
     gate = asyncio.Lock()
 
-    def native_schema(name, spec):
+    def native_schema(name, spec=None):
         # Preserve complete canonical constraints (including input alternatives),
         # then retain adapter-specific verified caller fields and requirements.
+        spec = spec or SPECS[name]
         schema = dict(controller_public_tools.get(name, (None, {}))[1])
         schema.update(type='object', additionalProperties=False,
                       properties=spec[3], required=spec[4])
         return schema
 
+    def catalog_schema(name):
+        _, properties, required, _ = mcp_catalog.TOOLS[name]
+        return dict(type='object', additionalProperties=False, properties=properties, required=required)
+
     async def list_tools(_context, _params):
-        return ListToolsResult(tools=[Tool(name=name, description=spec[2],
-            inputSchema=native_schema(name, spec),
-            annotations=ToolAnnotations(readOnlyHint=spec[5], destructiveHint=not spec[5],
-                                        openWorldHint=False)) for name, spec in SPECS.items()])
+        tools = [Tool(name=name, description=description, inputSchema=catalog_schema(name),
+            annotations=ToolAnnotations(readOnlyHint=readonly, destructiveHint=not readonly,
+                                        openWorldHint=False))
+            for name, (description, _, _, readonly) in mcp_catalog.TOOLS.items()]
+        return ListToolsResult(tools=tools + [Tool(name=name, description=SPECS[name][2],
+            inputSchema=native_schema(name),
+            annotations=ToolAnnotations(readOnlyHint=SPECS[name][5], destructiveHint=not SPECS[name][5],
+                                        openWorldHint=False)) for name in listed])
+
+    def catalog_call(name, arguments):
+        """Answer a catalogue tool, or return the tool-table call it stands for."""
+        if not Draft202012Validator(catalog_schema(name)).is_valid(arguments):
+            raise mcp_catalog.CatalogError('invalid_argument', 'Arguments do not match the tool schema.')
+        if name == 'wake_catalog':
+            return catalog.browse(arguments.get('path', '')), None
+        if name == 'wake_search':
+            return catalog.search(arguments['query'], arguments.get('limit', 10)), None
+        if name == 'wake_schema':
+            return catalog.describe(arguments['operation'], native_schema), None
+        operation = catalog.resolve(arguments['operation'])
+        if name == 'wake_read' and not operation.readonly:
+            raise mcp_catalog.CatalogError('effect_operation_requires_invoke',
+                'This operation has effects. Call it with wake_invoke.')
+        return None, (operation.tool, arguments.get('arguments', {}))
 
     async def call_tool(_context, params):
+        name, arguments = params.name, params.arguments or {}
+        if name in mcp_catalog.TOOLS:
+            try:
+                value, call = catalog_call(name, arguments)
+            except mcp_catalog.CatalogError as error:
+                value, call, failed = error.payload(), None, True
+            else:
+                failed = False
+            if call is None:
+                return CallToolResult(content=[TextContent(text=json.dumps(value, ensure_ascii=False))], isError=failed)
+            name, arguments = call
         async with gate:
             metadata=_context.meta
             if metadata is not None and not isinstance(metadata,dict):metadata=metadata.model_dump(by_alias=True)
-            work = asyncio.create_task(asyncio.to_thread(runner.call, params.name, params.arguments or {},
+            work = asyncio.create_task(asyncio.to_thread(runner.call, name, arguments,
                 native_context=metadata))
             try:
                 value, failed = await asyncio.shield(work)
@@ -879,12 +919,13 @@ def create_server(runner):
                 raise
         return CallToolResult(content=[TextContent(text=json.dumps(value, ensure_ascii=False))], isError=failed)
 
-    return Server("codex-wake", version=__version__, on_list_tools=list_tools, on_call_tool=call_tool)
+    return Server("codex-wake", version=__version__, instructions=mcp_catalog.instructions(surface),
+                  on_list_tools=list_tools, on_call_tool=call_tool)
 
 
-async def serve(runner):
+async def serve(runner, surface='full'):
     from mcp.server.stdio import stdio_server
-    server = create_server(runner)
+    server = create_server(runner, surface)
     async with stdio_server() as (read, write):
         await server.run(read, write, server.create_initialization_options())
 
@@ -895,6 +936,9 @@ def main(argv=None):
     parser.add_argument("--cli", help="explicit compatible installed CLI; defaults to this package")
     parser.add_argument("--call-timeout", type=float, default=90,
                         help="bounded CLI deadline, >0 and <=90 seconds; timeout never retries effects")
+    parser.add_argument("--tool-surface", choices=["full", "canonical", "catalog"], default="full",
+                        help="tools listed at startup: every name, one name per operation, or the catalogue "
+                             "with daily tools; every name stays callable; never a tool argument")
     parser.add_argument("--bus-root", type=Path, default=os.environ.get("CODEX_WAKE_A2A_BUS_ROOT"))
     parser.add_argument("--capability", type=Path, default=os.environ.get("CODEX_WAKE_A2A_CAPABILITY"))
     parser.add_argument('--mailbox-operator-capability', type=Path,
@@ -918,8 +962,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 0 < args.call_timeout <= 90:
         parser.error("--call-timeout must be positive and at most 90 seconds")
+    options = vars(args)
+    surface = options.pop("tool_surface")
     try:
-        asyncio.run(serve(CommandRunner(**vars(args))))
+        asyncio.run(serve(CommandRunner(**options), surface))
     except ImportError:
         print("Install codex-wake[mcp] to run the MCP server.", file=sys.stderr)
         return 2

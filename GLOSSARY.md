@@ -228,6 +228,27 @@ A particular terminal view associated with a conversation. Its label and positio
 are separate from the conversation's identity. One conversation may have several
 terminal attachments.
 
+**Local agent**:
+An agent conversation running on the same host and operating-system user as a
+Wake installation, as distinct from a caller reaching it through a connector or
+a Wake peer. Whether its identity is verified depends on its harness.
+_Avoid_: local bot, local caller
+
+**Operation catalogue**:
+The browsable tree of every operation an agent can call through a Wake MCP
+connection, with one path for each operation.
+_Avoid_: tool index, tool tree
+
+**Tool surface**:
+The host-chosen set of tools a Wake MCP connection lists to a session when it
+starts. Listing is separate from what can be called: an operation absent from
+the surface stays callable through the operation catalogue.
+_Avoid_: tool list, enabled tools
+
+**Direct tool**:
+An operation listed by its own name on the tool surface because agents call it
+routinely.
+
 **Managed agent**:
 An agent whose one exact conversation, execution context and permitted operations
 are explicitly tracked by a controller. Its identity survives verified process
