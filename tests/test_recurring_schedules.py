@@ -20,6 +20,37 @@ def request(**changes):
     return value
 
 class RecurringSchedules(unittest.TestCase):
+    def test_temporary_native_identity_loss_does_not_disarm_recurring_checks(self):
+        from codex_wake.recurring_schedules import ScheduleStore, poll_schedules
+        from codex_wake.records import replace_record
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec = root / 'request.json'
+            spec.write_text(json.dumps(request(session_mode='reopen_live')))
+            registered = self.cli(root, 'register', '--request', str(spec), '--codex-path', sys.executable)
+            clock = {'utc': {'lower': 2000000000, 'upper': 2000000000,
+                            'status': 'network', 'sources': ['a', 'b']}, 'counter': None}
+            poll_schedules(root, clock)
+            wake, = all_records(root)
+            replace_record(root, wake, dict(wake.record,
+                policy_outcome={'state': 'held', 'reason': 'wake_route_unavailable',
+                                'routes': ['existing_tab:unsupported', 'new_tab:unsupported']},
+                runtime_observation={'state': 'unavailable', 'reason': 'identity_unavailable',
+                                     'capabilities': {}}))
+            poll_schedules(root, clock)
+            self.assertEqual(ScheduleStore(root).read(registered['id'])['state'], 'enabled',
+                             'Temporary native loss permanently disarmed recurring checks')
+            # A later slot must be created without replaying the expired wake.
+            original_id = wake.record['id']
+            clock['utc']['lower'] = clock['utc']['upper'] = 2000043200
+            poll_schedules(root, clock)
+            observed = ScheduleStore(root).read(registered['id'])
+            self.assertEqual(observed['state'], 'enabled')
+            self.assertEqual(len(observed['occurrences']), 2)
+            self.assertEqual(observed['occurrences'][0]['wake_id'], original_id)
+            self.assertEqual(observed['occurrences'][1]['state'], 'queued')
+            self.assertEqual(len(all_records(root)), 1)
+
     def cli(self, root, *args):
         out = io.StringIO()
         with patch("codex_wake.sessions.observe", return_value={"complete": False, "sessions": []}), contextlib.redirect_stdout(out):
@@ -282,7 +313,7 @@ class RecurringAttention(unittest.TestCase):
         self.assertIn('attention_id', occurrence, occurrence)
 
     def test_transient_route_hold_leaves_recurrence_enabled(self):
-        for reason in ('recipient_ownership_unknown', 'mode_route_not_selected'):
+        for reason in ('recipient_ownership_unknown', 'mode_route_not_selected', 'identity_unavailable'):
             with self.subTest(reason=reason):
                 observed = self.poll_after_route_hold(reason)
                 self.assertEqual(observed['state'], 'enabled')
@@ -305,10 +336,12 @@ class RecurringAttention(unittest.TestCase):
         self.assertEqual(observed['state'], 'attention')
 
     def test_permission_denial_preserves_attention_on_mixed_route_hold(self):
-        observed = self.poll_after_route_hold(
-            'mode_route_not_selected', routes=['existing_tab:permission_deny', 'background:unsupported'])
-        self.assertEqual(observed['state'], 'attention')
-        self.assertIn('attention_id', observed['occurrences'][0])
+        for reason in ('mode_route_not_selected', 'identity_unavailable'):
+            with self.subTest(reason=reason):
+                observed = self.poll_after_route_hold(
+                    reason, routes=['existing_tab:permission_deny', 'background:unsupported'])
+                self.assertEqual(observed['state'], 'attention')
+                self.assertIn('attention_id', observed['occurrences'][0])
 
     def test_explicit_revision_does_not_relatch_previous_configuration_failure(self):
         observed = self.poll_after_route_hold('live_restore_account_home_changed', revise=True)

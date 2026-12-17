@@ -250,6 +250,9 @@ them, their session mode, and the conditions under which scheduling ends.
 A temporary uncertainty about the recipient tab keeps the occurrence pending
 within its original delivery window. A route or permission block that needs
 operator action can put the schedule in attention.
+Temporary native identity unavailability, including daemon restart observations,
+does not disarm the calendar when every reported route is unsupported. This
+does not override a permission denial or replay an expired occurrence.
 
 **Scheduled occurrence**:
 One planned execution arising from a recurring schedule, distinct from attempts
