@@ -1,3 +1,14 @@
+## 2026-12-16 | P291 Claude Code tab recognition
+
+Operator asked for harness-agnostic tab management, starting with the formatter
+not recognizing Claude tabs. Cause: image-basename match on `codex`/`grok`; the
+native Claude install runs `claude/versions/<version>`. Added harness_catalog
+and consumed it in tab_traits, projection and presets. Red then green on two
+public tests. Focused: unittest discover `test_tab*.py` with the dev48 release
+interpreter and PYTHONPATH=src; see Plan0291 for results. Live read-only
+observation of a real Claude pane returns `claude` and renders `CC`. No install,
+monitor restart, tab option write or operator session input. Hosted CI skipped.
+
 ## 2026-12-16 | Existing spam checks explicitly reactivated
 
 Operator requested review/merge/deploy and reactivation. PR883/884 are merged;

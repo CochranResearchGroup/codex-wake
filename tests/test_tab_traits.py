@@ -85,6 +85,50 @@ class TabTraitsTests(unittest.TestCase):
             finally:
                 process.terminate(); process.wait(timeout=3)
 
+    def test_claude_code_is_recognized_by_install_identity_not_titles(self):
+        import shutil
+        import subprocess
+        from codex_wake.tab_traits import TabTraits
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # The native installer runs a version-named image; `claude` is only a link.
+            package = root / 'share/claude/versions/2.1.351'
+            package.parent.mkdir(parents=True)
+            shutil.copyfile('/bin/sleep', package)
+            package.chmod(0o700)
+            process = subprocess.Popen([str(package), '30'])
+            try:
+                result = TabTraits(root).observe_window(dict(window_id='@1', name='shell',
+                              panes=[dict(pane_id='%1', pid=process.pid)]), deadline=time.monotonic()+1)
+            finally:
+                process.terminate(); process.wait(timeout=3)
+            traits = result['traits']
+            self.assertEqual(traits['harness']['value'], 'claude')
+            self.assertEqual(traits['harness']['source'], 'process_executable')
+            self.assertEqual(traits['session_presence']['value'], 'present')
+            self.assertEqual(traits['build']['value'], 'unknown')
+            self.assertEqual(traits['activity']['value'], 'unknown')
+            self.assertEqual(traits['health']['value'], 'unknown')
+        birth = process_identity(os.getpid())
+        identity = dict(pid=os.getpid(), start_ticks=birth['start_time_ticks'], boot_id=birth['boot_id'])
+        images = {1: ('/usr/bin/node', ['node', '/opt/lib/node_modules/@anthropic-ai/claude-code/cli.js']),
+                  2: ('/home/operator/.local/bin/claude', ['claude', '--resume']),
+                  3: ('/opt/tool/versions/2.1.351', ['claude']),
+                  4: ('/usr/bin/node', ['node', '/srv/claude-notes/server.js'])}
+        def process_probe(pid, deadline):
+            executable, argv = images[pid]
+            return [dict(pid=os.getpid(), process=identity, executable=executable, argv=argv, cwd='/tmp')], True
+        with tempfile.TemporaryDirectory() as directory:
+            owner = TabTraits(directory, process_probe=process_probe)
+            observed = [owner.observe_window(dict(window_id='@1', name='claude', panes=[dict(pane_id='%1', pid=pid)]),
+                                             deadline=time.monotonic()+1)['traits'] for pid in images]
+            windows = owner.observe_window(dict(window_id='@2', panes=[dict(pane_id='%2', platform='windows',
+                windows_processes=[dict(pid=7, creation_filetime=1, executable='C:\\Users\\operator\\.local\\bin\\claude.exe')],
+                windows_processes_complete=True)]), deadline=time.monotonic()+1)['traits']
+        self.assertEqual([value['harness']['value'] for value in observed], ['claude', 'claude', 'unknown', 'unknown'])
+        self.assertEqual([value['session_presence']['value'] for value in observed], ['present', 'present', 'absent', 'absent'])
+        self.assertEqual(windows['harness']['value'], 'claude')
+
     def test_structured_stale_or_replaced_process_cannot_establish_current_activity(self):
         from codex_wake.tab_traits import TabTraits
         birth = process_identity(os.getpid())

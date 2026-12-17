@@ -15,6 +15,7 @@ import subprocess
 import time
 import tomllib
 
+from .harness_catalog import HARNESSES, classify, classify_windows
 from .process import process_identity
 
 _ACTIVITY = {'working': 'running', 'active': 'running', 'ready': 'idle', 'idle': 'idle',
@@ -308,18 +309,16 @@ class TabTraits:
         for row in rows:
             executable = Path(row['executable'])
             name = executable.name.lower()
-            if name == 'codex':
-                recognized.append('codex')
-                traits['harness'] = _trait('codex', source='process_executable', observed_at=stamp, status='observed')
+            harness = classify(executable, row.get('argv', []))
+            if harness:
+                recognized.append(harness)
+                traits['harness'] = _trait(harness, source='process_executable', observed_at=stamp, status='observed')
+            if harness == 'codex':
                 channel = self._registered_build(executable, deadline)
                 traits['build'] = _trait(channel or 'unknown', source='registered_build_sha256' if channel else 'none',
                                          observed_at=stamp, status='observed' if channel else 'unknown',
                                          reason=None if channel else 'build_not_registered_or_unverified')
-            elif name == 'grok' or (name in ('node', 'nodejs') and len(row.get('argv', [])) > 1
-                                  and '/@x-ai/grok/' in row['argv'][1]):
-                recognized.append('grok')
-                traits['harness'] = _trait('grok', source='process_executable', observed_at=stamp, status='observed')
-            elif name in ('ssh', 'ssh.exe'):
+            elif not harness and name in ('ssh', 'ssh.exe'):
                 host = _ssh_destination(row.get('argv', []))
                 traits['remote_host'] = _trait(host or 'unknown', source='ssh_destination_operand', observed_at=stamp,
                                                status='observed' if host else 'unknown')
@@ -366,7 +365,7 @@ class TabTraits:
             status = 'observed' if fresh else 'stale'
             source = sample.get('source', 'native_metadata')
             runtime = sample.get('runtime', 'codex')
-            if runtime in ('codex', 'grok'):
+            if runtime in HARNESSES:
                 traits['harness'] = _trait(runtime, source=source, observed_at=at, status=status)
             traits['session_presence'] = _trait('present', source=source, observed_at=at, status=status)
             traits['activity'] = _trait(_ACTIVITY.get(sample.get('state'), 'unknown'), source=source,
@@ -421,9 +420,8 @@ class TabTraits:
         processes=pane.get('windows_processes',[])[:256]
         kinds=set()
         for row in processes:
-            executable=ntpath.basename(row.get('executable','')).lower()
-            if executable in ('codex.exe','codex'):kinds.add('codex')
-            elif executable in ('grok.exe','grok'):kinds.add('grok')
+            kind=classify_windows(row.get('executable',''))
+            if kind:kinds.add(kind)
         if kinds:
             traits['harness']=_trait(next(iter(kinds)) if len(kinds)==1 else 'mixed',source='windows_process_image',observed_at=stamp,status='observed')
             traits['session_presence']=_trait('present',source='windows_process_image',observed_at=stamp,status='observed')

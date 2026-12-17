@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P291 | Claude Code tab recognition (harness-agnostic tabs, slice 1)
+
+OPEN on feat/claude-tab-recognition. Tab observation recognizes Claude Code by
+process image and the formatter shows a `CC` badge; harness recognition/badges
+move to one catalog. Type only: no Claude activity, health, binding or recovery.
+Not yet merged or installed. Plan0291.
+
 ## P287 | Binding-first recovery with one-to-one recency fallback
 
 PR873 deployed3bbfdf09. Exact recorded session/tab bindings win; absent bindings,
