@@ -11760,3 +11760,39 @@ Existing attention schedules still require explicit supported revision after
 readiness verification. Retain fix/wake-native-restart-recovery checkout for
 review and runtime qualification; cleanup follows durable integration custody.
 Memory disposition: forbidden, operator prohibits memory writes.
+
+## 2026-12-17 | PR904 identity-outage fix deployed; recurring spam checks rearmed
+
+PR904 merged2022e830. Two-axis review resolved an empty-route-evidence edge
+case before merge; missing evidence, permission denial and permanent config
+holds remain explicit. Focused33tests and broader132tests passed (one skip).
+Exact merged wheel SHA256445e4e7e3d41e70ae585f0d8d7608ebb23d76b203fc73d82d7d99a055c98d5ff
+matched447installed runtime files. Separate UID1017 installed132tests passed
+with the repository clock-fixture runner. Native0.178.0 acceptance passed:
+two synthetic saved conversations, exact restore/reuse, stale-shell recovery,
+peer attachment and saved-turn history preserved; two local fixture responses,
+no external inference. Real wsl-test service upgrade, failed-start rollback and
+second upgrade verified fresh completed progress; owned units stopped.
+
+First qualification failures remain retained: legacy guest-clock harness stale
+observation, Unix socket path length, and direct unittest invocation lacking
+the clock fixture. Corrected harness/setup passed; these are not erased retries.
+Native fixture clock is explicitly synthetic via supported client, while service
+acceptance uses its existing qualified StableTime configuration.
+
+Working supervisor activated exact2022e830, retaining df4d3700 rollback package,
+nine launcher updates and two existing effective override edits. Controller,
+MCP connections and native binary remain unchanged. All22captured native process
+births and operator client remained unchanged. Watchdog timer active; independent
+supervisor verification has fresh completed progress and no held lifecycle root.
+Later unrelated MCP catalogue merge is excluded from this frozen qualified build.
+
+Same recurring schedule revised8to9 through authenticated MCP; independent show
+confirms enabled/armed, monitor ready, same conversation/account/restoration binding.
+Next due2026-12-18T02:00Z (Dec17 20:00 America/Chicago); six daily slots, persistent
+lifetime and skip-missed/skip-overlap unchanged.138historical occurrences retained,
+no catch-up occurrence or send. Private cache/checkpoint updated; spam review
+cursor untouched. Actual next delivery/execution is still unobserved. No real
+reboot or whole-native-package upgrade claimed. Memory disposition: forbidden
+under operator no-write boundary. Private machine receipts retain failure logs,
+immutable manifests, unit preimages, and qualification archives.

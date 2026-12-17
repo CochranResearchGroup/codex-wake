@@ -1,0 +1,52 @@
+{
+  "status": "DEPLOYED_ARMED_VERIFIED",
+  "source_pr": 904,
+  "source_commit": "2022e8308453e1ab3373dff8a7f5aac52969e380",
+  "wheel_sha256": "445e4e7e3d41e70ae585f0d8d7608ebb23d76b203fc73d82d7d99a055c98d5ff",
+  "runtime_files": 447,
+  "source_tests": {
+    "ran": 132,
+    "skipped": 1,
+    "elapsed_seconds": 67.692,
+    "result": "PASS"
+  },
+  "installed_tests": {
+    "ran": 132,
+    "skipped": 1,
+    "elapsed_seconds": 68.901,
+    "result": "PASS",
+    "initial_failure": "direct invocation omitted repo clock fixture; owner retention armed check failed; corrected to tests/run_unit_tests.py"
+  },
+  "service_qualification": {
+    "result": "PASS",
+    "environment": "wsl-test UID1000",
+    "upgrade_rollback_failed_start": true,
+    "owned_units_stopped": true
+  },
+  "native_acceptance": {
+    "result": "PASS",
+    "native_version": "0.178.0",
+    "elapsed_seconds": 19.124,
+    "real_detach_restore": true,
+    "saved_history_preserved": true,
+    "peer_preserved": true,
+    "clock": "explicit synthetic fixture via supported client; real StableTime qualified separately in service acceptance",
+    "first_failures": [
+      "legacy harness guest-time observation rejected stale",
+      "108-byte Unix socket path exceeded limit; shortened private output path"
+    ]
+  },
+  "schedule_revision": 9,
+  "next_due_utc": "2026-12-18T02:00:00Z",
+  "armed": true,
+  "monitor_ready": true,
+  "same_conversation": true,
+  "catchup_occurrences": 0,
+  "historical_occurrences": 138,
+  "native_process_births_preserved": 22,
+  "controller_restarted": false,
+  "native_binary_replaced": false,
+  "future_delivery_observed": false,
+  "hosted_ci": "skipped per operator cost policy",
+  "memory_disposition": "forbidden"
+}
