@@ -1,6 +1,19 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: MCP-CATALOG-P293
+    owner: primary / ecochran76
+    objective: Small MCP startup surface with a browsable operation catalogue and server instructions
+    work_items: ['LOCAL-P293']
+    plan: docs/dev/plans/0293-2026-12-17-mcp-catalog-surface.md
+    branch: feat/mcp-catalog-surface
+    target: origin/main
+    plan_state: OPEN
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: ['skills/codex-wake text is edited by another session in the primary checkout; slice 2 waits for it']
+    updated_at: 2026-12-17
+    disposition: Slice 1 implemented locally and unmerged; default listing unchanged apart from five catalogue tools.
   - id: BINDING-HISTORY-P290
     owner: primary / ecochran76
     objective: Preserve full binding history while recovering observation past event 10000
