@@ -39,3 +39,10 @@ protects unrelated dirty primary-checkout work. Retain through source review;
 cleanup after integration and verified remote custody. Next gate is review and
 isolated package qualification before any separately authorized installation.
 Memory disposition: forbidden; no memory update requested.
+
+## Adoption | 2026-12-17
+
+Rebased without conflict onto origin/main 1a74dbb2. Red confirmed again with
+main's wake_restore_placement.py (two failures); green with the change:
+test_wake_live_restore, test_tab_recovery_restored_slots and
+test_wake_mode_runtime, 35 tests OK, interpreter release dev48-422a4b39.

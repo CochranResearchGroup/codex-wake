@@ -1,5 +1,12 @@
 # Codex Wake Roadmap
 
+## P294 | Reclaimed tab keeps the conversation title
+
+OPEN on fix/reclaim-saved-shell-tab. When a resumed conversation reclaims an
+idle shell's slot it takes the saved title; the shell is renamed
+`-preserved-shell`. Adopted during worktree consolidation.
+docs/dev/notes/2026-12-06-reclaimed-tab-title.md.
+
 ## P293 | Native wake direct lookup
 
 OPEN on fix/native-wake-direct-lookup. Read one pending native wake directly
