@@ -1,3 +1,19 @@
+## 2026-12-17 | P270 split ingress merged and installed
+
+Operator asked to mark PR892 ready, merge and deploy. Squash-merged as df4d3700
+after the PostgreSQL-backed network suites passed on the branch (Plan0270).
+Installed 0.22.0.dev48-df4d3700: runtime files match source, 31 dependency
+versions unchanged, 72 installed tests OK with 2 PostgreSQL-gated skips. One
+earlier installed run had the known intermittent control-only mailbox assertion
+(KeyError 'result') under host load about 20; four repeats passed. Activation:
+9 launchers, controller, tab monitor and supervisor restarted, 31 agent
+processes and 28 panes preserved, no rollback; watchdog moved by drop-in
+zz.p294.conf.p270.conf, one run exited 0. Supervisor still 13 of 16 roots ready,
+same three pre-existing exceptions. NOT started: codex-wake-connector.service is
+inactive and still pinned to 0.22.0.dev48-181043a9, and the Cooper network pilot
+units run their own releases, so no process on this host serves the new private
+peer listener yet. Evidence docs/dev/evidence/plan0270/deployment-df4d3700.json.
+
 ## 2026-12-17 | Worktree consolidation, P293 and P294
 
 Operator asked to consolidate worktrees and review the rest for closure or
