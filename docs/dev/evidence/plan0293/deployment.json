@@ -1,0 +1,30 @@
+{
+  "status": "DEPLOYED",
+  "prs": [890, 891],
+  "source_commit": "2c37b9c1a38b4cbd819a538908f8b04343003d5e",
+  "prefix_version": "0.22.0.dev48-2c37b9c1",
+  "runtime_matches_source": true,
+  "dependency_versions_preserved": 31,
+  "installed_tests": {"passed": 85, "seconds": 28.8},
+  "activation": {
+    "launchers": 9,
+    "launchers_previous": "0.22.0.dev48-422a4b39",
+    "controller": "active, replaced, new release",
+    "monitor": "active, replaced, new release",
+    "supervisor": "active, replaced, new release (previously 0.22.0.dev48-2e6948ac)",
+    "watchdog": "unit not changed; last run success",
+    "agent_processes_preserved": 32,
+    "pane_processes_preserved": 28,
+    "rollback_performed": false
+  },
+  "observed_after": {
+    "supervisor_roots": 16,
+    "ready": 13,
+    "not_ready_preexisting": ["agent-browser-ae302a90 (hold since 2026-11-14)", "im-receipts-f5c8ba53 (hold since 2026-11-12)", "mail-receipts-c19502de (disabled, stale since 2026-12-15)"]
+  },
+  "hosted_ci": "skipped per operator cost policy; no hosted run started",
+  "limits": [
+    "No live native wake dispatch or tab reclamation was triggered to exercise the two changes after install.",
+    "Supervisor watchdog unit still references release 0.22.0.dev48-2e6948ac."
+  ]
+}

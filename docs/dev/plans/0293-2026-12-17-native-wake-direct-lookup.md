@@ -1,6 +1,6 @@
 # Plan 0293 | Native wake direct lookup
 
-State OPEN. Ticket state IN_PROGRESS. Branch fix/native-wake-direct-lookup.
+State CLOSED. Ticket state DONE. Branch fix/native-wake-direct-lookup.
 
 ## Purpose
 
@@ -18,7 +18,8 @@ occupy, and otherwise falls back to `find_record`. `native_intents.evaluate` and
 
 ## Current State
 
-Implemented on the branch. Remaining: review, merge, deploy.
+Merged as 1a74dbb2 (PR890) and deployed in release 0.22.0.dev48-2c37b9c1.
+Evidence: docs/dev/evidence/plan0293/deployment.json.
 
 ## Validation | 2026-12-17
 
