@@ -2,10 +2,13 @@
 
 ## P291 | Claude Code tab recognition (harness-agnostic tabs, slice 1)
 
-OPEN on feat/claude-tab-recognition. Tab observation recognizes Claude Code by
-process image and the formatter shows a `CC` badge; harness recognition/badges
-move to one catalog. Type only: no Claude activity, health, binding or recovery.
-Not yet merged or installed. Plan0291.
+PR886 deployed 3bc9948a. Tab observation recognizes Claude Code by process image
+and the formatter has a `CC` badge; harness recognition/badges live in one
+catalog. Type only: no Claude activity, health, binding or conversation recovery.
+124 installed tests pass; monitor observes 5 Claude tabs. Their workspace needs
+explicit format enable before the badge shows. Plan0291, evidence/plan0291.
+Next harness-agnostic slices are unplanned: Claude activity/health adapter,
+catalog use in tab recovery, reattach and local control routing.
 
 ## P287 | Binding-first recovery with one-to-one recency fallback
 

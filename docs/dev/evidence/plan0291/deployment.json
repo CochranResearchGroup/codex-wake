@@ -1,0 +1,38 @@
+{
+  "status": "DEPLOYED",
+  "pr": 886,
+  "source_commit": "3bc9948a41207a8e8b12bfa218907cef138fc35b",
+  "prefix_version": "0.22.0.dev48-3bc9948a",
+  "runtime_files_matched": 442,
+  "dependency_versions_preserved": 31,
+  "dependency_baseline": "0.22.0.dev48-181043a9",
+  "installed_tests": {"passed": 124, "seconds": 62.93},
+  "activation": {
+    "launchers": 9,
+    "launchers_previous": "0.22.0.dev48-2e6948ac",
+    "controller": "active, replaced, new release",
+    "monitor": "active, replaced, new release, observation complete",
+    "supervisor": "untouched, same PID, remains 0.22.0.dev48-2e6948ac",
+    "watchdog": "untouched",
+    "connector": "untouched",
+    "agent_processes_preserved": 24,
+    "pane_processes_preserved": 28,
+    "rollback_performed": false
+  },
+  "observed_after": {
+    "claude_tabs": 5,
+    "codex_tabs": 17,
+    "unclassified_tabs": 6,
+    "claude_workspace": "tmux-7cbd633a-132",
+    "claude_workspace_formatting": "stale namespace, not decorated; explicit enable not performed",
+    "formatted_workspace": "tmux-7cbd633a-1 (slate), contains no Claude tabs"
+  },
+  "hosted_ci": "skipped per operator cost policy; no hosted run started",
+  "limits": [
+    "CC badge not yet visible on a live tab: the Claude tabs are in a workspace whose formatting custody is stale and needs explicit enable.",
+    "npm-installed Claude Code recognition covered by worked examples only.",
+    "Windows claude.exe recognition not exercised on psmux.",
+    "Pre-existing test_restore_here_catalog error on main is unrelated and unfixed.",
+    "Clock-based test_tab_format_monitor cases are flaky under host load."
+  ]
+}

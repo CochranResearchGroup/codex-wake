@@ -1,7 +1,7 @@
 # P291 | Claude Code tab recognition
 
 Work item LOCAL-P291. Owner primary / ecochran76. Priority normal.
-State OPEN. Ticket state IN_PROGRESS. Branch feat/claude-tab-recognition.
+State CLOSED. Ticket state DONE. Branch feat/claude-tab-recognition.
 Problem: the tab formatter shows a tab running Claude Code as a plain shell.
 The observer matched image basenames `codex`/`grok`; Claude Code's native
 installer runs `.../claude/versions/<version>`, so nothing matched. First slice
@@ -26,11 +26,14 @@ updated, reviewed merge. Deployment is a separate authorization.
 
 ## Current State
 
-Implemented and locally validated on the branch, uncommitted pending operator
-review. Red observed first (`unknown` harness, `CLAUDE` fallback label); both
-new tests green. A live Claude Code pane on the working host observes
-`claude` / present and renders `CC`. Remaining: commit/PR, review, and a
-separately authorized install before the running monitor shows the badge.
+DEPLOYED 0.22.0.dev48-3bc9948a from merged PR886. 442 runtime files match the
+merged source; 31 dependency versions preserved; 124 installed tests pass.
+Guarded activation moved 9 launchers, controller and tab monitor; supervisor,
+watchdog and connector untouched; 24 agent and 28 pane processes preserved; no
+rollback. The running monitor observes 5 Claude tabs as harness `claude`.
+The badge is not yet visible on them: they are in workspace tmux-7cbd633a-132,
+whose formatting custody is `stale namespace` and needs the operator's explicit
+`tabs format enable`. That was not performed. See evidence/plan0291/deployment.json.
 
 ## Review | 2026-12-16
 

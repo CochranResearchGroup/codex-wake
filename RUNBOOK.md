@@ -6,8 +6,18 @@ native Claude install runs `claude/versions/<version>`. Added harness_catalog
 and consumed it in tab_traits, projection and presets. Red then green on two
 public tests. Focused: unittest discover `test_tab*.py` with the dev48 release
 interpreter and PYTHONPATH=src; see Plan0291 for results. Live read-only
-observation of a real Claude pane returns `claude` and renders `CC`. No install,
-monitor restart, tab option write or operator session input. Hosted CI skipped.
+observation of a real Claude pane returns `claude` and renders `CC`.
+
+Operator then requested PR, review, merge and deploy. PR886 review raised four
+findings, all fixed with red/green tests before squash merge 3bc9948a. Built
+prefix 0.22.0.dev48-3bc9948a from the merged commit: 442 runtime files match,
+31 dependency pins preserved, 124 installed tests pass. Guarded activation
+replaced controller and tab monitor and moved 9 launchers; supervisor, watchdog
+and connector untouched; 24 agent/28 pane processes preserved; no rollback.
+Monitor observes 5 Claude tabs. No tab option write, format enable or operator
+session input; the Claude workspace remains stale-namespace until the operator
+enables it. Pre-existing test_restore_here_catalog error on main left as is.
+Hosted CI skipped. Plan0291 and evidence/plan0291/deployment.json.
 
 ## 2026-12-16 | Existing spam checks explicitly reactivated
 
