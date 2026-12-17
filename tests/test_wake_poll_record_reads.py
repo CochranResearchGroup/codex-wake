@@ -54,6 +54,22 @@ def count_record_reads(paths):
 
 
 class WakePollRecordReadsTests(unittest.TestCase):
+    def test_pending_native_wake_does_not_rescan_unrelated_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            schedule = register(root, start_at='2033-05-18T03:33:20Z')
+            poll_schedules(root, CLOCK, include_receipts=False)
+            ScheduleStore(root).path(schedule['id']).unlink()
+            history = write_record(root, {'id': 'unrelated', 'schema_version': 8,
+                                          'status': 'submitted'})
+            early = {**CLOCK, 'utc': {**CLOCK['utc'], 'lower': NOW.timestamp() - 1,
+                                      'upper': NOW.timestamp() - 1}}
+            with (count_record_reads({history}) as reads,
+                  patch('codex_wake.native_clock.snapshot', return_value=early)):
+                result = poll_once(root, NOW, dispatch=False)
+            self.assertEqual(result.pending, 1)
+            self.assertLessEqual(reads[history], 1)
+
     def test_root_poll_reads_unrelated_history_at_most_once(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

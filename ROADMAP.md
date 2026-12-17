@@ -1,5 +1,10 @@
 # Codex Wake Roadmap
 
+## P293 | Native wake direct lookup
+
+OPEN on fix/native-wake-direct-lookup. Read one pending native wake directly
+instead of rescanning history under the lifecycle lock. Plan0293.
+
 ## P292 | Tab format enable without selectors or repeated preferences
 
 CLOSED 2026-12-17, merged 422a4b39 (PR888), deployed and accepted. Bare enable follows the pane's current
