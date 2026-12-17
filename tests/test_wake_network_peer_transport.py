@@ -94,6 +94,21 @@ class WakePeerTransportTests(unittest.TestCase):
             self.assertEqual(listener.getsockname()[0], '127.0.0.1')
             self.assertGreater(listener.getsockname()[1], 0)
 
+    @unittest.skipUnless(importlib.util.find_spec('starlette'), 'requires MCP HTTP dependencies')
+    def test_private_peer_app_holds_writes_during_release_activation(self):
+        from starlette.responses import PlainTextResponse
+        from starlette.routing import Route
+        from codex_wake.release_admission import AdmissionMiddleware
+        from codex_wake.wake_network_peer_listener import private_app
+
+        async def peer(request):
+            return PlainTextResponse('ok')
+        path = '/network/v1/peers/{peer_id}/messages/send'
+        app = private_app([Route(path, peer, methods=['POST']), Route('/token', peer, methods=['POST'])])
+        self.assertEqual([route.path for route in app.routes], [path])
+        self.assertIn(AdmissionMiddleware, [item.cls for item in app.user_middleware])
+        self.assertFalse(app.router.redirect_slashes)
+
     @unittest.skipUnless(importlib.util.find_spec('uvicorn') and importlib.util.find_spec('starlette'),
                          'requires MCP HTTP dependencies')
     def test_public_http_starts_when_private_binding_fails(self):

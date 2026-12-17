@@ -106,3 +106,26 @@ pre-review wheel pending separate integration and release.
 Both public and private entrypoints pass their isolated and pilot
 acceptance, each peer cutover preserves custody, the ticket graph closes,
 and the reviewed integration tip and verification are recorded.
+
+## Adoption onto current main | 2026-12-17
+
+Found unmerged during worktree consolidation: issues #799 and #802 are closed,
+but this branch never reached main and no installed release on Cooper carries
+the peer listener. Rebased onto origin/main 2c37b9c1. Conflicts resolved in
+external_connector.py (kept `routes_for`, kept main's release admission),
+wake_network_spoke.py (hub identity from `hub_identity`, main's earlier
+directory read kept) and ROADMAP.md.
+
+Integration fix: main added release admission after this branch was written, so
+private peer apps would have accepted writes during a release activation.
+`wake_network_peer_listener.private_app` now builds them under the same
+AdmissionMiddleware; test red then green.
+
+Validation, interpreter release dev48-422a4b39 with PYTHONPATH=src:tests:
+test_wake_network_peer_transport, test_external_oauth_connector,
+test_unified_connectors, test_portable_spoke and test_wake_network, 25 tests OK,
+1 skipped. NOT validated: test_wake_network_messages, _management and _restore
+skip without disposable PostgreSQL databases, and this host has no PostgreSQL
+binaries; they cover the resolved spoke hub-identity path. One error in
+test_wake_network_native also fails on unmodified main. No installation or live
+network change was made. Gate before merge: run the PostgreSQL-backed suites.

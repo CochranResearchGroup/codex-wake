@@ -314,13 +314,10 @@ def create_app(config, root, *, identify=None, operations=None):
     from .release_admission import AdmissionMiddleware
     app.add_middleware(AdmissionMiddleware)
     if 'peer_http' in config:
-        from .wake_network_peer_listener import listeners, peer_routes
+        from .wake_network_peer_listener import listeners, private_app
 
-        app.state.peer_apps = {}
-        for peer in listeners(config['peer_http']).values():
-            private_app = Starlette(routes=peer_routes(routes_for(peer.netloc)))
-            private_app.router.redirect_slashes = False
-            app.state.peer_apps[peer.hostname, peer.port] = private_app
+        app.state.peer_apps = {(peer.hostname, peer.port): private_app(routes_for(peer.netloc))
+                               for peer in listeners(config['peer_http']).values()}
     return app
 
 

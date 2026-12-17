@@ -25,6 +25,17 @@ def peer_routes(routes):
     return [route for route in routes if route.path in _PEER_PATHS]
 
 
+def private_app(routes):
+    """Serve only peer routes, under the same release admission as the public app."""
+    from starlette.applications import Starlette
+    from .release_admission import AdmissionMiddleware
+
+    app = Starlette(routes=peer_routes(routes))
+    app.router.redirect_slashes = False
+    app.add_middleware(AdmissionMiddleware)
+    return app
+
+
 def run(public_app, port, policy, config):
     import uvicorn
 
