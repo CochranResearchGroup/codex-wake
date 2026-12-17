@@ -129,3 +129,17 @@ skip without disposable PostgreSQL databases, and this host has no PostgreSQL
 binaries; they cover the resolved spoke hub-identity path. One error in
 test_wake_network_native also fails on unmodified main. No installation or live
 network change was made. Gate before merge: run the PostgreSQL-backed suites.
+
+## PostgreSQL-backed validation | 2026-12-17
+
+Source 08b288a8. Disposable PostgreSQL 17 container on Cooper (tmpfs data,
+loopback port, generated credential, removed afterwards) with three empty
+databases; throwaway venv with this source and psycopg 3.3.10.
+`unittest -v test_wake_network test_wake_network_messages
+test_wake_network_management test_wake_network_restore
+test_wake_network_peer_transport test_wake_network_native`: 10 tests, 9 OK,
+none skipped, 1 error. The error is test_wake_network_native missing-binding
+hold (ImportError `_provider_account_fingerprint` from wake_live_restore); it
+fails identically on origin/main 18912e24 against fresh databases, where the
+same suites without peer transport ran 5 tests, 4 OK. The gate recorded above is
+met. Not exercised: a real Tailnet interface or a second host.
