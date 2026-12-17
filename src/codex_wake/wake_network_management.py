@@ -415,26 +415,21 @@ def main(argv=None):
     import argparse
     import json
     from pathlib import Path
-    from urllib.parse import urlsplit
-    from urllib.request import HTTPRedirectHandler, Request, build_opener
 
     from .a2a_bus import private_path
     from .controller_auth import OAuthAuthority
     from .controller_remote_commands import operations_from_root
     from .native_clock import snapshot
     from .operation_commands import owner as operation_owner
+    from .wake_network_peer_transport import PeerTransport
 
     parser = argparse.ArgumentParser(description='Pull and complete one live Wake network management request')
     parser.add_argument('--config', type=Path, required=True)
     args = parser.parse_args(argv)
     private_path(args.config)
     config = json.loads(args.config.read_text())
-    issuer = config['hub'].rstrip('/')
-    url = urlsplit(issuer)
-    peer = config['peer_id']
-    if (url.scheme != 'https' or not url.hostname or url.username or url.path or url.query or url.fragment):
-        raise ValueError('fixed HTTPS hub origin required')
-    _check(_ID, peer)
+    transport = PeerTransport(config['hub'], config['peer_id'], config['peer_token_file'],
+                              transport=config.get('peer_transport', 'https'), ca_file=config.get('ca_file'))
 
     def secret(field):
         path = Path(config[field])
@@ -449,23 +444,11 @@ def main(argv=None):
     protected = ProtectedOperations(auth, operations_from_root(root))
     local = SpokeManagement(config['bindings'], protected, secret('controller_token_file'), snapshot,
                             config.get('capabilities'))
-    credential = secret('peer_token_file')
-
-    class NoRedirect(HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):
-            return None
-
-    transport = build_opener(NoRedirect())
-
     def request(operation, value):
-        path = f'/network/v1/peers/{peer}/management/{operation}'
         data = json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode()
         if operation == 'complete' and len(data) > _COMPLETION_BYTES:
-            data = json.dumps({'id': value['id'], 'result': {'status': 'failed', 'error': 'response_too_large'}}).encode()
-        call = Request(issuer + path, data=data, headers={
-            'Authorization': 'Bearer ' + credential, 'Content-Type': 'application/json'})
-        with transport.open(call, timeout=12) as response:
-            return json.loads(response.read(65537))
+            value = {'id': value['id'], 'result': {'status': 'failed', 'error': 'response_too_large'}}
+        return transport.exchange('/management/' + operation, value, timeout=12)
 
     print(json.dumps(spoke_tick(request, local)))
     return 0
