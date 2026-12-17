@@ -2,14 +2,14 @@
 
 ## P294 | Reclaimed tab keeps the conversation title
 
-OPEN on fix/reclaim-saved-shell-tab. When a resumed conversation reclaims an
+CLOSED 2026-12-17, merged 2c37b9c1 (PR891), deployed. When a resumed conversation reclaims an
 idle shell's slot it takes the saved title; the shell is renamed
 `-preserved-shell`. Adopted during worktree consolidation.
 docs/dev/notes/2026-12-06-reclaimed-tab-title.md.
 
 ## P293 | Native wake direct lookup
 
-OPEN on fix/native-wake-direct-lookup. Read one pending native wake directly
+CLOSED 2026-12-17, merged 1a74dbb2 (PR890), deployed. Read one pending native wake directly
 instead of rescanning history under the lifecycle lock. Plan0293.
 
 ## P292 | Tab format enable without selectors or repeated preferences

@@ -1,3 +1,19 @@
+## 2026-12-17 | Worktree consolidation, P293 and P294
+
+Operator asked to consolidate worktrees and review the rest for closure or
+adoption. Removed 18 worktrees whose work was already on main (merged PR or
+matching content) and closed PR762 as superseded by the notice-only nullable
+task on main. Adopted and merged PR890 (direct pending native wake lookup,
+Plan0293) and PR891 (reclaimed tab keeps the conversation title). Deployed both
+as 0.22.0.dev48-2c37b9c1: 9 launchers, controller, tab monitor and supervisor
+restarted, 32 agent processes and 28 panes preserved, no rollback; 85 installed
+tests OK. Supervisor reports 13 of 16 roots ready; agent-browser and
+im-receipts holds (November) and the disabled mail-receipts root predate this.
+Finding: spec #799/#802 split ingress was closed but never merged. Rebased as
+draft PR892 with private peer apps under release admission; gated on the
+PostgreSQL-backed network suites, which skip on this host. Still failing on
+main: test_wake_network_native missing-binding hold.
+
 ## 2026-12-17 | P292 Tab format enable without selectors
 
 Operator expected bare `codex-wake tabs format enable` to decorate the session
