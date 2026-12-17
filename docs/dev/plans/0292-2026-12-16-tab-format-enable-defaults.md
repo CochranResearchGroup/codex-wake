@@ -24,6 +24,32 @@ focused suites, reviewed merge, guarded deployment, live acceptance.
 
 ## Current State
 
-Implemented on the branch with red/green tests. Read-only preview against the
-working controller state resolves `slate` for the `Claude` workspace and `$132`
-for the caller pane. Remaining: review, merge, deploy, live acceptance.
+Implemented and reviewed on the branch, PR888 open. Remaining: operator-approved
+merge, deploy, live acceptance.
+
+## Review | 2026-12-16
+
+PR888 same-session review, six findings, all addressed with red/green tests.
+1 Changing one setting on an inheriting session dropped the shared look: the
+workspace now keeps the shared settings it showed. 2 A tab linked into several
+sessions could select another session: the caller's session is kept while it
+still holds the tab; several other holders is reported as ambiguous. 3 Reset
+fell back to another workspace's look: a withdrawn choice is recorded as empty.
+4 Older state has no configure order: only a single configured workspace is
+taken as the choice; the working controller has exactly one. 5 Global
+customization was judged by value for all settings: explicit global settings are
+now recorded and win per setting, so a global `legacy` can be expressed.
+6 Reopening a saved session replayed its preferences as the newest choice:
+replay no longer changes the shared choice.
+
+## Validation | 2026-12-16
+
+Base origin/main b43b969b. Interpreter: installed release dev48-3bc9948a python
+with PYTHONPATH=src:tests. Focused formatter, policy and session CLI: 73 tests OK.
+`discover -p 'test_tab*.py'` 314 tests OK on the final code (an earlier run of
+the pre-review code had one clock-based test_tab_formatting flake).
+`discover -p 'test_terminal*.py'` 56 tests, one error in
+test_terminal_sessions saved launch defaults; that file then passed three times
+in isolation, recorded as flaky under host load (load average above 20).
+test_ci_scope OK. Read-only preview on the working controller state resolves
+slate for workspace tmux-7cbd633a-132 and session `$132` for the caller pane.

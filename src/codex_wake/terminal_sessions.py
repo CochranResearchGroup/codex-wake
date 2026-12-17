@@ -269,5 +269,5 @@ class TerminalSessions:
             cfg['transport'].command(self._deadline(5),'kill-window','-t',bootstrap['window_id'])
         if record.get('formatting'):
             from .tab_formatting import TabFormatting
-            TabFormatting(self.root,tabs=self.tabs).execute('tabs.format.configure',dict(workspace=workspace,policy=record['formatting']))
+            TabFormatting(self.root,tabs=self.tabs).restore_preferences(workspace,record['formatting'])
         return self.resolve(record['id'])

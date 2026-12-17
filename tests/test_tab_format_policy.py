@@ -48,6 +48,48 @@ class InheritedPreferenceTests(unittest.TestCase):
             self.assertEqual(effective_policy(state,'c')['preset'],'slate')
 
 
+class SharedChoiceLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        from codex_wake.tab_format_policy import effective_policy
+        from codex_wake.tab_formatting import TabFormatting
+        self.directory=tempfile.TemporaryDirectory();self.addCleanup(self.directory.cleanup)
+        workspaces={name:dict(kind='tmux',label=name,transport=object()) for name in ('a','b','c')}
+        self.owner=ControllerTabs(self.directory.name,workspaces=workspaces,host='host',environment='local')
+        self.formatting=TabFormatting(Path(self.directory.name),tabs=self.owner)
+        self.look=lambda name:effective_policy(self.formatting.read(),name)
+
+    def configure(self,**arguments):
+        return self.owner.execute('tabs.format.configure',arguments)
+
+    def test_one_changed_setting_keeps_the_inherited_look(self):
+        self.configure(workspace='a',preset='slate')
+        self.configure(workspace='b',policy={'show_model':True})
+        self.assertEqual((self.look('b')['preset'],self.look('b')['compact'],self.look('b')['show_model']),('slate',True,True))
+        self.assertEqual(self.look('c')['preset'],'slate')
+        self.assertFalse(self.look('a')['show_model'])
+
+    def test_explicit_global_choice_wins_per_setting_including_legacy(self):
+        self.configure(workspace='a',preset='slate')
+        self.configure(scope='global',policy={'ascii':False})
+        self.assertEqual((self.look('b')['preset'],self.look('b')['ascii']),('slate',False))
+        self.configure(scope='global',preset='legacy')
+        self.assertEqual(self.look('b')['preset'],'legacy')
+        self.assertEqual(self.look('a')['preset'],'slate')
+
+    def test_replayed_session_preferences_do_not_become_the_shared_choice(self):
+        self.configure(workspace='a',preset='slate')
+        self.formatting.restore_preferences('c',{'preset':'dusk'})
+        self.assertEqual(self.look('c')['preset'],'dusk')
+        self.assertEqual(self.look('b')['preset'],'slate')
+
+    def test_withdrawn_choice_does_not_fall_back_to_another_workspace(self):
+        from codex_wake.tab_format_policy import DEFAULT_POLICY, effective_policy
+        state=dict(policy=dict(DEFAULT_POLICY),workspace_policies={'a':{'preset':'dusk'}},display_default={})
+        self.assertEqual(effective_policy(state,'b')['preset'],'legacy')
+        ambiguous=dict(policy=dict(DEFAULT_POLICY),workspace_policies={'a':{'preset':'dusk'},'c':{'preset':'slate'}})
+        self.assertEqual(effective_policy(ambiguous,'b')['preset'],'legacy')
+
+
 class GlobalPolicyTests(unittest.TestCase):
     def test_global_optout_persists_without_a_terminal_and_has_its_own_target(self):
         with tempfile.TemporaryDirectory() as directory:

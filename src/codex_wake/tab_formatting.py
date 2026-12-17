@@ -12,7 +12,7 @@ from .tab_organization import digest, TmuxTransport
 
 READS=frozenset(('tabs.format.status','tabs.format.inspect','tabs.format.override-inspect'))
 VERBS=('status','inspect','enable','pause','resume','rollback','reenable','reset','configure')
-from .tab_format_policy import DEFAULT_POLICY, display_preference, effective_policy, validate_policy
+from .tab_format_policy import DEFAULT_POLICY, display_preference, effective_policy, global_display_keys, shared_display, validate_policy
 
 
 class TabFormatting:
@@ -76,18 +76,30 @@ class TabFormatting:
             host=self.tabs.host,environment=self.tabs.environment).inspect(workspace)
         return self.presentation_target(inspected)
 
-    def configure(self,state,policy,*,workspace=None):
+    def configure(self,state,policy,*,workspace=None,remember=True):
         values=validate_policy(policy)
         if workspace is None:
+            if display_preference(values):
+                state['global_display_keys']=sorted(set(global_display_keys(state))|set(display_preference(values)))
             state['policy'].update(values);result=dict(state['policy'])
         else:
             saved=state.setdefault('workspace_policies',{}).setdefault(workspace,{})
-            saved.update(values)
             if display_preference(values):
+                # Changing one setting keeps the shared look this workspace shows now;
+                # settings it never inherited keep following the global policy.
+                saved.update({key:value for key,value in shared_display(state).items() if key not in saved})
+            saved.update(values)
+            if remember and display_preference(values):
                 state['display_default']=display_preference(saved);state['display_default_source']=workspace
             result=effective_policy(state,workspace)
         self.save(state)
         return dict(status='configured',policy=result,scope='global' if workspace is None else 'workspace')
+
+    def restore_preferences(self,workspace,policy):
+        """Reapply a session's stored preferences without making them the shared choice."""
+        if workspace not in self.tabs.workspaces:raise InventoryError('ambiguous_target','Select one owned workspace.')
+        with self.locked():
+            return self.configure(self.read(),policy,workspace=workspace,remember=False)
 
     def new_record(self,state,name,identity,*,enabled):
         active_conflict=any(other!=name and value.get('identity')==identity for other,value in state['workspaces'].items())
@@ -347,7 +359,7 @@ class TabFormatting:
                     state.setdefault('workspace_policies',{}).pop(name,None)
                     # Resetting the workspace that set the shared choice withdraws it.
                     if state.get('display_default_source')==name:
-                        state.pop('display_default',None);state.pop('display_default_source',None)
+                        state['display_default']={};state.pop('display_default_source',None)
                 self.save(state)
                 try:transport.formatting('refresh',{},deadline)
                 except Exception as error:failures.append(dict(code=getattr(error,'code','refresh_failed')))

@@ -78,6 +78,12 @@ class SessionCliTests(unittest.TestCase):
                     self.assertEqual(select_workspace(tabs),destination['workspace'])
                 with patch.dict(os.environ,{'TMUX':stale,'TMUX_PANE':'%999999'}):
                     self.assertEqual(select_workspace(tabs),origin['workspace'])
+                # A window linked into both sessions stays with the session the caller is in.
+                tmux('link-window','-d','-s',window,'-t',origin['snapshot']['session_id']+':')
+                for session in (origin,destination):
+                    current=sock+',123,'+session['snapshot']['session_id'].lstrip('$')
+                    with patch.dict(os.environ,{'TMUX':current,'TMUX_PANE':pane}):
+                        self.assertEqual(select_workspace(tabs),session['workspace'])
             finally:
                 subprocess.run(['tmux','-S',sock,'kill-server'],capture_output=True)
 
