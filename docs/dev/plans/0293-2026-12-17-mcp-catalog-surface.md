@@ -1,6 +1,6 @@
 # P293 | Small MCP startup surface with a browsable operation catalogue
 
-Work item LOCAL-P293. Owner primary / ecochran76. Priority normal.
+Work item LOCAL-P293, spec #894. Owner primary / ecochran76. Priority normal.
 State OPEN. Ticket state IN_PROGRESS. Branch feat/mcp-catalog-surface.
 Problem: the native MCP server lists 557 tool names for 335 distinct operations
 and publishes no server instructions. Claude Code lists every name in every

@@ -4,7 +4,7 @@ lanes:
   - id: MCP-CATALOG-P293
     owner: primary / ecochran76
     objective: Small MCP startup surface with a browsable operation catalogue and server instructions
-    work_items: ['LOCAL-P293']
+    work_items: ['LOCAL-P293', '#894']
     plan: docs/dev/plans/0293-2026-12-17-mcp-catalog-surface.md
     branch: feat/mcp-catalog-surface
     target: origin/main
