@@ -1,11 +1,11 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
-  - id: MCP-CATALOG-P293
+  - id: MCP-CATALOG-P295
     owner: primary / ecochran76
     objective: Small MCP startup surface with a browsable operation catalogue and server instructions
-    work_items: ['LOCAL-P293', '#894', '#899']
-    plan: docs/dev/plans/0293-2026-12-17-mcp-catalog-surface.md
+    work_items: ['LOCAL-P295', '#894', '#899']
+    plan: docs/dev/plans/0295-2026-12-17-mcp-catalog-surface.md
     branch: feat/mcp-catalog-surface
     target: origin/main
     plan_state: OPEN

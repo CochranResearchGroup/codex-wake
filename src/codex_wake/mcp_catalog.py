@@ -20,7 +20,7 @@ INSTRUCTIONS = (
     'before claiming an effect happened.')
 
 # Listed beside the catalogue tools on the `catalog` surface. Chosen from observed call
-# counts (plan 0293): these operations carry about nine in ten calls.
+# counts (plan 0295): these operations carry about nine in ten calls.
 DIRECT = (
     'wakes.intents.file', 'wakes.intents.at', 'wakes.intents.after',
     'wakes.schedules.show', 'wakes.schedules.list', 'wakes.schedules.register',

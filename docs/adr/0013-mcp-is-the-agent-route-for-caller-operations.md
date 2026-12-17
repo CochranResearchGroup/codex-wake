@@ -1,6 +1,6 @@
 # Local agents act as themselves through the MCP connection
 
-Accepted by operator, 2026-12-17 (LOCAL-P293). A Codex or Grok local agent uses
+Accepted by operator, 2026-12-17 (LOCAL-P295). A Codex or Grok local agent uses
 the Wake MCP connection for every operation that acts as the caller: its own
 wakes and schedules, messages, limits and handoffs. The command line is for the
 operator and for read-only inspection. An agent whose session lacks the Wake
