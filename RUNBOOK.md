@@ -1,3 +1,26 @@
+## 2026-12-17 | Wake network pilot restored on Bastion and Cooper
+
+Operator asked for the split ingress to work, then approved a Bastion restart
+and a Cooper spoke repair. Finding: neither break was in the new release.
+Bastion codex-wake-network-pilot-private.service (pilot wheel 81775880, public
+issuer plus Tailnet and loopback peer listeners) had been failed since the
+Bastion reboot on 2026-12-14: it started before tailscale0 existed, exited with
+"no interface with this name", Restart=no. Restarted; public metadata 200,
+anonymous MCP 401, public peer path 404, Tailnet listener 100.124.188.127:47994
+answers. Cooper wake-network-pilot-cooper-codex.service pointed at Codex 0.172.0,
+which is no longer installed, so the spoke and local monitor that require it
+were down since 2026-12-13. Added drop-in codex-0.178.0.conf, updated
+identity.json, re-enrolled native-binding.json (result bound, same thread
+01a21ea7), started local and spoke; spoke tick reports ready with no failures
+over tailnet-http. Previous identity and binding kept in
+~/.local/state/codex-wake-network-pilot-cooper/repair-20261217 and
+native-binding.json.codex-0.172.0. Also: codex-wake-connector.service on Cooper
+repinned to 0.22.0.dev48-df4d3700 by drop-in but left stopped; its config has no
+peer_http. NOT done: no message was sent end to end; both pilots still run wheel
+81775880, so the Bastion boot race recurs on reboot until Bastion gets the
+merged release; the Cooper Codex path is versioned and breaks again when 0.178.0
+is removed.
+
 ## 2026-12-17 | P270 split ingress merged and installed
 
 Operator asked to mark PR892 ready, merge and deploy. Squash-merged as df4d3700
