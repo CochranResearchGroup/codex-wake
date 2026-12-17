@@ -12,7 +12,7 @@
     "controller": "active, replaced, new release",
     "monitor": "active, replaced, new release",
     "supervisor": "active, replaced, new release (previously 0.22.0.dev48-2e6948ac)",
-    "watchdog": "unit not changed; last run success",
+    "watchdog": "moved to new release 2026-12-17 by drop-in codex-wake-supervisor-watchdog.service.d/zz.p294.conf; one manual run exited 0 and reported the supervisor healthy; supervisor PID unchanged; 60s timer active",
     "agent_processes_preserved": 32,
     "pane_processes_preserved": 28,
     "rollback_performed": false
@@ -24,7 +24,6 @@
   },
   "hosted_ci": "skipped per operator cost policy; no hosted run started",
   "limits": [
-    "No live native wake dispatch or tab reclamation was triggered to exercise the two changes after install.",
-    "Supervisor watchdog unit still references release 0.22.0.dev48-2e6948ac."
+    "No live native wake dispatch or tab reclamation was triggered to exercise the two changes after install."
   ]
 }
