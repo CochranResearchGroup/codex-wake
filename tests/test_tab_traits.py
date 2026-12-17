@@ -111,8 +111,9 @@ class TabTraitsTests(unittest.TestCase):
             self.assertEqual(traits['health']['value'], 'unknown')
         birth = process_identity(os.getpid())
         identity = dict(pid=os.getpid(), start_ticks=birth['start_time_ticks'], boot_id=birth['boot_id'])
-        images = {1: ('/usr/bin/node', ['node', '/opt/lib/node_modules/@anthropic-ai/claude-code/cli.js']),
+        images = {1: ('/usr/bin/node', ['node', '--no-warnings', '/opt/lib/node_modules/@anthropic-ai/claude-code/cli.js']),
                   2: ('/home/operator/.local/bin/claude', ['claude', '--resume']),
+                  5: ('/usr/bin/node', ['claude']),  # npm launcher after its process-title rewrite
                   3: ('/opt/tool/versions/2.1.351', ['claude']),
                   4: ('/usr/bin/node', ['node', '/srv/claude-notes/server.js'])}
         def process_probe(pid, deadline):
@@ -125,9 +126,26 @@ class TabTraitsTests(unittest.TestCase):
             windows = owner.observe_window(dict(window_id='@2', panes=[dict(pane_id='%2', platform='windows',
                 windows_processes=[dict(pid=7, creation_filetime=1, executable='C:\\Users\\operator\\.local\\bin\\claude.exe')],
                 windows_processes_complete=True)]), deadline=time.monotonic()+1)['traits']
-        self.assertEqual([value['harness']['value'] for value in observed], ['claude', 'claude', 'unknown', 'unknown'])
-        self.assertEqual([value['session_presence']['value'] for value in observed], ['present', 'present', 'absent', 'absent'])
+        self.assertEqual([value['harness']['value'] for value in observed], ['claude', 'claude', 'claude', 'unknown', 'unknown'])
+        self.assertEqual([value['session_presence']['value'] for value in observed],
+                         ['present', 'present', 'present', 'absent', 'absent'])
         self.assertEqual(windows['harness']['value'], 'claude')
+
+    def test_outermost_harness_owns_a_pane_that_runs_another_harness_as_a_tool(self):
+        from codex_wake.tab_traits import TabTraits
+        birth = process_identity(os.getpid())
+        def row(pid, parent, executable):
+            return dict(pid=pid, parent=parent, executable=executable, argv=[Path(executable).name], cwd='/tmp',
+                        process=dict(pid=pid, start_ticks=birth['start_time_ticks'], boot_id=birth['boot_id']))
+        claude, codex, grok = '/home/operator/.local/share/claude/versions/2.1.351', '/opt/bin/codex', '/opt/bin/grok'
+        trees = {1: [row(10, 1, '/bin/zsh'), row(11, 10, codex), row(12, 11, '/bin/bash'), row(13, 12, claude)],
+                 2: [row(20, 2, '/bin/zsh'), row(21, 20, claude), row(22, 21, codex)],
+                 3: [row(30, 3, '/bin/zsh'), row(31, 30, codex), row(32, 30, grok)]}
+        with tempfile.TemporaryDirectory() as directory:
+            owner = TabTraits(directory, process_probe=lambda pid, deadline: (trees[pid], True))
+            observed = [owner.observe_window(dict(window_id='@1', panes=[dict(pane_id='%1', pid=pid)]),
+                                             deadline=time.monotonic()+1)['traits']['harness']['value'] for pid in trees]
+        self.assertEqual(observed, ['codex', 'claude', 'mixed'])
 
     def test_structured_stale_or_replaced_process_cannot_establish_current_activity(self):
         from codex_wake.tab_traits import TabTraits

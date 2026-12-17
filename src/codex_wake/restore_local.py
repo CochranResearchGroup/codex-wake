@@ -267,8 +267,10 @@ class LocalRecovery:
                 return dict(result, status='held', reason=tab['assignment_reason'])
             saved, reason = capture_record(tab)
             if reason:
+                from .harness_catalog import LAYOUT_ONLY_RESTORE
                 if reason == 'no_exact_local_conversation' and not any(
-                        p.get('harness') or p.get('binding') or p.get('remote_host') for p in tab['panes']):
+                        (p.get('harness') and p['harness'] not in LAYOUT_ONLY_RESTORE)
+                        or p.get('binding') or p.get('remote_host') for p in tab['panes']):
                     return dict(result, **self._ordinary_layout(tab))
                 return dict(result, status='held', reason=reason)
             result.update(conversation_id=saved['identity']['conversation_id'], account=saved['native']['account'],

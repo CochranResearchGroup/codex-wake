@@ -43,7 +43,8 @@ a short summary. `inspect` retains native per-window settings and baseline detai
 Labels show harness/build, profile when known, activity and your existing name.
 `CX` is stock Codex, `CX+` is modded Codex, `GK` is Grok, `CC` is Claude Code,
 `SSH` is a remote shell, and `MIX` marks mixed panes. Claude Code is recognized
-by its process image only: activity, health, profile and model stay unknown. Inspect returns pane observations and the last
+by its process image only: activity, health, profile and model stay unknown.
+When one harness runs another as a tool, the outermost harness owns the pane. Inspect returns pane observations and the last
 projection. Unknown health remains unknown; a shell is not unhealthy simply
 because it lacks agent health telemetry.
 

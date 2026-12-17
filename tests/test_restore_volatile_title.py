@@ -43,3 +43,18 @@ class RestoreVolatileTitleTests(unittest.TestCase):
                     else:
                         self.assertEqual(recovery.reconcile(tab, preview=False)['reason'], 'stale_target')
                         launch.assert_not_called()
+
+    def test_harness_without_conversation_restore_keeps_ordinary_layout_restore(self):
+        from unittest.mock import Mock
+        context = dict(server_generation='g', windows=[dict(window_id='@1', name='notes', index=1,
+                       panes=[dict(pane_id='%1', pane_current_path='/work')])])
+        for harness, expected in [(None, 'layout_present'), ('claude', 'layout_present'),
+                                  ('grok', 'held'), ('codex', 'held'), ('mixed', 'held')]:
+            with self.subTest(harness=harness), TemporaryDirectory() as directory:
+                runtime = Mock(session_id='$1')
+                runtime.context.return_value = context
+                recovery = LocalRecovery(Path(directory))
+                pane = dict(pane_id='%1', cwd='/work', **({'harness': harness} if harness else {}))
+                tab = dict(session='default', index=1, title='notes', workspace='work', panes=[pane])
+                with patch.object(recovery, 'runtime', return_value=runtime):
+                    self.assertEqual(recovery.reconcile(tab, preview=True)['status'], expected)

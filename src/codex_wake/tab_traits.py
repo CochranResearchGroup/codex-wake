@@ -51,13 +51,13 @@ def _same_process(expected, observed):
 
 def _processes(pid, deadline):
     """Walk only this same-user pane's descendants, without a host-wide ps dump."""
-    pending, rows, seen = [pid], [], set()
+    pending, rows, seen = [(pid, None)], [], set()
     complete = True
     while pending:
         if time.monotonic() >= deadline or len(seen) >= 256:
             complete = False
             break
-        current = pending.pop(0)
+        current, parent = pending.pop(0)
         if current in seen or type(current) is not int or current <= 0:
             continue
         seen.add(current)
@@ -78,8 +78,9 @@ def _processes(pid, deadline):
                 complete = False
                 continue
             rows.append(dict(pid=current, process=dict(pid=current, start_ticks=before['start_time_ticks'],
-                             boot_id=before.get('boot_id')), executable=str(executable), argv=argv, cwd=cwd))
-            pending.extend(int(value) for value in children.split())
+                             boot_id=before.get('boot_id')), executable=str(executable), argv=argv, cwd=cwd,
+                             parent=parent))
+            pending.extend((int(value), current) for value in children.split())
         except (OSError, ValueError):
             complete = False
     return rows, complete
@@ -306,10 +307,20 @@ class TabTraits:
         rows, complete = self.process_probe(pane.get('pid'), deadline)
         identities = [row['process'] for row in rows]
         recognized = []
+        # A harness run as a tool beneath another harness does not own the pane.
+        parents = {row.get('pid'): row.get('parent') for row in rows}
+        owners = {row.get('pid') for row in rows if classify(row['executable'], row.get('argv', []))}
+        def nested(pid):
+            seen = set()
+            while (pid := parents.get(pid)) is not None and pid not in seen:
+                if pid in owners:
+                    return True
+                seen.add(pid)
+            return False
         for row in rows:
             executable = Path(row['executable'])
             name = executable.name.lower()
-            harness = classify(executable, row.get('argv', []))
+            harness = None if nested(row.get('pid')) else classify(executable, row.get('argv', []))
             if harness:
                 recognized.append(harness)
                 traits['harness'] = _trait(harness, source='process_executable', observed_at=stamp, status='observed')
