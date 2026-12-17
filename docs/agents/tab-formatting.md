@@ -16,6 +16,13 @@ codex-wake tabs format enable --workspace WORKSPACE
 codex-wake tabs format inspect --workspace WORKSPACE
 ```
 
+Inside tmux/Byobu the workspace flag is optional: `codex-wake tabs format enable`
+acts on the session that currently holds your pane, including after its tab was
+moved from another session. A tab linked into several sessions stays with the
+session you ran the command from. A session you have not configured uses your latest
+display choice (for example the `slate` preset chosen for another session)
+unless you customized the global policy; see Policy and manual changes.
+
 Enable, resume and re-enable ensure that the existing single tab monitor is
 running for the selected controller when persistent policy permits it. They do
 not restart an incompatible legacy monitor or any agent. A startup failure is a
@@ -137,6 +144,16 @@ codex-wake tabs format configure --workspace WORKSPACE --policy '{"show_model":t
 codex-wake tabs format pause --workspace WORKSPACE
 codex-wake tabs format resume --workspace WORKSPACE
 ```
+
+Each display setting (preset, compact, colours and optional badges) resolves in
+this order: the workspace's own setting, a setting you configured globally, your
+most recent workspace display choice, then the built-in default. Changing one
+setting on a session keeps the rest of the look it already shows. Activation and
+`recover_namespace` are never inherited from another workspace. Reset on the
+workspace that made the shared choice withdraws it; reopening a saved session
+reapplies its own preferences without changing the shared choice. To pin every
+unconfigured session to a look, configure it globally, for example
+`--scope global --preset legacy`.
 
 Global opt-out takes precedence over workspace opt-in. Configuration changes
 persist; disabling a policy stops future application but does not restore old

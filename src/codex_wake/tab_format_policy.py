@@ -72,9 +72,54 @@ def validate_policy(policy):
     return result
 
 
+# How tabs look. Activation (`enabled`) and custody consent (`recover_namespace`)
+# are decided per scope and never inherited from another workspace.
+DISPLAY_KEYS = ('preset', 'compact', 'show_stale', 'render_mode', 'show_model', 'show_provider',
+                'ascii', 'style_rules')
+
+
+def display_preference(policy):
+    return {key: policy[key] for key in DISPLAY_KEYS if key in policy}
+
+
+def display_default(state):
+    """The operator's most recent workspace display choice, for sessions without one.
+
+    An empty saved choice means it was withdrawn. State written before the
+    choice was recorded has no order to go by, so only a single configured
+    workspace is taken as the operator's choice.
+    """
+    saved = state.get('display_default')
+    if isinstance(saved, dict):
+        return display_preference(saved)
+    chosen = [display_preference(policy) for policy in state.get('workspace_policies', {}).values()
+              if display_preference(policy)]
+    return chosen[0] if len(chosen) == 1 else {}
+
+
+def global_display_keys(state):
+    """Display settings the operator set globally; these outrank the shared choice."""
+    recorded = state.get('global_display_keys')
+    if isinstance(recorded, list):
+        return [key for key in DISPLAY_KEYS if key in recorded]
+    saved = state.get('policy', {})
+    return [key for key in DISPLAY_KEYS if key in saved and saved[key] != DEFAULT_POLICY[key]]
+
+
+def shared_display(state):
+    """The shared workspace choice, less any setting the operator fixed globally."""
+    explicit = global_display_keys(state)
+    return {key: value for key, value in display_default(state).items() if key not in explicit}
+
+
 def effective_policy(state, workspace):
-    """Workspace overrides cannot bypass a global opt-out."""
+    """Workspace overrides cannot bypass a global opt-out.
+
+    Each display setting resolves own workspace, then an explicit global
+    setting, then the operator's latest workspace choice, then the default.
+    """
     global_policy = dict(DEFAULT_POLICY, **state.get('policy', {}))
-    result = dict(global_policy, **state.get('workspace_policies', {}).get(workspace, {}))
+    own = state.get('workspace_policies', {}).get(workspace, {})
+    result = {**global_policy, **shared_display(state), **own}
     result['enabled'] = global_policy['enabled'] and result['enabled']
     return result
