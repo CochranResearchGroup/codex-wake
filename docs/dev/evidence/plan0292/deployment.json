@@ -1,0 +1,33 @@
+{
+  "status": "DEPLOYED",
+  "pr": 888,
+  "source_commit": "422a4b39093d271f35cb1afe4f2caface494dcb7",
+  "prefix_version": "0.22.0.dev48-422a4b39",
+  "runtime_matches_source": true,
+  "dependency_versions_preserved": 31,
+  "installed_tests": {"passed": 59, "seconds": 19.32},
+  "activation": {
+    "launchers": 9,
+    "launchers_previous": "0.22.0.dev48-3bc9948a",
+    "controller": "active, replaced, new release",
+    "monitor": "active, replaced, new release",
+    "supervisor": "untouched, same PID",
+    "agent_processes_preserved": 25,
+    "pane_processes_preserved": 29,
+    "rollback_performed": false
+  },
+  "acceptance": {
+    "command": "codex-wake tabs format enable",
+    "caller_environment": "TMUX named session 1; pane in session 132",
+    "result": "applied",
+    "workspace": "tmux-7cbd633a-132",
+    "preset": "slate",
+    "tabs": 6,
+    "tabs_with_CC_badge": 5
+  },
+  "hosted_ci": "skipped per operator cost policy; no hosted run started",
+  "limits": [
+    "Older state with several configured workspaces and no recorded choice inherits nothing until the next configure.",
+    "Linked-window and moved-tab session lookup exercised on tmux only, not psmux."
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## P292 | Tab format enable without selectors or repeated preferences
 
-OPEN on fix/tab-format-enable-defaults. Bare enable follows the pane's current
+CLOSED 2026-12-17, merged 422a4b39 (PR888), deployed and accepted. Bare enable follows the pane's current
 tmux session after a tab move; unconfigured sessions inherit the latest display
 choice. Plan0292.
 

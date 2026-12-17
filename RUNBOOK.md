@@ -1,3 +1,17 @@
+## 2026-12-17 | P292 Tab format enable without selectors
+
+Operator expected bare `codex-wake tabs format enable` to decorate the session
+they were in with their saved slate look. Causes: TMUX keeps a pane's birth
+session after its tab moves, and display preferences were stored per workspace.
+Fix: resolve the pane's current session, and let unconfigured sessions inherit
+the latest workspace display choice per setting. PR888 review raised six
+findings, all fixed with tests. Merged 422a4b39, deployed as
+0.22.0.dev48-422a4b39 (controller and tab monitor restarted, supervisor
+untouched, no rollback). Accepted: bare enable applied slate to workspace
+tmux-7cbd633a-132 and `CC` badges appear. Hosted CI skipped per policy.
+Flaky under host load, passing in isolation: clock-based tab formatting tests
+and test_terminal_sessions saved launch defaults. Plan0292.
+
 ## 2026-12-16 | P291 Claude Code tab recognition
 
 Operator asked for harness-agnostic tab management, starting with the formatter
