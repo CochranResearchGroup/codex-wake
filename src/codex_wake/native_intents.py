@@ -453,9 +453,9 @@ def recipient_check_due(record, clock):
     return not retry_at or (valid_utc(utc) and utc['lower'] >= parse_timestamp(retry_at).timestamp())
 
 def evaluate(root, identifier, clock, *, record_validator=None):
-    from .records import find_record, replace_record
+    from .records import find_active_native_record, replace_record
     with WakeLifecycleLock(root, identifier):
-        found = find_record(root, identifier)
+        found = find_active_native_record(root, identifier)
         record = dict(found.record)
         if not (record_validator or valid_record)(record) or record["status"] != "pending" or record["scheduling_intent"]["canonical_root"] != str(Path(root).resolve()):
             return "pending"
@@ -487,13 +487,13 @@ def evaluate(root, identifier, clock, *, record_validator=None):
 
 
 def dispatch(root, found, clock_provider=None, *, runtime_adapter=None):
-    from .records import find_record
+    from .records import find_active_native_record
     from .native_delivery import dispatch_native, reconcile_native
     from .native_clock import snapshot
     from .injector import DispatchResult
     provider = clock_provider or snapshot
     with WakeLifecycleLock(root, found.record["id"]):
-        active = find_record(root, found.record["id"])
+        active = find_active_native_record(root, found.record["id"])
         record = active.record
         if (not valid_record(record) or record["status"] != "firing" or record != found.record
                 or record["scheduling_intent"]["canonical_root"] != str(Path(root).resolve())):

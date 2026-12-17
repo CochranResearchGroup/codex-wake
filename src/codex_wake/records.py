@@ -569,6 +569,16 @@ def find_record(root: Path, wake_id: str) -> WakePath:
     raise WakeError(f"wake not found: {wake_id}")
 
 
+def find_active_native_record(root: Path, wake_id: str) -> WakePath:
+    """Read the canonical native record without scanning unrelated history."""
+    if re.fullmatch(r"wake_intent_[0-9a-f]{32}", wake_id):
+        item = _read_record(root / "pending" / f"{wake_id}.json")
+        if (item is not None and item.record.get("id") == wake_id
+                and item.record.get("schema_version") in (6, 7, 8, 9)):
+            return item
+    return find_record(root, wake_id)
+
+
 def _canonical_schedule_occurrence(
     root: Path, wake_id: str, read: Callable[[Path], WakePath | None]
 ) -> WakePath | None:
