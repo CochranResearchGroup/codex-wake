@@ -41,8 +41,10 @@ a short summary. `inspect` retains native per-window settings and baseline detai
 `status --json` also retains the complete structured inspection.
 
 Labels show harness/build, profile when known, activity and your existing name.
-`CX` is stock Codex, `CX+` is modded Codex, `GK` is Grok, `SSH` is a remote shell,
-and `MIX` marks mixed panes. Inspect returns pane observations and the last
+`CX` is stock Codex, `CX+` is modded Codex, `GK` is Grok, `CC` is Claude Code,
+`SSH` is a remote shell, and `MIX` marks mixed panes. Claude Code is recognized
+by its process image only: activity, health, profile and model stay unknown.
+When one harness runs another as a tool, the outermost harness owns the pane. Inspect returns pane observations and the last
 projection. Unknown health remains unknown; a shell is not unhealthy simply
 because it lacks agent health telemetry.
 
@@ -151,8 +153,9 @@ across monitor restart/reconnect until explicitly re-enabled.
 
 Model and inference provider are optional reported dimensions, separate from the
 coding harness, profile and execution host. Configured selection is not proof of
-observed use. Claude Code, custom/open harnesses and Ollama are future adapter
-families; merely naming one does not grant health, prompt or lifecycle support.
+observed use. Claude Code has a type badge only. Its activity/health adapter,
+custom/open harnesses and Ollama are future adapter families; a recognized
+name does not grant health, prompt, lifecycle or recovery support.
 
 ## Rendering and platform limits
 

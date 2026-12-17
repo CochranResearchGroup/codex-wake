@@ -28,6 +28,21 @@ class ProjectionTests(unittest.TestCase):
         self.assertIn('#W',shown['options']['window-status-format'])
         self.assertIn('underscore',shown['options']['window-status-current-format'])
 
+    def test_claude_code_tab_has_its_own_type_badge_and_preset_accent(self):
+        from codex_wake.tab_format_presets import PALETTES
+        tab=resource(dict(harness=trait('claude'),session_presence=trait('present')))
+        shown=project(tab,now=105)
+        self.assertEqual(shown['label'],'CC')
+        self.assertEqual(shown['details']['panes'][0]['type'],'claude')
+        self.assertIn(' CC ',shown['options']['window-status-format'])
+        compact=project(tab,dict(compact=True,render_mode='plain'),now=105)
+        self.assertEqual(compact['options']['window-status-format'],' #I:CC #W ')
+        for name,palette in PALETTES.items():
+            preset=project(tab,dict(preset=name,compact=True),now=105)
+            self.assertIn('#[fg='+palette['claude']+']CC',preset['options']['window-status-format'],name)
+            self.assertNotIn(palette['claude'],(palette['waiting'],palette['error'],palette['codex'],
+                                                palette['modded'],palette['grok'],palette['ssh']))
+
     def test_model_provider_rules_preserve_configured_vs_observed_and_legacy_provider(self):
         tab=resource(dict(harness=trait('custom-open'),model_identity=trait('qwen',status='configured'),
                           inference_provider=trait('ollama',status='configured'),provider=trait('grok'),

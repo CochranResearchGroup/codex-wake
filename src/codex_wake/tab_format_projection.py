@@ -5,12 +5,13 @@ here. A backend renders the returned options; its native #W keeps manual names.
 """
 import math
 import time
+from .harness_catalog import CATALOG
 from .tab_format_rendering import badge_text as _text, styles, capabilities
 
 _FRESH_SECONDS = 20
-_TYPES = {'codex': ('CX?', 'colour238'), 'codex:stock': ('CX', 'blue'),
-          'codex:modded': ('CX+', 'colour30'),
-          'grok': ('GK', 'colour99'), 'ssh': ('SSH', 'colour67'),
+_TYPES = {**{name: (entry['badge'], entry['colour']) for name, entry in CATALOG.items()},
+          'codex:stock': ('CX', 'blue'), 'codex:modded': ('CX+', 'colour30'),
+          'ssh': ('SSH', 'colour67'),
           'mixed': ('MIX', 'colour238'), 'shell': ('SH', 'colour238'),
           'unknown': ('?', 'colour238')}
 _ATTENTION = {'error': ('ERR', 'red'), 'health-warning': ('HLTH', 'magenta'),

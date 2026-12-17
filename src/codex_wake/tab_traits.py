@@ -15,6 +15,7 @@ import subprocess
 import time
 import tomllib
 
+from .harness_catalog import HARNESSES, classify, classify_windows
 from .process import process_identity
 
 _ACTIVITY = {'working': 'running', 'active': 'running', 'ready': 'idle', 'idle': 'idle',
@@ -50,13 +51,13 @@ def _same_process(expected, observed):
 
 def _processes(pid, deadline):
     """Walk only this same-user pane's descendants, without a host-wide ps dump."""
-    pending, rows, seen = [pid], [], set()
+    pending, rows, seen = [(pid, None)], [], set()
     complete = True
     while pending:
         if time.monotonic() >= deadline or len(seen) >= 256:
             complete = False
             break
-        current = pending.pop(0)
+        current, parent = pending.pop(0)
         if current in seen or type(current) is not int or current <= 0:
             continue
         seen.add(current)
@@ -77,8 +78,9 @@ def _processes(pid, deadline):
                 complete = False
                 continue
             rows.append(dict(pid=current, process=dict(pid=current, start_ticks=before['start_time_ticks'],
-                             boot_id=before.get('boot_id')), executable=str(executable), argv=argv, cwd=cwd))
-            pending.extend(int(value) for value in children.split())
+                             boot_id=before.get('boot_id')), executable=str(executable), argv=argv, cwd=cwd,
+                             parent=parent))
+            pending.extend((int(value), current) for value in children.split())
         except (OSError, ValueError):
             complete = False
     return rows, complete
@@ -305,21 +307,29 @@ class TabTraits:
         rows, complete = self.process_probe(pane.get('pid'), deadline)
         identities = [row['process'] for row in rows]
         recognized = []
+        # A harness run as a tool beneath another harness does not own the pane.
+        parents = {row.get('pid'): row.get('parent') for row in rows}
+        owners = {row.get('pid') for row in rows if classify(row['executable'], row.get('argv', []))}
+        def nested(pid):
+            seen = set()
+            while (pid := parents.get(pid)) is not None and pid not in seen:
+                if pid in owners:
+                    return True
+                seen.add(pid)
+            return False
         for row in rows:
             executable = Path(row['executable'])
             name = executable.name.lower()
-            if name == 'codex':
-                recognized.append('codex')
-                traits['harness'] = _trait('codex', source='process_executable', observed_at=stamp, status='observed')
+            harness = None if nested(row.get('pid')) else classify(executable, row.get('argv', []))
+            if harness:
+                recognized.append(harness)
+                traits['harness'] = _trait(harness, source='process_executable', observed_at=stamp, status='observed')
+            if harness == 'codex':
                 channel = self._registered_build(executable, deadline)
                 traits['build'] = _trait(channel or 'unknown', source='registered_build_sha256' if channel else 'none',
                                          observed_at=stamp, status='observed' if channel else 'unknown',
                                          reason=None if channel else 'build_not_registered_or_unverified')
-            elif name == 'grok' or (name in ('node', 'nodejs') and len(row.get('argv', [])) > 1
-                                  and '/@x-ai/grok/' in row['argv'][1]):
-                recognized.append('grok')
-                traits['harness'] = _trait('grok', source='process_executable', observed_at=stamp, status='observed')
-            elif name in ('ssh', 'ssh.exe'):
+            elif not harness and name in ('ssh', 'ssh.exe'):
                 host = _ssh_destination(row.get('argv', []))
                 traits['remote_host'] = _trait(host or 'unknown', source='ssh_destination_operand', observed_at=stamp,
                                                status='observed' if host else 'unknown')
@@ -366,7 +376,7 @@ class TabTraits:
             status = 'observed' if fresh else 'stale'
             source = sample.get('source', 'native_metadata')
             runtime = sample.get('runtime', 'codex')
-            if runtime in ('codex', 'grok'):
+            if runtime in HARNESSES:
                 traits['harness'] = _trait(runtime, source=source, observed_at=at, status=status)
             traits['session_presence'] = _trait('present', source=source, observed_at=at, status=status)
             traits['activity'] = _trait(_ACTIVITY.get(sample.get('state'), 'unknown'), source=source,
@@ -421,9 +431,8 @@ class TabTraits:
         processes=pane.get('windows_processes',[])[:256]
         kinds=set()
         for row in processes:
-            executable=ntpath.basename(row.get('executable','')).lower()
-            if executable in ('codex.exe','codex'):kinds.add('codex')
-            elif executable in ('grok.exe','grok'):kinds.add('grok')
+            kind=classify_windows(row.get('executable',''))
+            if kind:kinds.add(kind)
         if kinds:
             traits['harness']=_trait(next(iter(kinds)) if len(kinds)==1 else 'mixed',source='windows_process_image',observed_at=stamp,status='observed')
             traits['session_presence']=_trait('present',source='windows_process_image',observed_at=stamp,status='observed')
