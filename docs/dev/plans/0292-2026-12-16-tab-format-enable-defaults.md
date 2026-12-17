@@ -1,7 +1,7 @@
 # P292 | Tab format enable works without selectors or repeated preferences
 
 Work item LOCAL-P292. Owner primary / ecochran76. Priority normal.
-State OPEN. Ticket state IN_PROGRESS. Branch fix/tab-format-enable-defaults.
+State CLOSED. Ticket state DONE. Branch fix/tab-format-enable-defaults.
 Problem: operator expects `codex-wake tabs format enable` to just work. Run from
 a pane in tmux session `Claude` it acted on session `default`, and the `Claude`
 workspace reported preset `legacy` although slate was already configured.
@@ -24,8 +24,8 @@ focused suites, reviewed merge, guarded deployment, live acceptance.
 
 ## Current State
 
-Implemented and reviewed on the branch, PR888 open. Remaining: operator-approved
-merge, deploy, live acceptance.
+Merged as 422a4b39 (PR888), deployed as release 0.22.0.dev48-422a4b39 and
+accepted on the working controller. Evidence: docs/dev/evidence/plan0292/deployment.json.
 
 ## Review | 2026-12-16
 
@@ -53,3 +53,14 @@ test_terminal_sessions saved launch defaults; that file then passed three times
 in isolation, recorded as flaky under host load (load average above 20).
 test_ci_scope OK. Read-only preview on the working controller state resolves
 slate for workspace tmux-7cbd633a-132 and session `$132` for the caller pane.
+
+## Deployment and acceptance | 2026-12-17
+
+Prefix /home/ecochran76/.local/share/codex-wake/releases/0.22.0.dev48-422a4b39
+built from `git archive 422a4b39`; runtime files match source, 31 dependency
+versions unchanged. Installed checks: 59 tests OK. Guarded activation replaced
+9 launchers, the controller and the tab monitor; 25 agent processes and 29 panes
+preserved, supervisor untouched, no rollback. Acceptance: bare
+`codex-wake tabs format enable` from a pane whose TMUX still named session 1
+applied to workspace tmux-7cbd633a-132 with preset slate; five of its six tabs
+show the `CC` badge, the sixth runs no agent.
