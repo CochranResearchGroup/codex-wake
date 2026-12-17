@@ -108,6 +108,8 @@ continuity and held identity-title setup. Broader #826 remote scope remains sepa
 [Plan 0270](docs/dev/plans/0270-2026-11-30-wake-split-ingress.md)
 cover the public Bastion OAuth issuer and private Wake peer transport.
 The pilot cutover preserved HTTPS rollback and durable message custody.
+Status CLOSED. Merged to main as PR #892 (df4d3700) on 2026-12-17 and installed
+as 0.22.0.dev48-df4d3700; the connector and pilot units are not yet moved to it.
 
 ## P269 | Supervisor poll architecture
 

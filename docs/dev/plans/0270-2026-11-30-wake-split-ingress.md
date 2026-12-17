@@ -143,3 +143,13 @@ hold (ImportError `_provider_account_fingerprint` from wake_live_restore); it
 fails identically on origin/main 18912e24 against fresh databases, where the
 same suites without peer transport ran 5 tests, 4 OK. The gate recorded above is
 met. Not exercised: a real Tailnet interface or a second host.
+
+## Merge and installation | 2026-12-17
+
+PR #892 squash-merged as df4d3700 and installed on Cooper as
+0.22.0.dev48-df4d3700 (launchers, controller, tab monitor, supervisor and
+watchdog). 72 installed tests OK, 2 PostgreSQL-gated skips. The release carries
+the peer listener, but nothing serves it: codex-wake-connector.service is
+inactive and pinned to 0.22.0.dev48-181043a9, and the network pilot units use
+their own releases. Starting or repinning those needs separate authorization.
+Evidence: docs/dev/evidence/plan0270/deployment-df4d3700.json.
