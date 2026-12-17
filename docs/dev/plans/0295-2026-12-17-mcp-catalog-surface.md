@@ -316,3 +316,13 @@ a core dependency; the runner uses the tool name only to look up the operation,
 so dispatch under the canonical name changes nothing; catalogue invariants fail
 the test suite before a bad entry ships; no current description contains an
 abbreviation that the summary rule would cut. `tests.test_mcp_catalog`: 9 OK.
+
+## Integration | 2026-12-17
+
+Pull request 902 merged to main as `e36e7cfe`; #899 closed. Before merging,
+main was trial-merged into the branch: clean, and `tests.test_mcp_catalog`,
+`test_lifecycle_mcp`, `test_wake_control_mcp`, `test_ci_scope` and
+`test_command_parity` passed (26 tests) with the policy wiring check. The
+comprehensive suite was not rerun on the merged tree. Nothing was installed or
+deployed. The slice 1 worktree was removed; later slices start from their
+tickets.
