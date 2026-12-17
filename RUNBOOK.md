@@ -13,6 +13,8 @@ Finding: spec #799/#802 split ingress was closed but never merged. Rebased as
 draft PR892 with private peer apps under release admission; gated on the
 PostgreSQL-backed network suites, which skip on this host. Still failing on
 main: test_wake_network_native missing-binding hold.
+Follow-up the same day: the supervisor watchdog was moved to 0.22.0.dev48-2c37b9c1
+by drop-in zz.p294.conf; one run exited 0 and left the supervisor running.
 
 ## 2026-12-17 | P292 Tab format enable without selectors
 
