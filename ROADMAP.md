@@ -1,5 +1,11 @@
 # Codex Wake Roadmap
 
+## P292 | Tab format enable without selectors or repeated preferences
+
+OPEN on fix/tab-format-enable-defaults. Bare enable follows the pane's current
+tmux session after a tab move; unconfigured sessions inherit the latest display
+choice. Plan0292.
+
 ## P291 | Claude Code tab recognition (harness-agnostic tabs, slice 1)
 
 PR886 deployed 3bc9948a. Tab observation recognizes Claude Code by process image

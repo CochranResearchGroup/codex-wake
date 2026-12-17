@@ -72,9 +72,39 @@ def validate_policy(policy):
     return result
 
 
+# How tabs look. Activation (`enabled`) and custody consent (`recover_namespace`)
+# are decided per scope and never inherited from another workspace.
+DISPLAY_KEYS = ('preset', 'compact', 'show_stale', 'render_mode', 'show_model', 'show_provider',
+                'ascii', 'style_rules')
+
+
+def display_preference(policy):
+    return {key: policy[key] for key in DISPLAY_KEYS if key in policy}
+
+
+def display_default(state):
+    """The operator's most recent workspace display choice, for sessions without one."""
+    saved = state.get('display_default')
+    if isinstance(saved, dict):
+        return display_preference(saved)
+    # State written before the choice was recorded: use the latest configured workspace.
+    for policy in reversed(list(state.get('workspace_policies', {}).values())):
+        if display_preference(policy):
+            return display_preference(policy)
+    return {}
+
+
 def effective_policy(state, workspace):
-    """Workspace overrides cannot bypass a global opt-out."""
+    """Workspace overrides cannot bypass a global opt-out.
+
+    Display preferences resolve own workspace, then a customized global policy,
+    then the operator's latest workspace choice, then built-in defaults.
+    """
     global_policy = dict(DEFAULT_POLICY, **state.get('policy', {}))
-    result = dict(global_policy, **state.get('workspace_policies', {}).get(workspace, {}))
+    own = state.get('workspace_policies', {}).get(workspace, {})
+    inherited = {}
+    if not display_preference(own) and all(global_policy[key] == DEFAULT_POLICY[key] for key in DISPLAY_KEYS):
+        inherited = display_default(state)
+    result = {**global_policy, **inherited, **own}
     result['enabled'] = global_policy['enabled'] and result['enabled']
     return result

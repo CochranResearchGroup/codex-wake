@@ -12,7 +12,7 @@ from .tab_organization import digest, TmuxTransport
 
 READS=frozenset(('tabs.format.status','tabs.format.inspect','tabs.format.override-inspect'))
 VERBS=('status','inspect','enable','pause','resume','rollback','reenable','reset','configure')
-from .tab_format_policy import DEFAULT_POLICY, effective_policy, validate_policy
+from .tab_format_policy import DEFAULT_POLICY, display_preference, effective_policy, validate_policy
 
 
 class TabFormatting:
@@ -81,7 +81,10 @@ class TabFormatting:
         if workspace is None:
             state['policy'].update(values);result=dict(state['policy'])
         else:
-            state.setdefault('workspace_policies',{}).setdefault(workspace,{}).update(values)
+            saved=state.setdefault('workspace_policies',{}).setdefault(workspace,{})
+            saved.update(values)
+            if display_preference(values):
+                state['display_default']=display_preference(saved);state['display_default_source']=workspace
             result=effective_policy(state,workspace)
         self.save(state)
         return dict(status='configured',policy=result,scope='global' if workspace is None else 'workspace')
@@ -340,7 +343,11 @@ class TabFormatting:
                             raise InventoryError('restoration_mismatch','Session restoration differs from saved original.')
                         record['session_restored']=True
                     except Exception as error:failures.append(dict(code=getattr(error,'code','session_restoration_failed')))
-                if verb=='reset':state.setdefault('workspace_policies',{}).pop(name,None)
+                if verb=='reset':
+                    state.setdefault('workspace_policies',{}).pop(name,None)
+                    # Resetting the workspace that set the shared choice withdraws it.
+                    if state.get('display_default_source')==name:
+                        state.pop('display_default',None);state.pop('display_default_source',None)
                 self.save(state)
                 try:transport.formatting('refresh',{},deadline)
                 except Exception as error:failures.append(dict(code=getattr(error,'code','refresh_failed')))

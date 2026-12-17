@@ -58,3 +58,26 @@ class SessionCliTests(unittest.TestCase):
                     self.assertEqual(select_workspace(tabs),record['workspace'])
             finally:
                 subprocess.run(['tmux','-S',sock,'kill-server'],capture_output=True)
+
+    def test_current_context_follows_a_tab_moved_to_another_session(self):
+        import subprocess
+        with tempfile.TemporaryDirectory(prefix='wake-moved-context-') as d:
+            tabs=ControllerTabs(Path(d),workspaces={},host='test',environment='fixture')
+            origin=tabs.execute('tabs.session.create',{'name':'origin','start':True})['session']
+            sock=origin['server']
+            try:
+                destination=tabs.execute('tabs.session.create',{'name':'destination','start':True})['session']
+                self.assertEqual(destination['server'],sock)
+                def tmux(*argv):
+                    return subprocess.run(['tmux','-S',sock,*argv],capture_output=True,text=True,check=True).stdout.strip()
+                window,pane=tmux('new-window','-d','-t',origin['snapshot']['session_id']+':','-P','-F','#{window_id} #{pane_id}').split()
+                tmux('move-window','-d','-s',window,'-t',destination['snapshot']['session_id']+':')
+                # tmux never rewrites TMUX inside a pane; it still names the birth session.
+                stale=sock+',123,'+origin['snapshot']['session_id'].lstrip('$')
+                with patch.dict(os.environ,{'TMUX':stale,'TMUX_PANE':pane}):
+                    self.assertEqual(select_workspace(tabs),destination['workspace'])
+                with patch.dict(os.environ,{'TMUX':stale,'TMUX_PANE':'%999999'}):
+                    self.assertEqual(select_workspace(tabs),origin['workspace'])
+            finally:
+                subprocess.run(['tmux','-S',sock,'kill-server'],capture_output=True)
+

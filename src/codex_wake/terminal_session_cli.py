@@ -9,6 +9,26 @@ def sessions(owner):
     return owner.execute('tabs.session.list', {})['sessions']
 
 
+def _pane_session(socket):
+    """Ask tmux which session holds this pane now.
+
+    TMUX keeps the session a pane was born in, even after its tab moves to
+    another session. Returns None when the pane cannot be resolved.
+    """
+    import re
+    import subprocess
+    pane = os.environ.get('TMUX_PANE', '')
+    if not re.fullmatch(r'%[0-9]+', pane):
+        return None
+    try:
+        result = subprocess.run(['tmux', '-S', socket, 'display-message', '-p', '-t', pane, '#{session_id}'],
+                                capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    session = result.stdout.strip()
+    return session if result.returncode == 0 and re.fullmatch(r'\$[0-9]+', session) else None
+
+
 def select_workspace(owner, selector=None, *, server=None, interactive=False):
     from .terminal_session_contract import split_selector
     selector,server=split_selector(selector,server)
@@ -20,8 +40,9 @@ def select_workspace(owner, selector=None, *, server=None, interactive=False):
         context = os.environ.get('TMUX', '').rsplit(',', 2)
         matches = []
         if len(context) == 3:
+            session = _pane_session(context[0]) or '$' + context[2]
             matches = [r for r in records if r['server'] == context[0]
-                       and (r.get('snapshot') or {}).get('session_id') == '$' + context[2]]
+                       and (r.get('snapshot') or {}).get('session_id') == session]
         if not matches:
             matches = [r for r in records if r.get('workspace')]
     if len(matches) != 1 and matches and interactive and sys.stdin.isatty() and sys.stderr.isatty():
