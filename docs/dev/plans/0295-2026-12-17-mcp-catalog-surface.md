@@ -1,7 +1,7 @@
 # P295 | Small MCP startup surface with a browsable operation catalogue
 
 Work item LOCAL-P295, spec #894. Owner primary / ecochran76. Priority normal.
-State OPEN. Ticket state IN_PROGRESS. Branch feat/mcp-catalog-surface.
+Ticket state IN_PROGRESS. Branch feat/mcp-catalog-surface.
 Problem: the native MCP server lists 557 tool names for 335 distinct operations
 and publishes no server instructions. Claude Code lists every name in every
 session and subagent (about 24,300 characters with its client prefix), so Wake
@@ -19,6 +19,8 @@ Acceptance: see the section below. One serial lane, WIP1.
 Definition of done: red/green public tests through an MCP client session,
 focused suites, reviewed merge. Deployment and client configuration are separate
 operator decisions.
+
+State: OPEN
 
 ## Current State
 
@@ -270,3 +272,24 @@ Rebased onto origin/main ec82e54a and renumbered from 0293, which main had
 taken. After the rebase, with the installed release interpreter:
 `test_mcp_catalog` 9, `test_lifecycle_mcp` 3, `test_wake_control_mcp` 11 and
 `test_ci_scope` 1 OK; `scripts/check_policy_wiring.py` PASS.
+
+## Comprehensive validation | 2026-12-17
+
+Tier: comprehensive. Head 315b6aa4 on base ec82e54a, installed release
+interpreter, `PYTHONPATH=src python tests/run_unit_tests.py discover -s tests
+-p 'test_*.py'`, host load about 36. Ran 3,231 tests in 2,256 seconds: 2
+failures, 2 errors, 14 skipped. No retries inside the run.
+
+Each of the four was rerun alone on this branch and on an unmodified copy of
+base ec82e54a:
+
+| Test | Branch alone | Base alone | Disposition |
+| --- | --- | --- | --- |
+| `test_restore_here_catalog` explicit current tab correction | error | error | Predates the change: `KeyError: 'recovery_association'` |
+| `test_wake_network_native` missing binding holds input | error | error | Predates the change: import of `_provider_account_fingerprint` fails |
+| `test_local_validation` planning header receipt | fail | fail | Predates the change: the planning audit reports 12 problems on base, including plans 0291 to 0293 without a recognised state line |
+| `test_tab_formatting` pending session lease | pass | pass | Flaky under load; failed once in the full run |
+
+This plan added a thirteenth audit problem in the measured head; its header now
+carries a recognised state line and the audit is back to the base count of 12.
+Not run: build, wheel install and smoke steps; any real client.
