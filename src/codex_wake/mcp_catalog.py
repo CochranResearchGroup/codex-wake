@@ -9,15 +9,28 @@ from .unified_contract import FAMILIES, canonical, native_operation, tool_name
 
 SURFACES = ('full', 'canonical', 'catalog')
 
-INSTRUCTIONS = (
+_PURPOSE = (
     'Codex Wake resumes and coordinates agent work on this host. Use it to wake a conversation '
     'after a delay, at a time, or when a file appears; to run recurring schedules; to send tracked '
     'messages to another agent and await the reply; to find, read or steer conversations and '
     'terminal tabs; and to run multi-step programs with limits. For ordinary immediate work use '
-    'your native tools. The listed tools cover daily use. Everything else is in the catalogue: '
+    'your native tools. ')
+_RECEIPT = ' Inspect the returned receipt before claiming an effect happened.'
+_SMALL = (
+    'The listed tools cover daily use. Everything else is in the catalogue: '
     'call wake_catalog to browse families, wake_search to find an operation, wake_schema before '
-    'first use, then wake_read (no effects) or wake_invoke (effects). Inspect the returned receipt '
-    'before claiming an effect happened.')
+    'first use, then wake_read (no effects) or wake_invoke (effects).')
+_WIDE = (
+    'Every operation is listed as a tool; call it directly. To find one, call wake_catalog to '
+    'browse families or wake_search, and wake_schema before first use. wake_read (no effects) '
+    'and wake_invoke (effects) run an operation by its catalogue path.')
+
+
+def instructions(surface):
+    """Server instructions that hold for what the surface lists."""
+    if surface not in SURFACES:
+        raise ValueError('unknown tool surface: ' + surface)
+    return _PURPOSE + (_SMALL if surface == 'catalog' else _WIDE) + _RECEIPT
 
 # Listed beside the catalogue tools on the `catalog` surface. Chosen from observed call
 # counts (plan 0295): these operations carry about nine in ten calls.

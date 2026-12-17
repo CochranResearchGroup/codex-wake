@@ -919,7 +919,7 @@ def create_server(runner, surface='full'):
                 raise
         return CallToolResult(content=[TextContent(text=json.dumps(value, ensure_ascii=False))], isError=failed)
 
-    return Server("codex-wake", version=__version__, instructions=mcp_catalog.INSTRUCTIONS,
+    return Server("codex-wake", version=__version__, instructions=mcp_catalog.instructions(surface),
                   on_list_tools=list_tools, on_call_tool=call_tool)
 
 

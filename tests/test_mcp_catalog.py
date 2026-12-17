@@ -12,7 +12,7 @@ from mcp import Client, StdioServerParameters
 from codex_wake.mcp_server import SPECS
 
 CATALOGUE = {'wake_catalog', 'wake_search', 'wake_schema', 'wake_read', 'wake_invoke'}
-SPAWN = dict(profile='worker', intent='worker293', name='worker', task='Report42',
+SPAWN = dict(profile='worker', intent='worker-report', name='worker', task='Report42',
              expires_at='2030-01-01T00:00:00Z',
              caller_thread_id='00000000-0000-7000-8000-000000000011')
 
@@ -53,6 +53,7 @@ class CatalogSurfaceTests(unittest.IsolatedAsyncioTestCase):
             self.assertLessEqual(len(client.instructions), 1000)
             for name in CATALOGUE:
                 self.assertIn(name, client.instructions)
+            self.assertIn('Everything else is in the catalogue', client.instructions)
             for name in CATALOGUE - {'wake_invoke'}:
                 self.assertTrue(tools[name].annotations.read_only_hint, name)
             self.assertFalse(tools['wake_invoke'].annotations.read_only_hint)
@@ -62,12 +63,20 @@ class CatalogSurfaceTests(unittest.IsolatedAsyncioTestCase):
         async with server() as (client, _):
             names = {tool.name for tool in (await client.list_tools()).tools}
             self.assertEqual(names, set(SPECS) | CATALOGUE)
-            self.assertTrue(client.instructions)
+            self.assert_wide_instructions(client.instructions)
+
+    def assert_wide_instructions(self, text):
+        self.assertLessEqual(len(text), 1000)
+        self.assertIn('Every operation is listed as a tool', text)
+        self.assertNotIn('Everything else is in the catalogue', text)
+        for name in CATALOGUE:
+            self.assertIn(name, text)
 
     async def test_canonical_surface_lists_one_name_per_operation(self):
         async with server('--tool-surface', 'canonical') as (client, _):
             names = {tool.name for tool in (await client.list_tools()).tools} - CATALOGUE
             self.assertLess(names, set(SPECS))
+            self.assert_wide_instructions(client.instructions)
             self.assertIn('wake_environment_tabs_list', names)
             self.assertNotIn('wake_tabs_list', names)
             self.assertIn('wake_messages_send', names)

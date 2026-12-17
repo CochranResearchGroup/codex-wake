@@ -26,3 +26,11 @@ a verified caller today and receives the same small tool surface for
 inspection; verifying it is separate work. A shared HTTP MCP endpoint would
 keep this decision only if the harness stamps the same identity on HTTP
 connections, which is unverified. This ADR adds no deployment authority.
+
+One client-side cost, found in review of the first slice: clients key approvals
+and allow rules on the tool name. On the small tool surface every effect
+operation outside the direct tools runs through one tool, so allowing that tool
+once allows all of them. The server's own checks on schema, caller and grants
+are unchanged and still run per operation. Whether to accept this, keep
+high-risk operations as direct tools, or have the server require a confirmation
+for them is decided before the small surface becomes the default.

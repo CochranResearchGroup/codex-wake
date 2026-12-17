@@ -137,7 +137,14 @@ not volume. 71% of calls used a legacy name such as `wake_native_file`; the
 `catalog` surface lists the canonical name, so skill text must change before a
 host selects it (slice 2).
 
-### Server instructions (673 characters)
+### Server instructions (673 characters on `catalog`, 690 otherwise)
+
+The `catalog` surface publishes the text below. `full` and `canonical` list
+every operation, so there the sentence pair beginning "The listed tools" is
+replaced by: "Every operation is listed as a tool; call it directly. To find
+one, call wake_catalog to browse families or wake_search, and wake_schema
+before first use. wake_read (no effects) and wake_invoke (effects) run an
+operation by its catalogue path."
 
 > Codex Wake resumes and coordinates agent work on this host. Use it to wake a
 > conversation after a delay, at a time, or when a file appears; to run recurring
@@ -223,6 +230,11 @@ Glossary terms were added later the same day; see decision 13.
 
 ## Validation gaps
 
+- Client approval granularity on the `catalog` surface. Clients key approvals
+  and allow rules on the tool name, so one approval of `wake_invoke` covers
+  every effect operation that is not a direct tool. Server checks are
+  unchanged. Decide before slice 3 (#896): accept, widen the direct set for
+  high-risk operations, or require a server-side confirmation for them.
 - How Codex presents server instructions and a browse-and-invoke surface.
 - Whether any saved flow or program definition stores a tool name rather than
   an operation id.
@@ -293,3 +305,14 @@ base ec82e54a:
 This plan added a thirteenth audit problem in the measured head; its header now
 carries a recognised state line and the audit is back to the base count of 12.
 Not run: build, wheel install and smoke steps; any real client.
+
+## Review | 2026-12-17
+
+Code review of pull request 902 raised seven candidate findings. Acted on:
+instructions are now built per surface; the client approval granularity cost is
+recorded in ADR 0013, in Validation gaps and on #896; a fixture value that
+carried the old plan number was renamed. Not acted on: `jsonschema` is already
+a core dependency; the runner uses the tool name only to look up the operation,
+so dispatch under the canonical name changes nothing; catalogue invariants fail
+the test suite before a bad entry ships; no current description contains an
+abbreviation that the summary rule would cut. `tests.test_mcp_catalog`: 9 OK.
