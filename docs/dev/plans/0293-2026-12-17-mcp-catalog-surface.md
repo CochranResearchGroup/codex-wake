@@ -249,3 +249,17 @@ focused. Runner `PYTHONPATH=src python tests/run_unit_tests.py discover -s tests
   without a failure in several minutes at host load near 28 and was stopped.
   Hosted CI is not used. Not run: build, wheel install and smoke steps of the
   CI workflow, and any installed-runtime or real-client check.
+
+## Tickets | 2026-12-17
+
+Published under spec #894. Tickets own outcome and acceptance; this plan keeps
+execution detail.
+
+| Ticket | Slice | Blocked by |
+| --- | --- | --- |
+| #899 Catalogue tools, instructions and selectable tool surface | 1 | none |
+| #895 Skill names direct tools and catalogue paths | 2 | #899 |
+| #896 Catalogue surface becomes the default | 3 | #895 |
+| #897 Deploy and observe in Codex and Claude Code | 4 | #896, operator authorization |
+| #898 Remove the wider surfaces | 5 | #897, one release |
+| #900 Investigate a shared HTTP MCP endpoint | research | none |
