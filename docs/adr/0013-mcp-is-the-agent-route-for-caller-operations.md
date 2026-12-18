@@ -23,9 +23,14 @@ and the operation catalogue, not by leaving the MCP.
 Consequences: the operation catalogue owns the operation list and schemas, and
 the skill owns when to use Wake, workflows and safety rules. Claude Code is not
 a verified caller today and receives the same small tool surface for
-inspection; verifying it is separate work. A shared HTTP MCP endpoint would
-keep this decision only if the harness stamps the same identity on HTTP
-connections, which is unverified. This ADR adds no deployment authority.
+inspection; verifying it is separate work. This ADR adds no deployment
+authority.
+
+A shared HTTP MCP endpoint was investigated (#900) and rejected for
+caller-acting operations. Codex stamps the same identity on HTTP requests as on
+stdio, but an HTTP endpoint accepts the same fields from any local program, so
+there the identity is only a claim. The measurements are in
+docs/dev/notes/0013-2026-12-17-shared-http-mcp-endpoint-research.md.
 
 One client-side cost, found in review of the first slice: clients key approvals
 and allow rules on the tool name. On the small tool surface every effect
