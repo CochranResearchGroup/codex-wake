@@ -4,7 +4,7 @@ from .managed_inventory import InventoryError
 
 
 def tool_specs():
-    return {tool:('sessions','identity_configuration.'+op.rsplit('.',1)[1],description,
+    return {tool:('environment.discovery','identity_configuration.'+op.rsplit('.',1)[1],description,
                   schema['properties'],schema['required'],readonly)
             for op,(tool,description,schema,readonly) in definitions().items()}
 

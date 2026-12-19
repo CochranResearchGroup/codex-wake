@@ -27,7 +27,7 @@ TARGET = {"on_missing": {"enum": ["error", "tab_only", "fresh", "resume"]},
           "on_inactive": {"enum": ["error", "tab_only", "fresh", "resume"]},
           "expected_cwd": TEXT, "cwd": TEXT, "resume_thread_id": TEXT,
           "profile": MESSAGE, "intent": {**INTENT, "maxLength": 200}, "expires_at": TEXT}
-# name: (CLI group, verb, description, properties, required, read-only)
+# name: (adapter group, verb, description, properties, required, read-only)
 SPECS = {
     "wake_hosts_list": ("controller-hosts", "list", "Read registered host/environment authorities and observation freshness.", {}, [], True),
     "wake_hosts_resolve": ("controller-hosts", "resolve", "Resolve exact host/environment generation; stale bindings do not redirect.", {"host": TEXT, "environment": TEXT, "expected_target": {"type": "object"}}, ["host", "environment"], True),
@@ -37,30 +37,30 @@ SPECS = {
     "wake_controller_configuration": ("controller-accounts", "configuration.explain", "Explain account configuration values and scoped provenance; secrets are redacted.", {"selector": TEXT, "expected_target": {"type": "object"}}, ["selector"], True),
     "wake_controller_list": ("controller", "list", "Read scoped controller inventory; observation grants no control authority.", {"query": TEXT}, [], True),
     "wake_controller_resolve": ("controller", "resolve", "Pin an exact current controller target; reject ambiguous or replaced generations.", {"selector": TEXT, "expected_target": {"type": "object"}}, ["selector"], True),
-    "wake_sessions_target": ("sessions", "target", "Resolve an informal Byobu descriptor (tab 18, 18:policies, typo). Return canonical identity or structured missing/inactive/ambiguous conditions. Default policies error; explicitly select tab_only, fresh or CWD-scoped resume with approved profile, stable intent and expiry. Starting is not readiness or delivery. Reuse the same intent to inspect startup; never enumerate tabs or repair spelling in the caller.",
+    "wake_environment_discovery_target": ("environment.discovery", "target", "Resolve an informal Byobu descriptor (tab 18, 18:policies, typo). Return canonical identity or structured missing/inactive/ambiguous conditions. Default policies error; explicitly select tab_only, fresh or CWD-scoped resume with approved profile, stable intent and expiry. Starting is not readiness or delivery. Reuse the same intent to inspect startup; never enumerate tabs or repair spelling in the caller.",
         {"selector": TEXT, **TARGET}, ["selector"], False),
-    "wake_sessions_configuration": ("sessions", "configuration", "For existing-session token/time resource limits use wake_goal_limits_set and wake_goal_limits_show. For dedicated containment, inspect host-approved limits before work. strict_execution identifies dedicated executor containment for time, memory, swap, CPU and tasks, with sampled cumulative token stops. Compare effective caps, original deadline, objective_budget and objective_execution with the request; configured limits alone do not prove running enforcement. Missing setup requires the operator; defaults do not renew authority.",
+    "wake_environment_discovery_configuration": ("environment.discovery", "configuration", "For existing-session token/time resource limits use wake_goal_limits_set and wake_goal_limits_show. For dedicated containment, inspect host-approved limits before work. strict_execution identifies dedicated executor containment for time, memory, swap, CPU and tasks, with sampled cumulative token stops. Compare effective caps, original deadline, objective_budget and objective_execution with the request; configured limits alone do not prove running enforcement. Missing setup requires the operator; defaults do not renew authority.",
         {"profile": MESSAGE, "thread_id": TEXT}, ["profile", "thread_id"], True),
-    "wake_sessions_handoff": ("sessions", "handoff", "Prepare an explicitly approved fresh-context continuation from the source agent's verified checkpoint. Preserve cumulative allowance and original deadline; activation requires the owned continuous monitor. No inherited claims or automatic A2A enrollment.",
+    "wake_environment_discovery_handoff": ("environment.discovery", "handoff", "Prepare an explicitly approved fresh-context continuation from the source agent's verified checkpoint. Preserve cumulative allowance and original deadline; activation requires the owned continuous monitor. No inherited claims or automatic A2A enrollment.",
         {"profile": MESSAGE, "intent": {**INTENT, "maxLength": 200}, "thread_id": TEXT,
          "checkpoint": TEXT, "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
          "mode": {"enum": ["new-tab", "same-tab"]}, "expires_at": TEXT, "rollback": {"type": "boolean"}},
         ["profile", "intent", "thread_id", "checkpoint", "checkpoint_sha256", "mode", "expires_at"], False),
-    "wake_sessions_refresh": ("sessions", "refresh", "Refresh named host-approved resources while preserving the source conversation. A client_idle profile queues independent replacement of only the invoking client after that conversation is idle, pauses an active goal and restores it only after resource checks if originally active. A thread_mcp_idle profile refreshes only the selected thread after its read-only native scope probe succeeds and that thread is idle; older daemons remain unsupported with no shared fallback. A shared_mcp_idle profile instead queues a shared-server MCP reload after all loaded conversations are idle. Exact host scope approval is required. Reuse the same intent to read completion. Preserved checkpoint, fixed expiry and actual resource proof are required; queued is not completed. Legacy profiles retain guarded client replacement; no fresh-thread or shared-daemon restart fallback.",
+    "wake_environment_discovery_refresh": ("environment.discovery", "refresh", "Refresh named host-approved resources while preserving the source conversation. A client_idle profile queues independent replacement of only the invoking client after that conversation is idle, pauses an active goal and restores it only after resource checks if originally active. A thread_mcp_idle profile refreshes only the selected thread after its read-only native scope probe succeeds and that thread is idle; older daemons remain unsupported with no shared fallback. A shared_mcp_idle profile instead queues a shared-server MCP reload after all loaded conversations are idle. Exact host scope approval is required. Reuse the same intent to read completion. Preserved checkpoint, fixed expiry and actual resource proof are required; queued is not completed. Legacy profiles retain guarded client replacement; no fresh-thread or shared-daemon restart fallback.",
         {"profile": MESSAGE, "intent": {**INTENT, "maxLength": 200}, "thread_id": TEXT,
          "checkpoint": TEXT, "checkpoint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
          "rollback": {"type": "boolean"},
          "resources": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": True,
                        "items": MESSAGE}, "expires_at": TEXT},
         ["profile", "intent", "thread_id", "checkpoint", "checkpoint_sha256", "resources", "expires_at"], False),
-    "wake_sessions_spawn": ("sessions", "spawn", "Spawn one worker through a host-approved launch profile. For resource limits require strict_execution: dedicated containment and sampled token stops, not an exact token ceiling. A first strict launch from an ordinary caller needs operator bootstrap; this cannot contain the existing TUI in place. Never bypass caller grants through operator CLI. Stable intent and exact readiness precede task admission; reconcile uncertain effects without replacement.",
+    "wake_environment_discovery_spawn": ("environment.discovery", "spawn", "Spawn one worker through a host-approved launch profile. For resource limits require strict_execution: dedicated containment and sampled token stops, not an exact token ceiling. A first strict launch from an ordinary caller needs operator bootstrap; this cannot contain the existing TUI in place. Never bypass caller grants through operator CLI. Stable intent and exact readiness precede task admission; reconcile uncertain effects without replacement.",
         {"profile": MESSAGE, "intent": {**INTENT, "maxLength": 200}, "name": {**TEXT, "maxLength": 200},
          "task": BODY, "expires_at": TEXT, "task_id": MESSAGE, "assignment_id": MESSAGE,
          "revision": {"type": "integer", "minimum": 1}}, ["profile", "intent", "name", "task", "expires_at"], False),
-    "wake_sessions_list": ("sessions", "list", "Discover existing Codex threads and Byobu tabs. Partial inventory does not prove absence or uniqueness.", {"limit": PAGE["limit"]}, [], True),
-    "wake_sessions_resolve": ("sessions", "resolve", "Resolve a tab/name/thread selector to an exact thread. Pin the returned UUID before sending; discovery grants no delivery authority.", {"selector": TEXT}, ["selector"], True),
-    "wake_sessions_show": ("sessions", "show", "Inspect an exact session or tab and its binding evidence without starting a turn.", {"selector": TEXT}, ["selector"], True),
-    "wake_sessions_current": ("sessions", "current", "Validate this host's invoking thread and reject conflicting inherited pane claims.", {}, [], True),
+    "wake_environment_discovery_list": ("environment.discovery", "list", "Discover existing Codex threads and Byobu tabs. Partial inventory does not prove absence or uniqueness.", {"limit": PAGE["limit"]}, [], True),
+    "wake_environment_discovery_resolve": ("environment.discovery", "resolve", "Resolve a tab/name/thread selector to an exact thread. Pin the returned UUID before sending; discovery grants no delivery authority.", {"selector": TEXT}, ["selector"], True),
+    "wake_environment_discovery_show": ("environment.discovery", "show", "Inspect an exact session or tab and its binding evidence without starting a turn.", {"selector": TEXT}, ["selector"], True),
+    "wake_environment_discovery_current": ("environment.discovery", "current", "Validate this host's invoking thread and reject conflicting inherited pane claims.", {}, [], True),
     "wake_messages_send": ("messages", "send", "Send a durable tracked request/notice using the host's enrolled actor capability. Requires a stable intent key and explicit inbox or notify delivery. Pass informal tab descriptors directly in to; Wake resolves and pins identity internally. Optional on_missing/on_inactive policies use approved host launch scope; error is default. Starting/tab creation is not message admission. Notify requires an operator-bound worker; acceptance is not execution. Reconcile uncertainty; never resend with a new key.", {"to": TEXT, **SEND, **{k:v for k,v in TARGET.items() if k != "intent"}, "correlation": {**TEXT, "maxLength": 200}}, ["to", "body", "idempotency_key", "delivery"], False),
     "wake_messages_inbox": ("messages", "inbox", "List this actor's inbox metadata, with bounded pagination; bodies require read. Legacy stores may update expiry and clock state.", {**PAGE, "state": TEXT}, [], False),
     "wake_messages_outbox": ("messages", "outbox", "List this actor's sent message metadata and receipt states. Legacy stores may update expiry and clock state.", {**PAGE, "state": TEXT}, [], False),
@@ -80,9 +80,9 @@ from .grok_model_catalog import tool_specs as grok_model_specs
 SPECS.update(grok_model_specs())
 from .permission_commands import tool_specs as permission_tool_specs
 SPECS.update(permission_tool_specs())
-for _name in ('wake_sessions_refresh','wake_sessions_configuration'):
+for _name in ('wake_environment_discovery_refresh','wake_environment_discovery_configuration'):
     SPECS[_name][3]['scope']={'enum':['current_connection','single_client','shared_server']}
-SPECS['wake_sessions_handoff'][3]['trigger']={'enum':['manual','context_limit','update','resource_warning']}
+SPECS['wake_environment_discovery_handoff'][3]['trigger']={'enum':['manual','context_limit','update','resource_warning']}
 CALLER = {"type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"}
 SPECS['wake_goal_limits_set'] = (
     'goal-limits', 'set',
@@ -356,20 +356,20 @@ class CommandRunner:
         if name not in SPECS:
             return {"error": {"code": "unknown_tool", "message": "Unknown tool. Find one with wake_search or wake_catalog."}}, True
         group, verb, _, properties, required, readonly = SPECS[name]
-        if self.actor_runtime == 'grok' and group not in ('messages','grok','agents','agent-state','resources','frontier'):
+        if self.actor_runtime == 'grok' and group not in ('messages','grok','environment.agents','agent-state','resources','frontier'):
             return {'error':{'code':'native_caller_attestation_unavailable'}}, True
         schema = {"type": "object", "additionalProperties": False,
                   "properties": properties, "required": required}
         if not Draft202012Validator(schema).is_valid(arguments):
             return {"error": {"code": "invalid_argument", "message": "Arguments do not match the tool schema."}}, True
-        if group == 'sessions' and verb.startswith('identity_configuration.'):
+        if group == 'environment.discovery' and verb.startswith('identity_configuration.'):
             from .session_identity_config_cli import execute
             try:
                 value = execute(self.wake_root, 'environment.discovery.'+verb, arguments)
                 return value, value.get('status') == 'held'
             except (WakeError, ValueError, OSError) as error:
                 return {'error': {'code': getattr(error, 'code', 'identity_configuration_unavailable'), 'message': str(error)}}, True
-        if group == 'sessions' and verb.startswith('bindings.'):
+        if group == 'environment.discovery' and verb.startswith('bindings.'):
             from .session_binding_transport import execute
             from .shortcut_store import default_root
             try:
@@ -378,7 +378,7 @@ class CommandRunner:
                 return value, value.get('status') == 'unavailable'
             except (WakeError, ValueError, OSError) as error:
                 return {'error': {'code': getattr(error, 'code', 'binding_unavailable'), 'message': str(error)}}, True
-        if group == 'sessions' and verb.startswith('catalog.'):
+        if group == 'environment.discovery' and verb.startswith('catalog.'):
             from .session_catalog_cli import execute
             try:
                 value = execute('environment.discovery.'+verb, arguments)
@@ -459,7 +459,7 @@ class CommandRunner:
                 return frontier_call(self, verb, arguments, native_context), False
             except (WakeError, ValueError, TypeError, KeyError, OSError) as error:
                 return {'error': {'code': getattr(error, 'code', 'frontier_operation_held'), 'message': 'Harness operation or qualified evidence is unavailable.'}}, True
-        if group == 'agents' and verb == 'resume':
+        if group == 'environment.agents' and verb == 'resume':
             from .agent_resume_commands import mcp_call
             result = mcp_call(self, arguments, native_context)
             return result, result.get('status') != 'resumed'
@@ -616,7 +616,7 @@ class CommandRunner:
             if len(raw.encode())>65536:
                 return {'error':{'code':'invalid_argument'}},True
             return self._execute([sys.executable,'-m','codex_wake.permission_commands'],arguments,readonly,raw)
-        if group in ('agents', 'agent-state', 'resources', 'task-briefs', 'harness-native', 'harness-owner', 'harness-schedules'):
+        if group in ('environment.agents', 'agent-state', 'resources', 'task-briefs', 'wakes.intents', 'harness-owner', 'wakes.schedules'):
             try:
                 from .harness_mcp import call as harness_call
                 return harness_call(self, group, verb, arguments, native_context), False
@@ -625,7 +625,7 @@ class CommandRunner:
                                   'message': str(exc)}}, True
         if any(isinstance(arguments.get(k), str) and arguments[k].startswith('-') for k in ('selector', 'to')):
             return {"error": {"code": "invalid_argument", "message": "Descriptor cannot start with an option prefix."}}, True
-        if (group, verb) in (('sessions', 'target'), ('messages', 'send')) and any(
+        if (group, verb) in (('environment.discovery', 'target'), ('messages', 'send')) and any(
                 arguments.get(k, 'error') != 'error' for k in ('on_missing', 'on_inactive')):
             if self.lifecycle_profiles is None or self.wake_root is None:
                 return {"error": {"code": "policy_denied", "message": "Host lifecycle scope is required."}}, True
@@ -744,6 +744,7 @@ class CommandRunner:
             except (WakeError, ValueError, OSError) as error:
                 return {'error': {'code': getattr(error, 'code', 'mailbox_caller_unverified'),
                                   'message': str(error)}}, True
+        cli_group = "sessions" if group == "environment.discovery" else group
         # Host launch context owns endpoint/capability/root/identity; tools cannot override them.
         if verb in ('spawn', 'refresh', 'handoff', 'configuration'):
             lifecycle_root = self.lifecycle_root if self.lifecycle_root is not None else self.wake_root
@@ -760,16 +761,16 @@ class CommandRunner:
                     return self._execute([sys.executable,'-m',module],arguments,readonly,json.dumps(packet))
                 except ValueError as exc:
                     return {'error':{'code':'permission_identity_unverified','message':str(exc)}},True
-            command = [*self.cli, '--wake-root', str(lifecycle_root), group, verb,
+            command = [*self.cli, '--wake-root', str(lifecycle_root), cli_group, verb,
                        '--profiles', str(self.lifecycle_profiles)]
         else:
-            command = [*self.cli, group, verb]
+            command = [*self.cli, cli_group, verb]
         if verb == 'target':
             if self.wake_root is not None:
-                command = [*self.cli, '--wake-root', str(self.wake_root), group, verb]
+                command = [*self.cli, '--wake-root', str(self.wake_root), cli_group, verb]
             if self.lifecycle_profiles is not None:
                 command += ['--profiles', str(self.lifecycle_profiles)]
-        positional = "selector" if group == "sessions" else "message_id"
+        positional = "selector" if group == "environment.discovery" else "message_id"
         if positional in arguments:
             command.append(arguments[positional])
         command += ["--json"]
@@ -786,7 +787,7 @@ class CommandRunner:
                                 ("--capability", mailbox_context["capability"] if mailbox_context else self.capability)):
                 if value is not None:
                     command += [flag, str(value)]
-        if (group == "sessions" and verb not in ('spawn', 'refresh', 'handoff', 'configuration')) or verb in ("send", "redirect"):
+        if (group == "environment.discovery" and verb not in ('spawn', 'refresh', 'handoff', 'configuration')) or verb in ("send", "redirect"):
             for flag, value in (("--tmux-socket", self.tmux_socket), ("--tmux-session", self.tmux_session)):
                 if value:
                     command += [flag, value]

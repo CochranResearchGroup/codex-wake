@@ -87,8 +87,8 @@ def native_operation(group,verb):
         prefixes={'controller-hosts':'hosts','controller-builds':'builds',
                   'controller-operations':'operations','controller-history':'history'}
         return prefixes.get(group,group.removeprefix('controller-'))+'.'+verb
-    return {'controller':'inventory','sessions':'agent_sessions',
-            'harness-native':'native','harness-schedules':'schedules','self-limits':'local.self_limits'}.get(group,group)+'.'+verb
+    return {'controller':'inventory',
+            'self-limits':'local.self_limits'}.get(group,group)+'.'+verb
 
 def native_tools(specs):
     """Publish one family name per native adapter, preserving unfiled names."""

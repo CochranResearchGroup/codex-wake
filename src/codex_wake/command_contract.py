@@ -256,13 +256,17 @@ def describe(operation):
 def apply_native_contract(specs):
     """Keep native dispatch and verified-caller admission; share domain arguments."""
     for op in OPERATIONS:
-        if op.tool not in specs:
+        tool = op.tool
+        if op.name.startswith('environment.discovery.'):
+            from .unified_contract import tool_name
+            tool = tool_name(op.name)
+        if tool not in specs:
             continue
-        old = specs[op.tool]
+        old = specs[tool]
         schema = op.schema()
         extras = {key: value for key, value in old[3].items() if key == 'caller_thread_id'}
         required = list(op.required) + [key for key in old[4] if key in extras]
-        specs[op.tool] = (*old[:2], describe(op.name), {**schema['properties'], **extras}, required, old[5])
+        specs[tool] = (*old[:2], describe(op.name), {**schema['properties'], **extras}, required, old[5])
 
 
 def coverage_report(parser):
