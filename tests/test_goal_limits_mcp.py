@@ -35,20 +35,25 @@ class GoalLimitsMCPTests(unittest.IsolatedAsyncioTestCase):
                     denied = await client.call_tool('wake_goal_limits_set', dict(body, **{key: 'override'}))
                     self.assertTrue(denied.is_error)
                     self.assertFalse(marker.exists())
+                policy = root / 'host.json'
+                grant = dict(app_server='unix:///unused.sock', codex_path=sys.executable,
+                             codex_home=str(root), allocation_id='first', max_tokens=100, max_seconds=60)
+                policy.write_text(json.dumps(dict(version=1, callers={caller: grant})))
+                policy.chmod(0o600)
                 result = await client.call_tool('wake_goal_limits_set', body)
-                self.assertFalse(result.is_error)
-                output = json.loads(result.content[0].text)
-                command = output['argv']
-                self.assertEqual(command[:4], ['--wake-root', str(root / 'journal'), 'goal-limits', 'set'])
-                self.assertEqual(command[command.index('--policy') + 1], str(root / 'host.json'))
-                self.assertEqual(command[command.index('--caller-thread-id') + 1], caller)
-                self.assertEqual(output['caller'], caller)
+                self.assertTrue(result.is_error)
+                self.assertIn('exceed host allocation', json.loads(result.content[0].text)['error']['message'])
+                for verb in ('show', 'readiness'):
+                    shown = await client.call_tool('wake_goal_limits_'+verb, {'caller_thread_id': caller})
+                    self.assertFalse(shown.is_error, shown)
+                    self.assertEqual(json.loads(shown.content[0].text)['reason'], 'not_enrolled')
+                policy.write_text(json.dumps(dict(version=1, callers={})))
+                denied = await client.call_tool('wake_goal_limits_show', {'caller_thread_id': caller})
+                self.assertTrue(denied.is_error)
+                self.assertFalse(marker.exists())
                 legacy = await client.call_tool('wake_sessions_target', {'caller_thread_id': caller, 'selector': 'tab 18'})
                 self.assertFalse(legacy.is_error)
                 self.assertEqual(json.loads(legacy.content[0].text)['argv'][:4], ['--wake-root', str(root / 'legacy'), 'sessions', 'target'])
-                shown = await client.call_tool('wake_goal_limits_show', {'caller_thread_id': caller})
-                self.assertFalse(shown.is_error)
-                self.assertEqual(json.loads(shown.content[0].text)['argv'][2:4], ['goal-limits', 'show'])
 
     async def test_fractional_checkpoint_reserve_reaches_host_admission_without_a_grant(self):
         with tempfile.TemporaryDirectory() as tmp:

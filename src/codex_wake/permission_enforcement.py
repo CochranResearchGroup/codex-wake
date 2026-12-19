@@ -17,6 +17,10 @@ RECOVERY_REQUIREMENTS = (
 )
 
 
+# Unlike None (derive from metadata), this caller did not verify task scope.
+NO_TASK_PROOF = object()
+
+
 def principal_for(root, thread, *, native_context=None, principal=None):
     """Accept only private host proof; caller UUIDs remain untrusted claims."""
     if not PermissionStore(root).active():

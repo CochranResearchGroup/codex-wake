@@ -107,11 +107,19 @@ class NativeLargeResponseTests(unittest.TestCase):
                 worker = threading.Thread(target=server.serve_forever, daemon=True)
                 worker.start()
                 try:
-                    with patch('codex_wake.native_clock.configuration', return_value=None):
+                    from websockets.sync.client import ClientConnection
+                    close=ClientConnection.close
+                    close_budgets=[]
+                    def observe_close(client,*args,**kwargs):
+                        close_budgets.append(client.close_timeout)
+                        return close(client,*args,**kwargs)
+                    with patch.object(ClientConnection,'close',observe_close), \
+                            patch('codex_wake.native_clock.configuration', return_value=None):
                         with self.assertRaises((TimeoutError, WakeError)):
                             native_request('unix://' + str(endpoint), 'unused',
                                 'turn/start', {'threadId': 'owned'}, .1)
                     self.assertEqual(calls.count('turn/start'), 1)
+                    self.assertEqual(close_budgets,[0])
                 finally:
                     release.set()
                     server.shutdown()

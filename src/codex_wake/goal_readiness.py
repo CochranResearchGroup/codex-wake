@@ -80,7 +80,7 @@ def engagement(receipt, controller):
     return result
 
 
-def explain_error(error):
+def explain_error(error, *, caller_thread_id=None):
     """Bounded actionable setup errors shared by CLI and native MCP callers."""
     message = str(error)
     code = getattr(error, 'code', None)
@@ -115,4 +115,19 @@ def explain_error(error):
                 error=dict(code=code or 'goal_limits_unavailable', reason=type(error).__name__, message=message),
                 next_action=action, operator_interaction='available', campaign_continuation='held')
     if getattr(error,'accounting_reason',None):result['accounting_reason']=error.accounting_reason
+    if caller_thread_id is not None:
+        from .records import WakeError
+        if not isinstance(error, (ValueError, WakeError)):
+            result['error']['message']='Host filesystem, socket or controller unavailable; inspect operator setup.'
+        from .goal_supervision import CallerGrantMissing
+        if isinstance(error, CallerGrantMissing):
+            result.update(reason='caller_grant_missing',
+                caller_thread_id=caller_thread_id,
+                missing_evidence=['caller_identity', 'operator_allocation_authority'],
+                next_action='The host must bind trusted caller identity and operator allocation '
+                    'authority before provisioning. Agents cannot issue their own grants. '
+                    'Preserve the allocation; setup diagnosis, checkpointing and operator replies '
+                    'remain available. Do not retry with another caller or copy a grant. '
+                    + result['authority_notice'])
+        if getattr(error,'decision',None) is not None:result['permission']=error.decision
     return result

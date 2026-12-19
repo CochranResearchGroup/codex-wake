@@ -1,6 +1,7 @@
 """Acquire UTC bounds and authenticated host elapsed evidence without guest UTC."""
 from __future__ import annotations
 
+from contextvars import ContextVar
 from datetime import datetime
 from decimal import Decimal, ROUND_CEILING
 import ipaddress
@@ -10,9 +11,14 @@ import os
 from pathlib import Path
 import ssl
 import subprocess
+import time
 import urllib.request
 from urllib.parse import urlsplit
 from uuid import UUID
+
+
+# Bounds client I/O only. Time evidence always comes from the configured clock.
+transport_deadline = ContextVar("stable_time_transport_deadline", default=None)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -53,7 +59,11 @@ def snapshot():
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(), urllib.request.HTTPSHandler(context=context))
         request = urllib.request.Request(origin.rstrip("/") + "/v1/time", headers={"Authorization": "Bearer " + token})
         failure = 'stable_time_client_transport_failed'
-        with opener.open(request, timeout=3) as stream:
+        deadline = transport_deadline.get()
+        timeout = 3 if deadline is None else min(3, deadline - time.monotonic())
+        if timeout <= 0:
+            raise TimeoutError('clock request budget exhausted')
+        with opener.open(request, timeout=timeout) as stream:
             body = stream.read(1048577)
         failure = 'stable_time_response_invalid'
         if len(body) > 1048576:

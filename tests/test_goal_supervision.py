@@ -1,6 +1,7 @@
 """Public controller seams, real files/accounting and native RPC boundary only."""
 from contextlib import contextmanager
 import json
+import io
 import os
 from pathlib import Path
 import subprocess
@@ -51,6 +52,53 @@ class GoalSupervisionTests(unittest.TestCase):
                 self.assertGreater(tightened['enrollment_revision'],first['enrollment_revision'])
                 self.assertNotEqual(tightened['native_guard']['lease_id'],original['lease_id'])
                 self.assertEqual(len(native['lease_calls']),2)
+
+    def test_unacknowledged_lease_does_not_announce_activation(self):
+        from codex_wake.goal_notices import list_notices
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,_,native,request=self.fixture(directory)
+            controller=dict(fresh=True,generation='controller-original',governor_protocol=1)
+            with patch('codex_wake.goal_supervision._heartbeat',return_value=controller),patch(
+                    'codex_wake.goal_supervision.native_request',side_effect=request),patch(
+                    'codex_wake.lifecycle_budget.trusted_upper',return_value=NOW):
+                result=enroll(root,policy,THREAD,100,120,requires_native_guard=True)
+                self.assertEqual(result['state'],'held')
+                self.assertNotIn('activation',[n['identity']['kind'] for n in list_notices(root,THREAD)])
+
+    def test_timeout_during_tightening_does_not_claim_old_lease(self):
+        from codex_wake.mcp_server import CommandRunner
+        observation=dict(reason='authenticated_utc',utc=dict(status='network',lower=NOW,upper=NOW),
+            valid_for_ns=300000000000,counter=dict(epoch='c357309d-c209-4467-b757-e1488e6b1aaa',
+                counter=1000,frequency=1000,rate_ppm=0))
+        controller=dict(fresh=True,generation='controller-original',governor_protocol=1)
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,_,native,request=self.fixture(directory)
+            native['lease_reply']=dict(armed=True,expired=False,stopVerified=False,ttlMs=10000)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=1)
+            with patch('codex_wake.goal_supervision._heartbeat',return_value=controller),patch(
+                    'codex_wake.goal_supervision.native_request',side_effect=request),patch(
+                    'codex_wake.lifecycle_budget.trusted_upper',return_value=NOW),patch(
+                    'codex_wake.measurements.snapshot',return_value=observation),patch(
+                    'codex_wake.goal_supervision.time',wraps=time) as clock:
+                clock.monotonic.return_value=100
+                first=enroll(root,policy,THREAD,100,120,requires_native_guard=True)
+                self.assertEqual(first['state'],'armed')
+                replace=os.replace
+                def expire_after_receipt(src,dst):
+                    replace(src,dst)
+                    if Path(dst).parent==root/'goal-supervision':
+                        clock.monotonic.return_value=102
+                with patch('os.replace',side_effect=expire_after_receipt):
+                    result,failed=runner.call('wake_goal_limits_set',
+                        dict(caller_thread_id=THREAD,token_limit=90,time_limit_seconds=120))
+                self.assertTrue(failed)
+                self.assertTrue(result['reconciliation_required'])
+                shown,failed=runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD))
+                self.assertFalse(failed,shown)
+                self.assertEqual(shown['token_limit'],90)
+                self.assertEqual(shown['state'],'held')
+                self.assertFalse(shown['engagement']['engaged'])
+                self.assertNotEqual(shown['native_guard']['status'],'armed')
 
     def test_initial_accounting_timeout_does_not_persist_an_irrecoverable_stop(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -285,7 +333,20 @@ class GoalSupervisionTests(unittest.TestCase):
                         from codex_wake.goal_governance import change
                         from codex_wake.session_permissions import Principal
                         change(root,THREAD,enabled=False,principal=Principal(THREAD,'operator'))
-                    second,failed=runner.call('wake_goal_limits_set',dict(caller_thread_id=successor,token_limit=100,time_limit_seconds=120),native_context=context(successor))
+                    if source_status=='complete':
+                        original=policy.read_text()
+                        def revoke_during_admission():
+                            policy.write_text('{"version":1,"callers":{}}')
+                            return NOW+10
+                        with patch('codex_wake.lifecycle_budget.trusted_upper',side_effect=revoke_during_admission):
+                            denied,failed=runner.call('wake_goal_limits_set',dict(caller_thread_id=successor,
+                                token_limit=100,time_limit_seconds=120),native_context=context(successor))
+                        self.assertTrue(failed,denied)
+                        self.assertIn('policy changed',denied['error']['message'])
+                        policy.write_text(original)
+                    with patch('io.open',side_effect=io.open) as opened:
+                        second,failed=runner.call('wake_goal_limits_set',dict(caller_thread_id=successor,token_limit=100,time_limit_seconds=120),native_context=context(successor))
+                    self.assertEqual(sum(c.args[0]==policy for c in opened.call_args_list),1)
                     self.assertFalse(failed,second)
                     self.assertEqual(second['allocation_id'],first['allocation_id'])
                     self.assertEqual(second['deadline'],first['deadline'])
@@ -391,6 +452,316 @@ class GoalSupervisionTests(unittest.TestCase):
                 self.assertEqual(second['deadline'],first['deadline'])
                 self.assertEqual(second['used_tokens'],80)
 
+    def test_delegated_inspection_checks_identity_before_not_enrolled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            grant=json.loads(policy.read_text())['callers'][THREAD]
+            policy.write_text(json.dumps(dict(version=2, default_allocation='allocation-1',
+                allocations={'allocation-1':grant}, native_caller_binding=True)))
+            with self.assertRaisesRegex(ValueError, 'native caller'):
+                show(root,policy,THREAD,native_context={})
+
+    def test_inspection_requires_identity_before_policy_access(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            runner=CommandRunner(goal_limits_policy=root/'missing.json',goal_limits_root=root)
+            for verb in ('diagnose','notices'):
+                result,failed=runner.call('wake_goal_limits_'+verb,dict(caller_thread_id=THREAD))
+                self.assertTrue(failed)
+                self.assertNotIn(directory,json.dumps(result))
+                self.assertIn('native caller',result['error']['message'])
+
+    def test_mcp_notices_use_one_current_grant_and_require_native_identity(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root)
+            explicit=json.loads(policy.read_text())
+            delegated=dict(version=2,default_allocation='allocation-1',
+                allocations={'allocation-1':explicit['callers'][THREAD]},native_caller_binding=True)
+            context=dict(threadId=THREAD,sessionId=THREAD,callId='call',
+                **{'x-codex-turn-metadata':dict(thread_id=THREAD,session_id=THREAD,turn_id='work')})
+            args=dict(caller_thread_id=THREAD)
+            for config in (explicit,delegated):
+                policy.write_text(json.dumps(config))
+                for verb in ('show','readiness'):
+                    tool='wake_goal_limits_'+verb
+                    value,failed=runner.call(tool,args)
+                    self.assertEqual(failed,config is delegated,value)
+                    self.assertTrue(runner.call(tool,dict(args,allocation_id='other'),native_context=context)[1])
+                    value,failed=runner.call(tool,args,native_context=context)
+                    self.assertFalse(failed,value)
+                    self.assertEqual(value['reason'],'not_enrolled')
+                for verb in ('notices','diagnose','watcher_status','start_watcher'):
+                    for metadata in (None,dict(context,threadId='wrong')):
+                        value,failed=runner.call('wake_goal_limits_'+verb,args,native_context=metadata)
+                        self.assertTrue(failed,value)
+                        self.assertIn('native caller',value['error']['message'])
+                with patch('io.open',side_effect=io.open) as reads:
+                    value,failed=runner.call('wake_goal_limits_notices',args,native_context=context)
+                    self.assertFalse(failed,value)
+                    self.assertEqual(value['notices'],[])
+                    self.assertEqual(sum(c.args[0]==policy for c in reads.call_args_list),1)
+                revoked=dict(config,allocations={}) if config is delegated else dict(version=1,callers={})
+                policy.write_text(json.dumps(revoked))
+                self.assertTrue(runner.call('wake_goal_limits_notices',args,native_context=context)[1])
+
+    def test_delegated_timeout_preserves_original_allocation_window(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            grant=json.loads(policy.read_text())['callers'][THREAD]
+            policy.write_text(json.dumps(dict(version=2,default_allocation='allocation-1',
+                allocations={'allocation-1':grant},native_caller_binding=True)))
+            context=dict(threadId=THREAD,sessionId=THREAD,callId='call',
+                **{'x-codex-turn-metadata':dict(thread_id=THREAD,session_id=THREAD,turn_id='work')})
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=1)
+            args=dict(caller_thread_id=THREAD,token_limit=100,time_limit_seconds=120)
+            with self.controller(root), patch('codex_wake.lifecycle_budget.trusted_upper',return_value=NOW) as upper, \
+                    patch('codex_wake.goal_supervision.time',wraps=time) as clock, patch('codex_wake.native_clock.time',clock):
+                clock.monotonic.return_value=100
+                replace=os.replace
+                def expire_after_allocation(src,dst):
+                    replace(src,dst)
+                    if Path(dst).parent.name=='allocations':
+                        clock.monotonic.return_value=102
+                with patch('os.replace',side_effect=expire_after_allocation):
+                    result,failed=runner.call('wake_goal_limits_set',args,native_context=context)
+                self.assertTrue(failed)
+                self.assertTrue(result['reconciliation_required'])
+                shown,failed=runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD),native_context=context)
+                self.assertFalse(failed,shown)
+                self.assertEqual(shown['reason'],'not_enrolled')
+                upper.return_value=NOW+10
+                denied,failed=runner.call('wake_goal_limits_set',dict(args,token_limit=101),native_context=context)
+                self.assertTrue(failed,denied)
+                resumed,failed=runner.call('wake_goal_limits_set',args,native_context=context)
+                self.assertFalse(failed,resumed)
+                self.assertEqual(resumed['deadline'],NOW+120)
+                self.assertEqual(resumed['used_tokens'],40)
+
+    def test_mcp_storage_failure_after_receipt_requires_reconciliation(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root)
+            journal=root/'goal-supervision'
+            replace=os.replace
+            def fail_after_receipt(src,dst):
+                if any(p.stem!='controller' for p in journal.glob('*.json')):
+                    raise OSError('storage unavailable')
+                replace(src,dst)
+            with self.controller(root), patch('codex_wake.lifecycle_budget.trusted_upper',return_value=NOW):
+                with patch('os.replace',side_effect=fail_after_receipt):
+                    result,failed=runner.call('wake_goal_limits_set',dict(caller_thread_id=THREAD,
+                        token_limit=100,time_limit_seconds=120))
+                self.assertTrue(failed)
+                shown,failed=runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD))
+                self.assertFalse(failed,shown)
+                self.assertEqual(shown['state'],'armed')
+                self.assertEqual(result['error']['code'],'effect_uncertain')
+                self.assertTrue(result['reconciliation_required'])
+                self.assertIsNot(result.get('effect_attempted'),False)
+
+    def test_activation_timeout_retains_matching_enrollment(self):
+        from codex_wake.mcp_server import CommandRunner
+        context=dict(threadId=THREAD,sessionId=THREAD,callId='call',
+            **{'x-codex-turn-metadata':dict(thread_id=THREAD,session_id=THREAD,turn_id='work')})
+        for delegated in (False,True):
+            with self.subTest(delegated=delegated), tempfile.TemporaryDirectory() as directory:
+                root,policy,*_=self.fixture(directory)
+                if delegated:
+                    grant=json.loads(policy.read_text())['callers'][THREAD]
+                    policy.write_text(json.dumps(dict(version=2,default_allocation='allocation-1',
+                        allocations={'allocation-1':grant},native_caller_binding=True)))
+                runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=1)
+                args=dict(caller_thread_id=THREAD)
+                with self.controller(root), patch('codex_wake.lifecycle_budget.trusted_upper',return_value=NOW), \
+                        patch('codex_wake.goal_supervision.time',wraps=time) as clock, patch('codex_wake.native_clock.time',clock):
+                    clock.monotonic.return_value=100
+                    replace=os.replace
+                    def expire_after_notice(src,dst):
+                        replace(src,dst)
+                        if Path(dst).parent.name=='notices':
+                            clock.monotonic.return_value=102
+                    with patch('os.replace',side_effect=expire_after_notice):
+                        result,failed=runner.call('wake_goal_limits_set',
+                            dict(args,token_limit=100,time_limit_seconds=120),native_context=context)
+                    self.assertTrue(failed)
+                    self.assertEqual(result['error']['code'],'effect_uncertain')
+                    self.assertTrue(result['reconciliation_required'])
+                    notices,failed=runner.call('wake_goal_limits_notices',args,native_context=context)
+                    self.assertFalse(failed,notices)
+                    event,=notices['notices']
+                    shown,failed=runner.call('wake_goal_limits_show',args,native_context=context)
+                    self.assertFalse(failed,shown)
+                    self.assertEqual(shown['state'],'armed')
+                    self.assertEqual(shown['governor']['activation']['event_id'],event['event_id'])
+                    self.assertEqual(shown['generation'],event['identity']['generation'])
+
+    def test_expired_mcp_admission_never_publishes(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=1)
+            args=dict(caller_thread_id=THREAD,token_limit=100,time_limit_seconds=120)
+            with self.controller(root), patch('codex_wake.goal_supervision.time',wraps=time) as clock, patch('codex_wake.native_clock.time',clock):
+                clock.monotonic.return_value=100
+                def delayed_clock():
+                    clock.monotonic.return_value=102
+                    return NOW
+                with patch('codex_wake.lifecycle_budget.trusted_upper',side_effect=delayed_clock):
+                    result,failed=runner.call('wake_goal_limits_set',args)
+                self.assertTrue(failed,result)
+                self.assertEqual(result['error']['code'],'effect_uncertain')
+                self.assertTrue(result['reconciliation_required'])
+                def late_failure():
+                    clock.monotonic.return_value=104
+                    raise ValueError('clock unavailable')
+                with patch('codex_wake.lifecycle_budget.trusted_upper',side_effect=late_failure):
+                    result,failed=runner.call('wake_goal_limits_set',args)
+                self.assertTrue(failed)
+                self.assertEqual(result['error']['code'],'effect_uncertain')
+                value,failed=runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD))
+                self.assertFalse(failed,value)
+                self.assertEqual(value['reason'],'not_enrolled')
+                notices,failed=runner.call('wake_goal_limits_notices',dict(caller_thread_id=THREAD),
+                    native_context=dict(threadId=THREAD,sessionId=THREAD,callId='call',
+                        **{'x-codex-turn-metadata':dict(thread_id=THREAD,session_id=THREAD,turn_id='work')}))
+                self.assertFalse(failed,notices)
+                self.assertEqual(notices['notices'],[])
+
+    def test_show_limits_clock_transport_to_call_budget(self):
+        from codex_wake.mcp_server import CommandRunner
+        from codex_wake.native_clock import snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            journal=root/'goal-supervision'
+            journal.mkdir(mode=0o700,exist_ok=True)
+            heartbeat=journal/'controller.json'
+            heartbeat.write_text(json.dumps(dict(clock_observation={})))
+            heartbeat.chmod(0o600)
+            token=root/'token'
+            token.write_text('a'*64)
+            config=root/'client.json'
+            config.write_text(json.dumps(dict(url='https://localhost:47770',
+                token_file=str(token),ca_file=str(root/'ca'))))
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=0.2)
+            with patch.dict(os.environ,CODEX_WAKE_STABLE_TIME_CONFIG=str(config)), \
+                    patch('codex_wake.native_clock.ssl.SSLContext'), \
+                    patch('codex_wake.native_clock.urllib.request.build_opener') as opener:
+                transport=opener.return_value.open
+                transport.side_effect=TimeoutError
+                runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD))
+                self.assertGreater(transport.call_args.kwargs['timeout'],0)
+                self.assertLessEqual(transport.call_args.kwargs['timeout'],runner.call_timeout)
+                snapshot()
+                self.assertEqual(transport.call_args.kwargs['timeout'],3)
+
+    def test_mcp_native_wait_uses_remaining_call_budget(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=0.2)
+            args=dict(caller_thread_id=THREAD,token_limit=100,time_limit_seconds=120)
+            with patch('codex_wake.goal_supervision.native_request',side_effect=TimeoutError) as rpc:
+                result,failed=runner.call('wake_goal_limits_set',args)
+            self.assertTrue(failed)
+            self.assertEqual(rpc.call_count,1)
+            self.assertLessEqual(rpc.call_args.args[4],runner.call_timeout)
+            self.assertEqual(result['error']['code'],'effect_uncertain')
+            self.assertTrue(result['reconciliation_required'])
+
+    def test_mcp_lock_timeout_releases_runner_without_late_enrollment(self):
+        import fcntl
+        from concurrent.futures import ThreadPoolExecutor
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(1) as pool:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=0.2)
+            args=dict(caller_thread_id=THREAD,token_limit=100,time_limit_seconds=120)
+            journal=root/'goal-supervision'
+            journal.mkdir(mode=0o700,exist_ok=True)
+            # The outer timeout releases the fixture lock even on the old blocking path.
+            with (journal/'maintenance.lock').open('a') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX)
+                value,failed=pool.submit(runner.call,'wake_goal_limits_set',args).result(timeout=2)
+                self.assertTrue(failed)
+                self.assertEqual(value['error']['code'],'effect_uncertain')
+                self.assertTrue(value['reconciliation_required'])
+            value,failed=pool.submit(runner.call,'wake_goal_limits_show',
+                dict(caller_thread_id=THREAD)).result(timeout=2)
+            self.assertFalse(failed,value)
+            self.assertEqual(value['reason'],'not_enrolled')
+
+    def test_explicit_mcp_identifier_parity(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root)
+            config=json.loads(policy.read_text())
+            config['callers'][THREAD]['allocation_id']='--sample'
+            policy.write_text(json.dumps(config))
+            with self.controller(root), patch('codex_wake.lifecycle_budget.trusted_upper',return_value=NOW):
+                for verb in ('show','readiness','set'):
+                    args=dict(caller_thread_id=THREAD)
+                    if verb=='set':
+                        args.update(token_limit=100,time_limit_seconds=120)
+                    for field in ('allocation_id','task_id','assignment_id','operation_id'):
+                        with self.subTest(verb=verb,field=field):
+                            result,failed=runner.call('wake_goal_limits_'+verb,dict(args,**{field:'--sample'}))
+                            self.assertTrue(failed)
+                            self.assertFalse(result['effect_attempted'])
+                    for value in ('--json=a b','--pol=a b','--assignment-id=a b','bad\x00id'):
+                        with self.subTest(verb=verb,value=value):
+                            result,failed=runner.call('wake_goal_limits_'+verb,dict(args,assignment_id=value))
+                            self.assertTrue(failed)
+                            self.assertFalse(result['effect_attempted'])
+                    if verb!='set':
+                        accepted,failed=runner.call('wake_goal_limits_'+verb,dict(args,task_id='-2\n'))
+                        self.assertFalse(failed,accepted)
+                shown,failed=runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD))
+                self.assertFalse(failed,shown)
+                self.assertEqual(shown['reason'],'not_enrolled')
+                allowed,failed=runner.call('wake_goal_limits_set',dict(args,task_id='-2',
+                    assignment_id='-',operation_id='-.5'))
+                self.assertFalse(failed,allowed)
+                self.assertEqual(allowed['state'],'armed')
+
+    def test_explicit_caller_enrolls_in_process_and_revocation_holds_changes(self):
+        from codex_wake.mcp_server import CommandRunner
+        with tempfile.TemporaryDirectory() as directory:
+            root,policy,*_=self.fixture(directory)
+            runner=CommandRunner(goal_limits_policy=policy,goal_limits_root=root)
+            args=dict(caller_thread_id=THREAD,token_limit=100,time_limit_seconds=120)
+            original=policy.read_text()
+            with self.controller(root), patch('codex_wake.lifecycle_budget.trusted_upper',return_value=NOW):
+                denied,failed=runner.call('wake_goal_limits_set',dict(args,checkpoint_seconds=60.0))
+                self.assertTrue(failed,denied)
+                receipt,failed=runner.call('wake_goal_limits_set',dict(args,assignment_id='assignment'))
+                self.assertFalse(failed,receipt)
+                self.assertEqual(receipt['state'],'armed')
+                from concurrent.futures import ThreadPoolExecutor
+                import fcntl
+                reader=CommandRunner(goal_limits_policy=policy,goal_limits_root=root,call_timeout=0.2)
+                with ThreadPoolExecutor(1) as pool, (root/'goal-supervision/maintenance.lock').open('a') as lock:
+                    fcntl.flock(lock,fcntl.LOCK_EX)
+                    timed,failed=pool.submit(reader.call,'wake_goal_limits_show',
+                        dict(caller_thread_id=THREAD)).result(timeout=2)
+                    self.assertTrue(failed)
+                    self.assertEqual(timed['error']['code'],'operation_timeout')
+                    self.assertFalse(timed['reconciliation_required'])
+                for invalid in ('{', '{"version":1,"callers":{}}'):
+                    policy.write_text(invalid)
+                    denied,failed=runner.call('wake_goal_limits_set',dict(args,token_limit=90))
+                    self.assertTrue(failed,denied)
+                    self.assertFalse(denied['effect_attempted'])
+                policy.write_text(original)
+                shown,failed=runner.call('wake_goal_limits_show',dict(caller_thread_id=THREAD))
+                self.assertFalse(failed,shown)
+                self.assertEqual(shown['token_limit'],100)
+
     def test_host_delegated_caller_enrolls_without_uuid_grant(self):
         with tempfile.TemporaryDirectory() as directory:
             root,policy,_,native,_=self.fixture(directory)
@@ -410,6 +781,10 @@ class GoalSupervisionTests(unittest.TestCase):
                 self.assertEqual(denied['state'],'held')
                 forged=dict(context,threadId='00000000-0000-7000-8000-000000000290')
                 self.assertTrue(runner.call('wake_goal_limits_set',arguments,native_context=forged)[1])
+                denied,failed=runner.call('wake_goal_limits_set',
+                    dict(arguments,assignment_id='assignment'),native_context=context)
+                self.assertTrue(failed,denied)
+                arguments['checkpoint_seconds']=60.0
                 receipt,failed=runner.call('wake_goal_limits_set',arguments,native_context=context)
                 self.assertFalse(failed,receipt)
                 self.assertEqual(receipt['state'],'armed')
