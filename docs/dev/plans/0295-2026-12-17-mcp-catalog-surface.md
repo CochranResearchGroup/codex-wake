@@ -28,9 +28,8 @@ Slice 1 is `src/codex_wake/mcp_catalog.py`,
 the listing and dispatch change in `mcp_server.py`, `tests/test_mcp_catalog.py`
 and a section in `docs/agents/unified-control.md`. The default surface is `full`,
 so an installed runtime would list the existing 557 names plus five catalogue
-tools until a host selects another surface. Slice 1 is merged as e36e7cfe and slice 2 is
-implemented on its branch (see Slice 2 below). Remaining: review and merge of slice 2, then
-slices 3 to 5. Nothing is installed or deployed. Origin: handoff
+tools until a host selects another surface. Slice 1 is merged as e36e7cfe and slice 2 as
+e1f50a9f (see Slice 2 below). Remaining: slices 3 to 5. Nothing is installed or deployed. Origin: handoff
 `~/.local/state/agent-work/codex-wake/mcp-catalog-cleanup/handoff-20261217T115515Z.md`.
 
 ## Baseline | 2026-12-17
@@ -367,3 +366,12 @@ Open for the operator: tmux, app-server and OpenClaw wakes have no Wake tool,
 so their command-line patterns are now presented as operator procedures. A
 Codex or Grok local agent is told to use a marker file with the file wake for
 process-exit and file-change triggers.
+
+## Integration, slice 2 | 2026-12-19
+
+Pull request 911 merged to main as `e1f50a9f`; #895 closed. The branch was
+level with origin/main e584a225 at merge, and a review of the diff found no
+defects. The comprehensive suite was not run on the merged tree. Nothing was
+installed or deployed, and installed skill copies are unchanged (#897). The
+slice 2 worktree and branch were removed. Next is #896, which needs the
+approval-granularity decision first.
