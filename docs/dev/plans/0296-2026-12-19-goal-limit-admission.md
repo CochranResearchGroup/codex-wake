@@ -1,9 +1,9 @@
 # P296 | Remove repeated goal-limit checks
 
-State: OPEN
+State: CLOSED
 
 Work item LOCAL-P296. Owner primary / ecochran76. Priority normal.
-Ticket state IN_PROGRESS. Branch research/896-access-model. Independent of #896.
+Ticket state DONE. Branch fix/896-goal-admission. Independent of #896.
 Decision source: operator review of finding 01 on 2026-12-19.
 Operator confirmed that every caller must retain exactly the same access.
 Compare allow and deny outcomes per verb and grant kind against the base.
@@ -17,7 +17,7 @@ Goal supervision already reads the grant. Its enroll and diagnose paths
 verify host-delegated callers, but show relies on its caller. Notices use
 show.
 
-Implemented locally on the research branch. The MCP branch fell from
+Implemented and reviewed for integration. The MCP branch fell from
 66 to 61 lines. All 209 focused tests passed after the fourth review repairs.
 Permission activation during routing fails closed without verified identity.
 A pending guard revision stays held until acknowledged. Reconcile storage
@@ -27,7 +27,7 @@ allocation, refusing a policy change during selection. Explicit grant
 identifiers use the CLI argument rules. The enrollment receipt precedes
 activation publication. Timeout can leave an allocation without a receipt
 or a receipt with an unavailable notice. Reconcile before any retry.
-See RUNBOOK.md for test commands and limits. Review and integration remain.
+See RUNBOOK.md for test commands and limits. Closure takes effect on merge.
 
 ## Scope and sequence
 
