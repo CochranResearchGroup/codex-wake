@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix='codex-wake-p164-qualification-') as tmp
  grants.write_text(json.dumps(dict(version=1,callers={caller:dict(roots=[str(a),str(b)],actions=actions)})))
  calls=[]
  async def qualify():
-  params=StdioServerParameters(command=mcp,args=['--wake-root',str(a),'--wake-control-config',str(grants),'--wake-registry',str(registry)],env=env)
+  params=StdioServerParameters(command=mcp,args=['--tool-surface', 'full', '--wake-root',str(a),'--wake-control-config',str(grants),'--wake-registry',str(registry)],env=env)
   async with stdio_client(params) as streams:
    async with ClientSession(*streams) as session:
     await session.initialize();catalog=await session.list_tools()

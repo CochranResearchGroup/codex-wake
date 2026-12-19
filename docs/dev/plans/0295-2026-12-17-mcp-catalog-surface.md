@@ -1,7 +1,7 @@
 # P295 | Small MCP startup surface with a browsable operation catalogue
 
 Work item LOCAL-P295, spec #894. Owner primary / ecochran76. Priority normal.
-Ticket state IN_PROGRESS. Branch feat/mcp-catalog-surface.
+Ticket state IN_PROGRESS. Slice 3 branch feat/896-catalog-default.
 Problem: the native MCP server lists 557 tool names for 335 distinct operations
 and publishes no server instructions. Claude Code lists every name in every
 session and subagent (about 24,300 characters with its client prefix), so Wake
@@ -24,12 +24,13 @@ State: OPEN
 
 ## Current State
 
-Slice 1 is `src/codex_wake/mcp_catalog.py`,
-the listing and dispatch change in `mcp_server.py`, `tests/test_mcp_catalog.py`
-and a section in `docs/agents/unified-control.md`. The default surface is `full`,
-so an installed runtime would list the existing 557 names plus five catalogue
-tools until a host selects another surface. Slice 1 is merged as e36e7cfe and slice 2 as
-e1f50a9f (see Slice 2 below). Remaining: slices 3 to 5. Nothing is installed or deployed. Origin: handoff
+Slices 1 and 2 landed in e36e7cfe and e1f50a9f. Slice 3 (#896) makes
+`catalog` the source default. The host can still request either wider listing.
+ADR 0013 records the accepted approval trade-off. P297 follows #896 and
+retires old names and `full` together. Deployment (#897) still needs operator
+authorization. Only `canonical` waits one release after deployment (#898).
+Reconcile the older tracker wording before integrating P297.
+Nothing has been installed or deployed. Origin: handoff
 `~/.local/state/agent-work/codex-wake/mcp-catalog-cleanup/handoff-20261217T115515Z.md`.
 
 ## Baseline | 2026-12-17
@@ -84,9 +85,9 @@ returns. It is never a tool argument.
 
 | Surface | Listed | Tools | Name characters, bare / prefixed |
 | --- | --- | --- | --- |
-| `full` (default) | every name | 562 | 14,900 / 24,454 |
+| `full` | every name | 562 | 14,900 / 24,454 |
 | `canonical` | one name per operation | 340 | 9,905 / 15,685 |
-| `catalog` | catalogue and direct tools | 18 | 346 / 652 |
+| `catalog` (default) | catalogue and direct tools | 18 | 346 / 652 |
 
 Every surface lists the five catalogue tools and publishes the instructions.
 `tools/call` accepts every `SPECS` name on every surface, so a caller that
@@ -173,8 +174,9 @@ characters. On every surface: each `SPECS` operation is reachable from
    uncommitted skill edits in the primary checkout.
 3. `catalog` becomes the default surface; `full` and `canonical` stay as
    opt-ins. Tests that read the default listing move to an explicit surface.
+   After #896, P297 removes old names and `full` together.
 4. Operator-authorized deployment and observation in Codex and Claude Code.
-5. One release later, remove `full` and `canonical`.
+5. One release later, remove `canonical`.
 
 ## Acceptance
 
@@ -184,7 +186,9 @@ characters. On every surface: each `SPECS` operation is reachable from
   same arguments and caller context produce the same `CommandRunner.call` inputs.
 - A legacy name, a canonical name and a dotted path resolve to one operation.
 - A Grok-runtime caller is refused through the catalogue exactly as directly.
-- Existing MCP test suites pass unchanged on the default surface.
+- With no selector, list the catalogue and direct tools within budget.
+  Tests that require the complete listing select `full` explicitly and retain
+  their existing assertions. Verify both wider listings against the base.
 
 ## Decisions | 2026-12-17
 
@@ -223,18 +227,13 @@ Glossary terms were added later the same day; see decision 13.
     HTTP MCP endpoint. Open fact for it: whether Codex stamps caller identity
     on HTTP MCP connections.
 12. After slice 2, `catalog` becomes the default surface. `full` and
-    `canonical` remain explicit opt-ins for one release and are then removed.
-    This supersedes decision 3 for the end state.
+    `canonical` remain explicit opt-ins in #896. See Current State for retirement.
+    This supersedes decision 3. ADR 0013 also supersedes decision 4 after #896.
 13. `GLOSSARY.md` gains Local agent, Operation catalogue, Tool surface and
     Direct tool.
 
 ## Validation gaps
 
-- Client approval granularity on the `catalog` surface. Clients key approvals
-  and allow rules on the tool name, so one approval of `wake_invoke` covers
-  every effect operation that is not a direct tool. Server checks are
-  unchanged. Decide before slice 3 (#896): accept, widen the direct set for
-  high-risk operations, or require a server-side confirmation for them.
 - How Codex presents server instructions and a browse-and-invoke surface.
 - Whether any saved flow or program definition stores a tool name rather than
   an operation id.
@@ -275,7 +274,7 @@ execution detail.
 | #895 Skill names direct tools and catalogue paths | 2 | #899 |
 | #896 Catalogue surface becomes the default | 3 | #895 |
 | #897 Deploy and observe in Codex and Claude Code | 4 | #896, operator authorization |
-| #898 Remove the wider surfaces | 5 | #897, one release |
+| #898 Remove the remaining canonical surface | 5 | #897, one release |
 | #900 Investigate a shared HTTP MCP endpoint | research | none |
 
 ## Rebase | 2026-12-17
@@ -310,7 +309,7 @@ Not run: build, wheel install and smoke steps; any real client.
 
 Code review of pull request 902 raised seven candidate findings. Acted on:
 instructions are now built per surface; the client approval granularity cost is
-recorded in ADR 0013, in Validation gaps and on #896; a fixture value that
+recorded in ADR 0013 and on #896; a fixture value that
 carried the old plan number was renamed. Not acted on: `jsonschema` is already
 a core dependency; the runner uses the tool name only to look up the operation,
 so dispatch under the canonical name changes nothing; catalogue invariants fail
@@ -373,5 +372,4 @@ Pull request 911 merged to main as `e1f50a9f`; #895 closed. The branch was
 level with origin/main e584a225 at merge, and a review of the diff found no
 defects. The comprehensive suite was not run on the merged tree. Nothing was
 installed or deployed, and installed skill copies are unchanged (#897). The
-slice 2 worktree and branch were removed. Next is #896, which needs the
-approval-granularity decision first.
+slice 2 worktree and branch were removed. The operator subsequently accepted the approval trade-off in ADR 0013.

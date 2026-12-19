@@ -36,6 +36,21 @@ One client-side cost, found in review of the first slice: clients key approvals
 and allow rules on the tool name. On the small tool surface every effect
 operation outside the direct tools runs through one tool, so allowing that tool
 once allows all of them. The server's own checks on schema, caller and grants
-are unchanged and still run per operation. Whether to accept this, keep
-high-risk operations as direct tools, or have the server require a confirmation
-for them is decided before the small surface becomes the default.
+are unchanged and still run per operation.
+
+Decided by operator, 2026-12-19: this is accepted. No operation gets its own
+client approval. A direct tool is listed for convenience and reserves no
+approval boundary, because the same operation is callable through the generic
+tool; allowing that tool allows every effect operation. The server's checks on
+schema, caller and grants are the boundary. Keeping high-risk operations as
+direct tools was rejected because it would not restrict them, and a
+server-side confirmation was rejected for lack of a specific unmet need.
+
+Also decided, 2026-12-19: each operation has one tool name, its canonical
+family path. The older names kept by the earlier rename are removed after the
+small surface becomes the default, without a period where both work.
+
+The operator confirmed that the full tool surface retires with the old
+names immediately after #896 lands. Keeping full would preserve the very
+aliases this change removes. Only the canonical surface retains the
+one-release observation period after deployment under #898.

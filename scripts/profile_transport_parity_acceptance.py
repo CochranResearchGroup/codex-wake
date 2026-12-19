@@ -126,7 +126,7 @@ def main():
                 async def native_stdio():
                     from mcp import Client, StdioServerParameters
                     parameters = StdioServerParameters(command=mcp_command[0],
-                        args=[*mcp_command[1:], '--wake-root', str(root)],
+                        args=[*mcp_command[1:], '--tool-surface', 'full', '--wake-root', str(root)],
                         cwd=root if options.installed_prefix else source, env=child_env)
                     async with Client(parameters, mode='legacy') as native:
                         tools = {tool.name for tool in (await native.list_tools()).tools}

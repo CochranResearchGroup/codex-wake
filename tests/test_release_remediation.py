@@ -102,7 +102,7 @@ class NativeReleaseSchemaReviewTests(unittest.IsolatedAsyncioTestCase):
         from mcp import Client, StdioServerParameters
         root = Path(__file__).resolve().parents[1]
         parameters = StdioServerParameters(command=sys.executable,
-            args=['-m', 'codex_wake.mcp_server'], cwd=root,
+            args=['-m', 'codex_wake.mcp_server', '--tool-surface', 'full'], cwd=root,
             env=dict(os.environ, PYTHONPATH=str(root / 'src')))
         async with Client(parameters, mode='legacy') as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
