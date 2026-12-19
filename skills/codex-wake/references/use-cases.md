@@ -1,6 +1,10 @@
 # Codex Wake Use Cases
 
-Use these patterns when deciding how an agent should schedule its own wake cycle.
+Operator command-line patterns for the transports in
+[operator command line](operator-command-line.md): a tmux pane in a repo-scoped
+wake root, an app-server thread, an OpenClaw session. A Codex or Grok local
+agent schedules the same triggers with its direct tools; see
+[common patterns](workflows.md#common-patterns).
 
 ## Agent-to-agent response routing
 
@@ -35,7 +39,7 @@ Never use:
 - placeholders such as `noop-smoke-test`, `thread_abc`, or sample session keys
   as readiness evidence.
 
-Before scheduling, the agent should know the runtime, target id, dispatcher,
+Before scheduling, know the runtime, target id, dispatcher,
 landing evidence, and follow-up inspection path for missing visible output.
 
 ## Check Monitor Readiness
@@ -132,7 +136,7 @@ Use a marker file that contains enough context to continue safely. Do not put se
 
 ## Periodic Self-Check
 
-Use when the agent needs a bounded follow-up, such as checking CI status after a push.
+Use for a bounded follow-up, such as checking CI status after a push.
 
 Pattern:
 

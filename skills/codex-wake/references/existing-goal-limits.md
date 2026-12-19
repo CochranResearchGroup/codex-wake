@@ -53,35 +53,25 @@ and applicable permissions. Preserve a genuine exhausted allowance or explicit
 operator stop; a diagnostic failure neither establishes nor clears either one.
 
 When the user requests external supervision for a token or time allowance, load
-this guide before heavy work. For that opt-in mode, obtain your actual `CODEX_THREAD_ID` in a native shell, then call:
-
-```json
-{
-  "caller_thread_id": "ACTUAL_CALLER_UUID",
-  "token_limit": 1000000,
-  "time_limit_seconds": 14400
-}
-```
-
-Use `wake_goal_limits_set` with the user's actual allocation; these numbers are
-an example, not defaults. Neither the tool nor a new goal grants a larger budget.
+this guide before heavy work. For that opt-in mode, obtain your actual `CODEX_THREAD_ID` in a native shell, then call
+`goal_limits.set` with that caller ID and the user's actual token and time
+allocation. Neither the operation nor a new goal grants a larger budget.
 Read the full returned state, including `engagement`. Registration is distinct
 from first-poll acknowledgement: `engagement.engaged` requires a fresh independent
 watcher to have polled this exact enrollment revision under its current generation.
-`wake_goal_limits_diagnose` reads original accounting without enrolling; the
+`goal_limits.diagnose` reads original accounting without enrolling; the
 `accounting.reason` identifies a missing/unqualified history instead of a generic
-host-controller dead end. `wake_goal_limits_watcher_status` identifies an absent,
-masked, wrong-root or running configured service. `wake_goal_limits_start_watcher`
+host-controller dead end. `goal_limits.watcher_status` identifies an absent,
+masked, wrong-root or running configured service. `goal_limits.start_watcher`
 requires the separate common `enforcement.watcher_start` permission, starts only
 that unmasked service and never renews resources. Explicit standing permission
 allows safe startup during enrollment. Configuration, process startup and JSON
 fields are not operator-visible conversation presentation proof.
 
-Use `goal-limits readiness` with the existing configured root/policy for a readable
-card; `--json` retains machine output. `goal-limits diagnose`, `watcher-status` and
-`start-watcher` are also public CLI commands (see `--help`); use existing operator
-capability arguments for authenticated startup. Do not hand-edit private JSON or
-create another watcher to recover a setup failure.
+`goal_limits.readiness` returns the same facts as a readable card. The operator
+has the matching `codex-wake goal-limits` commands for authenticated startup.
+A setup failure is recovered through the existing watcher and host policy,
+leaving private JSON as the host wrote it.
 
 When the operator explicitly elects manual resource monitoring for development or
 repair, honor that instruction with a cumulative token/time meter and closeout
@@ -96,7 +86,7 @@ For externally supervised continuation, proceed only when `state` is `armed` or
 qualified. `held`, `stopped`, `stop_unverified`, `winding_down` or a structured
 error holds autonomous campaign work. It does not prohibit operator replies,
 status inspection, bounded setup diagnosis, or checkpoint writing. Report the
-reason and next action; do not repeatedly attempt enrollment or resume a held goal. Use `wake_goal_limits_show` with your actual caller ID to
+reason and next action; do not repeatedly attempt enrollment or resume a held goal. Use `goal_limits.show` with your actual caller ID to
 reconcile a timeout or inspect enforcement. Do not retry with a different ID,
 use a peer ID, or substitute CLI identity claims for native caller metadata.
 With host delegation, enrollment binds the actual native thread/turn/call from
@@ -282,7 +272,7 @@ ceilings as authorized, then enroll again. The new generation takes a verified
 response snapshot and a new time origin; old receipts remain historical evidence.
 Changing endpoint/home is not a session reset or migration mechanism.
 
-For CLI inspection use `goal-limits show --policy PRIVATE_POLICY
+For operator CLI inspection use `goal-limits show --policy PRIVATE_POLICY
 --caller-thread-id ACTUAL_CALLER_UUID --json` under the same `--wake-root`.
 The MCP host, not its caller, owns these scope arguments.
 
@@ -337,7 +327,7 @@ clear them, renew resources, or restart the shared native daemon.
 A healthy read or native goal resume does not clear supervision. For a durable
 `observation_unavailable` stop, an authenticated operator may invoke
 `goal-limits recover` with the original policy/caller and existing operator bus
-capability; a native caller uses `wake_goal_limits_recover` only with an explicit
+capability; a native caller uses `goal_limits.recover` only with an explicit
 matching common-policy approval. Supply a stable `operation_id` to reconcile an
 interrupted recovery. No allowance is renewed and the native goal stays paused.
 

@@ -24,12 +24,13 @@ State: OPEN
 
 ## Current State
 
-Slice 1 is implemented on the branch and not merged: `src/codex_wake/mcp_catalog.py`,
+Slice 1 is `src/codex_wake/mcp_catalog.py`,
 the listing and dispatch change in `mcp_server.py`, `tests/test_mcp_catalog.py`
 and a section in `docs/agents/unified-control.md`. The default surface is `full`,
 so an installed runtime would list the existing 557 names plus five catalogue
-tools until a host selects another surface. Remaining: review and merge of
-slice 1, then slices 2 to 4. Nothing is installed or deployed. Origin: handoff
+tools until a host selects another surface. Slice 1 is merged as e36e7cfe and slice 2 is
+implemented on its branch (see Slice 2 below). Remaining: review and merge of slice 2, then
+slices 3 to 5. Nothing is installed or deployed. Origin: handoff
 `~/.local/state/agent-work/codex-wake/mcp-catalog-cleanup/handoff-20261217T115515Z.md`.
 
 ## Baseline | 2026-12-17
@@ -326,3 +327,43 @@ main was trial-merged into the branch: clean, and `tests.test_mcp_catalog`,
 comprehensive suite was not rerun on the merged tree. Nothing was installed or
 deployed. The slice 1 worktree was removed; later slices start from their
 tickets.
+
+## Slice 2 | 2026-12-19
+
+Ticket #895, branch `docs/issue895-skill-catalogue` from origin/main e584a225.
+The uncommitted skill edits this slice waited for had reached main; the
+caller-identity preflight they added for a command-line fallback is replaced
+by the rule in ADR 0013.
+
+- `skills/codex-wake/SKILL.md` gains a Route section: direct tools by listed
+  name, every other operation as a catalogue path run through `wake_schema`
+  then `wake_read` or `wake_invoke`, discovery from `wake_search` and
+  `wake_catalog`, and the fallback by harness. A session without the Wake tools
+  reports that.
+- 53 legacy or unlisted tool names in the skill became direct tool names or
+  catalogue paths. Argument templates that `wake_schema` returns were removed
+  from `lifecycle.md`, `existing-goal-limits.md` and `resource-limits.md`.
+- Command-line procedures moved unchanged from `workflows.md` to the new
+  `references/operator-command-line.md`, labelled as the operator's. The agent
+  mailbox and common-pattern sections are rewritten on the tools. Removed, not
+  moved: the command-line mailbox sequences that pass capability files and the
+  shell block that assembles bus root, actor capability and app-server
+  endpoint. `docs/agent-to-agent.md` keeps the operator's mailbox commands.
+- `tests/test_skill_tool_names.py` fails when the skill names a `wake_` tool
+  that the `catalog` surface does not list, or a path under a catalogue family
+  that resolves to nothing. Limit: a dotted name whose first segment is not a
+  catalogue family is not checked.
+
+Validation, focused tier, primary-checkout `.venv` interpreter, `PYTHONPATH=src
+python tests/run_unit_tests.py discover -s tests -p FILE`: the new test failed
+on 53 names before the skill edits and passes after (3 tests);
+`test_mcp_catalog` 9 and `test_ci_scope` 1 OK; `scripts/check_policy_wiring.py`
+PASS. `test_local_validation` has the planning-audit failure recorded above as
+predating this plan; the audit lists only older plans. Not run: `ruff` (not
+installed in that interpreter), the comprehensive suite, build and smoke steps.
+Installed skill copies are not refreshed; that belongs to #897.
+
+Open for the operator: tmux, app-server and OpenClaw wakes have no Wake tool,
+so their command-line patterns are now presented as operator procedures. A
+Codex or Grok local agent is told to use a marker file with the file wake for
+process-exit and file-change triggers.

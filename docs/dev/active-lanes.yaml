@@ -4,16 +4,16 @@ lanes:
   - id: MCP-CATALOG-P295
     owner: primary / ecochran76
     objective: Small MCP startup surface with a browsable operation catalogue and server instructions
-    work_items: ['LOCAL-P295', '#894', '#899']
+    work_items: ['LOCAL-P295', '#894', '#899', '#895']
     plan: docs/dev/plans/0295-2026-12-17-mcp-catalog-surface.md
-    branch: feat/mcp-catalog-surface
+    branch: docs/issue895-skill-catalogue
     target: origin/main
     plan_state: OPEN
-    custody_state: INTEGRATED
+    custody_state: ACTIVE_WORKTREE
     dependencies: []
-    overlaps: ['skills/codex-wake text is edited by another session in the primary checkout; slice 2 (#895) waits for it']
-    updated_at: 2026-12-17
-    disposition: Slice 1 merged as e36e7cfe (PR902, #899 closed); not deployed, default surface still full. Worktree removed. Slices 2-5 open as #895-#898; #896 needs the approval-granularity decision.
+    overlaps: []
+    updated_at: 2026-12-19
+    disposition: Slice 1 merged as e36e7cfe (PR902, #899 closed). Slice 2 (#895, skill text and name check) is committed on its branch in a linked worktree, awaiting review and merge; remove the worktree after merge. Not deployed, default surface still full. Slices 3-5 open as #896-#898; #896 needs the approval-granularity decision.
   - id: BINDING-HISTORY-P290
     owner: primary / ecochran76
     objective: Preserve full binding history while recovering observation past event 10000
