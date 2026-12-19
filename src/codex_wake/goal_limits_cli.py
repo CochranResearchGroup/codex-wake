@@ -1,6 +1,7 @@
 """CLI adapter for host-scoped existing-session resource supervision."""
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -11,25 +12,7 @@ def add_goal_limits_parser(subparsers):
     commands = parser.add_subparsers(dest='goal_limits_command', required=True)
     for name in ('set', 'show', 'readiness', 'diagnose', 'notices', 'recover', 'disable', 'enable', 'watcher-status', 'start-watcher'):
         command = commands.add_parser(name, help='enroll limits' if name == 'set' else 'read enforcement evidence')
-        command.add_argument('--policy', type=Path, required=True, help='private host-approved caller allocations')
-        command.add_argument('--caller-thread-id', required=True)
-        command.add_argument('--allocation-id', help='existing host objective allocation')
-        command.add_argument('--json', action='store_true', dest='as_json')
-        command.add_argument('--bus-root',type=Path)
-        command.add_argument('--operator-capability',type=Path)
-        command.add_argument('--actor-capability',type=Path)
-        command.add_argument('--app-server',default='unix://')
-        command.add_argument('--task-id')
-        command.add_argument('--assignment-id')
-        command.add_argument('--operation-id')
-        if name=='notices':command.add_argument('--event-id')
-        if name == 'set':
-            command.add_argument('--token-limit', type=int, required=True)
-            command.add_argument('--time-limit-seconds', type=int, required=True)
-            command.add_argument('--checkpoint-token-percent', type=float, default=5)
-            command.add_argument('--checkpoint-seconds', type=int, default=60)
-            command.add_argument('--token-accounting', choices=('fresh','cache_inclusive'),
-                                 help='new enrollments default to fresh input plus output, excluding cache')
+        _configure_command(command, name)
     from .goal_renewal_commands import register_parser as renewal_parser
     renewal_parser(commands)
     maintenance = commands.add_parser('prepare-maintenance', help='host-only bounded graceful controller handover; never renews resources')
@@ -38,6 +21,51 @@ def add_goal_limits_parser(subparsers):
     maintenance.add_argument('--json', action='store_true', dest='as_json')
     watcher = commands.add_parser('watch', help='run the independent resource-limit controller; keep alive as a service')
     watcher.add_argument('--interval', type=float, default=1)
+
+
+def _configure_command(command, name):
+    command.add_argument('--policy', type=Path, required=True, help='private host-approved caller allocations')
+    command.add_argument('--caller-thread-id', required=True)
+    command.add_argument('--allocation-id', help='existing host objective allocation')
+    command.add_argument('--json', action='store_true', dest='as_json')
+    command.add_argument('--bus-root',type=Path)
+    command.add_argument('--operator-capability',type=Path)
+    command.add_argument('--actor-capability',type=Path)
+    command.add_argument('--app-server',default='unix://')
+    command.add_argument('--task-id')
+    command.add_argument('--assignment-id')
+    command.add_argument('--operation-id')
+    if name=='notices':command.add_argument('--event-id')
+    if name == 'set':
+        command.add_argument('--token-limit', type=int, required=True)
+        command.add_argument('--time-limit-seconds', type=int, required=True)
+        command.add_argument('--checkpoint-token-percent', type=float, default=5)
+        command.add_argument('--checkpoint-seconds', type=int, default=60)
+        command.add_argument('--token-accounting', choices=('fresh','cache_inclusive'),
+                             help='new enrollments default to fresh input plus output, excluding cache')
+
+
+def check_explicit_identifiers(verb, *values):
+    """Preserve the old separate-argv spelling without running a command."""
+    def reject(message):
+        raise ValueError('invalid explicit grant identifier')
+
+    parser = None
+    for value in values:
+        if value is None:
+            continue
+        if '\x00' in value:
+            reject(None)
+        if not value.startswith('-'):
+            continue
+        if parser is None:
+            parser = argparse.ArgumentParser()
+            parser.error = reject
+            _configure_command(parser, verb)
+            required = ['--policy', '.', '--caller-thread-id', 'caller']
+            if verb == 'set':
+                required.extend(['--token-limit', '1', '--time-limit-seconds', '1'])
+        parser.parse_args([*required, '--allocation-id', value])
 
 
 def goal_limits_command(args, root):
@@ -88,25 +116,8 @@ def goal_limits_command(args, root):
                 checkpoint_seconds=args.checkpoint_seconds,token_accounting=args.token_accounting,allocation_id=args.allocation_id,
                 permission_principal=principal,task_id=args.task_id,operation_id=args.operation_id)
     except Exception as exc:
-        from .records import WakeError
-        message = str(exc) if isinstance(exc, (ValueError, WakeError)) else 'Host filesystem, socket or controller unavailable; inspect operator setup.'
         from .goal_readiness import explain_error
-        result = explain_error(exc)
-        result['error']['message']=message
-        from .goal_supervision import CallerGrantMissing
-        if isinstance(exc, CallerGrantMissing):
-            result.update(reason='caller_grant_missing', effect_attempted=False,
-                caller_thread_id=args.caller_thread_id,
-                missing_evidence=['caller_identity', 'operator_allocation_authority'],
-                operator_interaction='available', campaign_continuation='held',
-                next_action='The host must bind trusted caller identity and operator allocation '
-                    'authority before provisioning. Agents cannot issue their own grants. '
-                    'Preserve the allocation; setup diagnosis, checkpointing and operator replies '
-                    'remain available. Do not retry with another caller or copy a grant. '
-                    + result['authority_notice'])
-        if getattr(exc,'decision',None) is not None:result['permission']=exc.decision
-        if type(exc).__name__=='PermissionDenied':result['effect_attempted']=False
-        if getattr(exc,'code',None):result['error']['code']=exc.code
+        result = explain_error(exc,caller_thread_id=getattr(args,'caller_thread_id',''))
         print(json.dumps(result))
         return 2
     if args.goal_limits_command=='readiness' and not args.as_json:

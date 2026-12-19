@@ -1,3 +1,222 @@
+## 2026-12-19 | LOCAL-P296 integration review
+
+Reviewed 82e9ac638963546e1b44c58ea91daf7a81a4c014 through
+78859256ec532f25014f0d35186da9c9f4a8c9cd on fix/896-goal-admission.
+Tested an archive of the latter with Python 3.12.13, PYTHONPATH=src:tests
+and Ruff 0.14.2. The following local checks passed (210 focused tests).
+
+```
+python -m ruff check --select F821,F822,F823 src scripts tests .codex/hooks
+python -m compileall -q src tests .codex/hooks
+python scripts/check_native_expiry_artifact.py
+python scripts/check_policy_wiring.py
+python tests/run_unit_tests.py test_goal_supervision test_goal_engagement test_goal_limits_cli test_goal_limits_mcp test_goal_notices test_goal_watcher test_goal_watcher_restart_faults test_enforcement_permissions test_session_permissions test_mcp_catalog test_goal_maintenance test_goal_recovery test_goal_renewal test_goal_time test_goal_usage test_native_clock test_native_queue_clock test_linux_clock test_native_protocol_large_response test_governor test_ci_scope
+```
+
+A temporary pip install --no-deps lacked MCP. With repository dependencies
+on the temporary interpreter's search path and the package verified under
+the temporary prefix, PYTHONPATH=tests installed/bin/python -m unittest
+test_goal_limits_mcp test_goal_limits_cli passed four tests.
+Local coverage omits Python 3.11, full discovery, release jobs and live services.
+Shared native socket close now respects the remaining timeout across callers.
+The review found no blocking standards or admission issues. This closes
+LOCAL-P296 on integration and leaves #896 open.
+
+## 2026-12-19 | LOCAL-P296 fourth review repairs
+
+Local changes on research/896-access-model at 82e9ac638963546e1b44c58ea91daf7a81a4c014.
+Python 3.12.13 from /home/ecochran76/workspace.local/codex-wake/.venv/bin with PYTHONPATH=src:tests.
+Each focused case failed before its repair and passed afterward.
+
+```
+python -m unittest test_enforcement_permissions.EnforcementPermissionTests.test_mcp_refuses_permission_activation_during_routing
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_mcp_storage_failure_after_receipt_requires_reconciliation
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_timeout_during_tightening_does_not_claim_old_lease
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_show_limits_clock_transport_to_call_budget
+python -m unittest test_native_protocol_large_response.NativeLargeResponseTests.test_rpc_timeout_after_write_does_not_replay
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_unacknowledged_lease_does_not_announce_activation
+```
+
+A newly active permission policy requires verified identity. Storage errors
+after an attempted write require reconciliation. A new guard revision stays
+held until acknowledged. Failed guard acquisition publishes no activation.
+StableTime transport and native WebSocket close use the remaining budget.
+The close limit applies to other native requests too. Blocking system calls
+can still overrun cooperative deadlines.
+
+```
+python -m unittest test_goal_supervision
+python -m unittest test_goal_engagement test_goal_limits_cli test_goal_limits_mcp test_goal_notices test_goal_watcher test_goal_watcher_restart_faults
+python -m unittest test_enforcement_permissions test_session_permissions test_mcp_catalog test_goal_maintenance
+python -m unittest test_goal_recovery test_goal_renewal test_goal_time test_goal_usage
+python -m unittest test_native_clock test_native_queue_clock test_linux_clock test_native_protocol_large_response test_governor
+```
+
+Passed 52, 22, 47, 44 and 44 tests respectively. Three timeout subcases
+initially failed because the transport and supervision used different test
+clocks. Reran supervision with a shared simulated clock. The recovery
+fixture assertion and SDK warnings persist. The base protocol module also
+logged three connection errors while passing all 13 tests.
+The planning audit reported 12 existing problems, none for P296.
+Local focused checks only. Full suite, installed acceptance and integration remain open.
+
+## 2026-12-19 | LOCAL-P296 third review repairs
+
+Local edits on research/896-access-model at 82e9ac638963546e1b44c58ea91daf7a81a4c014.
+Used the same interpreter, PYTHONPATH and four isolated test groups as below.
+All four focused groups passed (48, 22, 46, 44). The recovery fixture
+handler assertion previously observed on base and the SDK warnings remain.
+No comprehensive suite, installation or live calls.
+
+Red then green commands
+
+```
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_activation_timeout_retains_matching_enrollment
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_explicit_mcp_identifier_parity
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_verified_successor_inherits_allocation_without_operator_selection
+```
+
+Both grant kinds initially showed held after a timeout immediately after
+activation publication. Enrollment now persists the event ID before the notice.
+An independent timeout probe after receipt replacement but before notice
+publication returned effect_uncertain, armed, activation unavailable, zero
+notices for both kinds. The writes are ordered, not atomic. Inspect before retry.
+
+The explicit identifier test exposed three false accepts and a false denial.
+Dash-prefixed identifiers now use the CLI argument definitions in process.
+192 comparisons matched the base parser across 24 spellings, four fields
+and two verbs. No CLI command executes during this check.
+
+All five successor cases initially opened the policy twice. Enrollment now
+reads it once, revalidates the predecessor allocation separately and refuses
+a changed policy file before inheritance. The fixture revoked policy during
+admission to check that refusal. No policy is retained across requests.
+
+Additional characterization passed without a production change.
+
+```
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_delegated_timeout_preserves_original_allocation_window
+```
+
+After a delegated allocation write, expiry can leave membership without
+a caller receipt. A later request cannot increase the cap and enrollment
+continues from the original deadline in the disposable fixture.
+
+## 2026-12-19 | LOCAL-P296 second review repairs
+
+Uncommitted research/896-access-model on 82e9ac638963546e1b44c58ea91daf7a81a4c014.
+Same local interpreter, PYTHONPATH and four focused shards as below.
+All four shards passed (46, 22, 46, 44). The known recovery fixture
+handler assertion and SDK warnings remain. No comprehensive or live run.
+No CLI subprocess restored. The MCP branch measures 57 lines versus 66.
+
+Red then green through the MCP runner with disposable roots.
+
+```
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_expired_mcp_admission_never_publishes
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_explicit_mcp_identifier_parity
+```
+
+The deadline case first armed after clock admission had run out of time.
+A second run with a delayed failing clock returned goal_limits_unavailable.
+Both now return effect_uncertain with reconciliation required. Inspection
+shows no enrollment or notice. The original 0.4-second delayed accounting
+probe with a 0.2-second budget also returned effect_uncertain and a fresh
+show returned not_enrolled. Deadlines remain cooperative. A blocking
+operation can return late and a completed write cannot be rolled back.
+
+The identifier test initially failed for all twelve option-like arguments
+and the subsequent enrollment check. The explicit path now rejects those
+values. A table of 15 strings including lone dashes, negative numbers,
+options and spaces matched the base CLI parser in 120 comparisons across
+four identifier fields and two verbs. The MCP test also covers readiness.
+No changes to the inherited allocation lookup or permission routing.
+
+## 2026-12-19 | LOCAL-P296 review repairs
+
+Uncommitted on research/896-access-model at base
+82e9ac638963546e1b44c58ea91daf7a81a4c014. The MCP goal-limits branch
+now measures 55 lines versus 66 on base. No installed changes.
+Same interpreter and PYTHONPATH as the initial P296 entry below.
+
+Red then green commands, in order. The first ran for each argument change.
+
+```
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_explicit_caller_enrolls_in_process_and_revocation_holds_changes
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_inspection_requires_identity_before_policy_access
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_mcp_lock_timeout_releases_runner_without_late_enrollment
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_mcp_native_wait_uses_remaining_call_budget
+```
+
+The first test caught assignment_id failing with TypeError and then
+60.0 checkpoint seconds arming an explicit grant. Eight isolated set
+comparisons against git archive HEAD src tests matched after repair.
+Both grant kinds armed for default and integer seconds. Only explicit
+accepted assignment_id and only delegated accepted integral float
+seconds. The fixture pinned the same clock in the base CLI and runner.
+
+Missing metadata plus a missing policy exposed the path for notices and
+diagnose. Both now verify identity first. A held maintenance lock exceeded
+the test's outer two-second guard. A native call received about one second
+against a 0.2-second call budget. In-process set and show now share the
+remaining per-request budget across nested supervision locks and native
+RPC waits. Read timeout returns operation_timeout and set timeout requires
+reconciliation. No abandoned enrollment thread or CLI retry. This is
+cooperative and cannot forcibly interrupt arbitrary blocking filesystem
+calls. A successor's separate inherited grant still verifies its allocation
+and host paths. No grant cache was introduced.
+
+Reran the four focused commands in the next entry as independent shards.
+44 + 22 + 46 + 44 passed. The previously reproduced recovery fixture
+assertion and unlisted-tool SDK warnings remain. No live tests or full suite.
+
+## 2026-12-19 | LOCAL-P296 goal-limit admission
+
+Local uncommitted work on research/896-access-model, base
+82e9ac638963546e1b44c58ea91daf7a81a4c014. Review and integration pending.
+No installed runtime changes. MCP goal-limits branch measured from the
+group condition to the last nonblank line before grok, 66 to 51 lines.
+Used disposable roots, fixture native endpoints and a marker CLI.
+
+Commands below used PYTHONPATH=src:tests with Python 3.12.13 from
+/home/ecochran76/workspace.local/codex-wake/.venv/bin/python.
+Each initial failure passed after its corresponding change.
+
+```
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_delegated_inspection_checks_identity_before_not_enrolled
+python -m unittest test_goal_supervision.GoalSupervisionTests.test_mcp_notices_use_one_current_grant_and_require_native_identity
+python -m unittest test_goal_limits_mcp
+python -m unittest test_goal_maintenance.GoalMaintenanceTests.test_missing_maintenance_policy_returns_held_without_a_caller
+```
+
+Red observations in order were missing identity rejection, two policy reads,
+a subprocess returning success for an over-cap request, and maintenance
+error handling assuming a caller ID. A further assertion caught a path
+in that callerless diagnostic. The shared error formatter now preserves
+the bounded CLI diagnostic.
+
+Final local runs passed 41, 22, 46 and 44 tests respectively.
+
+```
+python -m unittest test_goal_supervision
+python -m unittest test_goal_engagement test_goal_limits_cli test_goal_limits_mcp test_goal_notices test_goal_watcher test_goal_watcher_restart_faults
+python -m unittest test_enforcement_permissions test_session_permissions test_mcp_catalog test_goal_maintenance
+python -m unittest test_goal_recovery test_goal_renewal test_goal_time test_goal_usage
+```
+
+The last group logged a WebSocket fixture assertion. Repeating those 44
+tests against archived base source and tests reproduced the handler
+assertion during operator allocation recovery with a passing suite.
+The active planning audit still reports 12 older findings, none for P296.
+
+Compared CommandRunner success/refusal against archived base source for
+show, readiness, notices, diagnose and over-cap set across two grant kinds
+and absent, mismatched and valid metadata. All 30 outcomes matched.
+A Python call profile over the ten valid-metadata cases saw one grant
+load each and one native verification wherever required. Explicit show,
+readiness and set required no native verification, as before. These probes
+do not cover separate predecessor grants or live service behavior.
+
 ## 2026-12-17 | Bastion pilot issuer moved to merged split-ingress release
 
 Operator approved installing the merged release on Bastion's pilot. Wheel built

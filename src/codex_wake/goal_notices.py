@@ -55,24 +55,9 @@ def list_notices(root, thread_id):
     return [event for path in sorted(paths) if (event := _read(path))['identity']['thread_id'] == thread_id]
 
 
-def record_notice(root, receipt, kind, *, controller=None):
-    """Retain one semantic event across repeated polls and watcher restarts."""
-    from .goal_supervision import _lock, _name, _save
-    if kind not in KINDS:
-        raise ValueError('unsupported supervision notice kind')
-    _name(receipt['thread_id'])
-    if kind == 'engagement':
-        acknowledgement = receipt.get('poll_ack') or {}
-        generation = (controller or {}).get('generation', receipt.get('controller_generation'))
-        if (acknowledgement.get('enrollment_revision') != receipt.get('enrollment_revision')
-                or not generation or acknowledgement.get('controller_generation') != generation
-                or receipt.get('accounting', {}).get('state') != 'qualified'
-                or receipt.get('state') not in ('armed', 'checkpoint_requested')):
-            raise ValueError('engagement notice requires qualified first-poll acknowledgement')
+def notice_identity(receipt, kind):
+    """Derive the stable link before publishing either record."""
     stop = receipt.get('first_stop') or {}
-    if kind=='recovery' and receipt.get('recovery_events'):
-        recovery=receipt['recovery_events'][-1]
-        receipt=dict(receipt,active_stop_id=recovery['stop_episode_id'],reason=recovery['reason'])
     identity = dict(thread_id=receipt['thread_id'], allocation_id=receipt['allocation_id'],
         generation=receipt['generation'], enrollment_revision=receipt.get('enrollment_revision', 1),
         kind=kind,governor_revision=receipt.get('governor_revision',0),
@@ -88,6 +73,27 @@ def record_notice(root, receipt, kind, *, controller=None):
         # Captured turns may be refined by later control readback in this episode.
         stable_identity.pop('work_turns',None)
     event_id = 'notice_' + hashlib.sha256(json.dumps(stable_identity, sort_keys=True).encode()).hexdigest()
+    return identity, event_id
+
+
+def record_notice(root, receipt, kind, *, controller=None):
+    """Retain one semantic event across repeated polls and watcher restarts."""
+    from .goal_supervision import _lock, _name, _save
+    if kind not in KINDS:
+        raise ValueError('unsupported supervision notice kind')
+    _name(receipt['thread_id'])
+    if kind == 'engagement':
+        acknowledgement = receipt.get('poll_ack') or {}
+        generation = (controller or {}).get('generation', receipt.get('controller_generation'))
+        if (acknowledgement.get('enrollment_revision') != receipt.get('enrollment_revision')
+                or not generation or acknowledgement.get('controller_generation') != generation
+                or receipt.get('accounting', {}).get('state') != 'qualified'
+                or receipt.get('state') not in ('armed', 'checkpoint_requested')):
+            raise ValueError('engagement notice requires qualified first-poll acknowledgement')
+    if kind=='recovery' and receipt.get('recovery_events'):
+        recovery=receipt['recovery_events'][-1]
+        receipt=dict(receipt,active_stop_id=recovery['stop_episode_id'],reason=recovery['reason'])
+    identity, event_id = notice_identity(receipt, kind)
     directory = _directory(root)
     with _lock(directory, event_id):
         path = _path(directory, event_id)

@@ -31,6 +31,30 @@ class EnforcementPermissionTests(unittest.TestCase):
         return PermissionStore(root,now=lambda:NOW).configure(policy or {'version':1},
             Principal('operator','operator'),expected_revision=revision)
 
+    def test_mcp_refuses_permission_activation_during_routing(self):
+        from codex_wake.mcp_server import CommandRunner
+        for verb in ('show','readiness','set'):
+            with self.subTest(verb=verb), tempfile.TemporaryDirectory() as tmp:
+                root,policy,_,native,_=self.fixture(tmp)
+                runner=CommandRunner(wake_root=root,goal_limits_root=root,goal_limits_policy=policy)
+                args=dict(caller_thread_id=THREAD,task_id='unverified-task')
+                if verb=='set':
+                    args.update(token_limit=100,time_limit_seconds=120)
+                active=PermissionStore.active
+                def activate_after_check(store):
+                    was_active=active(store)
+                    if not was_active:
+                        with patch.object(PermissionStore,'active',active):
+                            self.configure(root,{'version':1,'global':{'actions':{
+                                'session.inspect':'allow','enforcement.enroll':'allow'}}})
+                    return was_active
+                with patch.object(PermissionStore,'active',activate_after_check):
+                    value,failed=runner.call('wake_goal_limits_'+verb,args,native_context=native_context())
+                self.assertTrue(failed)
+                self.assertEqual(value['error']['code'],'permission_identity_unverified')
+                self.assertFalse(value['effect_attempted'])
+                self.assertFalse(native['calls'])
+
     def test_explicit_enrollment_deny_blocks_public_supervision_without_effect(self):
         with tempfile.TemporaryDirectory() as tmp:
             root,policy,_,native,_=self.fixture(tmp)

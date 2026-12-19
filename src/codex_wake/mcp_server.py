@@ -654,16 +654,17 @@ class CommandRunner:
                     from .permission_enforcement import verified_tasks
                     from .harness_mcp import controller_tasks
                     thread=arguments['caller_thread_id']
-                    verified_native_caller(native_context,thread)
-                    _grant(self.goal_limits_policy,thread,arguments.get('allocation_id'),root=goal_root)
+                    if verb in ('watcher-status','start-watcher'):
+                        verified_native_caller(native_context,thread)
+                        _grant(self.goal_limits_policy,thread,arguments.get('allocation_id'),root=goal_root)
                     if verb=='watcher-status':return watcher_status(goal_root),False
                     if verb=='notices':
                         from .goal_notice_commands import execute
                         return execute(goal_root,self.goal_limits_policy,thread,event_id=arguments.get('event_id'),
-                            allocation_id=arguments.get('allocation_id'),native_context=native_context),False
+                            allocation_id=arguments.get('allocation_id'),native_context=native_context or {}),False
                     if verb=='diagnose':
                         from .goal_supervision import diagnose
-                        return diagnose(goal_root,self.goal_limits_policy,thread,arguments.get('allocation_id'),native_context=native_context),False
+                        return diagnose(goal_root,self.goal_limits_policy,thread,arguments.get('allocation_id'),native_context=native_context or {}),False
                     tasks=verified_tasks(goal_root,thread,arguments.get('task_id'),arguments.get('assignment_id'),
                         controller_tasks=controller_tasks(self,thread))
                     result=start_watcher(goal_root,principal=Principal(thread,tasks=tasks),
@@ -680,34 +681,29 @@ class CommandRunner:
                         goal_limits_root=str(goal_root),goal_limits_policy=str(self.goal_limits_policy),
                         harness_policy=str(self.harness_policy) if self.harness_policy else None))
                 return self._execute([sys.executable,'-m','codex_wake.permission_enforcement'],arguments,readonly,json.dumps(packet))
-            # Native owns the stdio connection and request _meta. Model tool
-            # arguments cannot select a host policy, transport or caller binding.
+            # This route has no verified task principal. If permissions become
+            # active, principal_for must reject the missing proof instead of
+            # deriving a principal from thread metadata alone.
+            from .permission_enforcement import NO_TASK_PROOF
+            from .goal_supervision import enroll, show, request_budget
+            budget = None
             try:
-                from .goal_supervision import _grant, verified_native_caller, enroll, show
-                grant=_grant(self.goal_limits_policy,arguments['caller_thread_id'],arguments.get('allocation_id'),root=goal_root)
-                if grant.get('host_delegated'):
-                    verified_native_caller(native_context,arguments['caller_thread_id'])
+                with request_budget(self.call_timeout) as budget:
                     if verb=='set':
-                        value=enroll(goal_root,self.goal_limits_policy,native_context=native_context,**arguments)
-                    else:
-                        value=show(goal_root,self.goal_limits_policy,arguments['caller_thread_id'],arguments.get('allocation_id'))
-                    return value, verb=='set' and value.get('state') not in ('armed','checkpoint_requested','inactive')
+                        value=enroll(goal_root,self.goal_limits_policy,native_context=native_context or {},
+                            permission_principal=NO_TASK_PROOF,**arguments)
+                        return value,value.get('state') not in ('armed','checkpoint_requested','prepared','inactive')
+                    return show(goal_root,self.goal_limits_policy,arguments['caller_thread_id'],
+                        arguments.get('allocation_id'),native_context=native_context or {},
+                        permission_principal=NO_TASK_PROOF,scope_ids=(arguments.get('task_id'),arguments.get('assignment_id'),
+                                   arguments.get('operation_id'))),False
             except Exception as exc:
-                # Legacy admission keeps its public CLI diagnostics. Delegated
-                # callers must never fall back to an unbound claimed identity.
-                try:
-                    from .goal_supervision import _load_grant
-                    delegated=_load_grant(self.goal_limits_policy,arguments['caller_thread_id'],arguments.get('allocation_id'),root=goal_root).get('host_delegated')
-                except Exception:
-                    delegated=False
-                if delegated:
-                    from .goal_readiness import explain_error
-                    return explain_error(exc),True
-            command = [*self.cli, '--wake-root', str(goal_root), group, verb,
-                       '--policy', str(self.goal_limits_policy), '--json']
-            for key, value in arguments.items():
-                command += ['--' + key.replace('_', '-'), str(value)]
-            return self._execute(command, arguments, readonly)
+                if isinstance(exc,TimeoutError) or (budget and budget.write_attempted):
+                    return {"error":{"code":"operation_timeout" if readonly else "effect_uncertain"},
+                            "reconciliation_required":not readonly},True
+                from .goal_readiness import explain_error
+                return explain_error(exc,caller_thread_id=arguments['caller_thread_id']),True
+
         if group == 'grok':
             if arguments.get('busy_policy','wait') != 'wait':
                 return {'error':{'code':'busy_policy_unsupported'}}, True

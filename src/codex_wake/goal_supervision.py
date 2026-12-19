@@ -4,6 +4,7 @@ This module requests checkpoints, pauses goals and interrupts exact turns. It
 never kills a shared executor, promises tool termination, or renews an allocation.
 """
 from contextlib import contextmanager
+from contextvars import ContextVar
 import fcntl
 import hashlib
 import json
@@ -15,6 +16,7 @@ import stat
 import tempfile
 import time
 from uuid import UUID, uuid4
+from types import SimpleNamespace
 
 from .native_protocol import native_request
 from .process import boot_id_value, process_exists, process_identity
@@ -43,6 +45,10 @@ def _save(path,value):
     try:
         with os.fdopen(descriptor,'w') as stream:
             json.dump(value,stream,sort_keys=True);stream.flush();os.fsync(stream.fileno())
+        _check_request_deadline()
+        budget = _request_budget.get()
+        if budget is not None:
+            budget.write_attempted = True
         os.replace(temporary,path)
         descriptor=os.open(path.parent,os.O_RDONLY)
         try:os.fsync(descriptor)
@@ -51,11 +57,57 @@ def _save(path,value):
         if os.path.exists(temporary):os.unlink(temporary)
 
 
+# Nested receipt and allocation locks share the request budget. Operators
+# and the independent watcher retain their existing blocking behavior.
+_request_budget = ContextVar("goal_request_budget", default=None)
+
+
+def _deadline():
+    budget = _request_budget.get()
+    return budget.deadline if budget is not None else None
+
+
+def _check_request_deadline():
+    deadline = _deadline()
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("goal supervision request deadline exceeded")
+
+
+@contextmanager
+def request_budget(seconds):
+    from .native_clock import transport_deadline
+    budget = SimpleNamespace(deadline=time.monotonic() + seconds, write_attempted=False)
+    token = _request_budget.set(budget)
+    clock_token = transport_deadline.set(budget.deadline)
+    try:
+        yield budget
+    except Exception:
+        _check_request_deadline()
+        raise
+    else:
+        _check_request_deadline()
+    finally:
+        transport_deadline.reset(clock_token)
+        _request_budget.reset(token)
+
+
 @contextmanager
 def _lock(directory,name):
     descriptor=os.open(directory/(name+'.lock'),os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     with os.fdopen(descriptor,'a') as stream:
-        fcntl.flock(stream,fcntl.LOCK_EX)
+        deadline = _deadline()
+        if deadline is None:
+            fcntl.flock(stream,fcntl.LOCK_EX)
+        else:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("goal supervision lock deadline exceeded")
+                try:
+                    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(min(remaining, 0.01))
         yield
 
 
@@ -106,7 +158,7 @@ def _delegated_grant(policy,thread,allocation_id,root):
     return grant
 
 
-def _load_grant(policy_path,thread,allocation_id=None,root=None):
+def _read_policy(policy_path):
     path=Path(policy_path).absolute();_private(path)
     if path!=path.resolve():raise ValueError('policy cannot traverse symlinks')
     def unique(pairs):
@@ -115,7 +167,12 @@ def _load_grant(policy_path,thread,allocation_id=None,root=None):
             if key in result:raise ValueError('duplicate host policy key')
             result[key]=value
         return result
-    policy=json.loads(path.read_text(),object_pairs_hook=unique)
+    with path.open() as stream:
+        revision=os.fstat(stream.fileno())
+        return json.load(stream,object_pairs_hook=unique),revision
+
+
+def _resolve_grant(policy,thread,allocation_id,root):
     version=policy.get('version')
     if type(version) is not int or version not in (1,2):raise ValueError('unsupported goal limits policy')
     callers=policy['callers'] if version==1 else policy.get('callers',{})
@@ -145,7 +202,12 @@ def _load_grant(policy_path,thread,allocation_id=None,root=None):
 
 
 def _grant(policy_path,thread,allocation_id=None,root=None):
-    try:return _load_grant(policy_path,thread,allocation_id,root)
+    policy,_=_read_policy(policy_path)
+    return _policy_grant(policy,thread,allocation_id,root)
+
+
+def _policy_grant(policy,thread,allocation_id,root):
+    try:return _resolve_grant(policy,thread,allocation_id,root)
     except (KeyError,TypeError,AttributeError) as exc:raise ValueError('host caller grant unavailable or malformed') from exc
 
 
@@ -184,7 +246,13 @@ def _public(receipt):
 
 
 def _request(grant,method,params):
-    return native_request(grant['app_server'],grant['codex_path'],method,params,grant['rpc_timeout'])
+    timeout = grant['rpc_timeout']
+    deadline = _deadline()
+    if deadline is not None:
+        timeout = min(timeout, deadline - time.monotonic())
+        if timeout <= 0:
+            raise TimeoutError('goal supervision request deadline exceeded')
+    return native_request(grant['app_server'],grant['codex_path'],method,params,timeout)
 
 
 class NativeObservationUnavailable(ValueError):
@@ -203,6 +271,9 @@ def _native(grant,thread):
             if remaining<=0:raise TimeoutError('native observation budget exhausted')
             return _request(dict(grant,rpc_timeout=remaining),method,params)
         except Exception as exc:
+            request_end = _deadline()
+            if isinstance(exc, TimeoutError) and request_end is not None and request_end <= deadline:
+                raise
             raise NativeObservationUnavailable(method,type(exc).__name__,time.monotonic()-started) from exc
     goal=observe('thread/goal/get',dict(threadId=thread))['goal']
     native=observe('thread/read',dict(threadId=thread,includeTurns=False))['thread']
@@ -491,11 +562,21 @@ def _controller_clock():
         return None
 
 
-def show(root,policy_path,caller_thread_id,allocation_id=None,*,permission_principal=None,native_context=None):
+def show(root,policy_path,caller_thread_id,allocation_id=None,*,permission_principal=None,native_context=None,require_native=False,scope_ids=()):
     from .permission_enforcement import principal_for, authorize, describe
     principal=principal_for(root,caller_thread_id,native_context=native_context,principal=permission_principal)
     if principal:authorize(root,"session.inspect",principal)
+    # Operator inspection omits context. MCP supplies {} when metadata is missing.
+    # Notices require proof even for explicit grants. An active principal already has it.
+    if principal is None and require_native:
+        verified_native_caller(native_context,caller_thread_id)
     name=_name(caller_thread_id);grant=_grant(policy_path,caller_thread_id,allocation_id,root)
+    if principal is None and not require_native and native_context is not None:
+        if grant.get('host_delegated'):
+            verified_native_caller(native_context,caller_thread_id)
+        else:
+            from .goal_limits_cli import check_explicit_identifiers
+            check_explicit_identifiers('show',allocation_id,*scope_ids)
     directory=_directory(root);path=directory/(name+'.json')
     if not path.exists():
         controller=_heartbeat(directory)
@@ -585,8 +666,11 @@ def diagnose(root,policy_path,caller_thread_id,allocation_id=None,*,permission_p
     from .permission_enforcement import principal_for,authorize
     principal=principal_for(root,caller_thread_id,native_context=native_context,principal=permission_principal)
     if principal:authorize(root,'session.inspect',principal)
+    if principal is None and native_context is not None:
+        verified_native_caller(native_context,caller_thread_id)
     grant=_grant(policy_path,caller_thread_id,allocation_id,root)
-    if grant.get('host_delegated'):verified_native_caller(native_context,caller_thread_id)
+    if native_context is None and grant.get('host_delegated'):
+        verified_native_caller(native_context,caller_thread_id)
     goal,active=_native(grant,caller_thread_id)
     from .goal_usage import observe_usage
     if not goal:
@@ -610,11 +694,22 @@ def diagnose(root,policy_path,caller_thread_id,allocation_id=None,*,permission_p
 
 def enroll(root,policy_path,caller_thread_id,token_limit,time_limit_seconds,
            checkpoint_token_percent=5,checkpoint_seconds=60,token_accounting=None,
-           allocation_id=None,native_context=None,permission_principal=None,task_id=None,operation_id=None,session_scope=False,prepare_only=False,activation_baseline=False,requires_native_guard=False,replace_advisory=False):
+           allocation_id=None,native_context=None,permission_principal=None,task_id=None,operation_id=None,session_scope=False,prepare_only=False,activation_baseline=False,requires_native_guard=False,replace_advisory=False,assignment_id=None):
     from .permission_enforcement import principal_for,authorize,enrollment_action
     principal=principal_for(root,caller_thread_id,native_context=native_context,principal=permission_principal)
-    name=_name(caller_thread_id);grant=_grant(policy_path,caller_thread_id,allocation_id,root)
+    name=_name(caller_thread_id)
+    policy,revision=_read_policy(policy_path)
+    grant=_policy_grant(policy,caller_thread_id,allocation_id,root)
     binding=verified_native_caller(native_context,caller_thread_id) if grant.get('host_delegated') else None
+    # Only the explicit grant route accepted this CLI field without using it.
+    if binding and assignment_id is not None:
+        raise ValueError("host-delegated enrollment does not accept assignment_id")
+    # The explicit route previously parsed checkpoint seconds as CLI integer text.
+    if not binding and native_context is not None and principal is None:
+        from .goal_limits_cli import check_explicit_identifiers
+        check_explicit_identifiers('set',allocation_id,task_id,assignment_id,operation_id)
+        if type(checkpoint_seconds) is not int:
+            raise ValueError("explicit grant requires integer checkpoint seconds")
     for key,value,maximum in [('tokens',token_limit,grant['max_tokens']),('seconds',time_limit_seconds,grant['max_seconds'])]:
         if type(value) is not int or not 0<value<=maximum:raise ValueError('requested '+key+' exceed host allocation')
     if type(checkpoint_token_percent) not in (int,float) or not math.isfinite(checkpoint_token_percent) or not 0<=checkpoint_token_percent<=100:
@@ -706,6 +801,7 @@ def enroll(root,policy_path,caller_thread_id,token_limit,time_limit_seconds,
             clock_previous=retained_allocation
         from .goal_time import admit, relative
         now,time_fields=admit(clock_previous,allow_counter=allow_counter)
+        _check_request_deadline()
         from .goal_time import controller_compatible, singleton_held
         controller=_heartbeat(directory)
         new_semantics=relative(time_fields) or session_scope and goal is None
@@ -787,7 +883,14 @@ def enroll(root,policy_path,caller_thread_id,token_limit,time_limit_seconds,
                 if predecessor.get('task_window'):
                     receipt.update(task_window=predecessor['task_window'],
                         task_owner_thread_id=predecessor.get('task_owner_thread_id',parent))
-                inherited=_grant(policy_path,caller_thread_id,predecessor['allocation_id'],root)
+                # Resolve the inherited allocation independently from the same
+                # request's policy. Never carry a changed policy across admission.
+                current=Path(policy_path).lstat()
+                if (not os.path.samestat(current,revision) or
+                        current.st_ctime_ns!=revision.st_ctime_ns or
+                        current.st_mtime_ns!=revision.st_mtime_ns):
+                    raise ValueError('host policy changed during successor enrollment')
+                inherited=_policy_grant(policy,caller_thread_id,predecessor['allocation_id'],root)
                 if any(inherited[key]!=grant[key] for key in ('app_server','codex_home','codex_path')):
                     raise ValueError('cross-native successor allocation is unsupported')
                 # This remains the caller's explicit supervision request. Select
@@ -827,6 +930,7 @@ def enroll(root,policy_path,caller_thread_id,token_limit,time_limit_seconds,
                 _save(path,receipt)
             return _public(receipt)
         observation=fresh_usage if prepare_only and (not retained_allocation or session_scope and not old) else _usage(receipt)
+        _check_request_deadline()
         if prepare_only and receipt.get('activation_baseline') and not old:
             observation=dict(observation,used_tokens=0,charges={})
         # Enrollment is not admitted until the first complete observation is
@@ -884,8 +988,7 @@ def enroll(root,policy_path,caller_thread_id,token_limit,time_limit_seconds,
         if watcher_setup is not None:receipt['watcher_setup']=watcher_setup
         if (goal is not None or not session_scope) and (goal or {}).get('status') not in NATIVE_GOAL_STATUSES:
             hold('native_goal_state_unknown')
-        _record_supervision_notice(path,receipt,'activation',controller)
-        _save(path,receipt)
+        guarded=True
         if receipt.get('requires_native_guard'):
             from .goal_native_guard import arm
             exhausted=receipt.get('first_stop',{}).get('reason') in ('allocation_exhausted','task_exhausted','continuation_held')
@@ -897,10 +1000,27 @@ def enroll(root,policy_path,caller_thread_id,token_limit,time_limit_seconds,
                 and guard_qualified(receipt))
             if retain_guard:guarded=True
             elif not receipt.get('stop_latched') or exhausted:
+                # arm persists its intent before contacting the runtime. That
+                # revision cannot claim enforcement until acknowledgement.
+                state,reason=receipt['state'],receipt.get('reason')
+                receipt.update(state='held',reason='native_guard_pending')
+                receipt.get('notice_ids',{}).pop('activation',None)
                 guarded=arm(path,receipt,force=True,stop=bool(receipt.get('stop_latched')))
+                if guarded:
+                    receipt.update(state=state,reason=reason)
             else:guarded=False
             if not guarded:
                 receipt.update(state='held',reason=receipt.get('native_guard',{}).get('reason','native_guard_unavailable'))
+        # Publish the enrollment first. A missing linked notice is reported
+        # as unavailable, but a visible activation must have a durable owner.
+        if guarded:
+            from .goal_notices import notice_identity
+            _,event_id=notice_identity(receipt,'activation')
+            receipt.setdefault('notice_ids',{})['activation']=event_id
+        _save(path,receipt)
+        if guarded:
+            _record_supervision_notice(path,receipt,'activation',controller)
+            if receipt.get('notice_record_error'):
                 _save(path,receipt)
         from .goal_readiness import engagement
         from .goal_notices import governor_status
@@ -1038,6 +1158,7 @@ def _first_stop(path,receipt,reason):
 
 
 def _record_supervision_notice(path,receipt,kind,controller=None):
+    _check_request_deadline()
     # Local durable intent only. Delivery is a separate worker so native/UI
     # failure cannot delay this campaign's or a peer's pause/interrupt.
     try:

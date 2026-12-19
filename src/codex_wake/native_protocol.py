@@ -66,14 +66,18 @@ def native_request(endpoint, codex, method, params, timeout, *, verify_connectio
                         raise NativeHealthDeadline('native foreground loop deadline expired')
                     raise WakeError('native lifecycle request rejected: ' + name)
                 return result['result']
-        initialization = request(1, 'initialize', {'clientInfo': {'name': 'codex_wake_lifecycle', 'version': __version__},
-                                  'capabilities': {'experimentalApi': True}})
-        ws.send(json.dumps({'method': 'initialized'}))
-        if verify_connection is not None and verify_connection(ws, initialization) is False:
-            return None
-        result=request(2, method, params)
-        if observe_result is not None:observe_result(ws,result)
-        return result
+        try:
+            initialization = request(1, 'initialize', {'clientInfo': {'name': 'codex_wake_lifecycle', 'version': __version__},
+                                      'capabilities': {'experimentalApi': True}})
+            ws.send(json.dumps({'method': 'initialized'}))
+            if verify_connection is not None and verify_connection(ws, initialization) is False:
+                return None
+            result=request(2, method, params)
+            if observe_result is not None:observe_result(ws,result)
+            return result
+        finally:
+            # Closing the socket shares the original call deadline.
+            ws.close_timeout = max(0, min(1, remaining_budget()))
 
 
 def _protective_target(connection,row):

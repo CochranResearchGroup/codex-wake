@@ -29,6 +29,13 @@ class GoalMaintenanceTests(unittest.TestCase):
             'goal-limits','prepare-maintenance','--policy',str(policy),'--seconds',str(seconds),'--json'],
             capture_output=True,text=True,timeout=5)
 
+    def test_missing_maintenance_policy_returns_held_without_a_caller(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result=self.prepare(Path(directory),Path(directory)/'missing.json')
+            self.assertEqual(result.returncode,2,result.stderr)
+            self.assertEqual(json.loads(result.stdout)['state'],'held')
+            self.assertNotIn(directory,result.stdout)
+
     def test_explicit_prepare_retains_original_host_counter_window_and_protective_exit(self):
         from copy import deepcopy
         from codex_wake.goal_maintenance import prepare,authorize_exit,admission_guard,replacement_observed
