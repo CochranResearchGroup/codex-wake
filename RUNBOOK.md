@@ -1,3 +1,36 @@
+## 2026-12-19 | LOCAL-P297 slice 2 checkpoint
+
+Base 3287e7391c848a129900378892575ddf09544269 (PR #915).
+Local source 1d610d5fdc883ebed1603edea9b199e486cb934d declares
+environment.discovery, environment.agents, wakes.intents and
+wakes.schedules at registration. No public name changes.
+The native session mode test first failed on wake_wakes_intents_after.
+Contract comparison caught missing effect descriptions on three binding
+tools. Fixed command contract lookup and added regression coverage.
+
+Using the slice 1 Python environment, repeated the four main test groups
+below (65, 75, 84, 49 passed) and extended the last group during development.
+
+```
+python tests/run_unit_tests.py test_command_contract test_session_bindings test_unified_bulk test_unified_connectors test_local_controller_server test_controller_auth test_wake_network_management
+python tests/run_unit_tests.py test_command_contract test_session_bindings
+python scripts/generate_unified_contract.py --check
+```
+
+Extended group 37 passed, one skipped. After the description fix the
+two modules passed all 12 tests including the new regression. Both
+generated references and the slice 1 Ruff checks passed. Compared
+335 native definitions and paths against the base allowing only the
+four group changes. Local contract, protected tools and read policies,
+portable client names, capabilities, metadata and network registry matched.
+No deployment or installed acceptance.
+
+P297 remains open. The portable client uses the protected names including
+wake_hosts_route outside the native cut. Shared translation still serves
+185 protected and 27 local aliases and grant lookups. Preserve these
+interfaces pending a controller migration decision. Primary retains p297
+for that decision and will retire the checkout after integration or archival.
+
 ## 2026-12-19 | LOCAL-P297 slice 1
 
 Primary isolated P276 edits in the main checkout by using p297 on
