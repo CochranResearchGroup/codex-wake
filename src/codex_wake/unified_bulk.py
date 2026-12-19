@@ -83,8 +83,7 @@ class BulkControls:
         return actor
 
     def _prepare(self,members,policies,inputs,intent):
-        from .controller_http import TOOLS,ProtectedOperations
-        from .controller_http import OWNERS
+        from .controller_http import OWNERS, TOOLS, ProtectedOperations
         from .controller_flow_retry import policy
         if not isinstance(members,list) or not 1<=len(members)<=16:raise InventoryError('invalid_membership','explicit frozen membership1..16 required')
         if not isinstance(inputs,dict) or '_bulk' in inputs or len(encoded(inputs).encode())>65536:raise InventoryError('invalid_bulk_input','bounded object inputs required')

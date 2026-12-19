@@ -42,7 +42,8 @@ def main():
         from codex_wake.managed_inventory import ManagedInventory, Observation
         inventory = ManagedInventory(root)
         for account in ('alice', 'bob'):
-            inventory.enroll(Observation('codex', 'account:' + account, 'synthetic-' + account, '/synthetic', 'ready', time.time(), 'native_metadata', {'pid': 123, 'start_ticks': 42, 'boot_id': 'synthetic'}, [], {}), operator=True)
+            clock = inventory.clock()
+            inventory.enroll(Observation('codex', 'account:' + account, 'synthetic-' + account, '/synthetic', 'ready', clock['utc']['upper'], 'native_metadata', {'pid': 123, 'start_ticks': 42, 'boot_id': 'synthetic'}, [], {}, clock_observation=clock), operator=True)
         process = subprocess.Popen([str(Path(sys.executable).parent / 'codex-wake'), '--wake-root', str(root), 'controller', 'serve', '--port', str(port)], env=env, cwd=directory, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         opener = build_opener(NoRedirect)
         def http(path, body=None, token=None, form=False):
@@ -100,7 +101,7 @@ def main():
                 'wake_operations_wait', 'wake_operations_stream'}
             call = dict(jsonrpc='2.0', id=3, method='tools/call', params={'name': 'wake_environment_resources_list', 'arguments': {}})
             assert canonical(json.loads(http('/mcp', call, token)[2])['result']['structuredContent']) == canonical(api)
-            assert http('/operations', dict(operation='runtime.input', arguments={}), token)[0] == 403
+            assert http('/operations', dict(operation='harnesses.runtime_controls.input', arguments={}), token)[0] == 403
             assert http('/operations', dict(operation='unknown', arguments={}), token)[0] == 400
             refresh = dict(grant_type='refresh_token', client_id=client['client_id'], refresh_token=tokens['refresh_token'], resource=resource)
             rotated = json.loads(http('/token', refresh, form=True)[2])
