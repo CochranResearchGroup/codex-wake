@@ -74,7 +74,7 @@ class ControllerNoticeTests(unittest.TestCase):
         args = build_parser().parse_args(['notices','list','--arguments','{"expected_target":{}}'])
         self.assertEqual(args.notice_verb,'list')
         for verb in ('publish','list','reconcile'):
-            name = 'wake_controller_notices_' + verb
+            name = 'wake_operations_notices_' + verb
             self.assertEqual(TOOLS[name][0],'notices.'+verb)
             self.assertEqual(SPECS['wake_operations_notices_'+verb][1],'notices.'+verb)
             self.assertIn('notices.'+verb,ProtectedOperations.READ_POLICIES)

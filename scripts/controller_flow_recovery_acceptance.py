@@ -20,6 +20,9 @@ from urllib.request import Request,urlopen
 from websockets.sync.server import unix_serve
 
 
+from codex_wake.controller_paths import PATHS
+from codex_wake.unified_contract import tool_name
+
 def main():
     import codex_wake
     from codex_wake.build_commands import owner_from_root
@@ -116,8 +119,8 @@ def main():
             endpoint_http='http://127.0.0.1:'+str(http.server_port)
             token_path=root/'token';token_path.write_text(token);token_path.chmod(0o600)
             def api(verb,args,mcp=False):
-                body=dict(operation='flows.'+verb,arguments=args)
-                if mcp:body=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_flows_'+verb,arguments=args))
+                body=dict(operation=PATHS['flows.' + verb], arguments=args)
+                if mcp:body=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=tool_name(PATHS['flows.' + verb]),arguments=args))
                 req=Request(endpoint_http+('/mcp' if mcp else '/operations'),data=json.dumps(body).encode(),
                     headers={'Content-Type':'application/json','Authorization':'Bearer '+token})
                 with urlopen(req) as response:value=json.load(response)
@@ -136,8 +139,8 @@ def main():
                 async with stdio_client(parameters) as (reader,writer):
                     async with ClientSession(reader,writer) as session:
                         await session.initialize()
-                        from codex_wake.unified_contract import canonical, tool_name
-                        answer=await session.call_tool(tool_name(canonical('flows.' + verb)),dict(args,caller_thread_id=sender),meta=meta)
+
+                        answer=await session.call_tool(tool_name(PATHS['flows.' + verb]),dict(args,caller_thread_id=sender),meta=meta)
                         assert not answer.is_error,answer
                         return json.loads(answer.content[0].text)['result']
             surfaces=dict(cli=lambda verb,args:cli('flows',verb,args),api=api,oauth_mcp=lambda verb,args:api(verb,args,True),

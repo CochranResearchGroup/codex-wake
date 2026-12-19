@@ -182,6 +182,6 @@ def protected_execute(arguments, root):
 
 
 def tool_specs():
-    return {'wake_controller_account_status': ('controller-account-status', 'accounts.status',
+    return {'wake_accounts_profiles_status': ('controller-account-status', 'accounts.status',
         'Inspect sanitized local credential-cache evidence for one account; cached identity is unverified. No login, network request or token refresh.',
         {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, ['selector'], True)}

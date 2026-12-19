@@ -5,6 +5,13 @@ import unittest
 
 
 class CommandContractTests(unittest.TestCase):
+    def test_native_binding_tools_retain_effect_descriptions(self):
+        from codex_wake.command_contract import describe
+        from codex_wake.mcp_server import SPECS
+        for verb in ('history', 'list', 'show'):
+            self.assertEqual(SPECS['wake_environment_discovery_bindings_' + verb][2],
+                             describe('environment.discovery.bindings.' + verb))
+
     def test_login_help_explains_device_flow_and_channel_default(self):
         result = subprocess.run([sys.executable, '-m', 'codex_wake.entrypoint', 'accounts', 'login', '--help'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -14,7 +21,7 @@ class CommandContractTests(unittest.TestCase):
 
     def test_daemon_contract_describes_pinned_mutation_not_implicit_replay(self):
         from codex_wake.command_contract import public_tools
-        operation, schema = public_tools()['wake_daemons_restart']
+        operation, schema = public_tools()['wake_harnesses_runtimes_restart']
         self.assertEqual(operation, 'daemons.restart')
         self.assertEqual(schema['required'], ['account', 'expected_target', '_request'])
         self.assertFalse(schema['additionalProperties'])

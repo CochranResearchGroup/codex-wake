@@ -28,7 +28,7 @@ def operation_schemas():
 
 
 def tool_specs():
-    return {'wake_'+name.replace('.','_'):('local',name.split('.')[1],
+    return {'wake_environment_conversations_'+name.split('.')[1]:('local',name.split('.')[1],
         ('Create an owned headless Grok ACP session with harness=grok; Codex creation is unsupported.' if name=='local.create' else 'Load an explicitly selected owned Grok conversation through its fresh ACP profile; Codex load is unsupported.' if name=='local.load' else 'Same-user durable session operation; output observes the original turn without replay.'),
         schema['properties'],schema['required'],name not in ('local.prompt','local.create','local.load','local.cancel'))
         for name,schema in operation_schemas().items()}
@@ -147,7 +147,7 @@ def command(args,root):
     from .local_control_routing import LocalSessionRouter
     try:
         if args.control_verb in ('list','resolve'):
-            owner=LocalOperations(root);operation='local.'+args.control_verb
+            owner=LocalOperations(root);operation='environment.conversations.'+args.control_verb
             value=owner.execute(operation,{key:value for key,value in vars(args).items() if key in owner.definitions[operation][2]['properties'] and value is not None})
         else:
             arguments={key:value for key,value in vars(args).items() if key in operation_schemas()['local.'+args.control_verb]['properties'] and value is not None}

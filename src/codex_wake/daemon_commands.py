@@ -155,7 +155,7 @@ def tool_specs():
         if not read:
             properties.update(expected_target={'type': 'object'}, confirm={'type': 'boolean'}, _request={'type': 'object'})
             required += ['expected_target', '_request']
-        result['wake_daemons_' + verb] = ('controller-daemons', 'daemons.' + verb,
+        result['wake_harnesses_runtimes_' + verb] = ('controller-daemons', 'daemons.' + verb,
             'Observe or explicitly manage one pinned account daemon; no provider turn, credential copy or allowance renewal.',
             properties, required, read)
     return result

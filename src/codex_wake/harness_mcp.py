@@ -30,7 +30,7 @@ def tool_specs():
             required.append('managed_agent_id')
         if verb == 'enroll':
             properties.update({k: TEXT for k in ('predecessor', 'task_id', 'allocation_id')})
-        result['wake_agents_' + verb] = ('agents', verb,
+        result['wake_environment_agents_' + verb] = ('environment.agents', verb,
             'Inspect or enroll exact managed conversations. Self-enrollment uses trusted native or host-bound identity; membership never grants additional operations.',
             properties, required, verb in ('list', 'show'))
     for verb in ('list', 'show', 'claim', 'check', 'release'):
@@ -80,7 +80,7 @@ def tool_specs():
             'Propose, inspect or pin approved task scope. Approvals require exact task delegation in host policy; worker arguments cannot choose a role.',
             properties, required, verb in ('inspect', 'pin'))
     for verb in ('after', 'at', 'file'):
-        result['wake_native_' + verb] = ('harness-native', verb,
+        result['wake_wakes_intents_' + verb] = ('wakes.intents', verb,
             'Schedule one exact-self native wake with frozen lifetime/startup policy. Delays may exceed 24 hours; time-wake TTL starts after due. Select persistent lifetime to survive creator completion. Inspect armed/monitor state: retention is not readiness or delivery.',
             dict(caller_thread_id=CALLER, trigger={'type': 'string', 'minLength': 1, 'maxLength': 1024},
                  prompt={'type': 'string', 'minLength': 1, 'maxLength': 32768},
@@ -88,7 +88,7 @@ def tool_specs():
                  idempotency_key=TEXT, ttl=dict(TEXT, description='Bounded delivery window after due for time wakes; after registration or first qualified match according to file observation_policy.'), **{**POLICY, 'session_mode': {'enum': ['session_only', 'reopen_live', 'background', 'explicit_policy'], 'description': 'explicit_policy requires explicit wake_lifetime, recipient_startup and routes; preserves existing independent policy contracts.'}}),
             ['caller_thread_id', 'trigger', 'prompt', 'idempotency_key', 'session_mode'], False)
         if verb == 'file':
-            result['wake_native_file'][3]['observation_policy'] = {'enum': ['registration_window', 'until_event_or_cancel'], 'description': 'Until-event observation has no pre-match expiry; TTL bounds delivery after first qualified match. Requires native_file_until_event_v1 reader capability.'}
+            result['wake_wakes_intents_file'][3]['observation_policy'] = {'enum': ['registration_window', 'until_event_or_cancel'], 'description': 'Until-event observation has no pre-match expiry; TTL bounds delivery after first qualified match. Requires native_file_until_event_v1 reader capability.'}
     for verb in ('register', 'list', 'show', 'revise', 'cancel'):
         properties = dict(caller_thread_id=CALLER)
         required = ['caller_thread_id']
@@ -101,7 +101,7 @@ def tool_specs():
         if verb in ('revise', 'cancel'):
             properties['expected_revision'] = {'type': 'integer', 'minimum': 1}
             required.append('expected_revision')
-        result['wake_schedules_' + verb] = ('harness-schedules', verb,
+        result['wake_wakes_schedules_' + verb] = ('wakes.schedules', verb,
             'Manage explicit exact-self durable recurring schedules. Require agreed mode/cadence/end/missed/overlap/delivery fields. Retained is not armed; cancellation does not stop running turns.',
             properties, required, verb in ('list', 'show'))
     result['wake_owner_complete'] = ('harness-owner', 'complete',
@@ -163,7 +163,7 @@ def call(runner, group, verb, arguments, native_context):
         observer = RuntimeObserver(endpoint=runner.app_server, socket_path=runner.tmux_socket,
                                    grok_runtime=grok, bus=bus, capability=runner.capability)
         return execute(verb, arguments, root, native_context=native_context, observer=observer)
-    if group == 'agents':
+    if group == 'environment.agents':
         from .managed_inventory_commands import RuntimeObserver, execute
         grok = bus = None
         if runner.actor_runtime == 'grok':
@@ -192,7 +192,7 @@ def call(runner, group, verb, arguments, native_context):
                                revision=arguments.get('revision'), assignment_id=arguments.get('assignment_id'),
                                brief_json=json.dumps(arguments.get('brief')) if 'brief' in arguments else None)
         return execute_task_briefs(args, root, authority=authority)
-    if group == 'harness-schedules':
+    if group == 'wakes.schedules':
         from .recurring_schedules import ScheduleStore
         from .session_permissions import Principal
         store = ScheduleStore(root)
@@ -225,7 +225,7 @@ def call(runner, group, verb, arguments, native_context):
             raise WakeError('owner_completion_authority_denied')
         from .wake_policy import reconcile_owner_completion
         return reconcile_owner_completion(root, dict(kind=kind, id=owner), arguments['event_id'])
-    if group == 'harness-native':
+    if group == 'wakes.intents':
         if arguments.get('session_mode') not in ('session_only', 'reopen_live', 'background', 'explicit_policy'):
             raise WakeError('explicit_session_mode_required')
         if any(isinstance(arguments.get(key), str) and arguments[key].startswith('-') for key in ('trigger', 'owner_id', 'idempotency_key', 'ttl')):

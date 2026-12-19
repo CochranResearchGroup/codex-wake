@@ -109,11 +109,11 @@ profiles="{fixture.profiles}"
                     return response.status, json.load(response)
             except HTTPError as error:
                 return error.code, json.load(error)
-        status, success = post('/operations', {'operation': 'history.resume', 'arguments': arguments})
+        status, success = post('/operations', {'operation': 'environment.conversations.history.resume', 'arguments': arguments})
         self.assertEqual(status, 200, success)
         self.assertEqual(success['result']['resume']['status'], 'resumed')
         status, mcp = post('/mcp', {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
-            'params': {'name': 'wake_controller_history_resume', 'arguments': dict(arguments, intent='oauth-mcp')}})
+            'params': {'name': 'wake_environment_conversations_history_resume', 'arguments': dict(arguments, intent='oauth-mcp')}})
         self.assertEqual(status, 200, mcp)
         self.assertEqual(mcp['result']['structuredContent']['result']['resume']['status'], 'resumed')
         import os
@@ -139,7 +139,7 @@ profiles="{fixture.profiles}"
                 authority.revoke_grant(grant_id)
             return original_terminal(args, *command)
         fixture.runtime.terminal = revoked_terminal
-        status, denied = post('/operations', {'operation': 'history.resume',
+        status, denied = post('/operations', {'operation': 'environment.conversations.history.resume',
             'arguments': dict(arguments, intent='revoked-before-effect')})
         self.assertEqual(status, 401, denied)
         self.assertEqual(len([command for command in fixture.commands if command[0] == 'new-window']), 1)

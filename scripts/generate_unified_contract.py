@@ -3,16 +3,13 @@ import argparse
 import json
 from pathlib import Path
 import pprint
-from codex_wake.controller_http import TOOLS
-from codex_wake.unified_contract import canonical,metadata,tool_name
+from codex_wake.controller_http import OWNERS
+from codex_wake.unified_contract import metadata,tool_name
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
-    tools={}
-    for name,(operation,schema) in TOOLS.items():
-        tools.setdefault(operation,name)
-        tools[canonical(operation)]=tool_name(canonical(operation))
+    tools = {path: tool_name(path) for path in OWNERS}
     contract=metadata()
     generated='"""Generated portable names; no host execution-owner imports.\n\nRegenerate with scripts/generate_unified_contract.py.\n"""\nPUBLIC_MCP_TOOLS = '+pprint.pformat(tools,width=110,sort_dicts=True)+'\n'
     outputs={root/'src/codex_wake/unified_public.py':generated,

@@ -129,29 +129,30 @@ class ConnectorTests(unittest.TestCase):
         from codex_wake.controller_auth import Actor
         with tempfile.TemporaryDirectory() as directory:
             import time
-            root=Path(directory);registry=HostRegistry(root/'hosts.sqlite')
+            now = time.time()
+            root=Path(directory);registry=HostRegistry(root/'hosts.sqlite', now=lambda: now)
             import socket,os
             host=socket.gethostname();environment=os.environ.get('WSL_DISTRO_NAME') or os.name
-            operations=['flows.publish','flows.definition']
+            operations=['programs.definitions.publish','programs.definitions.show']
             registered=registry.register(host,environment,kind='remote',authority='authority',destination='fixed-peer',capabilities=operations,operator=True)
-            registry.map_principal('connector',subject='operator',scopes=['control','observe','content.observe'],targets=[dict(host=host,environment=environment,flow_id='owned')],expires_at=time.time()+300,operator=True)
+            registry.map_principal('connector',subject='operator',scopes=['control','observe','content.observe'],targets=[dict(host=host,environment=environment,flow_id='owned')],expires_at=now+300,operator=True)
             receiver=SSHReceiver(registry,ControllerOperations(ManagedInventory(root/'wake'),host=host,environment=environment),principal_id='connector',target=registered['target'])
             sent=[]
             class Transport:
                 def send(self,registered,request):sent.append(request);return receiver.execute(request)
-            actor=Actor('owner','service','client','grant','https://wake.test','https://wake.test/controller',frozenset({'control','observe','content.observe'}),[dict(registered['target'],flow_id='owned')],time.time()+200,frozenset({'programs.definitions.publish','programs.definitions.show'}))
+            actor=Actor('owner','service','client','grant','https://wake.test','https://wake.test/controller',frozenset({'control','observe','content.observe'}),[dict(registered['target'],flow_id='owned')],now+200,frozenset({'programs.definitions.publish','programs.definitions.show'}))
             owner=HostOperations(registry,transport=Transport())
             definition=dict(id='owned',version=1,entry='done',nodes=[dict(id='done',type='end',value='published')])
-            args=dict(target=registered['target'],operation='flows.publish',arguments={'definition':definition},operation_id='publish',idempotency_key='publish')
+            args=dict(target=registered['target'],operation='programs.definitions.publish',arguments={'definition':definition},operation_id='publish',idempotency_key='publish')
             first=owner.route(args,actor=actor,authorize=lambda:actor)
-            self.assertEqual(first['route']['execution'],'completed')
+            self.assertEqual(first["route"]["execution"], "completed", first["route"])
             self.assertEqual(first['route']['effect'],'management_action')
             self.assertEqual(owner.route(args,actor=actor),first);self.assertEqual(len(sent),1)
-            denied=owner.route(dict(args,operation='flows.definition',arguments=dict(flow_id='owned',version=1),operation_id='metadata-only',idempotency_key='metadata-only'),actor=replace(actor,scopes=frozenset({'control','observe'})))
+            denied=owner.route(dict(args,operation='programs.definitions.show',arguments=dict(flow_id='owned',version=1),operation_id='metadata-only',idempotency_key='metadata-only'),actor=replace(actor,scopes=frozenset({'control','observe'})))
             self.assertEqual(denied['route']['execution'],'not_started')
-            read=owner.route(dict(args,operation='flows.definition',arguments=dict(flow_id='owned',version=1),operation_id='read',idempotency_key='read'),actor=actor)
+            read=owner.route(dict(args,operation='programs.definitions.show',arguments=dict(flow_id='owned',version=1),operation_id='read',idempotency_key='read'),actor=actor)
             self.assertEqual(read['route']['result']['result']['definition'],definition)
-            with self.assertRaises(AuthError):owner.route(dict(args,operation='flows.publish',operation_id='denied',idempotency_key='denied'),actor=replace(actor,actions=frozenset({'programs.definitions.show'})))
+            with self.assertRaises(AuthError):owner.route(dict(args,operation='programs.definitions.publish',operation_id='denied',idempotency_key='denied'),actor=replace(actor,actions=frozenset({'programs.definitions.show'})))
 
 class DelegatedCredentialCompatibilityTests(unittest.TestCase):
     def test_published_legacy_reader_refuses_new_code_access_and_refresh_credentials(self):

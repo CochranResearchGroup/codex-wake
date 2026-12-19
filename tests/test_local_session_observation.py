@@ -22,9 +22,9 @@ class ExistingTurnObservationTests(unittest.TestCase):
                 return {'thread': {'id': 'conversation', 'turns': [turn]}}
             with patch('codex_wake.local_session_observation.resolve', return_value=row), patch('codex_wake.local_session_observation.native_request', side_effect=request):
                 owner = LocalOperations(root)
-                attached = owner.execute('local.observe', dict(selector='thread:conversation', turn_id='human-turn', idempotency_key='watch-one'))
+                attached = owner.execute('environment.conversations.observe', dict(selector='thread:conversation', turn_id='human-turn', idempotency_key='watch-one'))
                 identifier = attached['result']['observation_id']
-                first = owner.execute('local.observation.output', dict(observation_id=identifier))['result']
+                first = owner.execute('environment.conversations.observation.output', dict(observation_id=identifier))['result']
                 self.assertFalse(first['terminal'])
                 self.assertFalse(first['capabilities']['live_notification_stream'])
                 self.assertTrue(first['retention']['history_gap'])
@@ -32,11 +32,11 @@ class ExistingTurnObservationTests(unittest.TestCase):
                 self.assertEqual(first['events'][0]['provenance'], 'native_thread_snapshot')
                 cursor = first['next_cursor']
                 turn.update(status='completed', items=[dict(id='answer', type='agentMessage', phase='final_answer', text='Done.')])
-                finished = LocalOperations(root).execute('local.observation.output', dict(observation_id=identifier, cursor=cursor))['result']
+                finished = LocalOperations(root).execute('environment.conversations.observation.output', dict(observation_id=identifier, cursor=cursor))['result']
                 self.assertTrue(finished['terminal'])
                 self.assertEqual(finished['answer']['text'], 'Done.')
                 self.assertTrue(any(e['kind'] == 'turn/completed' for e in finished['events']))
-                replay = owner.execute('local.observe', dict(selector='thread:conversation', turn_id='human-turn', idempotency_key='watch-one'))
+                replay = owner.execute('environment.conversations.observe', dict(selector='thread:conversation', turn_id='human-turn', idempotency_key='watch-one'))
                 self.assertEqual(replay['result']['observation_id'], identifier)
                 self.assertEqual({method for method, _ in calls}, {'thread/read'})
                 self.assertTrue(all(params['threadId'] == 'conversation' for _, params in calls))
@@ -53,16 +53,16 @@ class ExistingTurnObservationTests(unittest.TestCase):
                 return {'thread': {'id': 'conversation', 'turns': [turn]}}
             with patch('codex_wake.local_session_observation.resolve', return_value=row), patch('codex_wake.local_session_observation.native_request', side_effect=request):
                 owner = LocalOperations(root)
-                identifier = owner.execute('local.observe', dict(selector='thread:conversation', turn_id='peer-turn', max_events=1))['result']['observation_id']
+                identifier = owner.execute('environment.conversations.observe', dict(selector='thread:conversation', turn_id='peer-turn', max_events=1))['result']['observation_id']
                 turn['items'][0]['status'] = 'completed'
-                value = owner.execute('local.observation.output', dict(observation_id=identifier))['result']
+                value = owner.execute('environment.conversations.observation.output', dict(observation_id=identifier))['result']
                 self.assertTrue(value['retention']['cursor_gap'])
                 self.assertTrue(value['retention']['truncated'])
                 self.assertEqual(value['snapshot']['items'], [dict(id='tool', type='mcpToolCall', name='lookup', status='completed')])
-                cancelled = owner.execute('local.observation.cancel', dict(observation_id=identifier))['result']
+                cancelled = owner.execute('environment.conversations.observation.cancel', dict(observation_id=identifier))['result']
                 self.assertFalse(cancelled['turn_cancelled'])
                 count = len(calls)
-                again = owner.execute('local.observation.output', dict(observation_id=identifier))['result']
+                again = owner.execute('environment.conversations.observation.output', dict(observation_id=identifier))['result']
                 self.assertEqual(again['status'], 'cancelled')
                 self.assertEqual(len(calls), count)
                 self.assertEqual(set(calls), {'thread/read'})
@@ -101,8 +101,8 @@ class ExistingTurnObservationTests(unittest.TestCase):
             items = [dict(id=str(i), type='agentMessage', phase='final_answer', text='x' * 32768) for i in range(4)]
             with patch('codex_wake.local_session_observation.resolve', return_value=row), patch('codex_wake.local_session_observation.native_request', return_value={'thread': {'id':'conversation', 'turns':[dict(id='peer-turn', status='completed', items=items)]}}):
                 owner = LocalOperations(root)
-                identifier = owner.execute('local.observe', dict(selector='thread:conversation', turn_id='peer-turn'))['result']['observation_id']
-                value = owner.execute('local.observation.output', dict(observation_id=identifier))['result']
+                identifier = owner.execute('environment.conversations.observe', dict(selector='thread:conversation', turn_id='peer-turn'))['result']['observation_id']
+                value = owner.execute('environment.conversations.observation.output', dict(observation_id=identifier))['result']
                 self.assertLessEqual(sum(len(i.get('text','').encode()) for i in value['snapshot']['items']), 32768)
                 self.assertTrue(value['snapshot']['truncated'])
                 self.assertFalse(value['retention']['history_complete'])
@@ -113,7 +113,7 @@ class ExistingTurnObservationTests(unittest.TestCase):
             target = dict(uid=os.getuid(), home=str(root), process=dict(pid=os.getpid()), conversation_id='conversation')
             row = dict(thread_id='conversation', target=target, endpoint='unix:///owned.sock', codex_cmd=['codex'])
             with patch('codex_wake.local_session_observation.resolve', return_value=row), patch('codex_wake.local_session_observation.native_request', side_effect=OSError('connection lost')):
-                attached = LocalOperations(root).execute('local.observe', dict(selector='thread:conversation', turn_id='peer-turn'))['result']
+                attached = LocalOperations(root).execute('environment.conversations.observe', dict(selector='thread:conversation', turn_id='peer-turn'))['result']
                 self.assertEqual(attached['status'], 'unavailable')
                 self.assertFalse(attached['terminal'])
                 self.assertEqual(attached['execution'], 'unknown')

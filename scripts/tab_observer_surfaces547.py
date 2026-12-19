@@ -82,7 +82,7 @@ def main():
                     if http('/.well-known/oauth-protected-resource')[0]==200:break
                 except OSError:pass
                 assert time.monotonic()<until;time.sleep(.02)
-            assert http('/operations',dict(operation='tabs.monitor.status',arguments={}))[0]==401
+            assert http('/operations',dict(operation='environment.tabs.monitor.status',arguments={}))[0]==401
             client=http('/register',dict(redirect_uris=['http://127.0.0.1:45000/callback']))[1]
             verifier='x'*43;challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
             owner=controller_tabs_from_root(root)
@@ -95,27 +95,27 @@ def main():
                 status,value=http('/operations',dict(operation=operation,arguments=arguments),token)
                 assert status==200,(operation,status)
                 return value
-            assert api('tabs.monitor.status',{})['status']=='completed'
+            assert api('environment.tabs.monitor.status',{})['status']=='completed'
             def mutation_args(identifier,**options):
                 target=owner.monitor_target()
                 return dict(expected_target=target,_request=dict(operation_id=identifier,idempotency_key=identifier,
                     correlation_id=identifier,binding='qualification-controller',target=target),**options)
-            result=api('tabs.monitor.start',mutation_args('http-start',activity=False,health=True,errors=False,health_interval=90))
+            result=api('environment.tabs.monitor.start',mutation_args('http-start',activity=False,health=True,errors=False,health_interval=90))
             assert result['result']['operation']['execution']=='completed',result
-            result=api('tabs.monitor.stop',mutation_args('http-stop'));assert result['result']['operation']['execution']=='completed',result
+            result=api('environment.tabs.monitor.stop',mutation_args('http-stop'));assert result['result']['operation']['execution']=='completed',result
             report['checks'].append('authenticated HTTP independent tier start/status/stop and anonymous refusal')
             status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='initialize',params=dict(protocolVersion='2025-03-26',capabilities={},clientInfo=dict(name='qualification',version='1'))),token);assert status==200
             listed=http('/mcp',dict(jsonrpc='2.0',id=2,method='tools/list'),token)[1]['result']['tools']
-            schema=next(t for t in listed if t['name']=='wake_tabs_monitor_start')['inputSchema']['properties']
+            schema=next(t for t in listed if t['name']=='wake_environment_tabs_monitor_start')['inputSchema']['properties']
             assert {'activity','health','errors','health_interval','error_interval'}<=schema.keys()
             def mcp(name,arguments):
                 status,value=http('/mcp',dict(jsonrpc='2.0',id=3,method='tools/call',params=dict(name=name,arguments=arguments)),token)
                 assert status==200 and not value['result']['isError'],(name,status)
                 return value['result']['structuredContent']
-            result=mcp('wake_tabs_monitor_start',mutation_args('mcp-start',activity=True,health=False,errors=True))
+            result=mcp('wake_environment_tabs_monitor_start',mutation_args('mcp-start',activity=True,health=False,errors=True))
             assert result['result']['operation']['execution']=='completed',result
-            assert mcp('wake_tabs_monitor_status',{})['status']=='completed'
-            result=mcp('wake_tabs_monitor_stop',mutation_args('mcp-stop'));assert result['result']['operation']['execution']=='completed',result
+            assert mcp('wake_environment_tabs_monitor_status',{})['status']=='completed'
+            result=mcp('wake_environment_tabs_monitor_stop',mutation_args('mcp-stop'));assert result['result']['operation']['execution']=='completed',result
             report['checks'].append('actual OAuth MCP schema independent tier start/status/stop')
             # Stopped-cache transport capacity proof, never 100 live transport tabs.
             snapshot_path=root/'tab-monitor/snapshot.json'
@@ -133,8 +133,8 @@ def main():
                 snapshot_path.write_bytes(encoded);snapshot_path.chmod(0o600)
                 assert_large_snapshot(json.loads(cli('tabs','monitor-status','--json')))
                 asyncio.run(stdio(large=True))
-                assert_large_snapshot(api('tabs.monitor.status',{}))
-                assert_large_snapshot(mcp('wake_tabs_monitor_status',{}))
+                assert_large_snapshot(api('environment.tabs.monitor.status',{}))
+                assert_large_snapshot(mcp('wake_environment_tabs_monitor_status',{}))
                 report['synthetic_cached_transport_size']=dict(rows=100,bytes=len(encoded),live_tabs=False,
                     stale=True,surfaces=['CLI','stdio MCP','authenticated API','OAuth MCP'],complete_markers=True)
                 report['checks'].append('stopped synthetic cached100-row payload exceeds256KiB with complete four-surface reads; not live tab acceptance')

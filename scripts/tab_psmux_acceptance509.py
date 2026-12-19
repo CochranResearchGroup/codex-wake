@@ -81,7 +81,7 @@ def qualify_public(state,source,holding,windows_python):
         target=next(r['target'] for r in cli('list')['resources'] if r['target']['workspace']=='source')
         focus=dict(workspace='source',window=wid,expected_target=target,
                    _request=dict(operation_id='public-focus',idempotency_key='public-focus',correlation_id='public-focus',binding='fixture',target=target))
-        body=json.dumps(dict(operation='tabs.focus',arguments=focus)).encode()
+        body=json.dumps(dict(operation='environment.tabs.focus',arguments=focus)).encode()
         request=Request('http://127.0.0.1:'+str(server.server_address[1])+'/operations',data=body,headers={'Content-Type':'application/json','Authorization':'Bearer '+access})
         with urlopen(request,timeout=25) as response:value=json.load(response)
         assert value['result']['operation']['execution']=='completed',value
@@ -98,7 +98,7 @@ def qualify_public(state,source,holding,windows_python):
         assert json.loads(result.stdout.lstrip('\ufeff'))['resources']
         # Native PowerShell HTTP and OAuth MCP callers reach the same WSL
         # authority; credential arrives only over the private process stdin.
-        command="$ErrorActionPreference='Stop'; $r=[Console]::In.ReadToEnd() | ConvertFrom-Json; $h=@{Authorization=('Bearer '+$r.token)}; $api=@{operation='tabs.list';arguments=@{}} | ConvertTo-Json -Compress; $a=Invoke-RestMethod -TimeoutSec 15 -Method Post -Uri ($r.base+'/operations') -Headers $h -ContentType 'application/json' -Body $api; $m=@{jsonrpc='2.0';id=1;method='tools/call';params=@{name='wake_tabs_list';arguments=@{}}} | ConvertTo-Json -Depth 10 -Compress; $b=Invoke-RestMethod -TimeoutSec 15 -Method Post -Uri ($r.base+'/mcp') -Headers $h -ContentType 'application/json' -Body $m; @{api=$a;mcp=$b} | ConvertTo-Json -Depth 100 -Compress"
+        command="$ErrorActionPreference='Stop'; $r=[Console]::In.ReadToEnd() | ConvertFrom-Json; $h=@{Authorization=('Bearer '+$r.token)}; $api=@{operation='environment.tabs.list';arguments=@{}} | ConvertTo-Json -Compress; $a=Invoke-RestMethod -TimeoutSec 15 -Method Post -Uri ($r.base+'/operations') -Headers $h -ContentType 'application/json' -Body $api; $m=@{jsonrpc='2.0';id=1;method='tools/call';params=@{name='wake_environment_tabs_list';arguments=@{}}} | ConvertTo-Json -Depth 10 -Compress; $b=Invoke-RestMethod -TimeoutSec 15 -Method Post -Uri ($r.base+'/mcp') -Headers $h -ContentType 'application/json' -Body $m; @{api=$a;mcp=$b} | ConvertTo-Json -Depth 100 -Compress"
         encoded=base64.b64encode(command.encode('utf-16-le')).decode()
         result=subprocess.run([POWERSHELL,'-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],
             input=json.dumps(dict(token=access,base='http://127.0.0.1:'+str(server.server_address[1]))),capture_output=True,text=True,timeout=40)
@@ -126,7 +126,7 @@ def qualify_public(state,source,holding,windows_python):
         declined = unlink['result']['operation']
         assert declined['phase'] == 'terminal' and declined['result']['status'] == 'unsupported', unlink
         assert declined['result']['reason'] == 'unsupported_target', unlink
-        body = json.dumps(dict(operation='tabs.destroy', arguments=dict(payload,
+        body = json.dumps(dict(operation='environment.tabs.destroy', arguments=dict(payload,
             confirmation=impact['confirmation'], _request=intent('destroy-exact-native')))).encode()
         request = Request('http://127.0.0.1:' + str(server.server_address[1]) + '/operations',
                           data=body, headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + access})

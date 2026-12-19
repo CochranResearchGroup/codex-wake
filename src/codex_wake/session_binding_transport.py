@@ -41,7 +41,7 @@ def execute(root, operation, arguments, *, app_server='unix://', tmux_socket=Non
 
 
 def tool_specs():
-    return {tool:('sessions', 'bindings.'+operation.rsplit('.',1)[1], description,
+    return {tool:('environment.discovery', 'bindings.'+operation.rsplit('.',1)[1], description,
                   schema['properties'], schema['required'], readonly)
             for operation,(tool,description,schema,readonly) in definitions().items()}
 

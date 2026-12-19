@@ -61,17 +61,6 @@ def tool_specs():
         timeout={'type': 'number', 'exclusiveMinimum': 0, 'maximum': 30}, freshness={'type': 'number', 'exclusiveMinimum': 0, 'maximum': 300}), [], True)
     add('wake_agents_navigation_plan', 'overview:navigation_plan', dict(managed_agent_id=TEXT,
         timeout={'type': 'number', 'exclusiveMinimum': 0, 'maximum': 30}), ['managed_agent_id'], True)
-    for action in ('preview', 'show'):
-        properties = dict(caller_thread_id=CALLER, timeout={'type': 'number', 'exclusiveMinimum': 0, 'maximum': 30})
-        required = ['caller_thread_id']
-        if action == 'preview':
-            properties.update(session_id=TEXT, mode={'enum': ['activity', 'repository']},
-                              pins={'type': 'array', 'maxItems': 100, 'items': TEXT})
-            required.append('session_id')
-        else:
-            properties['plan_id'] = TEXT
-            required.append('plan_id')
-        add('wake_tabs_' + action, 'tabs:' + action, properties, required, True)
     for action in ('inspect', 'reconcile'):
         properties = dict(caller_thread_id=CALLER, profile=TEXT)
         required = ['caller_thread_id', 'profile']

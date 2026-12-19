@@ -13,15 +13,15 @@ def definitions():
     result={}
     for tool,(_,verb,description,properties,required,readonly) in tool_specs().items():
         name='local.'+verb
-        result[name]=(tool,description,operation_schemas()[name],partial(execute,name),readonly)
+        result['environment.conversations.'+verb]=(tool,description,operation_schemas()[name],partial(execute,name),readonly)
     text={'type':'string','minLength':1,'maxLength':4096}
     def schema(properties,required=()):return dict(type='object',properties=properties,required=list(required),additionalProperties=False)
-    result['local.list']=('wake_local_list','Discover running owned conversations and presentation bindings.',schema(dict(endpoint=text,**HARNESS_PROPERTIES)),partial(observation,'list'),True)
-    result['local.resolve']=('wake_local_resolve','Resolve one owned conversation and pin its generation.',schema(dict(selector=text,endpoint=text,expected_target={'type':'object'},**HARNESS_PROPERTIES),['selector']),partial(observation,'resolve'),True)
-    result['local.health']=('wake_local_health','Fresh exact controlling-TUI loop health, never inferred from process liveness.',dict(INPUT_SCHEMA,properties=dict(INPUT_SCHEMA['properties'],**HARNESS_PROPERTIES)),lambda arguments,root:routed_health(arguments,root),True)
+    result['environment.conversations.list']=('wake_environment_conversations_list','Discover running owned conversations and presentation bindings.',schema(dict(endpoint=text,**HARNESS_PROPERTIES)),partial(observation,'list'),True)
+    result['environment.conversations.resolve']=('wake_environment_conversations_resolve','Resolve one owned conversation and pin its generation.',schema(dict(selector=text,endpoint=text,expected_target={'type':'object'},**HARNESS_PROPERTIES),['selector']),partial(observation,'resolve'),True)
+    result['environment.conversations.health']=('wake_environment_conversations_health','Fresh exact controlling-TUI loop health, never inferred from process liveness.',dict(INPUT_SCHEMA,properties=dict(INPUT_SCHEMA['properties'],**HARNESS_PROPERTIES)),lambda arguments,root:routed_health(arguments,root),True)
     for tool,(_,verb,description,properties,required,readonly) in slash_specs().items():
         def action(verb,arguments,root):return routed_slash(verb,arguments,root)
-        result['local.slash.'+verb]=(tool,description,schema(properties,required),partial(action,verb),readonly)
+        result['environment.conversations.slash.'+verb]=(tool,description,schema(properties,required),partial(action,verb),readonly)
     for verb in ('show','set'):
         def limits(verb,arguments,root):
             from .local_self_limits import execute as self_limits
@@ -31,13 +31,14 @@ def definitions():
         required=[]
         if verb=='set':
             properties.update(token_limit={'type':'integer','minimum':1},time_limit_seconds={'type':'integer','minimum':1});required=['token_limit','time_limit_seconds']
-        result['local.self_limits.'+verb]=('wake_self_limits_'+verb,'Inspect or tighten voluntary own-session limits with automatic enforcement readiness.',schema(properties,required),partial(limits,verb),verb=='show')
+        result['programs.limits.'+verb]=('wake_programs_limits_'+verb,'Inspect or tighten voluntary own-session limits with automatic enforcement readiness.',schema(properties,required),partial(limits,verb),verb=='show')
     from .local_session_observation import definitions as observation_definitions
-    result.update(observation_definitions())
+    for owner, spec in observation_definitions().items():
+        result['environment.conversations.' + owner.removeprefix('local.')] = spec
     from .governor_commands import definitions as governor_definitions
     result.update(governor_definitions())
-    from .unified_contract import local_aliases
-    return local_aliases(result)
+    from .unified_contract import local_operations
+    return local_operations(result)
 
 
 class LocalOperations:
@@ -69,15 +70,15 @@ def contract():
     """Pure generated metadata for all local controller transports."""
     operations={}
     for operation,(tool,description,schema,handler,readonly) in definitions().items():
-        if operation.startswith('local.governor.'):
-            cli=['governor',operation.rsplit('.',1)[1]]
-        elif operation.startswith('local.self_limits.'):
-            cli=['self-limits',operation.rsplit('.',1)[1]]
-        elif operation.startswith('environment.'):cli=operation.split('.')
-        else:cli=['control',*operation.removeprefix('local.').split('.')]
+        if operation.startswith('programs.governor.'):
+            cli = ['governor', operation.rsplit('.', 1)[1]]
+        elif operation.startswith('programs.limits.'):
+            cli = ['self-limits', operation.rsplit('.', 1)[1]]
+        else:
+            cli = operation.split('.')
         operations[operation]=dict(cli=cli,mcp_tool=tool,description=description,input_schema=schema,readonly=readonly)
     return dict(schema_version=1,operations=operations,
         local_only=['control.server.start','control.server.run','control.server.status','control.server.stop','control.connection','control.remote','control.powershell','control.mcp'],
         admission='Automatic same-user private connection; external OAuth connector grants are separate.',
         output_modes=['stream','transcript','final','silent'],
-        transport_notes=dict(api='POST /operations; Accept application/x-ndjson for incremental frames.',mcp='POST /mcp or control mcp stdio bridge; bounded event batches and durable cursors.',native_mcp='Legacy full native tool server additionally binds self-limits to attested native caller context.'))
+        transport_notes=dict(api='POST /operations; Accept application/x-ndjson for incremental frames.',mcp='POST /mcp or control mcp stdio bridge; bounded event batches and durable cursors.',native_mcp='Native tool server additionally binds self-limits to attested native caller context.'))

@@ -11,6 +11,9 @@ from urllib.parse import parse_qs,urlsplit,urlencode
 from urllib.request import Request,ProxyHandler,build_opener
 
 
+from codex_wake.controller_paths import PATHS
+from codex_wake.unified_contract import tool_name
+
 def main():
     parser=argparse.ArgumentParser(__doc__);parser.add_argument('--bin-dir',type=Path,required=True);parser.add_argument('--artifacts',type=Path,required=True);args=parser.parse_args()
     import codex_wake
@@ -94,18 +97,18 @@ def main():
         sender='11111111-1111-4111-8111-111111111111';path=wake/'controller-messaging.json';path.write_text(json.dumps(dict(version=1,local_caller=caller,flow_callers={sender:dict(caller,grant_id='native-flow-fixture')})));path.chmod(0o600)
         oauth_file=root/'oauth.token';oauth_file.write_text(token);oauth_file.chmod(0o600)
         def direct(operation,arguments):
-            status,value=http('/operations',dict(operation=operation,arguments=arguments),token);assert status==200,value;return value
+            status,value=http('/operations',dict(operation=PATHS[operation],arguments=arguments),token);assert status==200,value;return value
         def oauth_mcp(operation,arguments):
-            group,verb=operation.split('.');name='wake_flows_'+verb if group=='flows' else 'wake_controller_grok_'+verb
+            name=tool_name(PATHS[operation])
             status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=name,arguments=arguments)),token);assert status==200,value;assert not value['result'].get('isError'),value
             return value['result']['structuredContent']
         async def native_mcp(operation,arguments):
             from mcp import ClientSession,StdioServerParameters
             from mcp.client.stdio import stdio_client
             from mcp.types import RequestParamsMeta
-            from codex_wake.unified_contract import canonical, tool_name
+
             group,verb=operation.split('.')
-            name=tool_name(canonical(operation))
+            name=tool_name(PATHS.get(operation, operation))
             meta=None
             if group=='flows':
                 arguments=dict(arguments,caller_thread_id=sender);meta=RequestParamsMeta(**dict(threadId=sender,sessionId=sender,callId='fixture-call',**{'x-codex-turn-metadata':dict(thread_id=sender,session_id=sender,turn_id='fixture-turn')}))
@@ -150,15 +153,15 @@ def main():
         partial=direct('grok.prompt',request('partial','error-after-progress'))['result']['operation'];assert partial['phase']=='uncertain' and partial['execution']=='unknown'
         approved=direct('grok.prompt',request('permission','permission-request'))['result']['operation'];assert approved['answer']['text']=='fixture-answer' and state['permission_denied']==1
         cancelled=direct('grok.prompt',request('cancelled','cancelled-final'))['result']['operation'];assert cancelled['execution']=='cancelled'
-        before=len(state['effects']);assert http('/operations',dict(operation='grok.prompt',arguments=request('observer-denied')),observer)[0]==403
-        assert http('/operations',dict(operation='grok.capabilities',arguments=dict(profile='fixture',expected_target=base_target)),broad)[0]==403
-        state['generation']='replacement';assert http('/operations',dict(operation='grok.prompt',arguments=request('stale')),token)[0]==400;state['generation']='fixture-instance';assert len(state['effects'])==before
+        before=len(state['effects']);assert http('/operations',dict(operation='harnesses.grok.prompt',arguments=request('observer-denied')),observer)[0]==403
+        assert http('/operations',dict(operation='harnesses.grok.capabilities',arguments=dict(profile='fixture',expected_target=base_target)),broad)[0]==403
+        state['generation']='replacement';assert http('/operations',dict(operation='harnesses.grok.prompt',arguments=request('stale')),token)[0]==400;state['generation']='fixture-instance';assert len(state['effects'])==before
         state['load']=False
         load=dict(profile='fixture',expected_target=target,_request=request('unsupported-load')['_request'])
-        assert http('/operations',dict(operation='grok.load',arguments=load),token)[0]==400;state['load']=True
+        assert http('/operations',dict(operation='harnesses.grok.load',arguments=load),token)[0]==400;state['load']=True
         # Caller closes HTTP connection; original bounded host request still owns
         # native receipt custody and must persist its final answer before delivery.
-        body=json.dumps(dict(operation='grok.prompt',arguments=request('disconnected','slow-final'))).encode()
+        body=json.dumps(dict(operation='harnesses.grok.prompt',arguments=request('disconnected','slow-final'))).encode()
         connection=socket.create_connection(('127.0.0.1',port));packet=b'POST /operations HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer '+token.encode()+b'\r\nContent-Type: application/json\r\nContent-Length: '+str(len(body)).encode()+b'\r\n\r\n'+body;connection.sendall(packet);connection.close()
         assert started.wait(5);hold.set();deadline=time.monotonic()+10
         while True:
@@ -167,7 +170,7 @@ def main():
             assert time.monotonic()<deadline;time.sleep(.05)
         assert retained['answer']['text']=='fixture-answer'
         assert http('/revoke',dict(token=token,client_id=client['client_id']),form=True)[0]==200
-        assert http('/operations',dict(operation='grok.wait',arguments=dict(operation_id='disconnected',timeout=0)),token)[0]==401
+        assert http('/operations',dict(operation='harnesses.grok.wait',arguments=dict(operation_id='disconnected',timeout=0)),token)[0]==401
         assert 'session/cancel' not in state['calls'] and not (wake/'runtime-bindings').exists() and not (wake/'goal-supervision').exists()
         proof.update(status='passed',qualification='installed ACPv1-shaped protocol fixture; not native Grok/model acceptance',frontdoors=outcomes,
             definitive_auth_refusal=True,unknown_no_replay=True,exact_turn_cancel_unsupported_no_io=True,partial_error_not_mislabeled_not_started=True,

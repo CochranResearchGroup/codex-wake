@@ -14,9 +14,8 @@ def owner(root, *, actor, authorize, dispatch):
     if root is None:
         raise InventoryError('host_wake_root_required', 'host Wake root required')
     def invoke(operation, arguments, *, authorize, request=None):
-        from .controller_http import TOOLS
-        from .unified_contract import original
-        operation = original(operation, {verb for verb,schema in TOOLS.values()})
+        from .controller_http import OWNERS, TOOLS
+        operation = OWNERS.get(operation, operation)
         schemas = [schema for name, (verb, schema) in TOOLS.items() if verb == operation]
         if not schemas or operation.startswith('flows.'):
             raise InventoryError('unsupported_flow_operation', 'flow child must be a registered non-flow operation')
@@ -52,6 +51,8 @@ def execute(flows, actor, operation, arguments):
 
 
 def tool_specs():
+    from .controller_paths import PATHS
+    from .unified_contract import tool_name
     text = {'type': 'string', 'minLength': 1, 'maxLength': 200}
     specs = {}
     for verb in ('propose', 'publish', 'definition', 'start', 'inspect', 'advance', 'reconcile', 'cancel'):
@@ -63,7 +64,7 @@ def tool_specs():
                 properties.update(inputs={'type': 'object'}, intent=text, binding=text)
         else:
             properties = {'run_id': text}
-        specs['wake_flows_' + verb] = ('controller-flows', 'flows.' + verb,
+        specs[tool_name(PATHS['flows.' + verb])] = ('controller-flows', 'flows.' + verb,
             'Use pinned structured flow state under the current caller grant; no new allowance or automatic effect replay.',
             properties, list(properties), verb in ('propose', 'definition', 'inspect'))
     return specs

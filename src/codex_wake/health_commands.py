@@ -55,7 +55,7 @@ def command(args, root=None):
 
 def tool_specs():
     # Shared authenticated dispatch owns capability admission for API/OAuth/native MCP.
-    return {'wake_controller_health': ('controller-health', 'observe',
+    return {'wake_environment_health_observe': ('controller-health', 'observe',
         'Read-only fresh challenge to the exact controlling native TUI loop. Unknown/unsupported never grants recovery.',
         INPUT_SCHEMA['properties'], INPUT_SCHEMA['required'], True)}
 

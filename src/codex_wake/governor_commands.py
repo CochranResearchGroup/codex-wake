@@ -76,7 +76,7 @@ def definitions():
         'resume': 'Resume the exact affected task only when its allowance and enforcement are qualified.',
         'advisory': 'Explicitly select advisory operation under qualified operator authority.',
     }
-    return {'local.governor.' + verb: ('wake_governor_' + verb, descriptions[verb], schema,
+    return {'programs.governor.' + verb: ('wake_programs_governor_' + verb, descriptions[verb], schema,
             partial(execute, verb), verb == 'status') for verb, schema in schemas().items()}
 
 
@@ -84,7 +84,7 @@ def register_parser(subparsers):
     parser = subparsers.add_parser('governor', help='inspect and control task limits; current session is automatic')
     commands = parser.add_subparsers(dest='governor_verb', required=True)
     for verb, schema in schemas().items():
-        command = commands.add_parser(verb, help=definitions()['local.governor.' + verb][1])
+        command = commands.add_parser(verb, help=definitions()['programs.governor.' + verb][1])
         command.add_argument('selector', nargs='?', help='owned thread selector; defaults to CODEX_THREAD_ID')
         command.add_argument('--json', action='store_true', help='emit the complete structured status or result')
         for name, value in schema['properties'].items():

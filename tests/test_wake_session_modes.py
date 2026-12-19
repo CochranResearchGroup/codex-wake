@@ -61,7 +61,7 @@ class WakeSessionModes(unittest.TestCase):
     def test_native_agent_schema_requires_explicit_mode(self):
         from codex_wake.harness_mcp import tool_specs
         for verb in ("after", "at", "file"):
-            self.assertIn("session_mode", tool_specs()["wake_native_" + verb][4])
+            self.assertIn("session_mode", tool_specs()["wake_wakes_intents_" + verb][4])
     def test_old_monitor_does_not_claim_support_for_explicit_modes(self):
         from codex_wake.monitor import write_monitor_health
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {'XDG_STATE_HOME':d}):

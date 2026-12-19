@@ -7,7 +7,7 @@ from hashlib import sha256
 from .controller_auth import AuthError
 from .controller_http import ProtectedOperations, TOOLS
 from .unified_connectors import check_action, delegated_content_scope, permits
-from .unified_contract import canonical
+from .controller_paths import PATHS
 from .wake_network import _ID, _check
 
 
@@ -35,7 +35,7 @@ _REQUIRED_PINS = {'expected_target', 'thread_id', 'window', 'window_id', 'pane',
 
 @lru_cache(maxsize=1)
 def registered():
-    return {canonical(operation): (operation, schema)
+    return {PATHS.get(operation, operation): (operation, schema)
             for operation, schema in TOOLS.values()}
 
 
@@ -96,7 +96,7 @@ def local_binding(actor, name, binding, owner):
         expected = fixed['expected_target']
         if not isinstance(expected, dict) or any(expected.get(key) != value for key, value in target.items()):
             raise AuthError('insufficient_scope')
-    return replace(actor, actions=frozenset({canonical(operation)}), targets=[dict(target)]), public, digest
+    return replace(actor, actions=frozenset({PATHS.get(operation, operation)}), targets=[dict(target)]), public, digest
 
 
 def attenuate(actor, scopes_from_hub, owner_from_hub, operation):

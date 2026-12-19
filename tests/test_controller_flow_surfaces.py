@@ -11,6 +11,9 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 
+from codex_wake.controller_paths import PATHS
+from codex_wake.unified_contract import tool_name
+
 class FlowSurfaceTests(unittest.TestCase):
     def test_oauth_api_and_mcp_share_pinned_run_and_deny_revocation(self):
         from codex_wake.controller_auth import OAuthAuthority
@@ -42,10 +45,10 @@ class FlowSurfaceTests(unittest.TestCase):
                 except HTTPError as error:
                     return error.code, json.load(error)
             def api(verb, args):
-                return request('/operations', dict(operation='flows.' + verb, arguments=args))
+                return request('/operations', dict(operation=PATHS['flows.' + verb], arguments=args))
             def mcp(verb, args):
                 return request('/mcp', dict(jsonrpc='2.0', id=1, method='tools/call',
-                    params=dict(name='wake_flows_' + verb, arguments=args)))
+                    params=dict(name=tool_name(PATHS['flows.' + verb]), arguments=args)))
             try:
                 definition = dict(id='fixture', version=1, entry='done', nodes=[dict(id='done', type='end', value='retained')])
                 self.assertEqual(api('publish', dict(definition=definition))[0], 200)

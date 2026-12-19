@@ -9,10 +9,10 @@ from .errors import InventoryError
 
 
 def canonical_actions(actions):
-    from .unified_contract import canonical
+    from .controller_paths import PATHS
     if not isinstance(actions,list) or not 1<=len(actions)<=256 or any(not isinstance(a,str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_.-]{0,255}',a) for a in actions):
         raise AuthError('invalid_request','explicit bounded operation actions required')
-    return frozenset(canonical(action) for action in actions)
+    return frozenset(PATHS.get(action, action) for action in actions)
 
 
 def intersect_targets(granted,requested):
@@ -28,8 +28,8 @@ def intersect_targets(granted,requested):
 
 
 def check_action(actor,operation):
-    from .unified_contract import canonical
-    if actor.actions is not None and canonical(operation) not in actor.actions:
+    from .controller_paths import PATHS
+    if actor.actions is not None and PATHS.get(operation, operation) not in actor.actions:
         raise AuthError('insufficient_scope')
     return actor
 

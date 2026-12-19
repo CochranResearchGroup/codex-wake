@@ -101,12 +101,12 @@ def command(args, root, *, writer_probe=None):
 
 def tool_specs():
     return {
-        'wake_controller_migration_preview': ('controller-migration', 'migration.preview',
+        'wake_accounts_migration_preview': ('controller-migration', 'migration.preview',
             'Read explicitly configured legacy link/writer/native-owner inventory. No production activation.', {}, [], True),
-        'wake_controller_migration_apply': ('controller-migration', 'migration.apply',
+        'wake_accounts_migration_apply': ('controller-migration', 'migration.apply',
             'Qualify one pinned migration only inside an operator-designated disposable fixture; durable admin admission required.',
             {'expected_target': {'type': 'object'}, '_request': {'type': 'object'}}, ['expected_target', '_request'], False),
-        'wake_controller_migration_rollback': ('controller-migration', 'migration.rollback',
+        'wake_accounts_migration_rollback': ('controller-migration', 'migration.rollback',
             'Roll back an attributable unchanged disposable cutover; preserve changed targets and uncertain effects.',
             {'expected_target': {'type': 'object'}, 'receipt_id': {'type': 'string'}, '_request': {'type': 'object'}},
             ['expected_target', 'receipt_id', '_request'], False),

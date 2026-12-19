@@ -18,12 +18,12 @@ from .managed_inventory import InventoryError
 from .tab_views import TabViews
 
 TOOLS = {
-    'wake_builds_list': ('builds.list', {'type': 'object', 'properties': {'account': {'type': 'string'}}, 'required': ['account'], 'additionalProperties': False}),
-    'wake_controller_list': ('inventory.list', {'type': 'object', 'properties': {'query': {'type': 'string'}}, 'additionalProperties': False}),
-    'wake_controller_accounts': ('accounts.list', {'type': 'object', 'properties': {}, 'additionalProperties': False}),
-    'wake_controller_account_resolve': ('accounts.resolve', {'type': 'object', 'properties': {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['selector'], 'additionalProperties': False}),
-    'wake_controller_configuration': ('configuration.explain', {'type': 'object', 'properties': {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['selector'], 'additionalProperties': False}),
-    'wake_controller_resolve': ('inventory.resolve', {'type': 'object', 'properties': {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['selector'], 'additionalProperties': False}),
+    'wake_harnesses_builds_list': ('builds.list', {'type': 'object', 'properties': {'account': {'type': 'string'}}, 'required': ['account'], 'additionalProperties': False}),
+    'wake_environment_resources_list': ('inventory.list', {'type': 'object', 'properties': {'query': {'type': 'string'}}, 'additionalProperties': False}),
+    'wake_accounts_profiles_list': ('accounts.list', {'type': 'object', 'properties': {}, 'additionalProperties': False}),
+    'wake_accounts_profiles_resolve': ('accounts.resolve', {'type': 'object', 'properties': {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['selector'], 'additionalProperties': False}),
+    'wake_accounts_configuration_explain': ('configuration.explain', {'type': 'object', 'properties': {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['selector'], 'additionalProperties': False}),
+    'wake_environment_resources_resolve': ('inventory.resolve', {'type': 'object', 'properties': {'selector': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['selector'], 'additionalProperties': False}),
 }
 
 
@@ -53,9 +53,9 @@ from .tab_commands import tool_specs as tab_specs
 for name, spec in tab_specs().items():
     TOOLS[name] = (spec[1], {'type':'object','properties':spec[3],'required':spec[4],'additionalProperties':False})
 TOOLS.update({
-    'wake_hosts_list': ('hosts.list', {'type': 'object', 'properties': {}, 'additionalProperties': False}),
-    'wake_hosts_resolve': ('hosts.resolve', {'type': 'object', 'properties': {'host': {'type': 'string'}, 'environment': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['host', 'environment'], 'additionalProperties': False}),
-    'wake_hosts_route': ('hosts.route', {'type': 'object', 'properties': {'target': {'type': 'object'}, 'operation': {'type': 'string'}, 'arguments': {'type': 'object'}, 'operation_id': {'type': 'string'}, 'idempotency_key': {'type': 'string'}}, 'required': ['target', 'operation', 'arguments', 'operation_id', 'idempotency_key'], 'additionalProperties': False}),
+    'wake_connectors_hosts_list': ('hosts.list', {'type': 'object', 'properties': {}, 'additionalProperties': False}),
+    'wake_connectors_hosts_resolve': ('hosts.resolve', {'type': 'object', 'properties': {'host': {'type': 'string'}, 'environment': {'type': 'string'}, 'expected_target': {'type': 'object'}}, 'required': ['host', 'environment'], 'additionalProperties': False}),
+    'wake_connectors_hosts_route': ('hosts.route', {'type': 'object', 'properties': {'target': {'type': 'object'}, 'operation': {'type': 'string'}, 'arguments': {'type': 'object'}, 'operation_id': {'type': 'string'}, 'idempotency_key': {'type': 'string'}}, 'required': ['target', 'operation', 'arguments', 'operation_id', 'idempotency_key'], 'additionalProperties': False}),
 })
 
 
@@ -71,7 +71,7 @@ for verb in ('launch', 'stage', 'select', 'rollback'):
         if verb == 'select':
             properties['identifier'] = {'type': 'string'}
             required.append('identifier')
-    TOOLS['wake_builds_' + verb] = ('builds.' + verb, {'type': 'object', 'properties': properties,
+    TOOLS['wake_harnesses_builds_' + verb] = ('builds.' + verb, {'type': 'object', 'properties': properties,
         'required': required, 'additionalProperties': False})
 
 
@@ -106,7 +106,7 @@ for name, spec in flow_session_specs().items():
     TOOLS[name] = (spec[1], {'type': 'object', 'properties': spec[3], 'required': spec[4], 'additionalProperties': False})
 
 from .health_commands import INPUT_SCHEMA as health_schema
-TOOLS['wake_controller_health'] = ('health.observe', health_schema)
+TOOLS['wake_environment_health_observe'] = ('health.observe', health_schema)
 from .notice_commands import tool_specs as notice_specs
 for name, spec in notice_specs().items():
     TOOLS[name] = (spec[1], dict(type='object',properties=spec[3],required=spec[4],additionalProperties=False))
@@ -144,7 +144,7 @@ def permitted(actor, target):
 
 
 from .governor_commands import schemas as governor_schemas
-TOOLS.update({'wake_governor_' + verb: ('governor.' + verb, schema) for verb, schema in governor_schemas().items()})
+TOOLS.update({'wake_programs_governor_' + verb: ('governor.' + verb, schema) for verb, schema in governor_schemas().items()})
 
 
 from .unified_connectors import protected_operations
@@ -166,8 +166,11 @@ PROTECTED_ADAPTERS.update(protected_binding_operations())
 from .session_identity_config_transport import protected_operations as protected_identity_config_operations
 PROTECTED_ADAPTERS.update(protected_identity_config_operations())
 TOOLS.update({tool:(operation,schema) for operation,(tool,schema,required,handler) in PROTECTED_ADAPTERS.items()})
-from .unified_contract import api_aliases
-api_aliases(TOOLS)
+from .controller_paths import register
+OWNERS = register(TOOLS)
+# API-only controls retain their independent scope checks and have no MCP listing.
+API_OWNERS = {**OWNERS, 'harnesses.runtime_controls.input': 'runtime.input',
+              'harnesses.runtime_controls.recover': 'runtime.recover'}
 
 
 class ProtectedOperations:
@@ -257,8 +260,7 @@ class ProtectedOperations:
         self.authority, self.operations = authority, operations
 
     def execute(self, token, operation, arguments):
-        from .unified_contract import original
-        operation = original(operation, self.READ_POLICIES.keys() | {"runtime.input", "runtime.recover", "grants.revoke"})
+        operation = OWNERS.get(operation, operation)
         actor = self.authority.authenticate(token)
         from .unified_connectors import check_action,check_legacy_content
         check_action(actor,operation)
@@ -668,7 +670,10 @@ class ControllerHandler(BaseHTTPRequestHandler):
             auth.authenticate(token)
             if path == '/operations':
                 try:
-                    value = self.server.operations.execute(token, args.get('operation'), args.get('arguments', {}))
+                    path_name = args.get('operation')
+                    if not isinstance(path_name, str) or path_name not in API_OWNERS:
+                        raise InventoryError('unsupported_operation', 'Use a registered controller operation.')
+                    value = self.server.operations.execute(token, API_OWNERS[path_name], args.get('arguments', {}))
                 except InventoryError as error:
                     return self.reply(400, operation_failure(args.get('operation'), error))
                 return self.reply(200, value)

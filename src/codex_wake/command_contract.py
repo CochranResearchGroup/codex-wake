@@ -100,32 +100,32 @@ class Operation:
 
 
 OPERATIONS = (
-    Operation('accounts.init', 'Initialize a new private account registry.', 'wake_controller_account_init', ('_request',), ('_request',), 'Creates only an empty isolated registry; preserves existing state.', 'accounts init'),
-    Operation('accounts.create', 'Create a private account home without credentials.', 'wake_controller_account_create', ('selector', 'alias', 'mode', 'source', '_request'), ('selector', '_request'), 'Creates account configuration and a private home; does not sign in.', 'accounts create work --alias office'),
-    Operation('accounts.readiness', 'Inspect the selected profile readiness and specific remedies.', 'wake_controller_account_readiness', ('selector','expected_target'), ('selector',), 'Read-only; native limits, refresh and backend acceptance remain separately qualified. Remote callers cannot supply launcher or manifest paths.', 'accounts readiness work --json'),
-    Operation('stores.register', 'Register the stable shared stock store in Wake metadata.', 'wake_controller_store_register', ('selector','home'), ('selector','home'), 'Preserves stock configuration and login. Remote admin grant must pin the registry revision and selected home.', 'stores register stock --home /absolute/stock/home'),
-    Operation('stores.reconcile.preview', 'Preview reconciliation of an existing registered store after a remount.', 'wake_controller_store_reconcile_preview', ('selector',), ('selector',), 'Read-only. Remote callers require an admin grant pinned to registry, store and current home generation.', 'stores reconcile preview stock'),
-    Operation('stores.reconcile.apply', 'Apply exact registry-pinned store reconciliation.', 'wake_controller_store_reconcile_apply', ('selector','expected_snapshot'), ('selector','expected_snapshot'), 'Updates Wake metadata only; preserves home contents, store ID and running clients.', 'stores reconcile apply stock --expected-snapshot DIGEST'),
-    Operation('stores.resolve', 'Resolve a registered stock or profile store.', 'wake_controller_store_resolve', ('selector',), ('selector',), example='stores resolve stock'),
-    Operation('stores.list', 'List permitted registered stores with stable identities.', 'wake_controller_stores', example='stores list'),
-    Operation('configuration.sync.preview', 'Preview selected directional configuration changes and conflicts.', 'wake_controller_configuration_sync_preview', ('source','destinations','categories','operation_id','propagate_deletions','reload'), ('source','destinations','categories','operation_id'), 'Saves a frozen preview outside stock; sensitive values are redacted. Grant must cover every selected store.', 'configuration sync preview --source stock --destination work --category mcp --operation-id sync-1'),
-    Operation('configuration.sync.apply', 'Apply safe selected changes and preserve divergent destination entries.', 'wake_controller_configuration_sync_apply', ('source','destinations','categories','operation_id','expected_snapshot','propagate_deletions','reload'), ('source','destinations','categories','operation_id','expected_snapshot'), 'Repeat-safe per-destination results. Default takes effect at next launch; reload reports an explicit unsupported remedy when no selected-profile owner is available.', 'configuration sync apply --source stock --destination work --category mcp --operation-id sync-1 --expected-snapshot SNAPSHOT'),
-    Operation('accounts.list', 'List registered account names and targets.', 'wake_controller_accounts', example='accounts list'),
-    Operation('accounts.resolve', 'Resolve one account name to its exact current target.', 'wake_controller_account_resolve', ('selector', 'expected_target'), ('selector',), example='accounts resolve work'),
+    Operation('accounts.init', 'Initialize a new private account registry.', 'wake_accounts_profiles_init', ('_request',), ('_request',), 'Creates only an empty isolated registry; preserves existing state.', 'accounts init'),
+    Operation('accounts.create', 'Create a private account home without credentials.', 'wake_accounts_profiles_create', ('selector', 'alias', 'mode', 'source', '_request'), ('selector', '_request'), 'Creates account configuration and a private home; does not sign in.', 'accounts create work --alias office'),
+    Operation('accounts.readiness', 'Inspect the selected profile readiness and specific remedies.', 'wake_accounts_profiles_readiness', ('selector','expected_target'), ('selector',), 'Read-only; native limits, refresh and backend acceptance remain separately qualified. Remote callers cannot supply launcher or manifest paths.', 'accounts readiness work --json'),
+    Operation('stores.register', 'Register the stable shared stock store in Wake metadata.', 'wake_accounts_stores_register', ('selector','home'), ('selector','home'), 'Preserves stock configuration and login. Remote admin grant must pin the registry revision and selected home.', 'stores register stock --home /absolute/stock/home'),
+    Operation('stores.reconcile.preview', 'Preview reconciliation of an existing registered store after a remount.', 'wake_accounts_stores_reconcile_preview', ('selector',), ('selector',), 'Read-only. Remote callers require an admin grant pinned to registry, store and current home generation.', 'stores reconcile preview stock'),
+    Operation('stores.reconcile.apply', 'Apply exact registry-pinned store reconciliation.', 'wake_accounts_stores_reconcile_apply', ('selector','expected_snapshot'), ('selector','expected_snapshot'), 'Updates Wake metadata only; preserves home contents, store ID and running clients.', 'stores reconcile apply stock --expected-snapshot DIGEST'),
+    Operation('stores.resolve', 'Resolve a registered stock or profile store.', 'wake_accounts_stores_resolve', ('selector',), ('selector',), example='stores resolve stock'),
+    Operation('stores.list', 'List permitted registered stores with stable identities.', 'wake_accounts_stores_list', example='stores list'),
+    Operation('configuration.sync.preview', 'Preview selected directional configuration changes and conflicts.', 'wake_accounts_configuration_sync_preview', ('source','destinations','categories','operation_id','propagate_deletions','reload'), ('source','destinations','categories','operation_id'), 'Saves a frozen preview outside stock; sensitive values are redacted. Grant must cover every selected store.', 'configuration sync preview --source stock --destination work --category mcp --operation-id sync-1'),
+    Operation('configuration.sync.apply', 'Apply safe selected changes and preserve divergent destination entries.', 'wake_accounts_configuration_sync_apply', ('source','destinations','categories','operation_id','expected_snapshot','propagate_deletions','reload'), ('source','destinations','categories','operation_id','expected_snapshot'), 'Repeat-safe per-destination results. Default takes effect at next launch; reload reports an explicit unsupported remedy when no selected-profile owner is available.', 'configuration sync apply --source stock --destination work --category mcp --operation-id sync-1 --expected-snapshot SNAPSHOT'),
+    Operation('accounts.list', 'List registered account names and targets.', 'wake_accounts_profiles_list', example='accounts list'),
+    Operation('accounts.resolve', 'Resolve one account name to its exact current target.', 'wake_accounts_profiles_resolve', ('selector', 'expected_target'), ('selector',), example='accounts resolve work'),
     Operation('accounts.login', 'Sign into a named private account through native login.', None, effect='Local human CLI only. Writes native credentials; active account clients or daemons hold login.', example='accounts login work --device-auth'),
-    Operation('accounts.status', 'Observe sanitized local authentication evidence.', 'wake_controller_account_status', ('selector', 'expected_target'), ('selector',), 'No provider verification or refresh in --json/API/MCP. Human CLI retains native login status.', 'accounts status work --json'),
-    Operation('configuration.explain', 'Explain effective settings, skills and configuration provenance.', 'wake_controller_configuration', ('selector', 'expected_target'), ('selector',), example='configuration explain work'),
-    Operation('builds.list', 'List registered builds and their exact targets.', 'wake_builds_list', ('account',), ('account',), example='builds list --account work'),
-    Operation('builds.launch', 'Open a native client using an exact registered account build.', 'wake_builds_launch', ('account','channel','expected_target','_request','args'), ('account','channel','expected_target','_request'), 'Attaches a client; no provider turn unless explicitly requested through client arguments.', 'builds launch --account work --channel modded --expected-target "$TARGET"'),
-    Operation('builds.stage', 'Stage one host-registered immutable build recipe.', 'wake_builds_stage', ('recipe','_request'), ('recipe','_request'), 'Runs the configured build recipe under existing build authority.', 'builds stage --arguments \'{"recipe":"candidate"}\''),
-    Operation('builds.select', 'Select a staged immutable artifact for an account.', 'wake_builds_select', ('account','channel','expected_target','_request','identifier'), ('account','channel','expected_target','_request','identifier'), 'Changes future build selection; does not imply a running daemon changed.', 'builds select --account work --channel modded --expected-target "$TARGET" --identifier ARTIFACT'),
-    Operation('builds.rollback', 'Restore the prior registered account build selection.', 'wake_builds_rollback', ('account','channel','expected_target','_request'), ('account','channel','expected_target','_request'), 'Changes selected build under existing rollback policy.', 'builds rollback --account work --channel modded --expected-target "$TARGET"'),
-    Operation('history.search', 'Search explicitly permitted saved conversation metadata.', 'wake_controller_history_search', ('owners','query','former_tab','limit','sort'), example='history search --owner work --query test'),
-    Operation('history.read', 'Read a saved conversation from its exact permitted owner.', 'wake_controller_history_read', ('owner','thread_id','expected_target'), ('owner','thread_id'), example='history read THREAD --owner work'),
-    Operation('history.resume', 'Resume a saved conversation under existing exact-owner authority.', 'wake_controller_history_resume', ('owner','thread_id','expected_target','intent','expires_at'), ('owner','thread_id','expected_target','intent','expires_at'), 'Requires existing enrolled caller permission; does not renew work or allowance.', 'history resume THREAD --owner work --expected-target "$TARGET" --intent INTENT --expires-at TIME --bus-root ROOT --operator-capability FILE'),
-    Operation('history.import', 'Copy a supported saved snapshot between stock and profile stores.', 'wake_controller_history_import', ('owner','thread_id','destination','channel','expected_source','expected_target','_request'), ('owner','thread_id','destination','channel','expected_source','expected_target','_request'), 'Creates a new destination UUID; source remains unchanged. Reports saved snapshot boundaries and excluded unsupported entries; transfers no credentials, grants or allowance.', 'history import THREAD --owner work --destination personal --expected-source "$SOURCE" --expected-target "$TARGET" --idempotency-key copy-1'),
+    Operation('accounts.status', 'Observe sanitized local authentication evidence.', 'wake_accounts_profiles_status', ('selector', 'expected_target'), ('selector',), 'No provider verification or refresh in --json/API/MCP. Human CLI retains native login status.', 'accounts status work --json'),
+    Operation('configuration.explain', 'Explain effective settings, skills and configuration provenance.', 'wake_accounts_configuration_explain', ('selector', 'expected_target'), ('selector',), example='configuration explain work'),
+    Operation('builds.list', 'List registered builds and their exact targets.', 'wake_harnesses_builds_list', ('account',), ('account',), example='builds list --account work'),
+    Operation('builds.launch', 'Open a native client using an exact registered account build.', 'wake_harnesses_builds_launch', ('account','channel','expected_target','_request','args'), ('account','channel','expected_target','_request'), 'Attaches a client; no provider turn unless explicitly requested through client arguments.', 'builds launch --account work --channel modded --expected-target "$TARGET"'),
+    Operation('builds.stage', 'Stage one host-registered immutable build recipe.', 'wake_harnesses_builds_stage', ('recipe','_request'), ('recipe','_request'), 'Runs the configured build recipe under existing build authority.', 'builds stage --arguments \'{"recipe":"candidate"}\''),
+    Operation('builds.select', 'Select a staged immutable artifact for an account.', 'wake_harnesses_builds_select', ('account','channel','expected_target','_request','identifier'), ('account','channel','expected_target','_request','identifier'), 'Changes future build selection; does not imply a running daemon changed.', 'builds select --account work --channel modded --expected-target "$TARGET" --identifier ARTIFACT'),
+    Operation('builds.rollback', 'Restore the prior registered account build selection.', 'wake_harnesses_builds_rollback', ('account','channel','expected_target','_request'), ('account','channel','expected_target','_request'), 'Changes selected build under existing rollback policy.', 'builds rollback --account work --channel modded --expected-target "$TARGET"'),
+    Operation('history.search', 'Search explicitly permitted saved conversation metadata.', 'wake_environment_conversations_history_search', ('owners','query','former_tab','limit','sort'), example='history search --owner work --query test'),
+    Operation('history.read', 'Read a saved conversation from its exact permitted owner.', 'wake_environment_conversations_history_read', ('owner','thread_id','expected_target'), ('owner','thread_id'), example='history read THREAD --owner work'),
+    Operation('history.resume', 'Resume a saved conversation under existing exact-owner authority.', 'wake_environment_conversations_history_resume', ('owner','thread_id','expected_target','intent','expires_at'), ('owner','thread_id','expected_target','intent','expires_at'), 'Requires existing enrolled caller permission; does not renew work or allowance.', 'history resume THREAD --owner work --expected-target "$TARGET" --intent INTENT --expires-at TIME --bus-root ROOT --operator-capability FILE'),
+    Operation('history.import', 'Copy a supported saved snapshot between stock and profile stores.', 'wake_environment_conversations_history_import', ('owner','thread_id','destination','channel','expected_source','expected_target','_request'), ('owner','thread_id','destination','channel','expected_source','expected_target','_request'), 'Creates a new destination UUID; source remains unchanged. Reports saved snapshot boundaries and excluded unsupported entries; transfers no credentials, grants or allowance.', 'history import THREAD --owner work --destination personal --expected-source "$SOURCE" --expected-target "$TARGET" --idempotency-key copy-1'),
 ) + tuple(
-    Operation('daemons.'+verb, summary, 'wake_daemons_'+verb,
+    Operation('daemons.'+verb, summary, 'wake_harnesses_runtimes_'+verb,
               tuple(([] if verb=='list' else ['account'])+['channel']+([] if verb in ('list','status') else ['expected_target','confirm','_request'])),
               tuple(([] if verb=='list' else ['account'])+([] if verb in ('list','status') else ['expected_target','_request'])),
               'Read-only process/socket/build observation; unavailable is not orphan-free proof.' if verb in ('list','status') else 'Exact target and durable intent required. Restart/update/stop interrupt only the selected daemon and require confirmation. Uncertain results require reconciliation.',
@@ -140,16 +140,16 @@ OPERATIONS += (
     Operation('history.recent', 'View the latest saved conversations for one permitted account.', None, effect='Local shortcut to history.search with sort=recent and a bounded limit; API/MCP can use those same search arguments. Partial evidence stays visible.', example='history recent --owner work --limit 10'),
     Operation('history.import-recent', 'Preview and copy a frozen recent-conversation selection.', None, effect='Local batch orchestration over protected history.import. Retains exact intents and per-entry outcomes; same source revision/destination reuses the original copy. Requires both account daemons running; preview starts none.', example='history import-recent --owner work --destination personal --limit 10'),
 )
-OPERATIONS += tuple(Operation('builds.' + verb, summary, 'wake_builds_' + verb,
+OPERATIONS += tuple(Operation('builds.' + verb, summary, 'wake_harnesses_builds_' + verb,
     ('recipe','upstream','mod_revision','run_id','jobs','output','max_items','confirm','expected_cache'),
     ('recipe','upstream','mod_revision') if verb == 'prepare' else (() if verb == 'run' else ('run_id',)),
     'Native release work in isolated WSL state; no working-account installation.',
     'builds ' + verb + (' --recipe RECIPE --upstream SHA --mod-revision SHA' if verb in ('prepare','run') else ' --run-id RUN'))
     for verb, summary in [('prepare','Prepare pinned source in an isolated worktree.'),('status','Inspect a durable native release run.'),('build','Build a complete immutable package through Cargo Signal.'),('resume','Reconcile and resume a native release run.'),('qualify','Qualify the exact package in disposable state.'),('cleanup','Preview or explicitly clean an inactive build cache.'),('run','Prepare, build and qualify one native release.')])
 OPERATIONS += (
-    Operation('migration.preview', 'Preview the existing host-selected migration or independent-profile adoption.', 'wake_controller_migration_preview', effect='Host migration strategy adopt_independent preserves history, sign-ins and local settings; no effect in preview.', example='migration preview'),
-    Operation('migration.apply', 'Apply a pinned qualified migration or independent-profile adoption.', 'wake_controller_migration_apply', ('expected_target','_request'), ('expected_target','_request'), 'Local CLI uses operator authority; API/MCP require scoped grants. Mutations retain exact pins, durable intent and rollback custody.', 'migration apply --arguments "$ARGUMENTS"'),
-    Operation('migration.rollback', 'Roll back one attributable unchanged migration or adoption.', 'wake_controller_migration_rollback', ('expected_target','receipt_id','_request'), ('expected_target','receipt_id','_request'), 'Preserves changed targets and uncertain outcomes for reconciliation.', 'migration rollback --arguments "$ARGUMENTS"'),
+    Operation('migration.preview', 'Preview the existing host-selected migration or independent-profile adoption.', 'wake_accounts_migration_preview', effect='Host migration strategy adopt_independent preserves history, sign-ins and local settings; no effect in preview.', example='migration preview'),
+    Operation('migration.apply', 'Apply a pinned qualified migration or independent-profile adoption.', 'wake_accounts_migration_apply', ('expected_target','_request'), ('expected_target','_request'), 'Local CLI uses operator authority; API/MCP require scoped grants. Mutations retain exact pins, durable intent and rollback custody.', 'migration apply --arguments "$ARGUMENTS"'),
+    Operation('migration.rollback', 'Roll back one attributable unchanged migration or adoption.', 'wake_accounts_migration_rollback', ('expected_target','receipt_id','_request'), ('expected_target','receipt_id','_request'), 'Preserves changed targets and uncertain outcomes for reconciliation.', 'migration rollback --arguments "$ARGUMENTS"'),
 )
 from .tab_contract import tool_specs as tab_tool_specs, cli_verb as tab_cli_verb
 _TAB_EFFECT = ('Same-user local CLI resolves exact generations and retains durable request identity; '
@@ -217,7 +217,6 @@ def apply_help(parser):
 
 
 def render_reference():
-    from .unified_contract import canonical, tool_name
     lines = ['# Generated command reference', '', 'Generated from `codex_wake.command_contract`; do not edit by hand.', '',
              'Scope: stores, accounts, configuration, builds, daemons, migration and history. Other Wake',
              'commands are deferred from this contract migration; their existing interfaces remain.', '',
@@ -235,7 +234,7 @@ def render_reference():
     lines += ['']
     for op in OPERATIONS:
         lines += ['## ' + op.name.replace('.', ' '), '', op.summary, '', op.effect, '',
-                  'Transport: ' + ('CLI / API / OAuth MCP (`'+op.tool+'`) / native MCP (`'+tool_name(canonical(op.name))+'`).' if op.tool else 'Local human CLI only.'), '',
+                  'Transport: ' + ('CLI / API / OAuth MCP / native MCP (`'+op.tool+'`).' if op.tool else 'Local human CLI only.'), '',
                   '```sh', 'codex-wake --wake-root ROOT '+op.example, '```', '']
         item = parsers.get(('tabs',tab_cli_verb(op.name)) if op.name.startswith('tabs.') else tuple(op.name.split('.')))
         if item is not None:
@@ -256,16 +255,18 @@ def describe(operation):
 def apply_native_contract(specs):
     """Keep native dispatch and verified-caller admission; share domain arguments."""
     for op in OPERATIONS:
-        if op.tool not in specs:
+        tool = op.tool
+        if tool not in specs:
             continue
-        old = specs[op.tool]
+        old = specs[tool]
         schema = op.schema()
         extras = {key: value for key, value in old[3].items() if key == 'caller_thread_id'}
         required = list(op.required) + [key for key in old[4] if key in extras]
-        specs[op.tool] = (*old[:2], describe(op.name), {**schema['properties'], **extras}, required, old[5])
+        specs[tool] = (*old[:2], describe(op.name), {**schema['properties'], **extras}, required, old[5])
 
 
 def coverage_report(parser):
+    from .controller_paths import PATHS
     paths = ['.'.join(path) for path, item in parser_paths(parser) if path and not any(isinstance(a, argparse._SubParsersAction) for a in item._actions)]
     result = {'schema_version': 1, 'migrated_operations': sorted(BY_NAME),
             'local_only': [op.name for op in OPERATIONS if op.tool is None],
@@ -275,7 +276,7 @@ def coverage_report(parser):
                 'history.search/read/resume': 'Native MCP additionally verifies caller_thread_id; API/OAuth use scoped grants.',
                 'resume': 'ACCOUNT selects local conversation reopening; bare resume retains existing emergency-pause controls outside the shortcut contract.',
                 'local_cli': 'Host operator admission differs from scoped remote authorization; no implicit remote privilege.'},
-            'mcp_tools': {op.name: op.tool for op in OPERATIONS if op.tool}}
+            'mcp_tools': {PATHS.get(op.name, op.name): op.tool for op in OPERATIONS if op.tool}}
 
     tab_paths={'tabs.'+tab_cli_verb(op.name) for op in OPERATIONS if op.name.startswith('tabs.')}
     tab_paths.update('tabs.sessions.'+op.name.rsplit('.',1)[1] for op in OPERATIONS if op.name.startswith('tabs.session.'))

@@ -63,7 +63,7 @@ def run(args,root, *, runtime=None, now=None):
 def tool_specs():
     text={'type':'string','minLength':1,'maxLength':256}
     names=('managed_agent_id','profile','intent','expires_at','caller_thread_id')
-    return {'wake_agents_resume':('agents','resume',
+    return {'wake_environment_agents_resume':('environment.agents','resume',
         'Resume the exact managed saved conversation with a host-approved named profile. '
         'Fresh binding is required; uncertainty never starts another conversation or renews allowance.',
         {**{name:text for name in names},'record_sha256':text,'assignment_id':text},list(names),False)}

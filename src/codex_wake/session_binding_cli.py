@@ -22,7 +22,7 @@ _COMMON = dict(home={'type':'string'}, app_server={'type':'string'}, tmux_socket
 
 def binding_tools():
     return {
-        'wake_sessions_binding_'+action: ('sessions', 'bindings.'+action,
+        'wake_environment_discovery_bindings_'+action: ('sessions', 'bindings.'+action,
             'Inspect exact client-emitted native identity and retained terminal attachment history; observation grants no input authority.',
             dict(_COMMON, **({'selector':{'type':'string','minLength':1,'maxLength':1024}} if action != 'list' else {}),
                  **({'limit':{'type':'integer','minimum':1,'maximum':1000}} if action == 'history' else {})),

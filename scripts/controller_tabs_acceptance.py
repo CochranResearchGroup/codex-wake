@@ -66,7 +66,7 @@ def main():
                 except HTTPError as error:return error.code,json.load(error)
             for _ in range(100):
                 try:
-                    status,api=http('/operations',dict(operation='tabs.list',arguments={}));break
+                    status,api=http('/operations',dict(operation='environment.tabs.list',arguments={}));break
                 except OSError:time.sleep(.02)
             else:raise AssertionError('listener did not start')
             assert status==200 and api['result']['resources'][0]['target']==target,api
@@ -76,11 +76,11 @@ def main():
                 status,result=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=name,arguments=args)))
                 assert status==200,result
                 return result['result']['structuredContent']
-            assert mcp('wake_tabs_show',dict(workspace='fixture',selector='@0'))['result']['resources'][0]['target']==target
+            assert mcp('wake_environment_tabs_show',dict(workspace='fixture',selector='@0'))['result']['resources'][0]['target']==target
             payload=dict(workspace='fixture',expected_target=target,pane='%0',lines=5)
             payload['_request']=dict(operation_id='capture',idempotency_key='capture',correlation_id='capture',binding='fixture',target=target)
-            assert http('/operations',dict(operation='tabs.capture',arguments=payload),observe)[0]==403
-            captured=mcp('wake_tabs_capture',payload)
+            assert http('/operations',dict(operation='environment.tabs.capture',arguments=payload),observe)[0]==403
+            captured=mcp('wake_environment_tabs_capture',payload)
             record=captured['result']['operation']
             assert record['phase']=='terminal' and record['result']['fallback'] is True,record
             local_grant = dict(subject='fixture-local',client_id='fixture-client',grant_id='fixture-local-grant',issuer=base,resource=auth.resource,
@@ -94,13 +94,13 @@ def main():
             from codex_wake.mcp_server import CommandRunner
             native,failed = CommandRunner(wake_root=root).call('wake_environment_tabs_capture',local_payload)
             assert not failed and native['result']['operation']['operation_id']=='local-capture',native
-            same=http('/operations',dict(operation='tabs.capture',arguments=payload))[1]
+            same=http('/operations',dict(operation='environment.tabs.capture',arguments=payload))[1]
             assert same['result']['operation']['operation_id']==record['operation_id']
             saved=cli('tabs','view-save','errors','--filter','error=present','--group-by','harness')
             assert saved['result']['operation']['execution']=='completed',saved
-            shown=http('/operations',dict(operation='tabs.view-show',arguments=dict(name='errors')))
+            shown=http('/operations',dict(operation='environment.tabs.view-show',arguments=dict(name='errors')))
             assert shown[0]==200 and shown[1]['result']['view']['name']=='errors',shown
-            assert mcp('wake_tabs_view_list',{})['result']['views'][0]['name']=='errors'
+            assert mcp('wake_environment_tabs_view-list',{})['result']['views'][0]['name']=='errors'
             native_views,failed=CommandRunner(wake_root=root).call('wake_environment_tabs_view-show',dict(name='errors'))
             assert not failed and native_views['result']['view']['name']=='errors',native_views
             monitor=cli('tabs','monitor-start','--interval','.3','--probe-timeout','.5','--stale-after','2')
@@ -108,17 +108,17 @@ def main():
             try:
                 status=cli('tabs','monitor-status')
                 assert status['monitor']['status']=='running',status
-                status,value=http('/operations',dict(operation='tabs.monitor.status',arguments={}))
+                status,value=http('/operations',dict(operation='environment.tabs.monitor.status',arguments={}))
                 assert status==200 and value['result']['monitor']['status']=='running',value
-                observed=mcp('wake_tabs_monitor_status',{})
+                observed=mcp('wake_environment_tabs_monitor_status',{})
                 assert observed['result']['monitor']['status']=='running',observed
                 configured=cli('tabs','policy-configure','--workspace','fixture','--debounce-seconds','0')
                 assert configured['result']['operation']['execution']=='completed',configured
                 assert cli('tabs','policy-status')['policy']['state']=='disabled'
                 enabled=cli('tabs','policy-enable')
                 assert enabled['result']['operation']['execution']=='completed',enabled
-                assert mcp('wake_tabs_policy_status',{})['result']['policy']['state']=='enabled'
-                status,value=http('/operations',dict(operation='tabs.policy.status',arguments={}))
+                assert mcp('wake_environment_tabs_policy_status',{})['result']['policy']['state']=='enabled'
+                status,value=http('/operations',dict(operation='environment.tabs.policy.status',arguments={}))
                 assert status==200 and value['result']['policy']['state']=='enabled',value
                 assert cli('tabs','policy-pause')['result']['operation']['result']['policy']['state']=='paused'
                 assert cli('tabs','policy-disable')['result']['operation']['result']['policy']['state']=='disabled'
@@ -126,8 +126,8 @@ def main():
                 assert captured['result']['operation']['execution']=='completed',captured
                 preview=cli('tabs','recovery-preview','--workspace','fixture','--capture-id','acceptance503')
                 assert preview['status']=='ready',preview
-                assert mcp('wake_tabs_recovery_preview',dict(workspace='fixture',capture_id='acceptance503'))['result']['status']=='ready'
-                assert mcp('wake_tabs_recovery_status',{})['result']['captures'][0]['capture_id']=='acceptance503'
+                assert mcp('wake_environment_tabs_recovery_preview',dict(workspace='fixture',capture_id='acceptance503'))['result']['status']=='ready'
+                assert mcp('wake_environment_tabs_recovery_status',{})['result']['captures'][0]['capture_id']=='acceptance503'
                 restored=cli('tabs','recovery-apply','--workspace','fixture','--capture-id','acceptance503','--intent','acceptance503')
                 assert restored['result']['operation']['execution']=='completed',restored
                 assert restored['result']['operation']['result']['status']=='completed',restored

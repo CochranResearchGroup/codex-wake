@@ -241,13 +241,13 @@ class ProductAuthorizationTests(unittest.TestCase):
                 return dict(values,_request=dict(operation_id=key,idempotency_key=key,correlation_id=key,binding='test',target=target))
             try:
                 target=registry_target(accounts)
-                init=post('/operations',dict(operation='accounts.init',arguments=arguments('init',target)),token(target))
+                init=post('/operations',dict(operation='accounts.profiles.init',arguments=arguments('init',target)),token(target))
                 self.assertEqual(init['result']['operation']['execution'],'completed')
                 target=registry_target(accounts);bearer=token(target);create=arguments('create-alice',target,selector='alice',alias='work')
-                body=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_controller_account_create',arguments=create))
+                body=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_accounts_profiles_create',arguments=create))
                 first=post('/mcp',body,bearer)['result']['structuredContent']['result']['operation']
                 self.assertEqual(first['execution'],'completed')
-                repeat=post('/operations',dict(operation='accounts.create',arguments=create),bearer)['result']['operation']
+                repeat=post('/operations',dict(operation='accounts.profiles.create',arguments=create),bearer)['result']['operation']
                 self.assertEqual(repeat,first)
                 self.assertEqual(accounts.execute('accounts.resolve',{'selector':'work'})['account']['id'],'codex-alice')
             finally:

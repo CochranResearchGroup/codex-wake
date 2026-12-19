@@ -69,8 +69,8 @@ def main():
             assert result['capabilities']['exact_tui_health']['status']=='unsupported'
             return result['native_identity']
         identities={'cli':qualified(run('grok','capabilities','--arguments',json.dumps(arguments)))}
-        status,value=http('/operations',dict(operation='grok.capabilities',arguments=arguments),token);assert status==200;identities['api']=qualified(value)
-        status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_controller_grok_capabilities',arguments=arguments)),token);assert status==200;identities['oauth_mcp']=qualified(value['result']['structuredContent'])
+        status,value=http('/operations',dict(operation='harnesses.grok.capabilities',arguments=arguments),token);assert status==200;identities['api']=qualified(value)
+        status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_harnesses_grok_capabilities',arguments=arguments)),token);assert status==200;identities['oauth_mcp']=qualified(value['result']['structuredContent'])
         identities['remote_cli']=qualified(run('controller','remote','--endpoint',url,'--token-file',str(token_file),'grok.capabilities','--arguments',json.dumps(arguments)))
         async def native_mcp():
             from mcp import ClientSession,StdioServerParameters

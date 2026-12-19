@@ -151,7 +151,7 @@ class BulkTests(unittest.TestCase):
             root=Path(directory);auth=OAuthAuthority(root/'auth.sqlite',issuer='https://wake.test',resource='https://wake.test/controller')
             token=ConnectorTests().token(auth,['control','observe','content.observe'],[dict(host='h',environment='e')]);operations=SimpleNamespace(host='h',environment='e',inventory=SimpleNamespace(root=root))
             policies=dict(failure='stop',join='all_success',uncertain='hold',retry=dict(max_attempts=2,when=['unavailable']))
-            members=[dict(id='read',target=dict(host='h',environment='e'),operation='inventory.list',arguments={},completion='admission')]
+            members=[dict(id='read',target=dict(host='h',environment='e'),operation='environment.resources.list',arguments={},completion='admission')]
             owner=BulkControls(auth,operations,token);run=owner.start(members=members,policies=policies,inputs={},limits={},intent='read',binding='connector')['run_id']
             calls=[]
             def read(service,token,operation,args):

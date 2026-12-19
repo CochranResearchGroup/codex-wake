@@ -94,7 +94,7 @@ class ProfileSyncReloadTests(unittest.TestCase):
                         def dispatch(verb,arguments):return protected.execute('token','configuration.sync.'+verb,arguments)
                     else:
                         def dispatch(verb,arguments):
-                            value,failed=CommandRunner(wake_root=root).call('wake_controller_configuration_sync_'+verb,arguments)
+                            value,failed=CommandRunner(wake_root=root).call('wake_accounts_configuration_sync_'+verb,arguments)
                             self.assertFalse(failed,value);return value
                     planned=dispatch('preview',request);request['expected_snapshot']=planned['result']['snapshot']
                     applied=dispatch('apply',request)

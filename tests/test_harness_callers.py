@@ -257,7 +257,7 @@ class HarnessCallerTests(unittest.TestCase):
 
     def test_harness_tool_schemas_exclude_host_and_role_overrides(self):
         for name, spec in SPECS.items():
-            if spec[0] not in ('agents', 'task-briefs', 'harness-native', 'harness-owner'):
+            if spec[0] not in ('environment.agents', 'task-briefs', 'wakes.intents', 'harness-owner'):
                 continue
             for forbidden in ('wake_root', 'harness_policy', 'operator', 'role', 'native_context', 'app_server'):
                 self.assertNotIn(forbidden, spec[3], name)

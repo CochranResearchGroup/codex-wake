@@ -42,7 +42,8 @@ def main():
         from codex_wake.managed_inventory import ManagedInventory, Observation
         inventory = ManagedInventory(root)
         for account in ('alice', 'bob'):
-            inventory.enroll(Observation('codex', 'account:' + account, 'synthetic-' + account, '/synthetic', 'ready', time.time(), 'native_metadata', {'pid': 123, 'start_ticks': 42, 'boot_id': 'synthetic'}, [], {}), operator=True)
+            clock = inventory.clock()
+            inventory.enroll(Observation('codex', 'account:' + account, 'synthetic-' + account, '/synthetic', 'ready', clock['utc']['upper'], 'native_metadata', {'pid': 123, 'start_ticks': 42, 'boot_id': 'synthetic'}, [], {}, clock_observation=clock), operator=True)
         process = subprocess.Popen([str(Path(sys.executable).parent / 'codex-wake'), '--wake-root', str(root), 'controller', 'serve', '--port', str(port)], env=env, cwd=directory, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         opener = build_opener(NoRedirect)
         def http(path, body=None, token=None, form=False):
@@ -62,7 +63,7 @@ def main():
             else: raise AssertionError('listener did not start')
             assert status == 200 and json.loads(raw)['issuer'] == base
             assert json.loads(http('/.well-known/oauth-protected-resource')[2])['resource'] == resource
-            assert http('/operations', {'operation': 'inventory.list', 'arguments': {}})[0] == 401
+            assert http('/operations', {'operation': 'environment.resources.list', 'arguments': {}})[0] == 401
             client = json.loads(http('/register', {'redirect_uris': ['http://127.0.0.1:45000/callback'], 'client_name': 'synthetic-consumer'})[2])
             verifier = 'x' * 43
             challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
@@ -79,7 +80,7 @@ def main():
             tokens = json.loads(http('/token', exchange, form=True)[2])
             assert http('/token', exchange, form=True)[0] == 400
             token = tokens['access_token']
-            operation = dict(operation='inventory.list', arguments={})
+            operation = dict(operation='environment.resources.list', arguments={})
             api = json.loads(http('/operations', operation, token)[2])
             assert [row['target']['namespace'] for row in api['result']['resources']] == ['account:alice']
             assert api['actor']['subject'] == 'synthetic-owner'
@@ -95,12 +96,12 @@ def main():
             assert http('/mcp', dict(jsonrpc='2.0', method='notifications/initialized'), token)[0] == 202
             tools = json.loads(http('/mcp', dict(jsonrpc='2.0', id=2, method='tools/list'), token)[2])
             assert {tool['name'] for tool in tools['result']['tools']} == {
-                'wake_controller_list', 'wake_controller_resolve', 'wake_hosts_list',
-                'wake_hosts_resolve', 'wake_hosts_route', 'wake_operations_result',
+                'wake_environment_resources_list', 'wake_environment_resources_resolve', 'wake_connectors_hosts_list',
+                'wake_connectors_hosts_resolve', 'wake_connectors_hosts_route', 'wake_operations_result',
                 'wake_operations_wait', 'wake_operations_stream'}
-            call = dict(jsonrpc='2.0', id=3, method='tools/call', params={'name': 'wake_controller_list', 'arguments': {}})
+            call = dict(jsonrpc='2.0', id=3, method='tools/call', params={'name': 'wake_environment_resources_list', 'arguments': {}})
             assert canonical(json.loads(http('/mcp', call, token)[2])['result']['structuredContent']) == canonical(api)
-            assert http('/operations', dict(operation='runtime.input', arguments={}), token)[0] == 403
+            assert http('/operations', dict(operation='harnesses.runtime_controls.input', arguments={}), token)[0] == 403
             assert http('/operations', dict(operation='unknown', arguments={}), token)[0] == 400
             refresh = dict(grant_type='refresh_token', client_id=client['client_id'], refresh_token=tokens['refresh_token'], resource=resource)
             rotated = json.loads(http('/token', refresh, form=True)[2])

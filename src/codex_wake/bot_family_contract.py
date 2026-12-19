@@ -24,7 +24,7 @@ def specs():
         if not readonly:
             properties.update(expected_target={'type': 'object'}, _request={'type': 'object'})
             required += ['expected_target', '_request']
-        result['wake_tabs_family_' + verb] = ('controller-tabs', 'tabs.family.' + verb,
+        result['wake_environment_tabs_family_' + verb] = ('controller-tabs', 'tabs.family.' + verb,
             'Organize durable bot families and exact client tabs; identity does not grant account or input authority.',
             properties, required, readonly)
     return result

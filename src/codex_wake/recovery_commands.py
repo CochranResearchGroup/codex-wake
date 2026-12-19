@@ -6,8 +6,8 @@ from .cli_output import emit
 
 def tool_specs():
     from .notice_commands import tool_specs as notice_specs
-    target=notice_specs()['wake_controller_notices_list'][3]['expected_target']
-    request=notice_specs()['wake_controller_notices_publish'][3]['_request']
+    target=notice_specs()['wake_operations_notices_list'][3]['expected_target']
+    request=notice_specs()['wake_operations_notices_publish'][3]['_request']
     text=dict(type='string',minLength=1,maxLength=200)
     action=dict(oneOf=[dict(type='object',properties=dict(kind=dict(const='notify_operator')),required=['kind'],additionalProperties=False),
         dict(type='object',properties=dict(kind=dict(const='cancel_owned_operation'),operation_id=text),required=['kind','operation_id'],additionalProperties=False),
@@ -23,7 +23,7 @@ def tool_specs():
         if verb!='list':properties['policy_id']=text;required.append('policy_id')
         if verb=='configure':properties['policy']=definition;required.append('policy')
         if verb not in ('list','show','reconcile'):properties['_request']=request;required.append('_request')
-        specs['wake_controller_recovery_'+verb]=('controller-recovery','recovery.'+verb,
+        specs['wake_harnesses_recovery_'+verb]=('controller-recovery','recovery.'+verb,
             'Inspect or drive an explicit scoped recovery policy; observation is default, deactivation preserves accounting and original in-flight outcomes.',
             properties,required,verb in ('list','show','check'))
     return specs

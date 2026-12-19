@@ -92,7 +92,7 @@ Path(sys.argv[2]).write_text(json.dumps(v))
     def test_public_run_schema_accepts_pins_or_run_id_but_not_both(self):
         from jsonschema import Draft202012Validator
         from codex_wake.command_contract import public_tools
-        schema=public_tools()['wake_builds_run'][1]
+        schema=public_tools()['wake_harnesses_builds_run'][1]
         validator=Draft202012Validator(schema)
         pins=dict(recipe='native',upstream='a'*40,mod_revision='b'*40)
         self.assertEqual(list(validator.iter_errors(pins)),[])
