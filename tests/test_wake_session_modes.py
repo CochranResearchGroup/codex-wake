@@ -77,4 +77,4 @@ class WakeSessionModes(unittest.TestCase):
     def test_unsupported_grok_modes_are_not_advertised_or_silently_ignored(self):
         from codex_wake.mcp_server import SPECS
         for verb in ('after','at','file'):
-            self.assertNotIn('session_mode', SPECS['wake_grok_'+verb][3])
+            self.assertNotIn('session_mode', SPECS['wake_harnesses_grok_'+verb][3])

@@ -13,5 +13,5 @@ class LocalControlWiringTests(unittest.TestCase):
         self.assertEqual(args.arguments,'new name')
 
     def test_local_native_tools_are_discoverable_without_manual_policy(self):
-        for name in ['wake_local_prompt','wake_local_output','wake_local_health','wake_self_limits_show','wake_self_limits_set','wake_control_slash_run']:
+        for name in ['wake_environment_conversations_prompt','wake_environment_conversations_output','wake_environment_conversations_health','wake_programs_limits_show','wake_programs_limits_set','wake_environment_conversations_slash_run']:
             self.assertIn(name,SPECS)

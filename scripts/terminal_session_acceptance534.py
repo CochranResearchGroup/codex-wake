@@ -163,13 +163,14 @@ def main():
             async def stdio():
                 from mcp import ClientSession,StdioServerParameters
                 from mcp.client.stdio import stdio_client
-                async with stdio_client(StdioServerParameters(command=str(prefix/'bin/codex-wake-mcp'),args=['--tool-surface', 'full', '--wake-root',str(root)],env=env)) as (reader,writer):
+                async with stdio_client(StdioServerParameters(command=str(prefix/'bin/codex-wake-mcp'),args=['--tool-surface', 'canonical', '--wake-root',str(root)],env=env)) as (reader,writer):
                     async with ClientSession(reader,writer) as session:
                         await session.initialize()
                         names={t.name for t in (await session.list_tools()).tools}
-                        assert {'wake_tabs_session_create','wake_tabs_relocate_preview','wake_tabs_route_pin'}<=names
+                        assert {'wake_environment_sessions_create','wake_environment_tabs_relocate_preview','wake_environment_tabs_route_pin'}<=names
                         async def call(operation,arguments):
-                            value=await session.call_tool('wake_'+operation.replace('.','_'),request(arguments));assert not value.is_error,value
+                            from codex_wake.unified_contract import canonical, tool_name
+                            value=await session.call_tool(tool_name(canonical(operation)),request(arguments));assert not value.is_error,value
                             return unwrap(json.loads(value.content[0].text))
                         created=await call('tabs.session.create',dict(name='stdio',server=sock));assert created['session']['state']=='empty'
                         await call('tabs.session.ensure',dict(name='stdio',server=sock,start=False))

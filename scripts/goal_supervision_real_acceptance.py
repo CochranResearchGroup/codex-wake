@@ -121,7 +121,7 @@ def run(options, request, read_status=None, *, sleep=time.sleep, observe_raw=Non
         started=request('thread/start',dict(cwd=str(output),model=options.model,
             approvalPolicy=options.approval_policy,sandbox=options.sandbox,developerInstructions=prompt,
             config={'mcp_servers':{'wake_acceptance':{'command':str(options.wake_python),
-                'args':['-m','codex_wake.mcp_server','--goal-limits-policy',str(options.policy),
+                'args':['-m','codex_wake.mcp_server','--tool-surface','canonical','--goal-limits-policy',str(options.policy),
                         '--goal-limits-root',str(options.wake_root)]}}}))
         thread=started['thread']['id'];result['thread_id']=thread
         _save(output,'native-start.json',started)

@@ -166,7 +166,7 @@ trust_level = "trusted"
             async with stdio_client(parameters) as (reader,writer):
                 async with ClientSession(reader,writer) as session:
                     await session.initialize()
-                    result=await session.call_tool('wake_controller_notices_publish',args_for('native-mcp',caller))
+                    result=await session.call_tool('wake_operations_notices_publish',args_for('native-mcp',caller))
                     assert not result.is_error,result
                     return recorded(json.loads(result.content[0].text))
         receipts['native_mcp']=asyncio.run(native_mcp())

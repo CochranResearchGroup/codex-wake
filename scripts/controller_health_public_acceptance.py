@@ -82,12 +82,12 @@ def qualify(wake_cli, root, target, artifacts, env):
         async def native():
             from mcp import ClientSession,StdioServerParameters
             from mcp.client.stdio import stdio_client
-            parameters=StdioServerParameters(command=str(wake_cli.parent/'codex-wake-mcp'),args=['--tool-surface', 'full', '--wake-root',str(root)],env=env)
+            parameters=StdioServerParameters(command=str(wake_cli.parent/'codex-wake-mcp'),args=['--tool-surface', 'canonical', '--wake-root',str(root)],env=env)
             async with stdio_client(parameters) as (reader,writer):
                 async with ClientSession(reader,writer) as session:
                     await session.initialize()
-                    assert 'wake_controller_health' in {tool.name for tool in (await session.list_tools()).tools}
-                    result=await session.call_tool('wake_controller_health',arguments)
+                    assert 'wake_environment_health_observe' in {tool.name for tool in (await session.list_tools()).tools}
+                    result=await session.call_tool('wake_environment_health_observe',arguments)
                     assert not result.is_error,result
                     return responsive(json.loads(result.content[0].text))
         proof['native_mcp_ack']=asyncio.run(native())

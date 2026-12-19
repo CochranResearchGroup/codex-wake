@@ -90,13 +90,18 @@ def native_operation(group,verb):
     return {'controller':'inventory','sessions':'agent_sessions',
             'harness-native':'native','harness-schedules':'schedules','self-limits':'local.self_limits'}.get(group,group)+'.'+verb
 
-def native_aliases(specs):
-    for name,spec in list(specs.items()):
-        operation=native_operation(spec[0],spec[1]);alias=tool_name(canonical(operation))
-        if canonical(operation)==operation and not spec[0].startswith('controller-'):continue
-        if alias in specs and (specs[alias][:2],specs[alias][3:])!=(spec[:2],spec[3:]):raise ValueError('conflicting native alias: '+alias)
-        specs.setdefault(alias,spec)
-    return specs
+def native_tools(specs):
+    """Publish one family name per native adapter, preserving unfiled names."""
+    tools = {}
+    for name, spec in specs.items():
+        operation = native_operation(*spec[:2])
+        path = canonical(operation)
+        if path != operation or spec[0].startswith('controller-'):
+            name = tool_name(path)
+        if name in tools and (tools[name][:2], tools[name][3:]) != (spec[:2], spec[3:]):
+            raise ValueError('conflicting native tool: ' + name)
+        tools.setdefault(name, spec)
+    return tools
 
 def metadata():
     from .local_control_service import definitions

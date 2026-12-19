@@ -47,7 +47,7 @@ class LifecycleConfigurationTests(unittest.TestCase):
             self.assertEqual(effective['session_token_limit'], 100)
             self.assertEqual(len(effective['revision']), 64)
             runner = CommandRunner(lifecycle_profiles=profiles, wake_root=root / 'wake')
-            value, failed = runner.call('wake_sessions_configuration', dict(profile='worker',
+            value, failed = runner.call('wake_environment_discovery_configuration', dict(profile='worker',
                 thread_id='source', caller_thread_id='00000000-0000-7000-8000-000000000159'))
             self.assertTrue(failed)
             self.assertIn('unavailable', value['error']['message'])
@@ -56,7 +56,7 @@ class LifecycleConfigurationTests(unittest.TestCase):
             config['continuations'][caller] = config['continuations'].pop('source')
             config['callers'] = {caller: ['worker']}
             profiles.write_text(json.dumps(config))
-            value, failed = runner.call('wake_sessions_configuration', dict(profile='worker',
+            value, failed = runner.call('wake_environment_discovery_configuration', dict(profile='worker',
                 thread_id=caller, caller_thread_id=caller))
             self.assertFalse(failed, value)
             self.assertEqual(value['preflight_reviewer']['instructions'], 'Review local evidence without GitHub.')
@@ -116,7 +116,7 @@ class LifecycleConfigurationTests(unittest.TestCase):
                     self.assertEqual(reset['remaining_tokens'], 60)
                     self.assertEqual(len(reset['authorization_history']), 3)
             alternate.unlink()
-            value, failed = runner.call('wake_sessions_configuration', dict(profile='worker',
+            value, failed = runner.call('wake_environment_discovery_configuration', dict(profile='worker',
                 thread_id=caller, caller_thread_id=caller))
             self.assertTrue(failed)
             self.assertEqual(value['error']['code'], 'configuration_unavailable')

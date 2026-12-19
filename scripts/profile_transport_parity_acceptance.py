@@ -126,15 +126,15 @@ def main():
                 async def native_stdio():
                     from mcp import Client, StdioServerParameters
                     parameters = StdioServerParameters(command=mcp_command[0],
-                        args=[*mcp_command[1:], '--tool-surface', 'full', '--wake-root', str(root)],
+                        args=[*mcp_command[1:], '--tool-surface', 'canonical', '--wake-root', str(root)],
                         cwd=root if options.installed_prefix else source, env=child_env)
                     async with Client(parameters, mode='legacy') as native:
                         tools = {tool.name for tool in (await native.list_tools()).tools}
-                        assert 'wake_controller_store_resolve' in tools
-                        observed = await native.call_tool('wake_controller_store_resolve', {'selector':'stock'})
+                        assert 'wake_accounts_stores_resolve' in tools
+                        observed = await native.call_tool('wake_accounts_stores_resolve', {'selector':'stock'})
                         assert not observed.is_error, observed
                         assert json.loads(observed.content[0].text)['result'] == rest['result']
-                        copied = await native.call_tool('wake_controller_configuration_sync_apply', args)
+                        copied = await native.call_tool('wake_accounts_configuration_sync_apply', args)
                         assert not copied.is_error, copied
                         assert json.loads(copied.content[0].text)['result'] == applied['result']
                 asyncio.run(native_stdio())

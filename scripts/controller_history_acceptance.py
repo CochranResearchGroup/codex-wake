@@ -52,10 +52,10 @@ try:
     cli = invoke('codex-wake', '--wake-root', str(root), 'history', 'read', THREAD, '--owner', 'alice', '--json')
     context = dict(threadId=THREAD, sessionId=THREAD, callId='installed-fixture', **{
         'x-codex-turn-metadata': dict(thread_id=THREAD, session_id=THREAD, turn_id='turn')})
-    mcp, failed = CommandRunner(wake_root=root).call('wake_controller_history_read',
+    mcp, failed = CommandRunner(wake_root=root).call('wake_environment_conversations_history_read',
         {'caller_thread_id': THREAD, 'owner': 'alice', 'thread_id': THREAD}, native_context=context)
     assert not failed and cli == mcp
-    denied, failed = CommandRunner(wake_root=root).call('wake_controller_history_read',
+    denied, failed = CommandRunner(wake_root=root).call('wake_environment_conversations_history_read',
         {'caller_thread_id': THREAD, 'owner': 'bob', 'thread_id': THREAD}, native_context=context)
     assert failed and denied['error']['code'] == 'unauthorized_target'
     authority = OAuthAuthority(root / 'auth.sqlite', issuer='https://wake.fixture', resource='https://wake.fixture/mcp')

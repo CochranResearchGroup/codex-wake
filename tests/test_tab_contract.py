@@ -157,7 +157,8 @@ assert 'wake_tabs_recovery_apply' in tool_specs()
             operation=spec[1]
             with self.subTest(operation=operation):
                 self.assertEqual(TOOLS[tool],canonical[tool])
-                self.assertEqual(SPECS[tool][3],canonical[tool][1]['properties'])
+                from codex_wake.unified_contract import canonical as family_path, tool_name
+                self.assertEqual(SPECS[tool_name(family_path(operation))][3],canonical[tool][1]['properties'])
                 Draft202012Validator.check_schema(TOOLS[tool][1])
                 verb=cli_verb(operation)
                 self.assertIn(verb,candidates(['tabs',''],1,parser=parser))

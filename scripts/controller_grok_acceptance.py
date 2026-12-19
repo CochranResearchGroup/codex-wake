@@ -103,7 +103,9 @@ def main():
             from mcp import ClientSession,StdioServerParameters
             from mcp.client.stdio import stdio_client
             from mcp.types import RequestParamsMeta
-            group,verb=operation.split('.');name='wake_flows_'+verb if group=='flows' else 'wake_controller_grok_'+verb
+            from codex_wake.unified_contract import canonical, tool_name
+            group,verb=operation.split('.')
+            name=tool_name(canonical(operation))
             meta=None
             if group=='flows':
                 arguments=dict(arguments,caller_thread_id=sender);meta=RequestParamsMeta(**dict(threadId=sender,sessionId=sender,callId='fixture-call',**{'x-codex-turn-metadata':dict(thread_id=sender,session_id=sender,turn_id='fixture-turn')}))

@@ -95,7 +95,7 @@ def execute(root, prefix, via_mcp=False):
                     args=['--cli', str(prefix / 'bin/codex-wake'), '--wake-root', str(root / 'wake'),
                           '--lifecycle-profiles', str(profiles), '--call-timeout', '45'], env=env)
                 async with Client(parameters, mode='legacy') as client:
-                    value = await client.call_tool('wake_sessions_spawn', dict(profile='worker',
+                    value = await client.call_tool('wake_environment_discovery_spawn', dict(profile='worker',
                         intent='installed-spawn-01', name='spawn-worker', expires_at=expiry,
                         task=argv[argv.index('--task') + 1], caller_thread_id=caller))
                     return subprocess.CompletedProcess(argv, 5 if value.is_error else 0,

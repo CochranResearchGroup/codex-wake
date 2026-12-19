@@ -124,7 +124,7 @@ class SessionPermissionsTests(unittest.TestCase):
             runner=CommandRunner(wake_root=Path(tmp),lifecycle_profiles=profile)
             meta=dict(threadId=thread,sessionId=thread,callId='call',**{'x-codex-turn-metadata':
                 dict(thread_id=thread,session_id=thread,turn_id='turn')})
-            result,failed=runner.call('wake_sessions_refresh',dict(caller_thread_id=thread,
+            result,failed=runner.call('wake_environment_discovery_refresh',dict(caller_thread_id=thread,
                 thread_id=thread,profile='self',intent='scope-test',scope='current_connection',
                 checkpoint='missing',checkpoint_sha256='a'*64,resources=['wake'],expires_at='2030-01-01T00:00:00Z'),native_context=meta)
             self.assertTrue(failed,result)

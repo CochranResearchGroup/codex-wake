@@ -234,7 +234,7 @@ def main():
             async with stdio_client(parameters) as (reader,writer):
                 async with ClientSession(reader,writer) as session:
                     await session.initialize()
-                    result=await session.call_tool('wake_daemons_status',{'account':'bob'})
+                    result=await session.call_tool('wake_harnesses_runtimes_status',{'account':'bob'})
                     assert not result.is_error,result
                     value=json.loads(result.content[0].text)
                     assert value['result']['daemon']==b

@@ -102,11 +102,11 @@ class NativeReleaseSchemaReviewTests(unittest.IsolatedAsyncioTestCase):
         from mcp import Client, StdioServerParameters
         root = Path(__file__).resolve().parents[1]
         parameters = StdioServerParameters(command=sys.executable,
-            args=['-m', 'codex_wake.mcp_server', '--tool-surface', 'full'], cwd=root,
+            args=['-m', 'codex_wake.mcp_server', '--tool-surface', 'canonical'], cwd=root,
             env=dict(os.environ, PYTHONPATH=str(root / 'src')))
         async with Client(parameters, mode='legacy') as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
-            validator = Draft202012Validator(tools['wake_builds_run'].input_schema)
+            validator = Draft202012Validator(tools['wake_harnesses_builds_run'].input_schema)
             pins = dict(recipe='native', upstream='a'*40, mod_revision='b'*40)
             self.assertEqual(list(validator.iter_errors(pins)), [])
             self.assertEqual(list(validator.iter_errors(dict(run_id='c'*32))), [])

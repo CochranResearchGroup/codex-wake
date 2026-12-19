@@ -127,7 +127,7 @@ def main():
             parameters=StdioServerParameters(command=str(args.bin_dir.resolve()/'codex-wake-mcp'),args=['--wake-root',str(wake)],env=env)
             async with stdio_client(parameters) as (reader,writer):
                 async with ClientSession(reader,writer) as session:
-                    await session.initialize();result=await session.call_tool('wake_controller_recovery_'+verb,arguments)
+                    await session.initialize();result=await session.call_tool('wake_harnesses_recovery_'+verb,arguments)
                     assert not result.is_error,result
                     return json.loads(result.content[0].text)
         drivers={'cli':lambda verb,arguments:command('recovery',verb,'--arguments',json.dumps(arguments)),

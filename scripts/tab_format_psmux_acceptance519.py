@@ -107,7 +107,7 @@ print(json.dumps(dict(rc=r.returncode,out=r.stdout,err=r.stderr)))
         target=owner.execute('tabs.list',{})['resources'][0]['target']
         payload=dict(workspace='work',expected_target=target)
         payload['_request']=dict(operation_id='format-rollback',idempotency_key='format-rollback',correlation_id='format-rollback',binding='fixture',target=target)
-        result,failed=CommandRunner(wake_root=root).call('wake_tabs_format_rollback',payload)
+        result,failed=CommandRunner(wake_root=root).call('wake_environment_tabs_format_rollback',payload)
         assert not failed and result['result']['operation']['result']['status']=='rolled_back',result
         for wid,original in originals.items():assert transport.formatting('read',dict(window=wid),time.monotonic()+15)==original
         checks.append('public-mcp-exact-original-restoration-and-reenable')

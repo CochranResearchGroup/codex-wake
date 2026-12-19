@@ -51,7 +51,7 @@ model="account"
         assert result.returncode == 0, result.stderr
         return json.loads(result.stdout)
     cli = invoke('codex-wake', '--wake-root', str(root), 'accounts', 'resolve', 'work', '--json')
-    mcp, failed = CommandRunner(wake_root=root).call('wake_controller_account_resolve', {'selector': 'work'})
+    mcp, failed = CommandRunner(wake_root=root).call('wake_accounts_profiles_resolve', {'selector': 'work'})
     assert not failed and cli == mcp
     explain = invoke('codex-wake', '--wake-root', str(root), 'configuration', 'explain', 'work', '--json')
     assert explain['result']['effective']['model'] == 'account'

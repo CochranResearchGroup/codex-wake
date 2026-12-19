@@ -78,7 +78,7 @@ def main():
             parameters=StdioServerParameters(command=str(args.bin_dir.resolve()/'codex-wake-mcp'),args=['--wake-root',str(wake)],env=env)
             async with stdio_client(parameters) as (reader,writer):
                 async with ClientSession(reader,writer) as session:
-                    await session.initialize();value=await session.call_tool('wake_controller_grok_capabilities',arguments);assert not value.is_error,value
+                    await session.initialize();value=await session.call_tool('wake_harnesses_grok_capabilities',arguments);assert not value.is_error,value
                     return qualified(json.loads(value.content[0].text))
         identities['native_mcp']=asyncio.run(native_mcp())
         assert all(value==identities['cli'] for value in identities.values())

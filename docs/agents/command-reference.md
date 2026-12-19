@@ -26,7 +26,7 @@ Initialize a new private account registry.
 
 Creates only an empty isolated registry; preserves existing state.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_account_init`).
+Transport: CLI / API / OAuth MCP (`wake_controller_account_init`) / native MCP (`wake_accounts_profiles_init`).
 
 ```sh
 codex-wake --wake-root ROOT accounts init
@@ -59,7 +59,7 @@ Create a private account home without credentials.
 
 Creates account configuration and a private home; does not sign in.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_account_create`).
+Transport: CLI / API / OAuth MCP (`wake_controller_account_create`) / native MCP (`wake_accounts_profiles_create`).
 
 ```sh
 codex-wake --wake-root ROOT accounts create work --alias office
@@ -105,7 +105,7 @@ Inspect the selected profile readiness and specific remedies.
 
 Read-only; native limits, refresh and backend acceptance remain separately qualified. Remote callers cannot supply launcher or manifest paths.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_account_readiness`).
+Transport: CLI / API / OAuth MCP (`wake_controller_account_readiness`) / native MCP (`wake_accounts_profiles_readiness`).
 
 ```sh
 codex-wake --wake-root ROOT accounts readiness work --json
@@ -150,7 +150,7 @@ Register the stable shared stock store in Wake metadata.
 
 Preserves stock configuration and login. Remote admin grant must pin the registry revision and selected home.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_store_register`).
+Transport: CLI / API / OAuth MCP (`wake_controller_store_register`) / native MCP (`wake_accounts_stores_register`).
 
 ```sh
 codex-wake --wake-root ROOT stores register stock --home /absolute/stock/home
@@ -189,7 +189,7 @@ Preview reconciliation of an existing registered store after a remount.
 
 Read-only. Remote callers require an admin grant pinned to registry, store and current home generation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_store_reconcile_preview`).
+Transport: CLI / API / OAuth MCP (`wake_controller_store_reconcile_preview`) / native MCP (`wake_accounts_stores_reconcile_preview`).
 
 ```sh
 codex-wake --wake-root ROOT stores reconcile preview stock
@@ -225,7 +225,7 @@ Apply exact registry-pinned store reconciliation.
 
 Updates Wake metadata only; preserves home contents, store ID and running clients.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_store_reconcile_apply`).
+Transport: CLI / API / OAuth MCP (`wake_controller_store_reconcile_apply`) / native MCP (`wake_accounts_stores_reconcile_apply`).
 
 ```sh
 codex-wake --wake-root ROOT stores reconcile apply stock --expected-snapshot DIGEST
@@ -267,7 +267,7 @@ Resolve a registered stock or profile store.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_store_resolve`).
+Transport: CLI / API / OAuth MCP (`wake_controller_store_resolve`) / native MCP (`wake_accounts_stores_resolve`).
 
 ```sh
 codex-wake --wake-root ROOT stores resolve stock
@@ -303,7 +303,7 @@ List permitted registered stores with stable identities.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_stores`).
+Transport: CLI / API / OAuth MCP (`wake_controller_stores`) / native MCP (`wake_accounts_stores_list`).
 
 ```sh
 codex-wake --wake-root ROOT stores list
@@ -332,7 +332,7 @@ Preview selected directional configuration changes and conflicts.
 
 Saves a frozen preview outside stock; sensitive values are redacted. Grant must cover every selected store.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_configuration_sync_preview`).
+Transport: CLI / API / OAuth MCP (`wake_controller_configuration_sync_preview`) / native MCP (`wake_accounts_configuration_sync_preview`).
 
 ```sh
 codex-wake --wake-root ROOT configuration sync preview --source stock --destination work --category mcp --operation-id sync-1
@@ -390,7 +390,7 @@ Apply safe selected changes and preserve divergent destination entries.
 
 Repeat-safe per-destination results. Default takes effect at next launch; reload reports an explicit unsupported remedy when no selected-profile owner is available.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_configuration_sync_apply`).
+Transport: CLI / API / OAuth MCP (`wake_controller_configuration_sync_apply`) / native MCP (`wake_accounts_configuration_sync_apply`).
 
 ```sh
 codex-wake --wake-root ROOT configuration sync apply --source stock --destination work --category mcp --operation-id sync-1 --expected-snapshot SNAPSHOT
@@ -453,7 +453,7 @@ List registered account names and targets.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_accounts`).
+Transport: CLI / API / OAuth MCP (`wake_controller_accounts`) / native MCP (`wake_accounts_profiles_list`).
 
 ```sh
 codex-wake --wake-root ROOT accounts list
@@ -482,7 +482,7 @@ Resolve one account name to its exact current target.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_account_resolve`).
+Transport: CLI / API / OAuth MCP (`wake_controller_account_resolve`) / native MCP (`wake_accounts_profiles_resolve`).
 
 ```sh
 codex-wake --wake-root ROOT accounts resolve work
@@ -563,7 +563,7 @@ Observe sanitized local authentication evidence.
 
 No provider verification or refresh in --json/API/MCP. Human CLI retains native login status.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_account_status`).
+Transport: CLI / API / OAuth MCP (`wake_controller_account_status`) / native MCP (`wake_accounts_profiles_status`).
 
 ```sh
 codex-wake --wake-root ROOT accounts status work --json
@@ -607,7 +607,7 @@ Explain effective settings, skills and configuration provenance.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_configuration`).
+Transport: CLI / API / OAuth MCP (`wake_controller_configuration`) / native MCP (`wake_accounts_configuration_explain`).
 
 ```sh
 codex-wake --wake-root ROOT configuration explain work
@@ -650,7 +650,7 @@ List registered builds and their exact targets.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_list`).
+Transport: CLI / API / OAuth MCP (`wake_builds_list`) / native MCP (`wake_harnesses_builds_list`).
 
 ```sh
 codex-wake --wake-root ROOT builds list --account work
@@ -688,7 +688,7 @@ Open a native client using an exact registered account build.
 
 Attaches a client; no provider turn unless explicitly requested through client arguments.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_launch`).
+Transport: CLI / API / OAuth MCP (`wake_builds_launch`) / native MCP (`wake_harnesses_builds_launch`).
 
 ```sh
 codex-wake --wake-root ROOT builds launch --account work --channel modded --expected-target "$TARGET"
@@ -741,7 +741,7 @@ Stage one host-registered immutable build recipe.
 
 Runs the configured build recipe under existing build authority.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_stage`).
+Transport: CLI / API / OAuth MCP (`wake_builds_stage`) / native MCP (`wake_harnesses_builds_stage`).
 
 ```sh
 codex-wake --wake-root ROOT builds stage --arguments '{"recipe":"candidate"}'
@@ -781,7 +781,7 @@ Select a staged immutable artifact for an account.
 
 Changes future build selection; does not imply a running daemon changed.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_select`).
+Transport: CLI / API / OAuth MCP (`wake_builds_select`) / native MCP (`wake_harnesses_builds_select`).
 
 ```sh
 codex-wake --wake-root ROOT builds select --account work --channel modded --expected-target "$TARGET" --identifier ARTIFACT
@@ -833,7 +833,7 @@ Restore the prior registered account build selection.
 
 Changes selected build under existing rollback policy.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_rollback`).
+Transport: CLI / API / OAuth MCP (`wake_builds_rollback`) / native MCP (`wake_harnesses_builds_rollback`).
 
 ```sh
 codex-wake --wake-root ROOT builds rollback --account work --channel modded --expected-target "$TARGET"
@@ -881,7 +881,7 @@ Search explicitly permitted saved conversation metadata.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_history_search`).
+Transport: CLI / API / OAuth MCP (`wake_controller_history_search`) / native MCP (`wake_environment_conversations_history_search`).
 
 ```sh
 codex-wake --wake-root ROOT history search --owner work --query test
@@ -931,7 +931,7 @@ Read a saved conversation from its exact permitted owner.
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_history_read`).
+Transport: CLI / API / OAuth MCP (`wake_controller_history_read`) / native MCP (`wake_environment_conversations_history_read`).
 
 ```sh
 codex-wake --wake-root ROOT history read THREAD --owner work
@@ -976,7 +976,7 @@ Resume a saved conversation under existing exact-owner authority.
 
 Requires existing enrolled caller permission; does not renew work or allowance.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_history_resume`).
+Transport: CLI / API / OAuth MCP (`wake_controller_history_resume`) / native MCP (`wake_environment_conversations_history_resume`).
 
 ```sh
 codex-wake --wake-root ROOT history resume THREAD --owner work --expected-target "$TARGET" --intent INTENT --expires-at TIME --bus-root ROOT --operator-capability FILE
@@ -1038,7 +1038,7 @@ Copy a supported saved snapshot between stock and profile stores.
 
 Creates a new destination UUID; source remains unchanged. Reports saved snapshot boundaries and excluded unsupported entries; transfers no credentials, grants or allowance.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_history_import`).
+Transport: CLI / API / OAuth MCP (`wake_controller_history_import`) / native MCP (`wake_environment_conversations_history_import`).
 
 ```sh
 codex-wake --wake-root ROOT history import THREAD --owner work --destination personal --expected-source "$SOURCE" --expected-target "$TARGET" --idempotency-key copy-1
@@ -1103,7 +1103,7 @@ List account-scoped native daemon observations.
 
 Read-only process/socket/build observation; unavailable is not orphan-free proof.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_daemons_list`).
+Transport: CLI / API / OAuth MCP (`wake_daemons_list`) / native MCP (`wake_harnesses_runtimes_list`).
 
 ```sh
 codex-wake --wake-root ROOT daemons list
@@ -1138,7 +1138,7 @@ Inspect the exact account daemon and selected build.
 
 Read-only process/socket/build observation; unavailable is not orphan-free proof.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_daemons_status`).
+Transport: CLI / API / OAuth MCP (`wake_daemons_status`) / native MCP (`wake_harnesses_runtimes_status`).
 
 ```sh
 codex-wake --wake-root ROOT daemons status work
@@ -1178,7 +1178,7 @@ Start the selected account daemon.
 
 Exact target and durable intent required. Restart/update/stop interrupt only the selected daemon and require confirmation. Uncertain results require reconciliation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_daemons_start`).
+Transport: CLI / API / OAuth MCP (`wake_daemons_start`) / native MCP (`wake_harnesses_runtimes_start`).
 
 ```sh
 codex-wake --wake-root ROOT daemons start work --expected-target "$TARGET" --idempotency-key start-1
@@ -1231,7 +1231,7 @@ Restart one exact account daemon.
 
 Exact target and durable intent required. Restart/update/stop interrupt only the selected daemon and require confirmation. Uncertain results require reconciliation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_daemons_restart`).
+Transport: CLI / API / OAuth MCP (`wake_daemons_restart`) / native MCP (`wake_harnesses_runtimes_restart`).
 
 ```sh
 codex-wake --wake-root ROOT daemons restart work --expected-target "$TARGET" --idempotency-key restart-1 --yes
@@ -1284,7 +1284,7 @@ Update one exact account daemon to a registered build.
 
 Exact target and durable intent required. Restart/update/stop interrupt only the selected daemon and require confirmation. Uncertain results require reconciliation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_daemons_update`).
+Transport: CLI / API / OAuth MCP (`wake_daemons_update`) / native MCP (`wake_harnesses_runtimes_update`).
 
 ```sh
 codex-wake --wake-root ROOT daemons update work --expected-target "$TARGET" --idempotency-key update-1 --yes
@@ -1337,7 +1337,7 @@ Stop one exact account daemon.
 
 Exact target and durable intent required. Restart/update/stop interrupt only the selected daemon and require confirmation. Uncertain results require reconciliation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_daemons_stop`).
+Transport: CLI / API / OAuth MCP (`wake_daemons_stop`) / native MCP (`wake_harnesses_runtimes_stop`).
 
 ```sh
 codex-wake --wake-root ROOT daemons stop work --expected-target "$TARGET" --idempotency-key stop-1 --yes
@@ -1617,7 +1617,7 @@ Prepare pinned source in an isolated worktree.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_prepare`).
+Transport: CLI / API / OAuth MCP (`wake_builds_prepare`) / native MCP (`wake_harnesses_builds_prepare`).
 
 ```sh
 codex-wake --wake-root ROOT builds prepare --recipe RECIPE --upstream SHA --mod-revision SHA
@@ -1683,7 +1683,7 @@ Inspect a durable native release run.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_status`).
+Transport: CLI / API / OAuth MCP (`wake_builds_status`) / native MCP (`wake_harnesses_builds_status`).
 
 ```sh
 codex-wake --wake-root ROOT builds status --run-id RUN
@@ -1749,7 +1749,7 @@ Build a complete immutable package through Cargo Signal.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_build`).
+Transport: CLI / API / OAuth MCP (`wake_builds_build`) / native MCP (`wake_harnesses_builds_build`).
 
 ```sh
 codex-wake --wake-root ROOT builds build --run-id RUN
@@ -1813,7 +1813,7 @@ Reconcile and resume a native release run.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_resume`).
+Transport: CLI / API / OAuth MCP (`wake_builds_resume`) / native MCP (`wake_harnesses_builds_resume`).
 
 ```sh
 codex-wake --wake-root ROOT builds resume --run-id RUN
@@ -1879,7 +1879,7 @@ Qualify the exact package in disposable state.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_qualify`).
+Transport: CLI / API / OAuth MCP (`wake_builds_qualify`) / native MCP (`wake_harnesses_builds_qualify`).
 
 ```sh
 codex-wake --wake-root ROOT builds qualify --run-id RUN
@@ -1945,7 +1945,7 @@ Preview or explicitly clean an inactive build cache.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_cleanup`).
+Transport: CLI / API / OAuth MCP (`wake_builds_cleanup`) / native MCP (`wake_harnesses_builds_cleanup`).
 
 ```sh
 codex-wake --wake-root ROOT builds cleanup --run-id RUN
@@ -2011,7 +2011,7 @@ Prepare, build and qualify one native release.
 
 Native release work in isolated WSL state; no working-account installation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_builds_run`).
+Transport: CLI / API / OAuth MCP (`wake_builds_run`) / native MCP (`wake_harnesses_builds_run`).
 
 ```sh
 codex-wake --wake-root ROOT builds run --recipe RECIPE --upstream SHA --mod-revision SHA
@@ -2075,7 +2075,7 @@ Preview the existing host-selected migration or independent-profile adoption.
 
 Host migration strategy adopt_independent preserves history, sign-ins and local settings; no effect in preview.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_migration_preview`).
+Transport: CLI / API / OAuth MCP (`wake_controller_migration_preview`) / native MCP (`wake_accounts_migration_preview`).
 
 ```sh
 codex-wake --wake-root ROOT migration preview
@@ -2107,7 +2107,7 @@ Apply a pinned qualified migration or independent-profile adoption.
 
 Local CLI uses operator authority; API/MCP require scoped grants. Mutations retain exact pins, durable intent and rollback custody.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_migration_apply`).
+Transport: CLI / API / OAuth MCP (`wake_controller_migration_apply`) / native MCP (`wake_accounts_migration_apply`).
 
 ```sh
 codex-wake --wake-root ROOT migration apply --arguments "$ARGUMENTS"
@@ -2144,7 +2144,7 @@ Roll back one attributable unchanged migration or adoption.
 
 Preserves changed targets and uncertain outcomes for reconciliation.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_controller_migration_rollback`).
+Transport: CLI / API / OAuth MCP (`wake_controller_migration_rollback`) / native MCP (`wake_accounts_migration_rollback`).
 
 ```sh
 codex-wake --wake-root ROOT migration rollback --arguments "$ARGUMENTS"
@@ -2182,7 +2182,7 @@ Apply owned attachments; automatic same-user discovery, exact identities, no inp
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_apply`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_apply`) / native MCP (`wake_environment_tabs_apply`).
 
 ```sh
 codex-wake --wake-root ROOT tabs apply --workspace WORKSPACE
@@ -2257,7 +2257,7 @@ Capture owned attachments; automatic same-user discovery, exact identities, no i
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_capture`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_capture`) / native MCP (`wake_environment_tabs_capture`).
 
 ```sh
 codex-wake --wake-root ROOT tabs capture --workspace WORKSPACE
@@ -2322,7 +2322,7 @@ Manage one exact owned attachment; preserve conversations and reconcile uncertai
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_close`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_close`) / native MCP (`wake_environment_tabs_close`).
 
 ```sh
 codex-wake --wake-root ROOT tabs close --workspace WORKSPACE
@@ -2388,7 +2388,7 @@ Create an owned shell tab, or select --profile for a qualified host-owned native
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_create`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_create`) / native MCP (`wake_environment_tabs_create`).
 
 ```sh
 codex-wake --wake-root ROOT tabs create --workspace WORKSPACE
@@ -2475,7 +2475,7 @@ Manage one exact owned attachment; preserve conversations and reconcile uncertai
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_focus`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_focus`) / native MCP (`wake_environment_tabs_focus`).
 
 ```sh
 codex-wake --wake-root ROOT tabs focus --workspace WORKSPACE
@@ -2537,7 +2537,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_group_delete`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_group_delete`) / native MCP (`wake_environment_tabs_group-delete`).
 
 ```sh
 codex-wake --wake-root ROOT tabs group-delete
@@ -2589,7 +2589,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_group_list`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_group_list`) / native MCP (`wake_environment_tabs_group-list`).
 
 ```sh
 codex-wake --wake-root ROOT tabs group-list
@@ -2621,7 +2621,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_group_save`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_group_save`) / native MCP (`wake_environment_tabs_group-save`).
 
 ```sh
 codex-wake --wake-root ROOT tabs group-save
@@ -2679,7 +2679,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_group_show`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_group_show`) / native MCP (`wake_environment_tabs_group-show`).
 
 ```sh
 codex-wake --wake-root ROOT tabs group-show
@@ -2721,7 +2721,7 @@ Input owned attachments; automatic same-user discovery, exact identities, no inp
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_input`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_input`) / native MCP (`wake_environment_tabs_input`).
 
 ```sh
 codex-wake --wake-root ROOT tabs input --workspace WORKSPACE
@@ -2800,7 +2800,7 @@ List owned attachments; automatic same-user discovery, exact identities, no inpu
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_list`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_list`) / native MCP (`wake_environment_tabs_list`).
 
 ```sh
 codex-wake --wake-root ROOT tabs list
@@ -2832,7 +2832,7 @@ Observe or control the bounded read-only tab monitor.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_monitor_refresh`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_monitor_refresh`) / native MCP (`wake_environment_tabs_monitor_refresh`).
 
 ```sh
 codex-wake --wake-root ROOT tabs monitor-refresh
@@ -2864,7 +2864,7 @@ Observe or control the bounded read-only tab monitor.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_monitor_start`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_monitor_start`) / native MCP (`wake_environment_tabs_monitor_start`).
 
 ```sh
 codex-wake --wake-root ROOT tabs monitor-start
@@ -2948,7 +2948,7 @@ Observe or control the bounded read-only tab monitor.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_monitor_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_monitor_status`) / native MCP (`wake_environment_tabs_monitor_status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs monitor-status
@@ -2980,7 +2980,7 @@ Observe or control the bounded read-only tab monitor.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_monitor_stop`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_monitor_stop`) / native MCP (`wake_environment_tabs_monitor_stop`).
 
 ```sh
 codex-wake --wake-root ROOT tabs monitor-stop
@@ -3028,7 +3028,7 @@ Move one exact tab. Use lifecycle_target from tabs list/show for both source and
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_move`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_move`) / native MCP (`wake_environment_tabs_move`).
 
 ```sh
 codex-wake --wake-root ROOT tabs move --workspace WORKSPACE
@@ -3114,7 +3114,7 @@ Manage one exact owned attachment; preserve conversations and reconcile uncertai
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_park`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_park`) / native MCP (`wake_environment_tabs_park`).
 
 ```sh
 codex-wake --wake-root ROOT tabs park --workspace WORKSPACE
@@ -3190,7 +3190,7 @@ Opt-in bounded physical organization; preserve manual changes.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_policy_configure`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_policy_configure`) / native MCP (`wake_environment_tabs_policy_configure`).
 
 ```sh
 codex-wake --wake-root ROOT tabs policy-configure --workspace WORKSPACE
@@ -3277,7 +3277,7 @@ Opt-in bounded physical organization; preserve manual changes.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_policy_disable`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_policy_disable`) / native MCP (`wake_environment_tabs_policy_disable`).
 
 ```sh
 codex-wake --wake-root ROOT tabs policy-disable
@@ -3322,7 +3322,7 @@ Opt-in bounded physical organization; preserve manual changes.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_policy_enable`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_policy_enable`) / native MCP (`wake_environment_tabs_policy_enable`).
 
 ```sh
 codex-wake --wake-root ROOT tabs policy-enable
@@ -3371,7 +3371,7 @@ Opt-in bounded physical organization; preserve manual changes.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_policy_pause`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_policy_pause`) / native MCP (`wake_environment_tabs_policy_pause`).
 
 ```sh
 codex-wake --wake-root ROOT tabs policy-pause
@@ -3419,7 +3419,7 @@ Opt-in bounded physical organization; preserve manual changes.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_policy_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_policy_status`) / native MCP (`wake_environment_tabs_policy_status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs policy-status
@@ -3451,7 +3451,7 @@ Opt-in bounded physical organization; preserve manual changes.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_policy_tick`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_policy_tick`) / native MCP (`wake_environment_tabs_policy_tick`).
 
 ```sh
 codex-wake --wake-root ROOT tabs policy-tick
@@ -3496,7 +3496,7 @@ Preview owned attachments; automatic same-user discovery, exact identities, no i
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_preview`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_preview`) / native MCP (`wake_environment_tabs_preview`).
 
 ```sh
 codex-wake --wake-root ROOT tabs preview --workspace WORKSPACE
@@ -3580,7 +3580,7 @@ Reattach the exact saved conversation; retain source by default and reconcile un
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_reattach_apply`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_reattach_apply`) / native MCP (`wake_environment_tabs_reattach-apply`).
 
 ```sh
 codex-wake --wake-root ROOT tabs reattach-apply
@@ -3628,7 +3628,7 @@ Reattach the exact saved conversation; retain source by default and reconcile un
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_reattach_preview`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_reattach_preview`) / native MCP (`wake_environment_tabs_reattach-preview`).
 
 ```sh
 codex-wake --wake-root ROOT tabs reattach-preview --workspace WORKSPACE
@@ -3706,7 +3706,7 @@ Reattach the exact saved conversation; retain source by default and reconcile un
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_reattach_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_reattach_status`) / native MCP (`wake_environment_tabs_reattach-status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs reattach-status
@@ -3749,7 +3749,7 @@ Capture or restore exact workspace conversations; unknown historical mappings re
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_recovery_apply`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_recovery_apply`) / native MCP (`wake_environment_tabs_recovery_apply`).
 
 ```sh
 codex-wake --wake-root ROOT tabs recovery-apply --workspace WORKSPACE
@@ -3817,7 +3817,7 @@ Capture or restore exact workspace conversations; unknown historical mappings re
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_recovery_capture`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_recovery_capture`) / native MCP (`wake_environment_tabs_recovery_capture`).
 
 ```sh
 codex-wake --wake-root ROOT tabs recovery-capture --workspace WORKSPACE
@@ -3878,7 +3878,7 @@ Capture or restore exact workspace conversations; unknown historical mappings re
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_recovery_preview`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_recovery_preview`) / native MCP (`wake_environment_tabs_recovery_preview`).
 
 ```sh
 codex-wake --wake-root ROOT tabs recovery-preview --workspace WORKSPACE
@@ -3933,7 +3933,7 @@ Capture or restore exact workspace conversations; unknown historical mappings re
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_recovery_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_recovery_status`) / native MCP (`wake_environment_tabs_recovery_status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs recovery-status
@@ -3976,7 +3976,7 @@ Manage one exact owned attachment; preserve conversations and reconcile uncertai
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_rename`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_rename`) / native MCP (`wake_environment_tabs_rename`).
 
 ```sh
 codex-wake --wake-root ROOT tabs rename --workspace WORKSPACE
@@ -4041,7 +4041,7 @@ Manage one exact owned attachment; preserve conversations and reconcile uncertai
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_restore`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_restore`) / native MCP (`wake_environment_tabs_restore`).
 
 ```sh
 codex-wake --wake-root ROOT tabs restore --workspace WORKSPACE
@@ -4121,7 +4121,7 @@ Show owned attachments; automatic same-user discovery, exact identities, no inpu
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_show`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_show`) / native MCP (`wake_environment_tabs_show`).
 
 ```sh
 codex-wake --wake-root ROOT tabs show --workspace WORKSPACE
@@ -4189,7 +4189,7 @@ Undo owned attachments; automatic same-user discovery, exact identities, no inpu
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_undo`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_undo`) / native MCP (`wake_environment_tabs_undo`).
 
 ```sh
 codex-wake --wake-root ROOT tabs undo --workspace WORKSPACE
@@ -4266,7 +4266,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_view_delete`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_view_delete`) / native MCP (`wake_environment_tabs_view-delete`).
 
 ```sh
 codex-wake --wake-root ROOT tabs view-delete
@@ -4318,7 +4318,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_view_evaluate`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_view_evaluate`) / native MCP (`wake_environment_tabs_view-evaluate`).
 
 ```sh
 codex-wake --wake-root ROOT tabs view-evaluate
@@ -4360,7 +4360,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_view_list`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_view_list`) / native MCP (`wake_environment_tabs_view-list`).
 
 ```sh
 codex-wake --wake-root ROOT tabs view-list
@@ -4392,7 +4392,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_view_save`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_view_save`) / native MCP (`wake_environment_tabs_view-save`).
 
 ```sh
 codex-wake --wake-root ROOT tabs view-save
@@ -4455,7 +4455,7 @@ Inspect or update logical tab group/view definitions without moving attachments.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_view_show`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_view_show`) / native MCP (`wake_environment_tabs_view-show`).
 
 ```sh
 codex-wake --wake-root ROOT tabs view-show
@@ -4497,7 +4497,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_status`) / native MCP (`wake_environment_tabs_format_status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-status --workspace WORKSPACE
@@ -4550,7 +4550,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_inspect`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_inspect`) / native MCP (`wake_environment_tabs_format_inspect`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-inspect --workspace WORKSPACE
@@ -4603,7 +4603,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_enable`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_enable`) / native MCP (`wake_environment_tabs_format_enable`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-enable --workspace WORKSPACE
@@ -4666,7 +4666,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_pause`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_pause`) / native MCP (`wake_environment_tabs_format_pause`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-pause --workspace WORKSPACE
@@ -4729,7 +4729,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_resume`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_resume`) / native MCP (`wake_environment_tabs_format_resume`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-resume --workspace WORKSPACE
@@ -4792,7 +4792,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_rollback`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_rollback`) / native MCP (`wake_environment_tabs_format_rollback`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-rollback --workspace WORKSPACE
@@ -4855,7 +4855,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_reenable`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_reenable`) / native MCP (`wake_environment_tabs_format_reenable`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-reenable --workspace WORKSPACE
@@ -4918,7 +4918,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_reset`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_reset`) / native MCP (`wake_environment_tabs_format_reset`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-reset --workspace WORKSPACE
@@ -4981,7 +4981,7 @@ Inspect or control reversible owned-tab decoration; rollback restores original s
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_configure`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_configure`) / native MCP (`wake_environment_tabs_format_configure`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-configure --workspace WORKSPACE
@@ -5052,7 +5052,7 @@ Set, inspect, or clear the persistent style of one exact terminal tab.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_override_set`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_override_set`) / native MCP (`wake_environment_tabs_format_override-set`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-override-set --workspace WORKSPACE
@@ -5115,7 +5115,7 @@ Set, inspect, or clear the persistent style of one exact terminal tab.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_override_inspect`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_override_inspect`) / native MCP (`wake_environment_tabs_format_override-inspect`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-override-inspect --workspace WORKSPACE
@@ -5166,7 +5166,7 @@ Set, inspect, or clear the persistent style of one exact terminal tab.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_format_override_clear`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_format_override_clear`) / native MCP (`wake_environment_tabs_format_override-clear`).
 
 ```sh
 codex-wake --wake-root ROOT tabs format-override-clear --workspace WORKSPACE
@@ -5228,7 +5228,7 @@ Preview and explicitly destroy all appearances and panes of an exact tab.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_destroy`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_destroy`) / native MCP (`wake_environment_tabs_destroy`).
 
 ```sh
 codex-wake --wake-root ROOT tabs destroy --workspace WORKSPACE
@@ -5295,7 +5295,7 @@ Remove only the selected appearance of a tab that remains linked elsewhere.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_unlink`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_unlink`) / native MCP (`wake_environment_tabs_unlink`).
 
 ```sh
 codex-wake --wake-root ROOT tabs unlink --workspace WORKSPACE
@@ -5359,7 +5359,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_list`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_list`) / native MCP (`wake_environment_sessions_list`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-list
@@ -5399,7 +5399,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_show`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_show`) / native MCP (`wake_environment_sessions_show`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-show
@@ -5439,7 +5439,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_create`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_create`) / native MCP (`wake_environment_sessions_create`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-create
@@ -5501,7 +5501,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_update`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_update`) / native MCP (`wake_environment_sessions_update`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-update
@@ -5554,7 +5554,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_open`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_open`) / native MCP (`wake_environment_sessions_open`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-open
@@ -5604,7 +5604,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_delete`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_delete`) / native MCP (`wake_environment_sessions_delete`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-delete
@@ -5664,7 +5664,7 @@ Manage named terminal sessions; empty definitions persist independently of runni
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_session_ensure`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_session_ensure`) / native MCP (`wake_environment_sessions_ensure`).
 
 ```sh
 codex-wake --wake-root ROOT tabs session-ensure
@@ -5726,7 +5726,7 @@ Preview and relocate whole tabs by selection; reconcile partial results and cond
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_relocate_preview`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_relocate_preview`) / native MCP (`wake_environment_tabs_relocate_preview`).
 
 ```sh
 codex-wake --wake-root ROOT tabs relocate-preview
@@ -5808,7 +5808,7 @@ Preview and relocate whole tabs by selection; reconcile partial results and cond
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_relocate_apply`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_relocate_apply`) / native MCP (`wake_environment_tabs_relocate_apply`).
 
 ```sh
 codex-wake --wake-root ROOT tabs relocate-apply
@@ -5890,7 +5890,7 @@ Preview and relocate whole tabs by selection; reconcile partial results and cond
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_relocate_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_relocate_status`) / native MCP (`wake_environment_tabs_relocate_status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs relocate-status
@@ -5962,7 +5962,7 @@ Preview and relocate whole tabs by selection; reconcile partial results and cond
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_relocate_undo`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_relocate_undo`) / native MCP (`wake_environment_tabs_relocate_undo`).
 
 ```sh
 codex-wake --wake-root ROOT tabs relocate-undo
@@ -6044,7 +6044,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_list`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_list`) / native MCP (`wake_environment_tabs_route_list`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-list
@@ -6076,7 +6076,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_show`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_show`) / native MCP (`wake_environment_tabs_route_show`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-show
@@ -6116,7 +6116,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_save`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_save`) / native MCP (`wake_environment_tabs_route_save`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-save
@@ -6198,7 +6198,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_delete`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_delete`) / native MCP (`wake_environment_tabs_route_delete`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-delete
@@ -6248,7 +6248,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_enable`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_enable`) / native MCP (`wake_environment_tabs_route_enable`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-enable
@@ -6301,7 +6301,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_pause`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_pause`) / native MCP (`wake_environment_tabs_route_pause`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-pause
@@ -6351,7 +6351,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_tick`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_tick`) / native MCP (`wake_environment_tabs_route_tick`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-tick
@@ -6396,7 +6396,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_status`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_status`) / native MCP (`wake_environment_tabs_route_status`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-status
@@ -6428,7 +6428,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_hold`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_hold`) / native MCP (`wake_environment_tabs_route_hold`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-hold
@@ -6496,7 +6496,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_resume`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_resume`) / native MCP (`wake_environment_tabs_route_resume`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-resume
@@ -6564,7 +6564,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_pin`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_pin`) / native MCP (`wake_environment_tabs_route_pin`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-pin
@@ -6632,7 +6632,7 @@ Manage opt-in stable routing rules, explicit pins and manual placement holds.
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_route_unpin`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_route_unpin`) / native MCP (`wake_environment_tabs_route_unpin`).
 
 ```sh
 codex-wake --wake-root ROOT tabs route-unpin
@@ -6700,7 +6700,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_register`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_register`) / native MCP (`wake_environment_tabs_family_register`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-register
@@ -6765,7 +6765,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_list`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_list`) / native MCP (`wake_environment_tabs_family_list`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-list
@@ -6804,7 +6804,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_show`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_show`) / native MCP (`wake_environment_tabs_family_show`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-show
@@ -6842,7 +6842,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_bind`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_bind`) / native MCP (`wake_environment_tabs_family_bind`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-bind --workspace WORKSPACE
@@ -6919,7 +6919,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_open`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_open`) / native MCP (`wake_environment_tabs_family_open`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-open --workspace WORKSPACE
@@ -7000,7 +7000,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_accept`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_accept`) / native MCP (`wake_environment_tabs_family_accept`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-accept
@@ -7065,7 +7065,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_adopt`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_adopt`) / native MCP (`wake_environment_tabs_family_adopt`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-adopt
@@ -7120,7 +7120,7 @@ Organize durable bot families and exact client tabs; identity does not grant acc
 
 Same-user local CLI resolves exact generations and retains durable request identity; API/MCP use explicit pins and authenticated scopes. Uncertain effects are never replayed. Grok/SSH exact health and unsupported backend continuity remain explicit unknown/held. Raw capture and input retain separate privacy/custody checks; observation grants no input access.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_tabs_family_focus`).
+Transport: CLI / API / OAuth MCP (`wake_tabs_family_focus`) / native MCP (`wake_environment_tabs_family_focus`).
 
 ```sh
 codex-wake --wake-root ROOT tabs family-focus
@@ -7245,7 +7245,7 @@ Read saved native conversation metadata without loading threads or starting clie
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_catalog_list`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_catalog_list`) / native MCP (`wake_environment_discovery_catalog_list`).
 
 ```sh
 codex-wake --wake-root ROOT sessions catalog list --home HOME
@@ -7289,7 +7289,7 @@ Read saved native conversation metadata without loading threads or starting clie
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_catalog_show`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_catalog_show`) / native MCP (`wake_environment_discovery_catalog_show`).
 
 ```sh
 codex-wake --wake-root ROOT sessions catalog show --home HOME
@@ -7336,7 +7336,7 @@ Inspect exact client-emitted native identity and retained terminal attachment hi
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_list`).
+Transport: CLI / API / OAuth MCP (`wake_sessions_binding_list`) / native MCP (`wake_environment_discovery_bindings_list`).
 
 ```sh
 codex-wake --wake-root ROOT sessions bindings list --home HOME
@@ -7374,7 +7374,7 @@ Inspect exact client-emitted native identity and retained terminal attachment hi
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_show`).
+Transport: CLI / API / OAuth MCP (`wake_sessions_binding_show`) / native MCP (`wake_environment_discovery_bindings_show`).
 
 ```sh
 codex-wake --wake-root ROOT sessions bindings show --home HOME
@@ -7417,7 +7417,7 @@ Inspect exact client-emitted native identity and retained terminal attachment hi
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_sessions_binding_history`).
+Transport: CLI / API / OAuth MCP (`wake_sessions_binding_history`) / native MCP (`wake_environment_discovery_bindings_history`).
 
 ```sh
 codex-wake --wake-root ROOT sessions bindings history --home HOME
@@ -7463,7 +7463,7 @@ Preview or record an explicit recovery association; no client launch, terminal i
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_bindings_preview`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_bindings_preview`) / native MCP (`wake_environment_discovery_bindings_preview`).
 
 ```sh
 codex-wake --wake-root ROOT sessions bindings preview --home HOME
@@ -7500,7 +7500,7 @@ Preview or record an explicit recovery association; no client launch, terminal i
 
 Read-only observation; no model turn.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_bindings_correct`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_bindings_correct`) / native MCP (`wake_environment_discovery_bindings_correct`).
 
 ```sh
 codex-wake --wake-root ROOT sessions bindings correct --home HOME
@@ -7545,7 +7545,7 @@ Preview or reversibly configure stock session identity output in registered home
 
 Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_preview`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_identity_configuration_preview`) / native MCP (`wake_environment_discovery_identity_configuration_preview`).
 
 ```sh
 codex-wake --wake-root ROOT sessions identity-config preview --account work
@@ -7581,7 +7581,7 @@ Preview or reversibly configure stock session identity output in registered home
 
 Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_apply`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_identity_configuration_apply`) / native MCP (`wake_environment_discovery_identity_configuration_apply`).
 
 ```sh
 codex-wake --wake-root ROOT sessions identity-config apply --account work
@@ -7619,7 +7619,7 @@ Preview or reversibly configure stock session identity output in registered home
 
 Registered-home settings only; running clients unchanged; protected mutations require admin scope for all affected targets.
 
-Transport: CLI / API / OAuth MCP / native MCP (`wake_environment_discovery_identity_configuration_rollback`).
+Transport: CLI / API / OAuth MCP (`wake_environment_discovery_identity_configuration_rollback`) / native MCP (`wake_environment_discovery_identity_configuration_rollback`).
 
 ```sh
 codex-wake --wake-root ROOT sessions identity-config rollback --account work

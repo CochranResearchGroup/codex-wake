@@ -72,11 +72,12 @@ def main():
                 async with ClientSession(reader, writer) as session:
                     await session.initialize()
                     async def call(verb, arguments):
-                        response = await session.call_tool('wake_flows_' + verb,
+                        from codex_wake.unified_contract import canonical, tool_name
+                        response = await session.call_tool(tool_name(canonical('flows.' + verb)),
                             dict(arguments, caller_thread_id=sender), meta=metadata)
                         assert not response.is_error, response
                         return json.loads(response.content[0].text)['result']
-                    denied = await session.call_tool('wake_flows_definition',
+                    denied = await session.call_tool('wake_programs_definitions_show',
                         dict(flow_id='fixture', version=1, caller_thread_id=sender))
                     assert denied.is_error
                     started = await call('start', dict(flow_id='fixture', version=1, inputs={}, intent='native-one', binding='native-original'))

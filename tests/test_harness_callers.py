@@ -36,14 +36,14 @@ class HarnessCallerTests(unittest.TestCase):
             enrolled = json.loads(output.getvalue())
             runner = CommandRunner(wake_root=root)
             with patch('codex_wake.managed_inventory_commands.RuntimeObserver.__call__', return_value=sample):
-                same, failed = runner.call('wake_agents_enroll', dict(runtime='codex', conversation_id=THREAD), native_context=META)
+                same, failed = runner.call('wake_environment_agents_enroll', dict(runtime='codex', conversation_id=THREAD), native_context=META)
             self.assertFalse(failed, same)
             self.assertEqual(same['agent']['managed_agent_id'], enrolled['agent']['managed_agent_id'])
             identity = same['agent']['managed_agent_id']
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(run(['--wake-root', str(root), 'agents', 'unenroll', '--operator', '--managed-agent-id', identity]), 0)
             with patch('codex_wake.managed_inventory_commands.RuntimeObserver.__call__', return_value=sample):
-                suppressed, failed = CommandRunner(wake_root=root).call('wake_agents_enroll',
+                suppressed, failed = CommandRunner(wake_root=root).call('wake_environment_agents_enroll',
                     dict(runtime='codex', conversation_id=THREAD), native_context=META)
             self.assertFalse(failed, suppressed)
             self.assertEqual(suppressed['status'], 'suppressed')
@@ -155,12 +155,12 @@ class HarnessCallerTests(unittest.TestCase):
             runner = CommandRunner(wake_root=root)
             body = dict(caller_thread_id=THREAD, trigger='1m', prompt='Continue', idempotency_key='native-mcp', session_mode='background',
                         wake_lifetime='conversation', owner_end='hold', recipient_startup='background_saved', busy_policy='queue')
-            denied, failed = runner.call('wake_native_after', body)
+            denied, failed = runner.call('wake_wakes_intents_after', body)
             self.assertTrue(failed)
             self.assertFalse(all_records(root))
             with patch('codex_wake.sessions.observe', return_value={'complete':False,'sessions':[]}), patch('codex_wake.app_server.resolve_codex_cmd', return_value=sys.executable), patch(
                     'codex_wake.native_clock.snapshot', return_value={'utc': None, 'counter': None}):
-                value, failed = runner.call('wake_native_after', body, native_context=META)
+                value, failed = runner.call('wake_wakes_intents_after', body, native_context=META)
             self.assertFalse(failed, value)
             self.assertEqual(value['requires_worker_schema'], 8)
             record = all_records(root)[0].record
@@ -170,7 +170,7 @@ class HarnessCallerTests(unittest.TestCase):
             self.assertEqual(record['target']['busy_policy'], 'queue')
             with patch('codex_wake.sessions.observe', return_value={'complete':False,'sessions':[]}), patch('codex_wake.app_server.resolve_codex_cmd', return_value=sys.executable), patch(
                     'codex_wake.native_clock.snapshot', return_value={'utc': None, 'counter': None}):
-                changed, failed = runner.call('wake_native_after', dict(body, busy_policy='wait'), native_context=META)
+                changed, failed = runner.call('wake_wakes_intents_after', dict(body, busy_policy='wait'), native_context=META)
             self.assertTrue(failed, changed)
             self.assertEqual(all_records(root)[0].record['target']['busy_policy'], 'queue')
 
@@ -192,13 +192,13 @@ class HarnessCallerTests(unittest.TestCase):
                     'codex_wake.sessions.observe', return_value={'complete': False, 'sessions': []}), patch(
                     'codex_wake.app_server.resolve_codex_cmd', return_value=sys.executable), patch(
                     'codex_wake.native_clock.snapshot', return_value={'utc': None, 'counter': None}):
-                first, failed = runner.call('wake_native_after', body, native_context=META)
+                first, failed = runner.call('wake_wakes_intents_after', body, native_context=META)
                 self.assertFalse(failed, first)
-                same, failed = runner.call('wake_native_after', body, native_context=META)
+                same, failed = runner.call('wake_wakes_intents_after', body, native_context=META)
                 self.assertFalse(failed, same)
                 self.assertEqual(same['id'], first['id'])
                 self.assertTrue(same['deduplicated'])
-                denied, failed = runner.call('wake_native_after', body, native_context=None)
+                denied, failed = runner.call('wake_wakes_intents_after', body, native_context=None)
                 self.assertTrue(failed, denied)
 
     def test_future_wakes_expose_original_due_and_delivery_window_without_claiming_monitoring(self):
@@ -214,7 +214,7 @@ class HarnessCallerTests(unittest.TestCase):
                     idempotency_key='future-fixture', session_mode='reopen_live', wake_lifetime='persistent', recipient_startup='create_load_run')
                 with patch('codex_wake.sessions.observe', return_value={'complete':False,'sessions':[]}), patch('codex_wake.app_server.resolve_codex_cmd', return_value=sys.executable), patch(
                         'codex_wake.native_clock.snapshot', return_value=clock):
-                    value, failed = runner.call('wake_native_after', body, native_context=META)
+                    value, failed = runner.call('wake_wakes_intents_after', body, native_context=META)
                 self.assertFalse(failed, value)
                 due = origin + timedelta(days=days, microseconds=200000)
                 self.assertEqual(value.get('due_at'), due.isoformat().replace('+00:00', 'Z'))
@@ -243,11 +243,11 @@ class HarnessCallerTests(unittest.TestCase):
                     'codex_wake.native_clock.snapshot', return_value=clock), patch(
                     'codex_wake.native_protocol.native_request', return_value={
                         'thread': {'id': THREAD, 'status': {'type': 'idle'}}}):
-                first, failed = runner.call('wake_native_after', body, native_context=META)
+                first, failed = runner.call('wake_wakes_intents_after', body, native_context=META)
                 self.assertFalse(failed, first)
                 self.assertFalse(first['armed'], 'a one-shot observation is not durable monitor ownership')
                 write_monitor_health(wake_root=root, source='qualification-fixture', mode='loop')
-                same, failed = runner.call('wake_native_after', body, native_context=META)
+                same, failed = runner.call('wake_wakes_intents_after', body, native_context=META)
                 self.assertFalse(failed, same)
             self.assertTrue(same['armed'])
             self.assertTrue(same['deduplicated'])

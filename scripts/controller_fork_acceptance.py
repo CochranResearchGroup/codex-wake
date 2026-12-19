@@ -144,7 +144,8 @@ def main():
                     async with ClientSession(reader,writer) as session:
                         await session.initialize()
                         async def call(verb,args):
-                            answer=await session.call_tool('wake_flows_'+verb,dict(args,caller_thread_id=sender),meta=meta)
+                            from codex_wake.unified_contract import canonical, tool_name
+                            answer=await session.call_tool(tool_name(canonical('flows.' + verb)),dict(args,caller_thread_id=sender),meta=meta)
                             assert not answer.is_error,answer
                             return json.loads(answer.content[0].text)['result']
                         started=await call('start',dict(flow_id='fixture',version=3,inputs={'members':['native']},intent='native',binding='native-origin'))

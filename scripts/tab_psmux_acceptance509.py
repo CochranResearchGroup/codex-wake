@@ -51,7 +51,7 @@ def qualify_public(state,source,holding,windows_python):
     target=next(r['target'] for r in cli('list')['resources'] if r['target']['workspace']=='source')
     payload=dict(workspace='source',expected_target=target,window=wid,name='public-renamed-509')
     payload['_request']=dict(operation_id='public-rename',idempotency_key='public-rename',correlation_id='public-rename',binding='fixture',target=target)
-    renamed,failed=CommandRunner(wake_root=root).call('wake_tabs_rename',payload)
+    renamed,failed=CommandRunner(wake_root=root).call('wake_environment_tabs_rename',payload)
     assert not failed and renamed['result']['operation']['execution']=='completed',renamed
     before = source.snapshot(time.monotonic() + 15)
     assert sorted(before['windows'], key=lambda window: window['index'])[0]['window_id'] == wid
@@ -61,7 +61,7 @@ def qualify_public(state,source,holding,windows_python):
                 expected_target=target, expected_destination=target,
                 _request=dict(operation_id='public-order', idempotency_key='public-order',
                               correlation_id='public-order', binding='fixture', target=target))
-    moved, failed = CommandRunner(wake_root=root).call('wake_tabs_move', move)
+    moved, failed = CommandRunner(wake_root=root).call('wake_environment_tabs_move', move)
     assert not failed and moved['result']['operation']['execution'] == 'completed', moved
     after = source.snapshot(time.monotonic() + 15)
     assert sorted(after['windows'], key=lambda window: window['index'])[-1]['window_id'] == wid
@@ -113,7 +113,7 @@ def qualify_public(state,source,holding,windows_python):
             return dict(operation_id=request_id, idempotency_key=request_id, correlation_id=request_id,
                         binding='fixture', target=target)
 
-        preview, failed = CommandRunner(wake_root=root).call('wake_tabs_destroy',
+        preview, failed = CommandRunner(wake_root=root).call('wake_environment_tabs_destroy',
             dict(payload, preview=True, _request=intent('destroy-preview')))
         operation = preview['result']['operation']
         assert not failed and operation['execution'] == 'completed', preview
@@ -121,7 +121,7 @@ def qualify_public(state,source,holding,windows_python):
         assert impact['affected_sessions'] and impact['pane_ids'], impact
         cli_preview = cli('destroy', '--workspace', 'source', '--window', wid, '--dry-run')
         assert cli_preview['result']['operation']['result']['confirmation'] == impact['confirmation']
-        unlink, _ = CommandRunner(wake_root=root).call('wake_tabs_unlink',
+        unlink, _ = CommandRunner(wake_root=root).call('wake_environment_tabs_unlink',
             dict(payload, _request=intent('native-unlink-unsupported')))
         declined = unlink['result']['operation']
         assert declined['phase'] == 'terminal' and declined['result']['status'] == 'unsupported', unlink

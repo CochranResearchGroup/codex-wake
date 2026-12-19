@@ -20,7 +20,7 @@ class GoalLimitsMCPTests(unittest.IsolatedAsyncioTestCase):
                 'print(json.dumps({"argv":sys.argv[1:],"caller":os.environ.get("CODEX_THREAD_ID")}))\n')
             cli.chmod(0o700)
             parameters = StdioServerParameters(command=sys.executable,
-                args=['-m', 'codex_wake.mcp_server', '--tool-surface', 'full', '--cli', str(cli),
+                args=['-m', 'codex_wake.mcp_server', '--tool-surface', 'canonical', '--cli', str(cli),
                       '--goal-limits-policy', str(root / 'host.json'),
                       '--wake-root', str(root / 'legacy'), '--goal-limits-root', str(root / 'journal')],
                 env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'src')))
@@ -51,7 +51,7 @@ class GoalLimitsMCPTests(unittest.IsolatedAsyncioTestCase):
                 denied = await client.call_tool('wake_goal_limits_show', {'caller_thread_id': caller})
                 self.assertTrue(denied.is_error)
                 self.assertFalse(marker.exists())
-                legacy = await client.call_tool('wake_sessions_target', {'caller_thread_id': caller, 'selector': 'tab 18'})
+                legacy = await client.call_tool('wake_environment_discovery_target', {'caller_thread_id': caller, 'selector': 'tab 18'})
                 self.assertFalse(legacy.is_error)
                 self.assertEqual(json.loads(legacy.content[0].text)['argv'][:4], ['--wake-root', str(root / 'legacy'), 'sessions', 'target'])
 

@@ -101,17 +101,17 @@ def qualify_public_surfaces(source, target, env, base, log):
     async def stdio_reads():
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
-        parameters = StdioServerParameters(command=str(Path(sys.executable).parent / 'codex-wake-mcp'), args=['--tool-surface', 'full', '--wake-root', str(source)], env=env)
+        parameters = StdioServerParameters(command=str(Path(sys.executable).parent / 'codex-wake-mcp'), args=['--tool-surface', 'canonical', '--wake-root', str(source)], env=env)
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()
                 tools = {item.name for item in (await session.list_tools()).tools}
-                assert {'wake_hosts_list', 'wake_hosts_resolve'} <= tools
+                assert {'wake_connectors_hosts_list', 'wake_connectors_hosts_resolve'} <= tools
                 assert 'wake_hosts_route' not in tools  # No mapped native caller identity for routed work.
-                listed = await session.call_tool('wake_hosts_list', {})
+                listed = await session.call_tool('wake_connectors_hosts_list', {})
                 listing = json.loads(listed.content[0].text)
                 assert not listed.is_error and len(listing['result']['environments']) == 2
-                resolved = await session.call_tool('wake_hosts_resolve', dict(host=target['host'], environment=target['environment'], expected_target=target))
+                resolved = await session.call_tool('wake_connectors_hosts_resolve', dict(host=target['host'], environment=target['environment'], expected_target=target))
                 value = json.loads(resolved.content[0].text)
                 assert not resolved.is_error and value['result']['environment']['target'] == target
     asyncio.run(stdio_reads())

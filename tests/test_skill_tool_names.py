@@ -52,8 +52,8 @@ class SkillToolNameTests(unittest.TestCase):
         self.assertEqual(problems(text), [])
 
     def test_unlisted_and_unknown_names_are_reported(self):
-        self.assertEqual(problems('Use wake_native_after, then wake_nope and `wakes.intents.nope`.'), [
-            'wake_native_after: not listed on the small surface; write `wakes.intents.after`',
+        self.assertEqual(problems('Use wake_environment_discovery_spawn, then wake_nope and `wakes.intents.nope`.'), [
+            'wake_environment_discovery_spawn: not listed on the small surface; write `environment.discovery.spawn`',
             'wake_nope: no such tool',
             'wakes.intents.nope: no such catalogue path'])
 

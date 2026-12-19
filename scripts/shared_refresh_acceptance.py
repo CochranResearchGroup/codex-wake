@@ -52,7 +52,7 @@ for line in sys.stdin:
             '[projects.'+json.dumps(str(workspace))+']\ntrust_level = "trusted"\n'+
             '[mcp_servers.toy]\ncommand = '+json.dumps(str(python))+'\nargs = '+json.dumps([str(toy),version,str(toy_pids)])+'\n'+
             '[mcp_servers.wake_lifecycle]\ncommand = '+json.dumps(str(mcp))+'\nargs = '+json.dumps([
-                '--cli',str(cli),'--wake-root',str(wake_root),'--lifecycle-profiles',str(profiles),'--call-timeout','15'])+'\n')
+                '--tool-surface','canonical','--cli',str(cli),'--wake-root',str(wake_root),'--lifecycle-profiles',str(profiles),'--call-timeout','15'])+'\n')
     config('v1');skill_version('v1')
     env=dict(os.environ,CODEX_HOME=str(home),XDG_STATE_HOME=str(root/'state'))
     for key in ('CODEX_THREAD_ID','TMUX','TMUX_PANE','CODEX_WAKE_A2A_CAPABILITY','CODEX_WAKE_A2A_BUS_ROOT',
@@ -114,7 +114,7 @@ for line in sys.stdin:
         until=time.monotonic()+8
         while not heartbeat.exists() and watcher.poll() is None and time.monotonic()<until:time.sleep(.05)
         if not heartbeat.exists():raise RuntimeError('independent watcher heartbeat unavailable')
-        call=request('mcpServer/tool/call',dict(threadId=threads[0],server='wake_lifecycle',tool='wake_sessions_refresh',arguments=body))
+        call=request('mcpServer/tool/call',dict(threadId=threads[0],server='wake_lifecycle',tool='wake_environment_discovery_refresh',arguments=body))
         receipt['public_mcp_result']=call
         initial=json.loads(call['content'][0]['text']);receipt['initial_refresh']=initial;emit()
         until=min(started+100,time.monotonic()+40)
@@ -124,7 +124,7 @@ for line in sys.stdin:
             if observed.get('state') in ('completed','blocked','uncertain','expired'):break
             if watcher.poll() is not None:raise RuntimeError('independent watcher exited')
             time.sleep(.2)
-            readback=request('mcpServer/tool/call',dict(threadId=threads[0],server='wake_lifecycle',tool='wake_sessions_refresh',arguments=body))
+            readback=request('mcpServer/tool/call',dict(threadId=threads[0],server='wake_lifecycle',tool='wake_environment_discovery_refresh',arguments=body))
             observed=json.loads(readback['content'][0]['text'])
         else:raise TimeoutError('shared refresh completion not observed')
         emit()

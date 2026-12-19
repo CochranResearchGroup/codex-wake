@@ -22,7 +22,7 @@ class GovernorCommandTests(unittest.TestCase):
             operation = 'local.governor.' + verb
             self.assertIn(operation, operations)
             self.assertEqual(contract()['operations'][operation]['cli'], ['governor', verb])
-            self.assertIn('wake_governor_' + verb, SPECS)
+            self.assertIn('wake_programs_governor_' + verb, SPECS)
             from codex_wake.controller_http import TOOLS
             from codex_wake.controller_client import MCP_TOOLS
             self.assertEqual(TOOLS['wake_governor_' + verb][0], 'governor.' + verb)
@@ -49,7 +49,7 @@ class GovernorCommandTests(unittest.TestCase):
     def test_native_model_cannot_call_governor_without_current_caller_identity(self):
         from codex_wake.mcp_server import CommandRunner
         with tempfile.TemporaryDirectory() as directory:
-            result, failed = CommandRunner(wake_root=Path(directory)).call('wake_governor_disable', {})
+            result, failed = CommandRunner(wake_root=Path(directory)).call('wake_programs_governor_disable', {})
         self.assertTrue(failed)
         self.assertIn('error', result)
 

@@ -2,8 +2,8 @@
 
 Canonical families are `environment`, `wakes`, `programs`, `accounts`, `harnesses`,
 `operations` and `connectors`. The same dotted operation IDs become nested CLI
-verbs and MCP names prefixed `wake_` with underscores. Existing entry points remain
-callable compatibility routes with their original owners and permission rules.
+verbs and MCP names prefixed `wake_` with underscores. Existing CLI and controller routes retain
+their original owners and permission rules.
 
 Start with `codex-wake environment capabilities` or the generated
 [contract](unified-control-contract.json). Registration is distinct from current
@@ -18,14 +18,16 @@ tool surface. `wake_catalog` lists families and operations under a dotted path,
 `wake_search` finds operations by words, and `wake_schema` returns one
 operation's description, input schema and the tool to call it with. `wake_read`
 runs a read-only operation and refuses one with effects; `wake_invoke` runs any
-operation. Both accept a dotted path, a canonical tool name or a legacy tool
-name, and dispatch through the operation's original owner with its schema,
+operation. Both accept a dotted path or a canonical tool name and dispatch through the operation's original owner with its schema,
 caller identity and grant checks unchanged.
 
 Without a host argument, `codex-wake-mcp` uses `catalog`. It lists the five
 catalogue tools and 13 frequently used tools. Select `--tool-surface canonical`
-to list one name per operation or `--tool-surface full` to include older names.
-Both wider listings include the five catalogue tools.
+to list one name per operation alongside the five catalogue tools.
+Older native tool names and the previous wide selector are retired.
+Use `wake_search` or `wake_catalog` to find a replacement and `wake_schema`
+to confirm the name and arguments. For a wider listing during rollback,
+select `canonical`.
 
 The selector affects only startup discovery and instructions. Every supported
 name remains callable on every surface. Callers cannot change the selector.

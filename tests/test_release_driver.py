@@ -54,7 +54,7 @@ class ReleasePreparationTests(unittest.TestCase):
             cli = subprocess.run([sys.executable, '-m', 'codex_wake.entrypoint', '--wake-root', str(root),
                 'builds', 'status', '--run-id', state['run_id'], '--json'], capture_output=True, text=True)
             self.assertEqual(cli.returncode, 0, cli.stderr)
-            native, failed = CommandRunner(wake_root=root).call('wake_builds_status', {'run_id': state['run_id']})
+            native, failed = CommandRunner(wake_root=root).call('wake_harnesses_builds_status', {'run_id': state['run_id']})
             self.assertFalse(failed, native)
             self.assertEqual(json.loads(cli.stdout)['result'], native['result'])
             from types import SimpleNamespace

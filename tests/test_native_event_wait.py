@@ -99,8 +99,8 @@ class NativeEventWaitTests(unittest.TestCase):
         from codex_wake.monitor import write_monitor_health
         from codex_wake.records import schema_summary
         from codex_wake.signal_records import ManagedReaderCapability
-        self.assertIn('observation_policy', SPECS['wake_native_file'][3])
-        self.assertNotIn('observation_policy', SPECS['wake_native_after'][3])
+        self.assertIn('observation_policy', SPECS['wake_wakes_intents_file'][3])
+        self.assertNotIn('observation_policy', SPECS['wake_wakes_intents_after'][3])
         self.assertIn('native_file_until_event_v1', schema_summary()['capabilities'])
         meta = dict(threadId=THREAD, sessionId=THREAD, callId='synthetic-call',
                     **{'x-codex-turn-metadata': dict(thread_id=THREAD, session_id=THREAD, turn_id='synthetic-turn')})
@@ -110,7 +110,7 @@ class NativeEventWaitTests(unittest.TestCase):
             body = dict(caller_thread_id=THREAD, trigger=str(Path(directory) / 'event'), ttl='1m',
                         prompt='Inspect original request', idempotency_key='mcp-until-event',
                         session_mode='reopen_live', wake_lifetime='persistent', observation_policy='until_event_or_cancel')
-            value, failed = runner.call('wake_native_file', body, native_context=None)
+            value, failed = runner.call('wake_wakes_intents_file', body, native_context=None)
             self.assertTrue(failed)
             self.assertEqual(all_records(root), [])
             with patch('codex_wake.sessions.observe', return_value={'complete': False, 'sessions': []}), patch(
@@ -123,11 +123,11 @@ class NativeEventWaitTests(unittest.TestCase):
                 fake_reader = ManagedReaderCapability(root, 'fixture', 1, frozenset({8, 9}), True)
                 with patch('codex_wake.signal_records.probe_managed_reader_capability', return_value=fake_reader), patch(
                         'codex_wake.monitor.read_monitor_health', return_value={'mode': 'loop', 'reader_capabilities': ['wake_session_modes_v1']}):
-                    held, failed = runner.call('wake_native_file', body, native_context=meta)
+                    held, failed = runner.call('wake_wakes_intents_file', body, native_context=meta)
                 self.assertFalse(failed, held)
                 self.assertFalse(held['armed'])
                 self.assertIn('native_file_until_event_v1', held['requires_worker_capabilities'])
-                ready, failed = runner.call('wake_native_file', body, native_context=meta)
+                ready, failed = runner.call('wake_wakes_intents_file', body, native_context=meta)
                 self.assertFalse(failed, ready)
                 self.assertTrue(ready['armed'])
                 self.assertEqual(ready['harness']['state'], 'ready')
@@ -139,7 +139,7 @@ class NativeEventWaitTests(unittest.TestCase):
                 with patch('codex_wake.native_clock.snapshot', return_value=clock(NOW + 36 * 3600)):
                     poll_once(root, dispatch=False)
                 with patch('codex_wake.native_clock.snapshot', return_value=clock(NOW + 36 * 3600 + 61)):
-                    elapsed, failed = runner.call('wake_native_file', body, native_context=meta)
+                    elapsed, failed = runner.call('wake_wakes_intents_file', body, native_context=meta)
                 self.assertFalse(failed, elapsed)
                 self.assertFalse(elapsed['armed'], 'an elapsed post-match window cannot be reported armed')
                 self.assertEqual(elapsed['time_recovery']['reason'], 'expiry_reached')
