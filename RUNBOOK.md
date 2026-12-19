@@ -1,3 +1,35 @@
+## 2026-12-19 | P295 slice 3, #896
+
+Reviewed b77fcafcf775dd158f2c35122f9bbc7c897c7017 through
+dfd50847ece03b5272e48db5ffbb99c3f6c1c24f on feat/896-catalog-default.
+Primary used the issue896-default checkout to isolate P276. Retire after
+verified integration. Python 3.12.13 with PYTHONPATH=src:tests, Ruff 0.14.2.
+Each of the first two tests initially listed 562 tools, then passed after
+changing the stdio and embedded defaults respectively. The two regression
+groups passed 25 and 23 tests. Static and artifact checks passed.
+
+```
+python -m unittest test_mcp_catalog.CatalogSurfaceTests.test_default_surface_meets_the_startup_budget
+python -m unittest test_mcp_catalog.CatalogSurfaceTests.test_embedded_default_matches_explicit_catalog
+python tests/run_unit_tests.py test_mcp_catalog test_a2a_mcp test_goal_limits_mcp test_lifecycle_mcp test_release_remediation test_skill_tool_names test_ci_scope
+python tests/run_unit_tests.py test_tab_targets_mcp test_wake_control_mcp test_harness_callers test_session_identity_config_transports
+ruff check --select F821,F822,F823 src scripts tests .codex/hooks
+python -m compileall -q src tests scripts .codex/hooks
+python scripts/check_policy_wiring.py
+python scripts/check_native_expiry_artifact.py
+git diff --check origin/main...HEAD
+```
+
+Compared MCP Client.list_tools() against an archive of the base, serializing
+each ordered list with model_dump(mode='json') and sorted JSON keys. All
+explicit listings matched, including schemas. Full lists 562, canonical 340,
+catalog 18. Default matches catalog, with 346 name characters and 673
+instruction characters. The SDK warns for unlisted calls, whose fixture
+dispatch and result matched catalogue invocation. Review found no blocking
+standards or spec issues. The planning audit reports 12 older issues outside
+P295. Full discovery, Python 3.11, installed acceptance scripts, hosted CI
+and deployment were not run. P297 follows separately.
+
 ## 2026-12-19 | LOCAL-P296 integration review
 
 Reviewed 82e9ac638963546e1b44c58ea91daf7a81a4c014 through
