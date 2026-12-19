@@ -107,7 +107,7 @@ def qualify_public_surfaces(source, target, env, base, log):
                 await session.initialize()
                 tools = {item.name for item in (await session.list_tools()).tools}
                 assert {'wake_connectors_hosts_list', 'wake_connectors_hosts_resolve'} <= tools
-                assert 'wake_hosts_route' not in tools  # No mapped native caller identity for routed work.
+                assert 'wake_connectors_hosts_route' not in tools  # No mapped native caller identity for routed work.
                 listed = await session.call_tool('wake_connectors_hosts_list', {})
                 listing = json.loads(listed.content[0].text)
                 assert not listed.is_error and len(listing['result']['environments']) == 2
@@ -144,41 +144,41 @@ def qualify_public_surfaces(source, target, env, base, log):
             return tokens['access_token']
         token = token_for([target])
         def api(operation, arguments, bearer=token): return http('/operations', dict(operation=operation, arguments=arguments), bearer)
-        status, listing = api('hosts.list', {})
+        status, listing = api('connectors.hosts.list', {})
         assert status == 200 and [r['target'] for r in listing['result']['environments']] == [target]
-        status, resolved = api('hosts.resolve', dict(host=target['host'], environment=target['environment'], expected_target=target))
+        status, resolved = api('connectors.hosts.resolve', dict(host=target['host'], environment=target['environment'], expected_target=target))
         assert status == 200 and resolved['result']['environment']['target'] == target
         initialized = http('/mcp', dict(jsonrpc='2.0', id=1, method='initialize', params={'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'synthetic', 'version': '1'}}), token)
         assert initialized[0] == 200
         tools = http('/mcp', dict(jsonrpc='2.0', id=2, method='tools/list'), token)[1]['result']['tools']
-        assert {'wake_hosts_list', 'wake_hosts_resolve', 'wake_hosts_route'} <= {t['name'] for t in tools}
+        assert {'wake_connectors_hosts_list', 'wake_connectors_hosts_resolve', 'wake_connectors_hosts_route'} <= {t['name'] for t in tools}
         def mcp(name, arguments):
             status, result = http('/mcp', dict(jsonrpc='2.0', id=3, method='tools/call', params={'name': name, 'arguments': arguments}), token)
             assert status == 200 and not result['result']['isError'], result
             return result['result']['structuredContent']
-        assert [r['target'] for r in mcp('wake_hosts_list', {})['result']['environments']] == [target]
-        assert mcp('wake_hosts_resolve', dict(host=target['host'], environment=target['environment']))['result']['environment']['target'] == target
+        assert [r['target'] for r in mcp('wake_connectors_hosts_list', {})['result']['environments']] == [target]
+        assert mcp('wake_connectors_hosts_resolve', dict(host=target['host'], environment=target['environment']))['result']['environment']['target'] == target
         route_args = dict(target=target, operation='inventory.list', arguments={}, operation_id='public-api-operation', idempotency_key='public-api-key')
         before_routing = len(log.read_text().splitlines())
-        status, routed = api('hosts.route', route_args)
+        status, routed = api('connectors.hosts.route', route_args)
         assert status == 200 and routed['result']['route']['execution'] == 'completed', routed
         remote_rows = routed['result']['route']['result']['result']['resources']
         assert [r['target']['namespace'] for r in remote_rows] == ['account:alice']
-        assert mcp('wake_hosts_route', route_args)['result']['route'] == routed['result']['route']
+        assert mcp('wake_connectors_hosts_route', route_args)['result']['route'] == routed['result']['route']
         private_token = base / 'oauth.token'; private_token.write_text(token); private_token.chmod(0o600)
         cli_route = controller('remote', '--endpoint', endpoint, '--token-file', str(private_token), 'hosts.route', '--arguments', json.dumps(route_args))
         assert cli_route['result']['route'] == routed['result']['route']
         assert len(log.read_text().splitlines()) == before_routing + 1
         broad = token_for([{'host': target['host'], 'environment': target['environment']}])
-        status, rejected = api('hosts.route', dict(route_args, operation_id='broad-operation', idempotency_key='broad-key'), broad)
+        status, rejected = api('connectors.hosts.route', dict(route_args, operation_id='broad-operation', idempotency_key='broad-key'), broad)
         assert status == 400 and rejected['error']['code'] == 'unauthorized_target', rejected
         assert len(log.read_text().splitlines()) == before_routing + 1
         narrowed = token_for([dict(target, namespace='account:bob')])
-        status, rejected = api('hosts.route', dict(route_args, operation_id='narrow-operation', idempotency_key='narrow-key'), narrowed)
+        status, rejected = api('connectors.hosts.route', dict(route_args, operation_id='narrow-operation', idempotency_key='narrow-key'), narrowed)
         assert status == 200 and rejected['result']['route']['execution'] == 'failed'
         assert rejected['result']['route']['result']['error']['code'] == 'insufficient_scope'
         controller('revoke-grant', '--', listing['actor']['grant_id'])
-        assert api('hosts.list', {})[0] == 401
+        assert api('connectors.hosts.list', {})[0] == 401
         assert http('/mcp', dict(jsonrpc='2.0', id=4, method='tools/list'), token)[0] == 401
     finally:
         server.terminate(); server.wait(timeout=5)

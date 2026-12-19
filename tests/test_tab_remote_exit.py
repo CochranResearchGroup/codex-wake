@@ -13,7 +13,7 @@ class RemoteTabExitTests(unittest.TestCase):
     def test_api_and_mcp_tab_partial_or_uncertain_results_exit_three(self):
         from codex_wake.controller_client import main
         outcome={'phase':'terminal','result':{'status':'partial'}}
-        envelope={'schema_version':1,'operation':'tabs.format.enable','status':'completed','result':{'operation':outcome}}
+        envelope={'schema_version':1,'operation':'environment.tabs.format.enable','status':'completed','result':{'operation':outcome}}
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
             def do_POST(self):

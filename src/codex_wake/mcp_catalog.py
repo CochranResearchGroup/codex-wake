@@ -4,7 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
-from .unified_contract import FAMILIES, canonical, native_operation, tool_name
+from .unified_contract import FAMILIES, tool_name
+from .unified_public import PUBLIC_MCP_TOOLS
+
+_CONTROLLER_PATHS = {tool: path for path, tool in PUBLIC_MCP_TOOLS.items()}
 
 SURFACES = ('canonical', 'catalog')
 
@@ -124,7 +127,7 @@ class Catalog:
         self.operations, self._by_name = {}, {}
         for tool, spec in specs.items():
             group, verb = spec[:2]
-            operation = verb if group == 'unified' else canonical(native_operation(group, verb))
+            operation = verb if group == 'unified' else _CONTROLLER_PATHS.get(tool, group + '.' + verb)
             if tool == tool_name(operation) and operation.split('.')[0] in FAMILIES:
                 path = operation
             else:

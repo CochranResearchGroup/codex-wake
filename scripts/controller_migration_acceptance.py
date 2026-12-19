@@ -136,12 +136,12 @@ try:
         except HTTPError as error:
             return error.code, json.load(error)
     def api(operation, arguments):
-        status, value = post('/operations', {'operation': operation, 'arguments': arguments})
+        status, value = post('/operations', {'operation': 'accounts.' + operation, 'arguments': arguments})
         assert status == 200, (status, value)
         return value
     def mcp(operation, arguments):
         status, value = post('/mcp', {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
-            'params': {'name': 'wake_controller_' + operation.replace('.', '_'), 'arguments': arguments}})
+            'params': {'name': 'wake_accounts_' + operation.replace('.', '_'), 'arguments': arguments}})
         assert status == 200 and not value['result']['isError'], value
         return value['result']['structuredContent']
     def remote(operation, arguments):
@@ -159,11 +159,11 @@ try:
         preview = api('migration.preview', {})
         assert preview['result']['status'] == 'ready'
         assert mcp('migration.preview', {}) == preview
-        assert remote('migration.preview', {}) == preview
+        assert remote('accounts.migration.preview', {}) == preview
         status, tools = post('/mcp', {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'})
-        assert status == 200 and 'wake_controller_migration_apply' in {tool['name'] for tool in tools['result']['tools']}
+        assert status == 200 and 'wake_accounts_migration_apply' in {tool['name'] for tool in tools['result']['tools']}
         denied_args = request(preview['result']['target'], 'readonly-denied')
-        status, _ = post('/operations', {'operation': 'migration.apply', 'arguments': denied_args}, readonly)
+        status, _ = post('/operations', {'operation': 'accounts.migration.apply', 'arguments': denied_args}, readonly)
         assert status == 403 and not (fixture.lab / 'candidate').exists()
         # Real effects through each capable transport, all with the SAME token.
         for number, (apply_call, rollback_call) in enumerate(((remote, api), (mcp, remote), (api, mcp)), 1):
@@ -177,10 +177,10 @@ try:
             candidate_home = fixture.lab / 'candidate' / 'accounts' / 'codex-alice'
             assert (candidate_home / 'auth.json').stat().st_ino == auth_inode
             current_account = normal_consumers(candidate_home)
-            status, _ = post('/operations', {'operation': 'accounts.resolve', 'arguments': {'selector': 'alice'}}, old_account_token)
+            status, _ = post('/operations', {'operation': 'accounts.profiles.resolve', 'arguments': {'selector': 'alice'}}, old_account_token)
             assert status == 403
             new_account_token = grant(['account.observe', 'configuration.observe', 'history.observe'], current_account)
-            status, account_view = post('/operations', {'operation': 'accounts.resolve', 'arguments': {'selector': 'alice'}}, new_account_token)
+            status, account_view = post('/operations', {'operation': 'accounts.profiles.resolve', 'arguments': {'selector': 'alice'}}, new_account_token)
             assert status == 200 and account_view['result']['account']['home'] == str(candidate_home)
             assert (fixture.source / 'config.toml').read_bytes() == shared
             assert (fixture.source / 'sessions' / 'unassigned.jsonl').read_bytes() == unassigned
@@ -212,7 +212,7 @@ try:
         assert refused['execution'] == 'unknown' and refused['reason'] == 'target_changed'
         assert note.read_text() == 'preserve post-cutover work'
         authority.revoke_grant(authority.authenticate(token).grant_id)
-        status, _ = post('/operations', {'operation': 'migration.preview', 'arguments': {}})
+        status, _ = post('/operations', {'operation': 'accounts.migration.preview', 'arguments': {}})
         assert status == 401
     finally:
         server.shutdown()

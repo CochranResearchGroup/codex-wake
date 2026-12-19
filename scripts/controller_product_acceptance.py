@@ -213,13 +213,13 @@ def main():
             status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=name,arguments=arguments)),bearer)
             assert status==200 and not value['result']['isError'],value
             value=value['result']['structuredContent'];record('oauth_mcp',dict(tool=name,result=value));return value
-        assert api('daemons.status',dict(account='bob'))['result']['daemon']==b
-        assert mcp('wake_daemons_status',dict(account='bob'))['result']['daemon']==b
+        assert api('harnesses.runtimes.status',dict(account='bob'))['result']['daemon']==b
+        assert mcp('wake_harnesses_runtimes_status',dict(account='bob'))['result']['daemon']==b
         transfer=dict(owner='alice',thread_id=first,destination='bob',channel='modded',expected_source=source,expected_target=b['target'],
             _request=dict(operation_id='oauth-import',idempotency_key='oauth-import',correlation_id='oauth-import',binding='demo',target=b['target']))
-        api_copy=api('history.import',transfer)['result']['operation']
+        api_copy=api('environment.conversations.history.import',transfer)['result']['operation']
         assert api_copy['execution']=='completed',api_copy
-        assert mcp('wake_controller_history_import',transfer)['result']['operation']==api_copy
+        assert mcp('wake_environment_conversations_history_import',transfer)['result']['operation']==api_copy
         receipt['oauth_api_mcp_parity']=True
         # Native stdio MCP uses the explicit host-local grant, not caller text.
         local=dict(subject='synthetic-stdio',client_id='demo',grant_id='demo',issuer='local://demo',resource='wake:controller',

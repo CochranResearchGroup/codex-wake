@@ -12,13 +12,13 @@ def specs():
         if verb=='delete':
             props.update(destination={'type':'string'},terminate={'type':'boolean'},plan_id={'type':'string'});required=[]
         if not readonly:props.update(expected_target={'type':'object'},_request={'type':'object'});required+=['expected_target','_request']
-        result['wake_tabs_session_'+verb]=('controller-tabs','tabs.session.'+verb,'Manage named terminal sessions; empty definitions persist independently of running tabs.',props,required,readonly)
+        result['wake_environment_sessions_'+verb]=('controller-tabs','tabs.session.'+verb,'Manage named terminal sessions; empty definitions persist independently of running tabs.',props,required,readonly)
     for verb in ('preview','apply','status','undo'):
         readonly=verb=='status'
         props=dict(session={'type':'string'},destination={'type':'string'},selection={'type':'object'},plan_id={'type':'string'},receipt_id={'type':'string'})
         required=['destination'] if verb=='preview' else []
         if not readonly:props.update(expected_target={'type':'object'},_request={'type':'object'});required+=['expected_target','_request']
-        result['wake_tabs_relocate_'+verb]=('controller-tabs','tabs.relocate.'+verb,'Preview and relocate whole tabs by selection; reconcile partial results and conditionally undo.',props,required,readonly)
+        result['wake_environment_tabs_relocate_'+verb]=('controller-tabs','tabs.relocate.'+verb,'Preview and relocate whole tabs by selection; reconcile partial results and conditionally undo.',props,required,readonly)
     for verb in ('list','show','save','delete','enable','pause','tick','status','hold','resume','pin','unpin'):
         readonly=verb in ('list','show','status')
         props=dict(name={'type':'string'},rule_id={'type':'string'}) if verb in ('show','save','delete','enable','pause') else {}
@@ -30,7 +30,7 @@ def specs():
         if verb in ('hold','resume','pin','unpin'):
             props.update(selection={'type':'object'},reason={'type':'string'});required=['selection']
         if not readonly:props.update(expected_target={'type':'object'},_request={'type':'object'});required+=['expected_target','_request']
-        result['wake_tabs_route_'+verb]=('controller-tabs','tabs.route.'+verb,'Manage opt-in stable routing rules, explicit pins and manual placement holds.',props,required,readonly)
+        result['wake_environment_tabs_route_'+verb]=('controller-tabs','tabs.route.'+verb,'Manage opt-in stable routing rules, explicit pins and manual placement holds.',props,required,readonly)
     return result
 
 

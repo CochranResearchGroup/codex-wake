@@ -31,8 +31,8 @@ Lost enforcement pauses affected work and offers repair or explicit
 advisory operation. Native UI support requires the qualified modded build; stock
 Codex is unchanged.
 
-Machine surfaces use `local.governor.*` on the same-user control server and
-`governor.*` on the OAuth controller, with `wake_governor_*` MCP tools. Native MCP
+Both controller APIs use `programs.governor.*` and both MCP servers use
+`wake_programs_governor_*`. Native MCP
 binds model actions to the verified current caller. Remote operations require an
 explicit task selector and its scoped grant; increasing/resetting/disabling also
 requires authenticated owner/admin authority. JSON authority flags are rejected.

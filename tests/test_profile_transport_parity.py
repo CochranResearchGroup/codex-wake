@@ -68,7 +68,7 @@ class ProfileTransportParityTests(unittest.TestCase):
             native, failed = CommandRunner(wake_root=root).call('wake_accounts_stores_resolve', {'selector':'stock'})
             self.assertFalse(failed, native)
             self.assertEqual(native['result'], observed['result'])
-            self.assertEqual(TOOLS['wake_controller_store_resolve'][1]['properties'], SPECS['wake_accounts_stores_resolve'][3])
+            self.assertEqual(TOOLS['wake_accounts_stores_resolve'][1]['properties'], SPECS['wake_accounts_stores_resolve'][3])
             args = dict(source='stock', destinations=['alice'], categories=['mcp'], operation_id='remote')
             preview = protected.execute('token', 'configuration.sync.preview', args)
             native_preview, failed = CommandRunner(wake_root=root).call('wake_accounts_configuration_sync_preview', args)

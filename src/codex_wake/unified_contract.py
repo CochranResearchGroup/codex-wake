@@ -3,20 +3,6 @@ from copy import deepcopy
 import argparse
 
 FAMILIES=('environment','wakes','programs','accounts','harnesses','operations','connectors')
-PREFIXES=(('tabs.session.','environment.sessions.'),('tabs.','environment.tabs.'),
- ('local.governor.','programs.governor.'),('local.self_limits.','programs.limits.'),
- ('local.','environment.conversations.'),('inventory.','environment.resources.'),
- ('agent_sessions.','environment.discovery.'),('agents.','environment.agents.'),('history.','environment.conversations.history.'),
- ('sessions.','programs.sessions.'),('flows.','programs.flows.'),
- ('conditions.','programs.conditions.'),('functions.','programs.functions.'),
- ('configuration.','accounts.configuration.'),('stores.','accounts.stores.'),('accounts.','accounts.profiles.'),
- ('builds.','harnesses.builds.'),('daemons.','harnesses.runtimes.'),
- ('hosts.','connectors.hosts.'),('grants.','connectors.grants.'),
- ('native.','wakes.intents.'),('schedules.','wakes.schedules.'),
- ('grok.','harnesses.grok.'),('health.','environment.health.'),
- ('notices.','operations.notices.'),('recovery.','harnesses.recovery.'),
- ('migration.','accounts.migration.'),('governor.','programs.governor.'),
- ('runtime.','harnesses.runtime_controls.'))
 # Whole legacy parser owners are reused, including their validation and root rules.
 CLI_ALIASES={('environment','sessions'):('tabs','sessions'),
  ('environment','tabs'):('tabs',),('environment','agents'):('agents',),
@@ -35,30 +21,9 @@ FLOW_NAMES={'propose':'definitions.propose','publish':'definitions.publish','def
 for _verb,_path in FLOW_NAMES.items():
     CLI_ALIASES[tuple(['programs',*_path.split('.')])]=('flows',_verb)
 
-def canonical(operation):
-    if operation.startswith(('accounts.profiles.','accounts.configuration.','accounts.stores.')):return operation
-    if operation.startswith('flows.') and operation[6:] in FLOW_NAMES:return 'programs.'+FLOW_NAMES[operation[6:]]
-    for before,after in PREFIXES:
-        if operation.startswith(before):return after+operation[len(before):]
-    return operation
-
-def original(operation,available):
-    if operation in available:return operation
-    matches=[key for key in available if canonical(key)==operation]
-    if len(matches)>1:raise ValueError('conflicting canonical operation: '+operation)
-    return matches[0] if matches else operation
-
 def tool_name(operation):return 'wake_'+operation.replace('.','_')
 
-def api_aliases(tools):
-    for name,(operation,schema) in list(tools.items()):
-        alias=tool_name(canonical(operation))
-        entry=(operation,schema)
-        if alias in tools and tools[alias]!=entry:raise ValueError('conflicting MCP alias: '+alias)
-        tools.setdefault(alias,entry)
-    return tools
-
-def local_aliases(definitions):
+def local_operations(definitions):
     from .unified_environment import definitions as environment_definitions
     definitions.update(environment_definitions())
     from .unified_wakes import definitions as wake_definitions
@@ -73,54 +38,32 @@ def local_aliases(definitions):
     definitions.update(connector_definitions())
     from .unified_bulk import definitions as bulk_definitions
     definitions.update(bulk_definitions())
-    for operation,(tool,description,schema,handler,readonly) in list(definitions.items()):
-        alias=canonical(operation)
-        if alias==operation:continue
-        if alias in definitions:raise ValueError('conflicting local alias: '+alias)
-        definitions[alias]=(tool_name(alias),description,schema,handler,readonly)
     return definitions
-
-def native_operation(group,verb):
-    if group=='local':return 'local.'+verb
-    if group.startswith('controller-'):
-        if '.' in verb:return verb
-        prefixes={'controller-hosts':'hosts','controller-builds':'builds',
-                  'controller-operations':'operations','controller-history':'history'}
-        return prefixes.get(group,group.removeprefix('controller-'))+'.'+verb
-    return {'controller':'inventory',
-            'self-limits':'local.self_limits'}.get(group,group)+'.'+verb
-
-def native_tools(specs):
-    """Publish one family name per native adapter, preserving unfiled names."""
-    tools = {}
-    for name, spec in specs.items():
-        operation = native_operation(*spec[:2])
-        path = canonical(operation)
-        if path != operation or spec[0].startswith('controller-'):
-            name = tool_name(path)
-        if name in tools and (tools[name][:2], tools[name][3:]) != (spec[:2], spec[3:]):
-            raise ValueError('conflicting native tool: ' + name)
-        tools.setdefault(name, spec)
-    return tools
 
 def metadata():
     from .local_control_service import definitions
-    from .controller_http import TOOLS, ProtectedOperations
+    from .controller_http import TOOLS, OWNERS, ProtectedOperations
+    from .controller_paths import PATHS
     operations={}
     for operation,(tool,description,schema,handler,readonly) in definitions().items():
-        if operation!=canonical(operation):continue
         operations.setdefault(operation,{})['local']={'schema':schema,'mcp':tool,'readonly':readonly,'admission':'authenticated_controller_transport_required' if operation.startswith(('connectors.grants.','programs.bulk.')) else 'same_user_private_connection','available':not operation.startswith(('connectors.grants.','programs.bulk.'))}
     for tool,(operation,schema) in TOOLS.items():
-        operations.setdefault(canonical(operation),{})['protected']={'schema':schema,'mcp':tool_name(canonical(operation)),'required_scope':ProtectedOperations.READ_POLICIES.get(operation,({'runtime.input':'control','runtime.recover':'recovery','grants.revoke':'admin'}.get(operation),))[0],'admission':'fresh_authenticated_actor_and_exact_target','supported_registration':True}
+        path = PATHS.get(operation, operation)
+        operations.setdefault(path, {})['protected'] = {
+            'schema': schema, 'mcp': tool,
+            'required_scope': ProtectedOperations.READ_POLICIES[operation][0],
+            'admission': 'fresh_authenticated_actor_and_exact_target',
+            'supported_registration': True,
+        }
     from .unified_connectors import delegated_content_scope
     for operation,transports in operations.items():
         if 'protected' in transports:
             policy=transports['protected']
-            extra=delegated_content_scope(original(operation,ProtectedOperations.READ_POLICIES))
+            extra=delegated_content_scope(OWNERS[operation])
             policy['delegated_required_scopes']=sorted(set(filter(None,(policy['required_scope'],extra))))
     return dict(schema_version=1,families=list(FAMILIES),operations=operations,
                 admission='Transport-owned identity and permission checks remain authoritative.',
-                compatibility='Legacy entry points retain their original owners and receipts.',
+                compatibility='Canonical controller operations retain their original owners and receipts.',
                 capability_notes='Registration is not current target readiness. Harness-specific capability and exact target observation remain required; unsupported actions never fall back.')
 
 def _subs(parser):
@@ -156,8 +99,9 @@ def apply_cli(parser):
     from .local_control_service import definitions
     entries=dict(definitions())
     from .controller_http import TOOLS
+    from .controller_paths import PATHS
     for tool,(legacy,schema) in TOOLS.items():
-        operation=canonical(legacy)
+        operation=PATHS.get(legacy, legacy)
         if operation not in entries:
             entries[operation]=(tool,'Authenticated canonical controller operation.',schema,None,False)
     for operation,(tool,description,schema,handler,readonly) in entries.items():

@@ -24,7 +24,7 @@ def main():
     subprocess.run([str(icacls),str(token),'/inheritance:r','/grant:r','*'+sid+':(F)','*S-1-5-18:(F)','*S-1-5-32-544:(F)'],text=True,capture_output=True,check=True,timeout=10)
     token.write_text('synthetic-controller405-token',encoding='utf-8')
     calls=[]
-    envelope=dict(schema_version=1,operation='inventory.list',status='completed',result={'resources':[]})
+    envelope=dict(schema_version=1,operation='environment.resources.list',status='completed',result={'resources':[]})
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def do_POST(self):

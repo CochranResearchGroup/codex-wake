@@ -15,43 +15,13 @@ from urllib.error import HTTPError,URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler,Request,build_opener
 
-OPERATIONS=frozenset(('tabs.list', 'tabs.show', 'tabs.preview', 'tabs.apply', 'tabs.undo', 'tabs.capture', 'tabs.input', 'inventory.list', 'inventory.resolve', 'accounts.list', 'accounts.resolve', 'configuration.explain', 'builds.list', 'builds.launch', 'builds.stage', 'builds.select', 'builds.rollback', 'hosts.list', 'hosts.resolve', 'hosts.route', 'history.search', 'history.read', 'history.resume', 'operations.send', 'operations.result', 'operations.wait', 'operations.stream', 'operations.cancel', 'operations.rebind', 'migration.preview', 'migration.apply', 'migration.rollback', 'flows.propose', 'flows.publish', 'flows.definition', 'flows.start', 'flows.inspect', 'flows.advance', 'flows.reconcile', 'flows.cancel', 'health.observe', 'notices.list', 'notices.publish', 'notices.reconcile', 'recovery.list', 'recovery.show', 'recovery.configure', 'recovery.enable', 'recovery.disable', 'recovery.check', 'recovery.tick', 'recovery.apply', 'recovery.reconcile', 'sessions.capabilities', 'sessions.create', 'sessions.prompt', 'sessions.wait', 'sessions.cancel', 'sessions.checkpoint', 'sessions.fork'))
+from .unified_public import PUBLIC_MCP_TOOLS as MCP_TOOLS
 
+from .controller_paths import PATHS
 
-# Pinned published MCP aliases; no owner imports on Windows.
-MCP_TOOLS={'accounts.list': 'wake_controller_accounts', 'accounts.resolve': 'wake_controller_account_resolve', 'builds.launch': 'wake_builds_launch', 'builds.list': 'wake_builds_list', 'builds.rollback': 'wake_builds_rollback', 'builds.select': 'wake_builds_select', 'builds.stage': 'wake_builds_stage', 'configuration.explain': 'wake_controller_configuration', 'flows.advance': 'wake_flows_advance', 'flows.cancel': 'wake_flows_cancel', 'flows.definition': 'wake_flows_definition', 'flows.inspect': 'wake_flows_inspect', 'flows.propose': 'wake_flows_propose', 'flows.publish': 'wake_flows_publish', 'flows.reconcile': 'wake_flows_reconcile', 'flows.start': 'wake_flows_start', 'health.observe': 'wake_controller_health', 'history.read': 'wake_controller_history_read', 'history.resume': 'wake_controller_history_resume', 'history.search': 'wake_controller_history_search', 'hosts.list': 'wake_hosts_list', 'hosts.resolve': 'wake_hosts_resolve', 'hosts.route': 'wake_hosts_route', 'inventory.list': 'wake_controller_list', 'inventory.resolve': 'wake_controller_resolve', 'migration.apply': 'wake_controller_migration_apply', 'migration.preview': 'wake_controller_migration_preview', 'migration.rollback': 'wake_controller_migration_rollback', 'notices.list': 'wake_controller_notices_list', 'notices.publish': 'wake_controller_notices_publish', 'notices.reconcile': 'wake_controller_notices_reconcile', 'operations.cancel': 'wake_operations_cancel', 'operations.rebind': 'wake_operations_rebind', 'operations.result': 'wake_operations_result', 'operations.send': 'wake_operations_send', 'operations.stream': 'wake_operations_stream', 'operations.wait': 'wake_operations_wait', 'recovery.apply': 'wake_controller_recovery_apply', 'recovery.check': 'wake_controller_recovery_check', 'recovery.configure': 'wake_controller_recovery_configure', 'recovery.disable': 'wake_controller_recovery_disable', 'recovery.enable': 'wake_controller_recovery_enable', 'recovery.list': 'wake_controller_recovery_list', 'recovery.reconcile': 'wake_controller_recovery_reconcile', 'recovery.show': 'wake_controller_recovery_show', 'recovery.tick': 'wake_controller_recovery_tick', 'sessions.cancel': 'wake_flow_sessions_cancel', 'sessions.capabilities': 'wake_flow_sessions_capabilities', 'sessions.checkpoint': 'wake_flow_sessions_checkpoint', 'sessions.create': 'wake_flow_sessions_create', 'sessions.fork': 'wake_flow_sessions_fork', 'sessions.prompt': 'wake_flow_sessions_prompt', 'sessions.wait': 'wake_flow_sessions_wait', 'tabs.apply': 'wake_tabs_apply', 'tabs.capture': 'wake_tabs_capture', 'tabs.input': 'wake_tabs_input', 'tabs.list': 'wake_tabs_list', 'tabs.preview': 'wake_tabs_preview', 'tabs.show': 'wake_tabs_show', 'tabs.undo': 'wake_tabs_undo'}
-from .upgrade_commands import tool_specs as _upgrade_specs
-OPERATIONS = OPERATIONS | frozenset(spec[1] for spec in _upgrade_specs().values())
-MCP_TOOLS.update({spec[1]: name for name, spec in _upgrade_specs().items()})
+OPERATIONS = frozenset(MCP_TOOLS)
+CLI_OPERATIONS = OPERATIONS | PATHS.keys()
 
-OPERATIONS=OPERATIONS|frozenset(['grok.capabilities', 'grok.create', 'grok.load', 'grok.prompt', 'grok.wait', 'grok.cancel', 'grok.health', 'grok.checkpoint', 'grok.fork'])
-MCP_TOOLS.update({"grok."+verb:"wake_controller_grok_"+verb for verb in ('capabilities', 'create', 'load', 'prompt', 'wait', 'cancel', 'health', 'checkpoint', 'fork')})
-
-
-OPERATIONS = OPERATIONS | frozenset('daemons.' + verb for verb in ('list', 'status', 'start', 'restart', 'update', 'stop'))
-MCP_TOOLS.update({'daemons.' + verb: 'wake_daemons_' + verb for verb in ('list', 'status', 'start', 'restart', 'update', 'stop')})
-
-
-OPERATIONS = OPERATIONS | frozenset(('accounts.init', 'accounts.create', 'history.import'))
-MCP_TOOLS.update({'accounts.init': 'wake_controller_account_init', 'accounts.create': 'wake_controller_account_create', 'history.import': 'wake_controller_history_import'})
-
-
-OPERATIONS = OPERATIONS | frozenset(('accounts.status',))
-MCP_TOOLS['accounts.status'] = 'wake_controller_account_status'
-
-
-from .command_contract import public_tools
-for _tool, (_operation, _schema) in public_tools().items():
-    MCP_TOOLS[_operation] = _tool
-OPERATIONS = OPERATIONS | frozenset(MCP_TOOLS)
-
-# Native Grok account controls use the existing exact-target OAuth contract.
-MCP_TOOLS.update({'grok_auth.status': 'wake_grok_auth_status', 'grok_auth.revoke': 'wake_grok_auth_revoke'})
-OPERATIONS = OPERATIONS | frozenset(MCP_TOOLS)
-# Generated pure metadata keeps portable clients independent of host owners.
-from .unified_public import PUBLIC_MCP_TOOLS
-OPERATIONS = OPERATIONS | frozenset(PUBLIC_MCP_TOOLS)
-MCP_TOOLS.update({key:value for key,value in PUBLIC_MCP_TOOLS.items() if key not in MCP_TOOLS})
 
 class ClientError(ValueError):
     def __init__(self,code,message):super().__init__(message);self.code=code
@@ -124,7 +94,7 @@ def main(argv=None):
     remote=controller.add_subparsers(dest='verb',required=True).add_parser('remote')
     remote.add_argument('--endpoint',required=True);remote.add_argument('--token-file',type=Path,required=True)
     remote.add_argument('--transport',choices=('api','mcp'),default='api')
-    remote.add_argument('operation',choices=sorted(OPERATIONS));remote.add_argument('--arguments',type=json.loads,default={})
+    remote.add_argument('operation',choices=sorted(CLI_OPERATIONS));remote.add_argument('--arguments',type=json.loads,default={})
     args=parser.parse_args(argv)
     return execute_cli(args)
 
@@ -132,10 +102,11 @@ def main(argv=None):
 def execute_cli(args):
     """Shared bounded caller behavior for portable and full native CLI parsers."""
     try:
-        value,failed=invoke(args.endpoint,args.token_file,args.operation,args.arguments,transport=args.transport)
+        path = PATHS.get(args.operation, args.operation)
+        value,failed=invoke(args.endpoint,args.token_file,path,args.arguments,transport=args.transport)
         print(json.dumps(value,sort_keys=True))
         if failed:return 2
-        if args.operation.startswith('tabs.'):
+        if path.startswith(('environment.tabs.', 'environment.sessions.')):
             from .tab_result import exit_status
             return exit_status(value)
         return 0

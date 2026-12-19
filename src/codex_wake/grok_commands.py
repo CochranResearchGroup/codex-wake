@@ -16,7 +16,7 @@ def tool_specs():
             if verb in ('create','load','prompt','fork'):
                 properties['_request']=dict(type='object');required.append('_request')
             if verb=='prompt':properties['prompt']=dict(type='string',minLength=1,maxLength=32768);required.append('prompt')
-        result['wake_controller_grok_'+verb]=('controller-grok','grok.'+verb,
+        result['wake_harnesses_grok_'+verb]=('controller-grok','grok.'+verb,
             'Use negotiated Grok ACP on a host-owned structured endpoint; unsupported health/fork/metering never falls back to terminal input.',
             properties,required,verb in ('capabilities','wait','health','checkpoint'))
     return result

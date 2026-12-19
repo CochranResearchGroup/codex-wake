@@ -38,10 +38,10 @@ def execute(root, operation, arguments, actor, authorize, accounts):
 def tool_specs():
     request = {'type': 'object'}
     return {
-        'wake_controller_account_init': ('controller-account-management', 'accounts.init',
+        'wake_accounts_profiles_init': ('controller-account-management', 'accounts.init',
             'Initialize a new isolated host registry under an exact admin grant; preserve existing registries.',
             {'_request': request}, ['_request'], False),
-        'wake_controller_account_create': ('controller-account-management', 'accounts.create',
+        'wake_accounts_profiles_create': ('controller-account-management', 'accounts.create',
             'Create a private account without credentials under a pinned registry admin grant.',
             {'selector': {'type': 'string'}, 'alias': {'type': 'string'}, '_request': request}, ['selector', '_request'], False),
     }

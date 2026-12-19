@@ -16,7 +16,7 @@ def portable(name,*args,**kwargs):
     return original(name,*args,**kwargs)
 builtins.__import__=portable
 from codex_wake.tab_commands import tool_specs
-assert 'wake_tabs_recovery_apply' in tool_specs()
+assert 'wake_environment_tabs_recovery_apply' in tool_specs()
 '''
         result = subprocess.run([sys.executable,'-c',script],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
@@ -156,10 +156,12 @@ assert 'wake_tabs_recovery_apply' in tool_specs()
         for tool,spec in tool_specs().items():
             operation=spec[1]
             with self.subTest(operation=operation):
-                self.assertEqual(TOOLS[tool],canonical[tool])
-                from codex_wake.unified_contract import canonical as family_path, tool_name
-                self.assertEqual(SPECS[tool_name(family_path(operation))][3],canonical[tool][1]['properties'])
-                Draft202012Validator.check_schema(TOOLS[tool][1])
+                from codex_wake.unified_public import PUBLIC_MCP_TOOLS
+                path = operation.replace('tabs.session.', 'environment.sessions.') if operation.startswith('tabs.session.') else 'environment.' + operation
+                published = PUBLIC_MCP_TOOLS[path]
+                self.assertEqual(TOOLS[published], canonical[tool])
+                self.assertEqual(SPECS[published][3], canonical[tool][1]['properties'])
+                Draft202012Validator.check_schema(TOOLS[published][1])
                 verb=cli_verb(operation)
                 self.assertIn(verb,candidates(['tabs',''],1,parser=parser))
         flags=candidates(['tabs','input','--'],2,parser=parser)

@@ -374,9 +374,9 @@ class PublicBuildAdapterTests(unittest.TestCase):
                 'args': ['--version'], '_request': {'operation_id': 'launch-one', 'idempotency_key': 'intent-one',
                 'correlation_id': 'answer-one', 'binding': 'caller-one', 'target': target}}
             try:
-                first = post('/operations', {'operation': 'builds.launch', 'arguments': arguments})
+                first = post('/operations', {'operation': 'harnesses.builds.launch', 'arguments': arguments})
                 second = post('/mcp', {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
-                    'params': {'name': 'wake_builds_launch', 'arguments': arguments}})
+                    'params': {'name': 'wake_harnesses_builds_launch', 'arguments': arguments}})
                 self.assertEqual(first['result']['operation']['execution'], 'completed')
                 self.assertEqual(second['result']['structuredContent']['result'], first['result'])
                 import subprocess

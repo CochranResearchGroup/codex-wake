@@ -1,7 +1,7 @@
 {
   "admission": "Transport-owned identity and permission checks remain authoritative.",
   "capability_notes": "Registration is not current target readiness. Harness-specific capability and exact target observation remain required; unsupported actions never fall back.",
-  "compatibility": "Legacy entry points retain their original owners and receipts.",
+  "compatibility": "Canonical controller operations retain their original owners and receipts.",
   "families": [
     "environment",
     "wakes",

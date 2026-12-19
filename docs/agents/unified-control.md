@@ -9,7 +9,13 @@ Start with `codex-wake environment capabilities` or the generated
 [contract](unified-control-contract.json). Registration is distinct from current
 harness readiness. Local/private and protected routes retain their own admission
 and schemas; native MCP preserves its original verified caller requirements.
-The portable controller client gets operation/tool names from generated pure data.
+The portable controller client gets operation and tool names from generated data.
+Use canonical IDs on both controllers. For example, send
+`environment.resources.list` to `/operations` and call
+`wake_environment_resources_list` through `/mcp`. Old names are rejected.
+The CLI still accepts its existing command forms. Stored receipts keep their
+original operation IDs. Upgrade the client and server together before resuming
+cross-host calls. Reconcile uncertain effects before retrying.
 
 ## Find an operation from an MCP session
 

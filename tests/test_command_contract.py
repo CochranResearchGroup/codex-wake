@@ -21,7 +21,7 @@ class CommandContractTests(unittest.TestCase):
 
     def test_daemon_contract_describes_pinned_mutation_not_implicit_replay(self):
         from codex_wake.command_contract import public_tools
-        operation, schema = public_tools()['wake_daemons_restart']
+        operation, schema = public_tools()['wake_harnesses_runtimes_restart']
         self.assertEqual(operation, 'daemons.restart')
         self.assertEqual(schema['required'], ['account', 'expected_target', '_request'])
         self.assertFalse(schema['additionalProperties'])

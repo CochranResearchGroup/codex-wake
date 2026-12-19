@@ -128,16 +128,16 @@ def tool_specs():
     text = {'type': 'string', 'minLength': 1, 'maxLength': 1024}
     identity = {'caller_thread_id': text}
     return {
-        'wake_controller_history_search': ('controller-history', 'search',
+        'wake_environment_conversations_history_search': ('controller-history', 'search',
             'Search permitted saved history or look up a former tab by name without reopening it.',
             dict(identity, owners={'type': 'array', 'items': text, 'maxItems': 256}, query=text,
                  former_tab=text, limit={'type': 'integer', 'minimum': 1, 'maximum': 100},
                  sort={'type': 'string', 'enum': ['recent']}), ['caller_thread_id'], True),
-        'wake_controller_history_read': ('controller-history', 'read',
+        'wake_environment_conversations_history_read': ('controller-history', 'read',
             'Read bounded native JSONL from the exact permitted owning account.',
             dict(identity, owner=text, thread_id=text, expected_target={'type': 'object'}),
             ['caller_thread_id', 'owner', 'thread_id'], True),
-        'wake_controller_history_resume': ('controller-history', 'resume',
+        'wake_environment_conversations_history_resume': ('controller-history', 'resume',
             'Resume an enrolled exact saved owner through existing attachment/permission authority. No work or allowance renewal.',
             dict(identity, owner=text, thread_id=text, expected_target={'type': 'object'}, intent=text, expires_at=text),
             ['caller_thread_id', 'owner', 'thread_id', 'expected_target', 'intent', 'expires_at'], False),
@@ -174,7 +174,7 @@ def import_tool_specs():
     properties = dict(owner=text, thread_id=text, destination=text,
         channel={'type': 'string', 'enum': ['stock', 'modded']}, expected_source={'type': 'object'},
         expected_target={'type': 'object'}, _request={'type': 'object'})
-    return {'wake_controller_history_import': ('controller-history-import', 'history.import',
+    return {'wake_environment_conversations_history_import': ('controller-history-import', 'history.import',
         'Copy a supported pinned saved snapshot between registered stock/profile stores; report its boundary and excluded entries. Source remains unchanged; no model turn or allowance renewal.',
         properties, list(properties), False)}
 

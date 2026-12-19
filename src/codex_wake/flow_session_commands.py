@@ -25,7 +25,7 @@ def tool_specs():
             if verb == 'prompt':
                 properties['prompt'] = {'type':'string','minLength':1,'maxLength':32768}
                 required.append('prompt')
-        result['wake_flow_sessions_' + verb] = ('controller-flow-sessions','sessions.' + verb,
+        result['wake_programs_sessions_' + verb] = ('controller-flow-sessions','sessions.' + verb,
             'Use an exact host-owned native session profile under inherited authority; no new allowance or fallback executor.',
             properties,required,verb in ('capabilities','wait','checkpoint'))
     return result

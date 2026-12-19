@@ -318,10 +318,10 @@ def tool_specs():
     from .local_control_routing import HARNESS_PROPERTIES
     common = dict(selector=text, endpoint=text, expected_target=dict(type='object'),**HARNESS_PROPERTIES)
     result = {
-        'wake_control_slash_list': ('local-slash', 'list',
+        'wake_environment_conversations_slash_list': ('local-slash', 'list',
             'Discover qualified same-user native slash mappings and interaction support.',
             common, ['selector'], True),
-        'wake_control_slash_run': ('local-slash', 'run',
+        'wake_environment_conversations_slash_run': ('local-slash', 'run',
             'Execute a supported native slash action with durable tracking; never submits command text as a prompt.',
             dict(common, command=text, arguments=dict(type='string'), idempotency_key=text,
                 mode=dict(type='string', enum=['stream','transcript','final','silent'])),
@@ -336,7 +336,7 @@ def tool_specs():
         if verb == 'respond':
             properties.update(value=text, idempotency_key=text)
             required.extend(['value','idempotency_key'])
-        result['wake_control_slash_'+verb] = ('local-slash', verb,
+        result['wake_environment_conversations_slash_'+verb] = ('local-slash', verb,
             'Inspect, explicitly answer, or cancel an exact controller-owned native slash interaction.',
             properties, required, verb == 'result')
     return result

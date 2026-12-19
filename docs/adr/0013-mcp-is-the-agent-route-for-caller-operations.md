@@ -54,3 +54,9 @@ The operator confirmed that the full tool surface retires with the old
 names immediately after #896 lands. Keeping full would preserve the very
 aliases this change removes. Only the canonical surface retains the
 one-release observation period after deployment under #898.
+
+The controller API and both controller MCP transports follow the same
+cutover. The portable client and repository callers move together. Bastion
+is a test host and may be incompatible until its upgrade. This removes the
+need for a dual-name release. CLI syntax, stored receipts and authorization
+remain stable. Deployment stays separate under #897.

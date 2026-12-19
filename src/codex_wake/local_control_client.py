@@ -46,7 +46,7 @@ def cli_frames(owner,arguments):
             schema = schemas()[args.governor_verb]
             values = {key: value for key, value in vars(args).items()
                       if key in schema['properties'] and value is not None}
-            values = owner.validated_arguments('local.governor.' + args.governor_verb, values)
+            values = owner.validated_arguments('programs.governor.' + args.governor_verb, values)
             from .governor_commands import execute
             from .governor import local_operator_principal
             # /cli is the authenticated local host-operator bridge used by WSL
@@ -57,23 +57,23 @@ def cli_frames(owner,arguments):
             return
         if args.command=='self-limits':
             values={k:v for k,v in vars(args).items() if k in ('selector','endpoint','token_limit','time_limit_seconds') and v is not None}
-            value=owner.execute('local.self_limits.'+args.self_limits_verb,values)
+            value=owner.execute('programs.limits.'+args.self_limits_verb,values)
             yield {'stdout':json.dumps(value,sort_keys=True)+'\n'};yield {'exit_code':0 if args.self_limits_verb=='show' or value.get('engagement',{}).get('engaged') or value.get('state')=='stopped' else 2};return
         if args.command!='control':raise ValueError('only local session control commands are available over this transport')
         verb=args.control_verb
         if verb=='slash':
             from .local_slash_commands import tool_specs
-            schema=tool_specs()['wake_control_slash_'+args.slash_verb]
+            schema=tool_specs()['wake_environment_conversations_slash_'+args.slash_verb]
             values={k:v for k,v in vars(args).items() if k in schema[3] and k not in ('command','mode','cursor') and v is not None}
             if args.slash_verb=='run':values['command']=args.slash_command
-            value=owner.execute('local.slash.'+args.slash_verb,values)
+            value=owner.execute('environment.conversations.slash.'+args.slash_verb,values)
             if args.slash_verb=='list':yield {'stdout':json.dumps(value,sort_keys=True)+'\n'};yield {'exit_code':0}
             else:yield from _receipt_frames(value,args.mode,getattr(args,'cursor',0))
             return
         if verb in ('list','resolve','health','create','load'):
-            schema=owner.definitions['local.'+verb][2]
+            schema=owner.definitions['environment.conversations.'+verb][2]
             values={k:v for k,v in vars(args).items() if k in schema['properties'] and v is not None}
-            value=owner.execute('local.'+verb,values);yield {'stdout':json.dumps(value,sort_keys=True)+'\n'};yield {'exit_code':operation_exit_code(value)};return
+            value=owner.execute('environment.conversations.'+verb,values);yield {'stdout':json.dumps(value,sort_keys=True)+'\n'};yield {'exit_code':operation_exit_code(value)};return
         if verb not in ('prompt','output','result','cancel'):raise ValueError('this command is managed locally, not through a client connection')
         schema=operation_schemas()['local.'+verb]
         values={k:v for k,v in vars(args).items() if k in schema['properties'] and v is not None}
@@ -81,11 +81,11 @@ def cli_frames(owner,arguments):
         timeout=values.pop('timeout',0)
         if not math.isfinite(timeout) or not 0<=timeout<=3600:raise ValueError('CLI wait timeout must be finite and0..3600seconds')
         if not mode:
-            value=owner.execute('local.'+verb,dict(values,**({'timeout':min(30,timeout)} if 'timeout' in schema['properties'] else {})))
+            value=owner.execute('environment.conversations.'+verb,dict(values,**({'timeout':min(30,timeout)} if 'timeout' in schema['properties'] else {})))
             yield {'stdout':json.dumps(value,sort_keys=True)+'\n'}
             yield {'exit_code':operation_exit_code(value)};return
         if verb=='prompt':
-            submitted=owner.execute('local.prompt',dict(values,timeout=0));identifier=submitted['result']['operation']['operation_id']
+            submitted=owner.execute('environment.conversations.prompt',dict(values,timeout=0));identifier=submitted['result']['operation']['operation_id']
         else:identifier=values['operation_id']
         yield from output_frames(owner,identifier,mode,timeout,values.get('cursor',0),values.get('limit',100))
     except (ValueError,OSError,TypeError,KeyError) as error:
@@ -137,11 +137,11 @@ def operation_frames(owner,operation,arguments):
         arguments=owner.validated_arguments(operation,arguments)
         mode=arguments.pop('mode','stream')
         timeout=arguments.pop('timeout',0);cursor=arguments.pop('cursor',0);limit=arguments.pop('limit',100)
-        if operation=='local.prompt':
+        if operation=='environment.conversations.prompt':
             value=owner.execute(operation,arguments)
             identifier=value['result']['operation']['operation_id']
-        elif operation in ('local.output','local.result'):identifier=arguments['operation_id']
-        elif operation.startswith('local.slash.') and operation!='local.slash.list':
+        elif operation in ('environment.conversations.output','environment.conversations.result'):identifier=arguments['operation_id']
+        elif operation.startswith('environment.conversations.slash.') and operation!='environment.conversations.slash.list':
             yield from _receipt_frames(owner.execute(operation,arguments),mode,cursor);return
         else:
             value=owner.execute(operation,arguments)

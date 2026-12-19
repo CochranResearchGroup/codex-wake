@@ -19,14 +19,14 @@ class GovernorCommandTests(unittest.TestCase):
                 arguments += ['--token-limit', '100000', '--time-limit-seconds', '1800']
             args = parser.parse_args(arguments)
             self.assertEqual(args.governor_verb, verb)
-            operation = 'local.governor.' + verb
+            operation = 'programs.governor.' + verb
             self.assertIn(operation, operations)
             self.assertEqual(contract()['operations'][operation]['cli'], ['governor', verb])
             self.assertIn('wake_programs_governor_' + verb, SPECS)
             from codex_wake.controller_http import TOOLS
             from codex_wake.controller_client import MCP_TOOLS
-            self.assertEqual(TOOLS['wake_governor_' + verb][0], 'governor.' + verb)
-            self.assertEqual(MCP_TOOLS['governor.' + verb], 'wake_governor_' + verb)
+            self.assertEqual(TOOLS['wake_programs_governor_' + verb][0], 'governor.' + verb)
+            self.assertEqual(MCP_TOOLS['programs.governor.' + verb], 'wake_programs_governor_' + verb)
             self.assertNotIn('operator_authorized', operations[operation][2]['properties'])
 
     def test_machine_arguments_cannot_assert_operator_authority(self):
@@ -34,7 +34,7 @@ class GovernorCommandTests(unittest.TestCase):
         from codex_wake.managed_inventory import InventoryError
         operations = LocalOperations(Path('/tmp/unused-governor-schema'))
         with self.assertRaises(InventoryError):
-            operations.execute('local.governor.disable', {'operator_authorized': True})
+            operations.execute('programs.governor.disable', {'operator_authorized': True})
 
     def test_missing_current_session_is_an_actionable_cli_failure(self):
         from codex_wake.cli import run
@@ -59,7 +59,7 @@ class GovernorCommandTests(unittest.TestCase):
         owner = LocalOperations(Path('/tmp/unused-governor-schema'))
         for verb in ('extend', 'reset', 'disable'):
             with self.subTest(verb=verb), self.assertRaises(InventoryError):
-                owner.execute('local.governor.' + verb, {'command': 'anything', 'principal': 'operator'})
+                owner.execute('programs.governor.' + verb, {'command': 'anything', 'principal': 'operator'})
 
     def test_shared_server_cli_accepts_governor_status_without_control_prefix(self):
         from codex_wake.local_control_client import _parsed

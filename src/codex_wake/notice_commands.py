@@ -25,7 +25,7 @@ def tool_specs():
                     ('operation_id','idempotency_key','correlation_id','binding')},'target':target},
                 required=['operation_id','idempotency_key','correlation_id','binding','target'],additionalProperties=False)
             required.append('_request')
-        result['wake_controller_notices_'+verb] = ('controller-notices','notices.'+verb,
+        result['wake_operations_notices_'+verb] = ('controller-notices','notices.'+verb,
             'Inspect or publish owned controller action notices without a model turn; uncertain delivery requires original readback.',
             properties,required,verb=='list')
     return result

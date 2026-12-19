@@ -114,11 +114,11 @@ def main():
         path=wake/'controller-messaging.json';path.write_text(json.dumps(dict(version=1,host=target['host'],environment=target['environment'],bindings={},local_caller=caller)));path.chmod(0o600)
         token_file=artifacts/'oauth.token';token_file.write_text(token);token_file.chmod(0o600)
         def direct(verb,arguments):
-            status,value=http('/operations',dict(operation='recovery.'+verb,arguments=arguments),token)
+            status,value=http('/operations',dict(operation='harnesses.recovery.'+verb,arguments=arguments),token)
             assert status==200,value
             return value
         def oauth_mcp(verb,arguments):
-            status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_controller_recovery_'+verb,arguments=arguments)),token)
+            status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_harnesses_recovery_'+verb,arguments=arguments)),token)
             assert status==200,value
             return value['result']['structuredContent']
         async def native(verb,arguments):
@@ -177,10 +177,10 @@ def main():
         assert reconciled['result']['policy']['mode']=='automatic'
         assert sum(row['method']=='thread/notice/append' for row in fixture['calls'])==appends
         direct('disable',request('lost','disable'))
-        assert http('/operations',dict(operation='recovery.enable',arguments=request('api','observer-enable')),observer)[0]==403
-        assert http('/operations',dict(operation='recovery.list',arguments=dict(expected_target=target)),broad)[0]==403
+        assert http('/operations',dict(operation='harnesses.recovery.enable',arguments=request('api','observer-enable')),observer)[0]==403
+        assert http('/operations',dict(operation='harnesses.recovery.list',arguments=dict(expected_target=target)),broad)[0]==403
         assert http('/revoke',dict(token=token,client_id=client['client_id']),form=True)[0]==200
-        assert http('/operations',dict(operation='recovery.list',arguments=dict(expected_target=target)),token)[0]==401
+        assert http('/operations',dict(operation='harnesses.recovery.list',arguments=dict(expected_target=target)),token)[0]==401
         assert not any(row['method'] in ('config/mcpServer/reload','thread/goal/set','turn/start') for row in fixture['calls'])
         assert not (wake/'goal-supervision').exists()
         proof.update(status='passed',qualification='installed owned Unix protocol fixture composition; not native TUI or platform acceptance',frontdoors=outcomes,

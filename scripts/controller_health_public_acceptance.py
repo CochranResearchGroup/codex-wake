@@ -64,7 +64,7 @@ def qualify(wake_cli, root, target, artifacts, env):
             assert status==200,tokens
             return tokens['access_token']
         broad=token([{'host':target['host']}]);exact=token([flat])
-        operation={'operation':'health.observe','arguments':arguments}
+        operation={'operation':'environment.health.observe','arguments':arguments}
         status,denied=http('/operations',operation,broad)
         proof['broad_denial']={'status':status,'body':denied}
         assert status in (400,403) and ('error' in denied),denied
@@ -72,7 +72,7 @@ def qualify(wake_cli, root, target, artifacts, env):
         proof['api_ack']=responsive(observed);proof['broad_grant_denied']=True
         status,initialized=http('/mcp',dict(jsonrpc='2.0',id=1,method='initialize',params={'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'health-fixture','version':'1'}}),exact)
         assert status==200,initialized
-        status,called=http('/mcp',dict(jsonrpc='2.0',id=2,method='tools/call',params={'name':'wake_controller_health','arguments':arguments}),exact)
+        status,called=http('/mcp',dict(jsonrpc='2.0',id=2,method='tools/call',params={'name':'wake_environment_health_observe','arguments':arguments}),exact)
         assert status==200,called
         proof['oauth_mcp_ack']=responsive(called['result']['structuredContent'])
         token_file=artifacts/'synthetic-oauth.token';token_file.write_text(exact);token_file.chmod(0o600)

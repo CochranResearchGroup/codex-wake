@@ -117,7 +117,7 @@ def main():
                     if http('/.well-known/oauth-authorization-server')[0]==200:break
                 except OSError:pass
                 assert time.monotonic()<until,'listener unavailable';time.sleep(.02)
-            assert http('/operations',dict(operation='tabs.format.status',arguments={'workspace':'work'}))[0]==401
+            assert http('/operations',dict(operation='environment.tabs.format.status',arguments={'workspace':'work'}))[0]==401
             client=http('/register',dict(redirect_uris=['http://127.0.0.1:45000/callback'],client_name='format524'))[1]
             verifier='x'*43;challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
             pin=target();scope={k:v for k,v in pin.items() if k!='generation'}
@@ -127,18 +127,18 @@ def main():
             for transport in ('api','mcp'):
                 for verb in ('reenable','rollback'):
                     payload=request(verb)
-                    if transport=='api':status,value=http('/operations',dict(operation='tabs.format.'+verb,arguments=payload),token)
+                    if transport=='api':status,value=http('/operations',dict(operation='environment.tabs.format.'+verb,arguments=payload),token)
                     else:
-                        status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_tabs_format_'+verb,arguments=payload)),token)
+                        status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_environment_tabs_format_'+verb,arguments=payload)),token)
                         value=value['result']['structuredContent']
                     assert status==200 and result(value)['status']==('rolled_back' if verb=='rollback' else 'applied'),value
                 restored()
             policy_before=command('tabs','format','status','--workspace','work')['policy']
             for transport in ('api','mcp'):
                 payload=request('configure',dict(policy={'render_mode':'invalid'}))
-                if transport=='api':status,value=http('/operations',dict(operation='tabs.format.configure',arguments=payload),token)
+                if transport=='api':status,value=http('/operations',dict(operation='environment.tabs.format.configure',arguments=payload),token)
                 else:
-                    status,value=http('/mcp',dict(jsonrpc='2.0',id=2,method='tools/call',params=dict(name='wake_tabs_format_configure',arguments=payload)),token)
+                    status,value=http('/mcp',dict(jsonrpc='2.0',id=2,method='tools/call',params=dict(name='wake_environment_tabs_format_configure',arguments=payload)),token)
                     value=value['result']['structuredContent']
                 assert status==200 and value['result']['operation']['reason']=='invalid_argument',value
                 assert command('tabs','format','status','--workspace','work')['policy']==policy_before
@@ -150,13 +150,13 @@ def main():
             assert result(applied)['override']==style,applied
             reenabled=command('tabs','format','reenable','--workspace','work')
             assert result(reenabled)['status']=='applied',reenabled
-            status,value=http('/operations',dict(operation='tabs.format.override-inspect',
+            status,value=http('/operations',dict(operation='environment.tabs.format.override-inspect',
                 arguments=dict(workspace='work',window=window)),token)
             assert status==200 and result(value)['override']==style,value
             assert result(value)['options']['window-status-style']['effective']=='fg=yellow,bg=blue,bold,underscore',value
             payload=request('override-clear',dict(window=window))
             status,value=http('/mcp',dict(jsonrpc='2.0',id=3,method='tools/call',
-                params=dict(name='wake_tabs_format_override_clear',arguments=payload)),token)
+                params=dict(name='wake_environment_tabs_format_override-clear',arguments=payload)),token)
             cleared=value['result']['structuredContent']
             assert status==200 and result(cleared)['override'] is None,value
             assert result(command('tabs','format','rollback','--workspace','work'))['status']=='rolled_back'
@@ -254,7 +254,7 @@ print(json.dumps(dict(prefix=str(prefix),cli=str(prefix/'Scripts/codex-wake.exe'
     try:
         for transport in ('api','mcp'):
             for verb in ('reenable','rollback'):
-                payload=dict(installed,endpoint=endpoint,transport=transport,operation='tabs.format.'+verb,arguments=json.dumps(request(verb)))
+                payload=dict(installed,endpoint=endpoint,transport=transport,operation='environment.tabs.format.'+verb,arguments=json.dumps(request(verb)))
                 process=subprocess.run([powershell,'-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],input=json.dumps(payload),text=True,capture_output=True,timeout=30)
                 assert process.returncode==0,(process.returncode,process.stdout,process.stderr)
                 value=json.loads(process.stdout.lstrip('\ufeff'));assert result(value)['status']==('rolled_back' if verb=='rollback' else 'applied'),value
@@ -264,7 +264,7 @@ print(json.dumps(dict(prefix=str(prefix),cli=str(prefix/'Scripts/codex-wake.exe'
                 ('api','override-set',request('override-set',dict(window=window,style=style)),style),
                 ('mcp','override-inspect',dict(workspace='work',window=window),style),
                 ('mcp','override-clear',request('override-clear',dict(window=window)),None)):
-            payload=dict(installed,endpoint=endpoint,transport=transport,operation='tabs.format.'+verb,
+            payload=dict(installed,endpoint=endpoint,transport=transport,operation='environment.tabs.format.'+verb,
                          arguments=json.dumps(arguments))
             process=subprocess.run([powershell,'-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],
                                    input=json.dumps(payload),text=True,capture_output=True,timeout=30)
@@ -273,7 +273,7 @@ print(json.dumps(dict(prefix=str(prefix),cli=str(prefix/'Scripts/codex-wake.exe'
             assert observed['override']==expected,observed
             calls.append(dict(transport=transport,verb=verb,status=observed['status']))
         for transport in ('api','mcp'):
-            payload=dict(installed,endpoint=endpoint,transport=transport,operation='tabs.format.configure',arguments=json.dumps(request('configure',dict(policy={'render_mode':'invalid'}))))
+            payload=dict(installed,endpoint=endpoint,transport=transport,operation='environment.tabs.format.configure',arguments=json.dumps(request('configure',dict(policy={'render_mode':'invalid'}))))
             process=subprocess.run([powershell,'-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],input=json.dumps(payload),text=True,capture_output=True,timeout=30)
             value=json.loads(process.stdout.lstrip('\ufeff'))
             assert value['result']['operation']['reason']=='invalid_argument',value

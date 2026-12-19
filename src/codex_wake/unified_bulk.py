@@ -84,7 +84,7 @@ class BulkControls:
 
     def _prepare(self,members,policies,inputs,intent):
         from .controller_http import TOOLS,ProtectedOperations
-        from .unified_contract import original
+        from .controller_http import OWNERS
         from .controller_flow_retry import policy
         if not isinstance(members,list) or not 1<=len(members)<=16:raise InventoryError('invalid_membership','explicit frozen membership1..16 required')
         if not isinstance(inputs,dict) or '_bulk' in inputs or len(encoded(inputs).encode())>65536:raise InventoryError('invalid_bulk_input','bounded object inputs required')
@@ -93,11 +93,11 @@ class BulkControls:
         retry=policies['retry']
         if not isinstance(retry,dict) or set(retry)!={'max_attempts','when'} or type(retry['max_attempts']) is not int or not 1<=retry['max_attempts']<=3 or not isinstance(retry['when'],list) or retry['max_attempts']==1 and retry['when']:
             raise InventoryError('invalid_retry','explicit finite retry policy required; never uses1attempt with no retry codes')
-        result=[];ids=set();available={operation for operation,schema in TOOLS.values()}
+        result=[];ids=set()
         for index,source in enumerate(members):
             if not isinstance(source,dict) or set(source)-{'id','target','operation','arguments','completion','wait_operation','condition'} or not {'id','target','operation','arguments','completion'}<=source.keys():raise InventoryError('invalid_membership','typed explicit member required')
             if not isinstance(source['id'],str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}',source['id']) or source['id'] in ids:raise InventoryError('invalid_membership','unique bounded member IDs required')
-            ids.add(source['id']);member=deepcopy(source);operation=original(member['operation'],available)
+            ids.add(source['id']);member=deepcopy(source);operation=OWNERS.get(member['operation'],member['operation'])
             if operation not in ProtectedOperations.READ_POLICIES or operation.startswith(('flows.','programs.bulk.','connectors.grants.')):raise InventoryError('unsupported_bulk_action','registered non-program child action required')
             declaration=next(schema for verb,schema in TOOLS.values() if verb==operation)
             target=member['target'];args=_inputs(member['arguments'],inputs)

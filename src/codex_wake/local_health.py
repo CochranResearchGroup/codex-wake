@@ -147,12 +147,12 @@ def register_parser(subparsers):
 def command(args, root=None):
     from .local_control_service import LocalOperations
     values=dict(selector=args.selector,expected_target=args.expected_target,timeout=args.timeout,endpoint=args.endpoint,harness=args.harness,profile=args.profile)
-    value = LocalOperations(root or args.wake_root).execute('local.health',{key:value for key,value in values.items() if value is not None})
+    value = LocalOperations(root or args.wake_root).execute('environment.conversations.health',{key:value for key,value in values.items() if value is not None})
     print(json.dumps(value, sort_keys=True))
     return 0 if value['status'] == 'completed' else 2
 
 
 def tool_specs():
-    return {'wake_local_health': ('local', 'health',
+    return {'wake_environment_conversations_health': ('local', 'health',
         'Read-only same-user exact controlling TUI health; observation grants no action authority.',
         INPUT_SCHEMA['properties'], INPUT_SCHEMA['required'], True)}

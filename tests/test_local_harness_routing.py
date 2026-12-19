@@ -15,7 +15,7 @@ class LocalHarnessRoutingTests(unittest.TestCase):
         args=build_parser().parse_args(['control','resolve','grok:session-one','--harness','grok','--profile','owned'])
         self.assertEqual((args.harness,args.profile),('grok','owned'))
         for verb in ('list','resolve','create','load','prompt','health','slash.list','slash.run'):
-            schema=LocalOperations(Path('/tmp/unused-routing-schema')).definitions['local.'+verb][2]
+            schema=LocalOperations(Path('/tmp/unused-routing-schema')).definitions['environment.conversations.'+verb][2]
             self.assertEqual(schema['properties']['harness']['enum'],['codex','grok'])
             self.assertIn('profile',schema['properties'])
         from codex_wake.mcp_server import SPECS
@@ -34,7 +34,7 @@ class LocalHarnessRoutingTests(unittest.TestCase):
         grok=Mock();grok.resolve.return_value={'thread_id':'session-one','target':{'runtime':'grok'}}
         module=types.SimpleNamespace(LocalGrokControl=Mock(return_value=grok))
         with tempfile.TemporaryDirectory() as directory,patch.dict('sys.modules',{'codex_wake.local_grok_control':module}):
-            value=LocalOperations(Path(directory)).execute('local.resolve',dict(selector='grok:session-one',harness='grok',profile='owned',expected_target={'runtime':'grok'}))
+            value=LocalOperations(Path(directory)).execute('environment.conversations.resolve',dict(selector='grok:session-one',harness='grok',profile='owned',expected_target={'runtime':'grok'}))
         self.assertEqual(value['target']['runtime'],'grok')
         grok.resolve.assert_called_once_with('grok:session-one',{'runtime':'grok'},profile='owned')
 
@@ -43,13 +43,13 @@ class LocalHarnessRoutingTests(unittest.TestCase):
         module=types.SimpleNamespace(LocalGrokControl=Mock(return_value=grok))
         args=build_parser().parse_args(['control','load','grok:session-one','--harness','grok','--profile','owned','--idempotency-key','resume-one'])
         with tempfile.TemporaryDirectory() as directory,patch.dict('sys.modules',{'codex_wake.local_grok_control':module}):
-            LocalOperations(Path(directory)).execute('local.load',dict(selector=args.selector,harness=args.harness,profile=args.profile,idempotency_key=args.idempotency_key))
+            LocalOperations(Path(directory)).execute('environment.conversations.load',dict(selector=args.selector,harness=args.harness,profile=args.profile,idempotency_key=args.idempotency_key))
         grok.load.assert_called_once_with('grok:session-one',profile='owned',key='resume-one',expected_target=None)
 
     def test_retained_grok_result_routes_from_journal_without_fresh_profile(self):
         grok=Mock();grok.result.return_value={'status':'completed','result':{'operation':{'operation_id':'opaque-id'}}}
         module=types.SimpleNamespace(LocalGrokControl=Mock(return_value=grok))
         with tempfile.TemporaryDirectory() as directory,patch.dict('sys.modules',{'codex_wake.local_grok_control':module}),patch('codex_wake.controller_runtime.ControllerRuntime._load',return_value={'operation':'grok.prompt','target':{'runtime':'grok'}}):
-            value=LocalOperations(Path(directory)).execute('local.result',dict(operation_id='opaque-id'))
+            value=LocalOperations(Path(directory)).execute('environment.conversations.result',dict(operation_id='opaque-id'))
         self.assertEqual(value['result']['operation']['operation_id'],'opaque-id')
         grok.result.assert_called_once_with('opaque-id',0)

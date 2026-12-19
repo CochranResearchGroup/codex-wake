@@ -10,11 +10,11 @@ class CommandParityTests(unittest.TestCase):
         from codex_wake.mcp_server import SPECS
         for name, (operation, schema) in public_tools().items():
             with self.subTest(operation=operation):
-                self.assertEqual(MCP_TOOLS[operation], name)
-                self.assertEqual(TOOLS[name], (operation, schema))
-                from codex_wake.unified_contract import canonical, tool_name
-                self.assertIn(tool_name(canonical(operation)), SPECS)
-                native = SPECS[tool_name(canonical(operation))]
+                from codex_wake.controller_http import OWNERS
+                path = next(path for path, owner in OWNERS.items() if owner == operation)
+                published = MCP_TOOLS[path]
+                self.assertEqual(TOOLS[published], (operation, schema))
+                native = SPECS[published]
                 for key, value in schema['properties'].items():
                     self.assertEqual(native[3][key], value)
                 self.assertEqual(set(native[4]) - {'caller_thread_id'}, set(schema['required']))

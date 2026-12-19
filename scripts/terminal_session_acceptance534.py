@@ -169,8 +169,10 @@ def main():
                         names={t.name for t in (await session.list_tools()).tools}
                         assert {'wake_environment_sessions_create','wake_environment_tabs_relocate_preview','wake_environment_tabs_route_pin'}<=names
                         async def call(operation,arguments):
-                            from codex_wake.unified_contract import canonical, tool_name
-                            value=await session.call_tool(tool_name(canonical(operation)),request(arguments));assert not value.is_error,value
+                            from codex_wake.controller_paths import PATHS
+                            from codex_wake.unified_contract import tool_name
+
+                            value=await session.call_tool(tool_name(PATHS.get(operation, operation)),request(arguments));assert not value.is_error,value
                             return unwrap(json.loads(value.content[0].text))
                         created=await call('tabs.session.create',dict(name='stdio',server=sock));assert created['session']['state']=='empty'
                         await call('tabs.session.ensure',dict(name='stdio',server=sock,start=False))
@@ -196,7 +198,7 @@ def main():
                     if http('/.well-known/oauth-authorization-server')[0]==200:break
                 except OSError:pass
                 assert time.monotonic()<deadline,'listener readiness deadline';time.sleep(.02)
-            assert http('/operations',dict(operation='tabs.session.list',arguments={}))[0]==401
+            assert http('/operations',dict(operation='environment.sessions.list',arguments={}))[0]==401
             client=http('/register',dict(redirect_uris=['http://127.0.0.1:45000/callback'],client_name='session534'))[1]
             verifier='s'*43;challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
             scope={k:v for k,v in target().items() if k!='generation'}
@@ -205,9 +207,11 @@ def main():
             token=tokens['access_token']
             def remote(transport,operation,arguments):
                 payload=request(arguments)
-                if transport=='api':status,value=http('/operations',dict(operation=operation,arguments=payload),token)
+                from codex_wake.controller_paths import PATHS
+                path = PATHS[operation]
+                if transport=='api':status,value=http('/operations',dict(operation=path,arguments=payload),token)
                 else:
-                    status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_'+operation.replace('.','_'),arguments=payload)),token)
+                    status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_'+path.replace('.','_'),arguments=payload)),token)
                     value=value['result']['structuredContent']
                 assert status==200,value
                 return unwrap(value)

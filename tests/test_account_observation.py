@@ -147,12 +147,12 @@ class AccountObservationTests(unittest.TestCase):
         service=ProtectedOperations(authority, ControllerOperations(ManagedInventory(self.root), host=socket.gethostname(), environment=os.name, accounts=self.owner))
         observed=service.execute('fixture-token','accounts.status',{'selector':'alice'})
         self.assertEqual(observed['result']['authentication'], execute(self.root, {'selector':'alice'})['result']['authentication'])
-        self.assertIn('accounts.status', OPERATIONS)
-        self.assertEqual(TOOLS[MCP_TOOLS['accounts.status']][0], 'accounts.status')
+        self.assertIn('accounts.profiles.status', OPERATIONS)
+        self.assertEqual(TOOLS[MCP_TOOLS['accounts.profiles.status']][0], 'accounts.status')
         from codex_wake.mcp_server import CommandRunner
         local = self.root/'controller-messaging.json'
         local.write_text(json.dumps({'version':1,'local_caller': {'subject':actor.subject,'client_id':actor.client_id,'grant_id':actor.grant_id,'issuer':actor.issuer,'resource':actor.resource,'scopes':list(actor.scopes),'targets':actor.targets,'expires_at':actor.expires_at}}));local.chmod(0o600)
-        value, failed=CommandRunner(wake_root=self.root).call(MCP_TOOLS['accounts.status'], {'selector':'alice'})
+        value, failed=CommandRunner(wake_root=self.root).call(MCP_TOOLS['accounts.profiles.status'], {'selector':'alice'})
         self.assertFalse(failed, value)
         self.assertEqual(value['result']['authentication'], observed['result']['authentication'])
         actor = self.actor(scopes=('observe',))
@@ -187,8 +187,8 @@ class AccountObservationTests(unittest.TestCase):
             try:
                 with urlopen(req, timeout=5) as response: return response.status, json.load(response)
             except HTTPError as error: return error.code, json.load(error)
-        api_body = {'operation':'accounts.status','arguments':{'selector':'work'}}
-        mcp_body = {'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'wake_controller_account_status','arguments':{'selector':'work'}}}
+        api_body = {'operation':'accounts.profiles.status','arguments':{'selector':'work'}}
+        mcp_body = {'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'wake_accounts_profiles_status','arguments':{'selector':'work'}}}
         try:
             status, api = request('/operations', api_body); self.assertEqual(status, 200)
             status, mcp = request('/mcp', mcp_body); self.assertEqual(status, 200)

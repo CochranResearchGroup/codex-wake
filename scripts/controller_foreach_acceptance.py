@@ -20,6 +20,9 @@ from urllib.request import Request,urlopen
 from websockets.sync.server import unix_serve
 
 
+from codex_wake.controller_paths import PATHS
+from codex_wake.unified_contract import tool_name
+
 def main():
     import argparse
     parser=argparse.ArgumentParser()
@@ -116,8 +119,8 @@ def main():
             http=ControllerHTTPServer(('127.0.0.1',0),auth,ControllerOperations(ManagedInventory(root),host=flow_target['host'],environment=flow_target['environment']))
             http_worker=threading.Thread(target=http.serve_forever,daemon=True);http_worker.start()
             def api(verb,args,mcp=False):
-                body=dict(operation='flows.'+verb,arguments=args)
-                if mcp:body=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_flows_'+verb,arguments=args))
+                body=dict(operation=PATHS['flows.' + verb], arguments=args)
+                if mcp:body=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=tool_name(PATHS['flows.' + verb]),arguments=args))
                 req=Request('http://127.0.0.1:'+str(http.server_port)+('/mcp' if mcp else '/operations'),data=json.dumps(body).encode(),
                     headers={'Content-Type':'application/json','Authorization':'Bearer '+token})
                 with urlopen(req) as response:value=json.load(response)
@@ -147,8 +150,8 @@ def main():
                     async with ClientSession(reader,writer) as session:
                         await session.initialize()
                         async def call(verb,args):
-                            from codex_wake.unified_contract import canonical, tool_name
-                            answer=await session.call_tool(tool_name(canonical('flows.' + verb)),dict(args,caller_thread_id=sender),meta=meta)
+
+                            answer=await session.call_tool(tool_name(PATHS['flows.' + verb]),dict(args,caller_thread_id=sender),meta=meta)
                             assert not answer.is_error,answer
                             return json.loads(answer.content[0].text)['result']
                         started=await call('start',dict(flow_id='fixture',version=3,inputs={'members':['native']},intent='native',binding='native-origin'))
@@ -209,7 +212,7 @@ def main():
                 assert all(threads[item['conversation_id']]['turns'][-1]['status']=='interrupted' for item in owned_targets)
                 assert threads[peer_target['conversation_id']]['turns'][-1]['status']=='inProgress'
                 cli('flows','cancel',dict(run_id=peer['run_id']))
-                retry_source=dict(id='fixture',version=9,entry='read',nodes=[dict(id='read',type='call',operation='sessions.capabilities',
+                retry_source=dict(id='fixture',version=9,entry='read',nodes=[dict(id='read',type='call',operation='programs.sessions.capabilities',
                     arguments=dict(profile='fixture',expected_target=target),retry=dict(max_attempts=2,when=['source_unavailable']),next='done'),
                     dict(id='done',type='end',value={'ref':'steps.read.result.modes'})])
                 cli('flows','publish',dict(definition=retry_source))

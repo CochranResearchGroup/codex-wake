@@ -33,8 +33,9 @@ CONNECTOR_READS.update({'flows.'+verb:'observe' for verb in ('propose','definiti
 CONNECTOR_READS.update({'environment.panes.'+verb:'content.observe' for verb in ('capture','observe','output')})
 CAPABILITIES.update(CONNECTOR_READS)
 CAPABILITIES.update(REGISTERED_MANAGEMENT)
-from .unified_contract import canonical
-CAPABILITIES.update({canonical(operation):scope for operation,scope in list(CAPABILITIES.items())})
+from .controller_paths import PATHS
+RECEIPT_OPERATIONS = {PATHS.get(key, key): key for key in CAPABILITIES}
+CAPABILITIES.update({PATHS.get(operation, operation):scope for operation,scope in list(CAPABILITIES.items())})
 
 _ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\Z')
 
@@ -277,7 +278,7 @@ class SSHTransport:
                 try: result = json.loads(output)
                 except ValueError: raise TransportFailure('invalid_authority_response', submitted=sent > 0)
                 if not isinstance(result, dict): raise TransportFailure('invalid_authority_response', submitted=sent > 0)
-                if code != 0 and not (result.get('schema_version') == 1 and result.get('operation') == request['operation'] and result.get('status') == 'failed'):
+                if code != 0 and not (result.get('schema_version') == 1 and result.get('operation') == RECEIPT_OPERATIONS.get(request['operation'], request['operation']) and result.get('status') == 'failed'):
                     raise TransportFailure('ssh_disconnected', submitted=sent > 0)
                 return result
         finally:
@@ -334,7 +335,7 @@ class HostOperations:
         fingerprint = hashlib.sha256(json.dumps(request, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
         key = hashlib.sha256((actor.issuer + '\0' + actor.grant_id + '\0' + arguments['idempotency_key']).encode()).hexdigest()
         receipt = dict(operation_id=arguments['operation_id'], target=target, submission='admitted',
-            execution='unknown', delivery='uncertain', acceptance='unknown', effect='management_action' if operation in REGISTERED_MANAGEMENT or operation in {canonical(op) for op in REGISTERED_MANAGEMENT} else 'none_read_only',
+            execution='unknown', delivery='uncertain', acceptance='unknown', effect='management_action' if operation in REGISTERED_MANAGEMENT or operation in {PATHS.get(op, op) for op in REGISTERED_MANAGEMENT} else 'none_read_only',
             reason='submission_in_progress_or_interrupted')
         with self.registry.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -351,7 +352,7 @@ class HostOperations:
                 if not isinstance(current, Actor) or current.issuer != actor.issuer or current.grant_id != actor.grant_id or current.scopes != actor.scopes or current.targets != actor.targets or current.actions != actor.actions or current.expires_at <= self.registry.now():
                     raise InventoryError('unauthorized_target', 'caller authorization changed before SSH submission')
             result = self.transport.send(registered, request)
-            if result.get('schema_version') != 1 or result.get('operation') != operation or result.get('status') not in ('completed', 'failed'):
+            if result.get('schema_version') != 1 or result.get('operation') != RECEIPT_OPERATIONS.get(operation, operation) or result.get('status') not in ('completed', 'failed'):
                 raise TransportFailure('invalid_authority_response', submitted=True)
             receipt.update(execution=result['status'], delivery='received', acceptance='observed', reason=None, result=result)
         except (InventoryError, AuthError) as error:

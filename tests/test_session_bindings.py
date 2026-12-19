@@ -121,7 +121,7 @@ class BindingContractTests(unittest.TestCase):
             self.assertEqual(request(directory,'show',saved=True,selector=key)['binding']['conversation_id'],A)
             self.assertEqual(request(directory,'history',selector=key)['events'][0]['conversation_id'],A)
             self.assertEqual(request(directory,'list',saved=True,home='/other/codex')['bindings'],[])
-            self.assertEqual(set(binding_tools()),{'wake_sessions_binding_list','wake_sessions_binding_show','wake_sessions_binding_history'})
+            self.assertEqual(set(binding_tools()),{'wake_environment_discovery_bindings_list','wake_environment_discovery_bindings_show','wake_environment_discovery_bindings_history'})
 
 
 class ClientBirthIdentityTests(unittest.TestCase):

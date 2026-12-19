@@ -47,7 +47,7 @@ class PortableClientTests(unittest.TestCase):
     def test_portable_client_preserves_api_and_oauth_mcp_envelopes(self):
         from codex_wake.controller_client import main
         requests=[]
-        envelope=dict(schema_version=1,operation='inventory.list',status='completed',result={'resources':[]})
+        envelope=dict(schema_version=1,operation='environment.resources.list',status='completed',result={'resources':[]})
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
             def do_POST(self):
@@ -66,7 +66,8 @@ class PortableClientTests(unittest.TestCase):
                     self.assertEqual(code,0);self.assertEqual(json.loads(out.getvalue()),envelope)
                 self.assertEqual([row[0] for row in requests],['/operations','/mcp'])
                 self.assertTrue(all(row[1]=='Bearer synthetic-token' for row in requests))
-                self.assertEqual(requests[1][2]['params']['name'],'wake_controller_list')
+                self.assertEqual(requests[0][2]['operation'], 'environment.resources.list')
+                self.assertEqual(requests[1][2]['params']['name'],'wake_environment_resources_list')
         finally:server.shutdown();server.server_close();worker.join()
 
     def test_portable_client_refuses_public_token_and_native_owner_commands(self):

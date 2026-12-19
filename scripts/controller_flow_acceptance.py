@@ -11,6 +11,9 @@ import tempfile
 from controller_runtime_expanded_acceptance import prepare
 
 
+from codex_wake.controller_paths import PATHS
+from codex_wake.unified_contract import tool_name
+
 def main():
     import codex_wake
     from codex_wake.a2a_mailbox import Mailbox
@@ -72,8 +75,8 @@ def main():
                 async with ClientSession(reader, writer) as session:
                     await session.initialize()
                     async def call(verb, arguments):
-                        from codex_wake.unified_contract import canonical, tool_name
-                        response = await session.call_tool(tool_name(canonical('flows.' + verb)),
+
+                        response = await session.call_tool(tool_name(PATHS['flows.' + verb]),
                             dict(arguments, caller_thread_id=sender), meta=metadata)
                         assert not response.is_error, response
                         return json.loads(response.content[0].text)['result']

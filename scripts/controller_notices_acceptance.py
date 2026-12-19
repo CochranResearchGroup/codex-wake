@@ -152,10 +152,10 @@ trust_level = "trusted"
             event=result['result'];assert event['delivery']['status']=='recorded' and event['delivery']['model_context'],event
             return event
         receipts['cli']=recorded(run('notices','publish','--arguments',json.dumps(args_for('cli',caller))))
-        payload=dict(operation='notices.publish',arguments=args_for('api',actor))
+        payload=dict(operation='operations.notices.publish',arguments=args_for('api',actor))
         status,value=http('/operations',payload,token);assert status==200,value;receipts['api']=recorded(value)
-        assert http('/operations',dict(operation='notices.list',arguments=dict(expected_target=target)),broad)[0]==403
-        status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_controller_notices_publish',arguments=args_for('oauth-mcp',actor))),token)
+        assert http('/operations',dict(operation='operations.notices.list',arguments=dict(expected_target=target)),broad)[0]==403
+        status,value=http('/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_operations_notices_publish',arguments=args_for('oauth-mcp',actor))),token)
         assert status==200,value;receipts['oauth_mcp']=recorded(value['result']['structuredContent'])
         token_file=root/'oauth.token';token_file.write_text(token);token_file.chmod(0o600)
         receipts['remote_cli']=recorded(run('controller','remote','--endpoint',base,'--token-file',str(token_file),'notices.publish','--arguments',json.dumps(args_for('remote-cli',actor))))
@@ -183,7 +183,7 @@ trust_level = "trusted"
         assert 'Codex Wake controller' in frame and 'fixture-policy' in frame and 'disabled' in frame
         assert not (wake/'goal-supervision').exists()
         assert http('/revoke',dict(token=token,client_id=client['client_id']),form=True)[0]==200
-        assert http('/operations',dict(operation='notices.list',arguments=dict(expected_target=target)),token)[0]==401
+        assert http('/operations',dict(operation='operations.notices.list',arguments=dict(expected_target=target)),token)[0]==401
         proof.update(status='passed',frontdoors=list(receipts),native_tui_rendered=True,model_context_available=True,
             no_model_turns=True,no_governor=True,health_probe_calls=0,broad_denied=True,revoked_denied=True,
             native_binary=str(binary),native_sha256=digest,network_requests_trapped=traffic,

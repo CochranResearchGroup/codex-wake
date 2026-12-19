@@ -127,7 +127,6 @@ def create_app(config, root, *, identify=None, operations=None):
         from .controller_remote_commands import operations_from_root
         operations = operations_from_root(root)
     from .controller_http import ProtectedOperations, TOOLS, operation_failure, describe_operation
-    from .unified_contract import canonical, tool_name
     if operations.host != config['host'] or operations.environment != config['environment']:
         raise ValueError('connector policy does not match this host owner')
     from .unified_connectors import check_action, delegated_content_scope
@@ -135,7 +134,7 @@ def create_app(config, root, *, identify=None, operations=None):
     protected = ProtectedOperations(authority, operations)
     verifier = ConnectorVerifier(authority, config)
     consent = BrowserConsent(authority, config, identify)
-    entries = {tool_name(canonical(operation)): (operation, schema) for operation, schema in TOOLS.values()}
+    entries = dict(TOOLS)
     network = management = None
     network_messages = None
     network_message_operations = {}

@@ -69,24 +69,24 @@ class LocalControllerServerTests(unittest.TestCase):
                         if authorized:headers['Authorization']='Bearer '+info['token']
                         if origin:headers['Origin']=origin
                         with opener.open(Request(url+path,json.dumps(body).encode(),headers),timeout=10) as response:return json.loads(response.read())
-                    with self.assertRaises(HTTPError) as unauthorized:call('/operations',{'operation':'local.list','arguments':{}},False)
+                    with self.assertRaises(HTTPError) as unauthorized:call('/operations',{'operation':'environment.conversations.list','arguments':{}},False)
                     self.assertEqual(unauthorized.exception.code,401)
-                    listed=call('/operations',{'operation':'local.list','arguments':{}})
+                    listed=call('/operations',{'operation':'environment.conversations.list','arguments':{}})
                     self.assertEqual([r['thread_id'] for r in listed['sessions']],['11111111-1111-4111-8111-111111111111'])
-                    status = call('/operations', {'operation': 'local.governor.status',
+                    status = call('/operations', {'operation': 'programs.governor.status',
                         'arguments': {'selector': 'thread:11111111-1111-4111-8111-111111111111'}})
                     self.assertEqual(status['state'], 'disconnected')
                     self.assertEqual(status['reason'], 'not_enrolled')
                     governor_mcp = call('/mcp', {'jsonrpc': '2.0', 'id': 71, 'method': 'tools/call',
-                        'params': {'name': 'wake_governor_status', 'arguments':
+                        'params': {'name': 'wake_programs_governor_status', 'arguments':
                                    {'selector': 'thread:11111111-1111-4111-8111-111111111111'}}})
                     self.assertEqual(governor_mcp['result']['structuredContent']['state'], 'disconnected')
                     self.assertFalse((root / 'goal-supervision').exists())
                     tools=call('/mcp',{'jsonrpc':'2.0','id':1,'method':'tools/list'})
-                    self.assertIn('wake_local_list',[t['name'] for t in tools['result']['tools']])
-                    mcp=call('/mcp',{'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'wake_local_list','arguments':{}}})
+                    self.assertIn('wake_environment_conversations_list',[t['name'] for t in tools['result']['tools']])
+                    mcp=call('/mcp',{'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'wake_environment_conversations_list','arguments':{}}})
                     self.assertEqual(mcp['result']['structuredContent']['sessions'][0]['target'],listed['sessions'][0]['target'])
-                    with self.assertRaises(HTTPError) as browser:call('/operations',{'operation':'local.list','arguments':{}},origin='https://unrelated.example')
+                    with self.assertRaises(HTTPError) as browser:call('/operations',{'operation':'environment.conversations.list','arguments':{}},origin='https://unrelated.example')
                     self.assertEqual(browser.exception.code,403)
                     import asyncio
                     async def sdk():
@@ -98,10 +98,10 @@ class LocalControllerServerTests(unittest.TestCase):
                                 async with ClientSession(streams[0],streams[1]) as session:
                                     await session.initialize()
                                     tools=await session.list_tools()
-                                    self.assertIn('wake_local_list',[tool.name for tool in tools.tools])
-                                    value=await session.call_tool('wake_local_list',{})
+                                    self.assertIn('wake_environment_conversations_list',[tool.name for tool in tools.tools])
+                                    value=await session.call_tool('wake_environment_conversations_list',{})
                                     self.assertEqual(value.model_dump(by_alias=True)['structuredContent']['sessions'][0]['thread_id'],'11111111-1111-4111-8111-111111111111')
-                                    failure=await session.call_tool('wake_local_resolve',{'selector':'missing'})
+                                    failure=await session.call_tool('wake_environment_conversations_resolve',{'selector':'missing'})
                                     self.assertTrue(failure.model_dump(by_alias=True)['isError'])
                                     self.assertEqual(failure.model_dump(by_alias=True)['structuredContent']['error']['code'],'target_unavailable')
                     asyncio.run(sdk())
@@ -113,7 +113,7 @@ class LocalControllerServerTests(unittest.TestCase):
                         async with stdio_client(parameters) as streams:
                             async with ClientSession(streams[0],streams[1]) as session:
                                 await session.initialize()
-                                result=await session.call_tool('wake_local_list',{})
+                                result=await session.call_tool('wake_environment_conversations_list',{})
                                 self.assertEqual(result.model_dump(by_alias=True)['structuredContent']['sessions'][0]['thread_id'],'11111111-1111-4111-8111-111111111111')
                     asyncio.run(stdio_sdk())
                     # The actual remote CLI adapter consumes streamed frames, not server stdout.
@@ -152,7 +152,7 @@ class LocalControllerServerTests(unittest.TestCase):
                         self.assertEqual(received,[prompt])
                         import hashlib
                         operation='local-prompt-'+hashlib.sha256(b'powershell-fixture').hexdigest()[:32]
-                        final=call('/mcp',{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'wake_local_output','arguments':{'operation_id':operation,'mode':'final'}}})
+                        final=call('/mcp',{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'wake_environment_conversations_output','arguments':{'operation_id':operation,'mode':'final'}}})
                         self.assertEqual(final['result']['structuredContent']['result']['output']['text'],answer)
                         for mode in ('stream','transcript','silent'):
                             output=ps('control','output',operation,'--mode',mode,'--timeout','10')
@@ -161,7 +161,7 @@ class LocalControllerServerTests(unittest.TestCase):
                             if mode=='silent':self.assertEqual(output.stdout,b'')
                             elif mode=='stream':self.assertEqual(output.stdout.decode('utf-8'),answer)
                             else:self.assertTrue(json.loads(output.stdout)['retention']['history_complete'])
-                        request=Request(url+'/operations',json.dumps({'operation':'local.output','arguments':{'operation_id':operation,'mode':'transcript'}}).encode(),{'Content-Type':'application/json','Authorization':'Bearer '+info['token'],'Accept':'application/x-ndjson'})
+                        request=Request(url+'/operations',json.dumps({'operation':'environment.conversations.output','arguments':{'operation_id':operation,'mode':'transcript'}}).encode(),{'Content-Type':'application/json','Authorization':'Bearer '+info['token'],'Accept':'application/x-ndjson'})
                         with opener.open(request,timeout=10) as response:streamed=[json.loads(line) for line in response]
                         self.assertEqual(streamed[-1]['exit_code'],0)
                         self.assertTrue(any(frame.get('output',{}).get('events') for frame in streamed))

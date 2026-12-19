@@ -250,8 +250,8 @@ def definitions():
     output = schema(dict(observation_id=text, cursor=dict(type='integer', minimum=0),
                          limit=dict(type='integer', minimum=1, maximum=100)), ['observation_id'])
     return {
-        'local.observe': ('wake_local_observe', 'Observe an exact already-existing turn without resuming or submitting work.', observe, partial(execute, 'observe'), True),
-        'local.observation.output': ('wake_local_observation_output', 'Read bounded snapshot-derived events and exact terminal results; native notification history may have gaps.', output, partial(execute, 'output'), True),
-        'local.observation.result': ('wake_local_observation_result', 'Reconcile the exact existing observed turn without replaying input.', output, partial(execute, 'result'), True),
-        'local.observation.cancel': ('wake_local_observation_cancel', 'Stop observing; never interrupts the observed turn.', schema(dict(observation_id=text), ['observation_id']), partial(execute, 'cancel'), False),
+        'local.observe': ('wake_environment_conversations_observe', 'Observe an exact already-existing turn without resuming or submitting work.', observe, partial(execute, 'observe'), True),
+        'local.observation.output': ('wake_environment_conversations_observation_output', 'Read bounded snapshot-derived events and exact terminal results; native notification history may have gaps.', output, partial(execute, 'output'), True),
+        'local.observation.result': ('wake_environment_conversations_observation_result', 'Reconcile the exact existing observed turn without replaying input.', output, partial(execute, 'result'), True),
+        'local.observation.cancel': ('wake_environment_conversations_observation_cancel', 'Stop observing; never interrupts the observed turn.', schema(dict(observation_id=text), ['observation_id']), partial(execute, 'cancel'), False),
     }

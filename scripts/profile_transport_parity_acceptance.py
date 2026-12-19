@@ -107,16 +107,16 @@ def main():
                     assert not value['result']['isError'], value
                     return value['result']['structuredContent']
                 local = cli('stores', 'resolve', 'stock', '--json')
-                payload = dict(operation='stores.resolve', arguments=dict(selector='stock'))
+                payload = dict(operation='accounts.stores.resolve', arguments=dict(selector='stock'))
                 rest = post('/operations', payload)
-                oauth = mcp('wake_controller_store_resolve', payload['arguments'])
+                oauth = mcp('wake_accounts_stores_resolve', payload['arguments'])
                 assert local['result'] == rest['result'] == oauth['result']
                 args = dict(source='stock', destinations=['alice'], categories=['mcp'], operation_id='acceptance')
-                preview = post('/operations', dict(operation='configuration.sync.preview', arguments=args))
-                assert preview['result'] == mcp('wake_controller_configuration_sync_preview', args)['result']
+                preview = post('/operations', dict(operation='accounts.configuration.sync.preview', arguments=args))
+                assert preview['result'] == mcp('wake_accounts_configuration_sync_preview', args)['result']
                 args['expected_snapshot'] = preview['result']['snapshot']
-                applied = post('/operations', dict(operation='configuration.sync.apply', arguments=args))
-                assert applied['result'] == mcp('wake_controller_configuration_sync_apply', args)['result']
+                applied = post('/operations', dict(operation='accounts.configuration.sync.apply', arguments=args))
+                assert applied['result'] == mcp('wake_accounts_configuration_sync_apply', args)['result']
                 # Native MCP uses the same scopes through the existing host caller binding.
                 actor = authority.authenticate(token)
                 (root / 'controller-messaging.json').write_text(json.dumps(dict(version=1,
@@ -141,8 +141,8 @@ def main():
                 if options.powershell:
                     script = "$ErrorActionPreference='Stop'\n$ProgressPreference='SilentlyContinue'\n"
                     script += "$headers=@{Authorization='Bearer " + token + "'}\n"
-                    for name, path, body in [('store','/operations',payload), ('sync','/operations',dict(operation='configuration.sync.apply',arguments=args)),
-                            ('mcp','/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_controller_store_resolve',arguments=payload['arguments'])))]:
+                    for name, path, body in [('store','/operations',payload), ('sync','/operations',dict(operation='accounts.configuration.sync.apply',arguments=args)),
+                            ('mcp','/mcp',dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name='wake_accounts_stores_resolve',arguments=payload['arguments'])))]:
                         encoded = base64.b64encode(json.dumps(body).encode()).decode()
                         script += "$body=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + encoded + "'))\n"
                         script += "$" + name + "=Invoke-RestMethod -Method Post -Uri '" + endpoint + path + "' -Headers $headers -ContentType 'application/json' -Body $body\n"

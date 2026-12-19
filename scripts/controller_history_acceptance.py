@@ -89,21 +89,21 @@ try:
         except HTTPError as error:
             return error.code, json.load(error)
     try:
-        status, api = post('/operations', {'operation': 'history.search', 'arguments': {}})
+        status, api = post('/operations', {'operation': 'environment.conversations.history.search', 'arguments': {}})
         assert status == 200, (status, api)
         assert [row['owner'] for row in api['result']['sessions']] == ['codex-alice']
         status, tools = post('/mcp', {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'})
-        assert status == 200 and 'wake_controller_history_search' in {row['name'] for row in tools['result']['tools']}
+        assert status == 200 and 'wake_environment_conversations_history_search' in {row['name'] for row in tools['result']['tools']}
         status, remote_mcp = post('/mcp', {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
-            'params': {'name': 'wake_controller_history_search', 'arguments': {}}})
+            'params': {'name': 'wake_environment_conversations_history_search', 'arguments': {}}})
         assert status == 200 and remote_mcp['result']['structuredContent'] == api
         remote_cli = invoke('codex-wake', 'controller', 'remote', '--endpoint', endpoint,
             '--token-file', str(token_file), 'history.search')
         assert remote_cli == api
-        status, _ = post('/operations', {'operation': 'history.read', 'arguments': {'owner': 'bob', 'thread_id': THREAD}})
+        status, _ = post('/operations', {'operation': 'environment.conversations.history.read', 'arguments': {'owner': 'bob', 'thread_id': THREAD}})
         assert status == 403
         authority.revoke_grant(authority.authenticate(token).grant_id)
-        status, _ = post('/operations', {'operation': 'history.search', 'arguments': {}})
+        status, _ = post('/operations', {'operation': 'environment.conversations.history.search', 'arguments': {}})
         assert status == 401
     finally:
         server.shutdown()

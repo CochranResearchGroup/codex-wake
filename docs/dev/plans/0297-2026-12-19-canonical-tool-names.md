@@ -3,12 +3,12 @@
 State: OPEN
 
 Work item LOCAL-P297 under #894. Owner primary / ecochran76. Priority normal.
-Ticket state IN_PROGRESS. Branch feat/297-canonical-tools. #896 and the
+Ticket state IN_PROGRESS. Branch refactor/297-operation-owners. #896 and the
 ADR 0013 decision landed in 72514dcc.
 
 ## Current State
 
-Slice 1 starts at 72514dcc. The native table contained 557 names for 335
+Slice 1 merged in #915. Slice 2 continues from 89ac5e37. The original baseline was 72514dcc. The native table contained 557 names for 335
 operations. Nine of 13 direct operations can have effects. The baseline
 includes unfiled operations. The five catalogue tools are separate.
 
@@ -38,6 +38,12 @@ including unfiled ones. Check startup budget, read/effect separation,
 caller refusals and grants. Use fixtures for effects. No alias grace period.
 
 ### Slice 2 | Delete internal name translation
+
+Retire duplicate names on protected and local /operations and /mcp together.
+Move first-party callers with them. Test old requests fail before dispatch,
+canonical schemas and scopes match, and receipt owner identifiers survive.
+Allow version skew to fail until bastion upgrades under #897. No grace period.
+Keep CLI command syntax. Remote requests use canonical wire operations.
 
 After slice 1 passes, rename internal adapter groups to the canonical
 families. Trace native, local and protected operation consumers, schemas,

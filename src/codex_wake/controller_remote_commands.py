@@ -33,8 +33,8 @@ def register(commands):
     remote = commands.add_parser('remote', help='perform authenticated direct controller operation')
     remote.add_argument('--endpoint', required=True)
     remote.add_argument('--token-file', type=Path, required=True)
-    from .controller_client import OPERATIONS
-    remote.add_argument('operation', choices=sorted(OPERATIONS))
+    from .controller_client import CLI_OPERATIONS
+    remote.add_argument('operation', choices=sorted(CLI_OPERATIONS))
     remote.add_argument('--transport', choices=('api','mcp'), default='api')
     remote.add_argument('--arguments', type=json.loads, default={})
 

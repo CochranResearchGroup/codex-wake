@@ -172,9 +172,9 @@ def local_execute(root, policy, verb, arguments, *, thread_id, activation_baseli
 def tool_specs():
     integer = dict(type='integer', minimum=1)
     return {
-        'wake_self_limits_show': ('self-limits', 'show',
+        'wake_programs_limits_show': ('programs.limits', 'show',
             'Inspect your own session usage and actual enforcement readiness.', {}, [], True),
-        'wake_self_limits_set': ('self-limits', 'set',
+        'wake_programs_limits_set': ('programs.limits', 'set',
             'Set or tighten voluntary own-session token and elapsed-time limits. Starts enforcement; preserves inherited ceilings and lifetime usage.',
             dict(token_limit=integer, time_limit_seconds=integer),
             ['token_limit', 'time_limit_seconds'], False),

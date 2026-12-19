@@ -238,14 +238,13 @@ class WakeNetworkManagementTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(stale.json(), {'status': 'expired'})
                     self.assertEqual(await start(original), {'status': 'expired'})
 
-                    from codex_wake.unified_contract import canonical
                     from codex_wake.controller_http import TOOLS
                     from codex_wake.wake_network_catalog import contract
 
                     catalog_path = '/network/v1/management/catalog'
                     execute_path = '/network/v1/management/execute'
                     control_headers = {'Authorization': 'Bearer ' + control}
-                    rename_op = canonical('tabs.rename')
+                    rename_op = 'environment.tabs.rename'
                     fixed = dict(terminal_owner.bindings[thread]['network.tabs.rename'])
                     fixed['expected_target'] = lifecycle.inspect('pilot')['target']
                     terminal_owner.capabilities = {thread: {rename_op: {
@@ -299,7 +298,7 @@ class WakeNetworkManagementTests(unittest.IsolatedAsyncioTestCase):
                     hub.enroll(other_peer, other_secret)
                     other_headers = {'Authorization': 'Bearer ' + other_secret}
                     other = f'/network/v1/peers/{other_peer}/management'
-                    history_op = canonical('history.read')
+                    history_op = 'environment.conversations.history.read'
                     owner.capabilities = {thread: {history_op: {'target': account_target,
                         'fixed': {'owner': 'pilot', 'thread_id': thread}}}}
                     waiting = await pull(owner.advertisement())
@@ -349,7 +348,7 @@ class WakeNetworkManagementTests(unittest.IsolatedAsyncioTestCase):
                         if not spoke.done():
                             spoke.cancel()
 
-                    build = canonical('builds.run')
+                    build = 'harnesses.builds.run'
                     from jsonschema import Draft202012Validator
                     _, schema, _ = contract(build, ['recipe'])
                     self.assertFalse(Draft202012Validator(schema).is_valid({'run_id': 'different'}))
