@@ -1,14 +1,17 @@
 # P297 | One tool name per operation
 
-State: OPEN
+State: CLOSED
 
 Work item LOCAL-P297 under #894. Owner primary / ecochran76. Priority normal.
-Ticket state IN_PROGRESS. Branch refactor/297-operation-owners. #896 and the
+Ticket state DONE. Branch refactor/297-operation-owners. #896 and the
 ADR 0013 decision landed in 72514dcc.
 
 ## Current State
 
-Slice 1 merged in #915. Slice 2 continues from 89ac5e37. The original baseline was 72514dcc. The native table contained 557 names for 335
+Slice 1 merged in #915. Slice 2 at 43399cea removes duplicate registrations
+on the protected and local transports. Stable handler and receipt IDs remain
+private. See RUNBOOK.md for the comparisons and deployment limits.
+The original baseline at 72514dcc contained 557 native names for 335
 operations. Nine of 13 direct operations can have effects. The baseline
 includes unfiled operations. The five catalogue tools are separate.
 

@@ -1,3 +1,69 @@
+## 2026-12-19 | LOCAL-P297 slice 2
+
+Reviewed 3287e7391c848a129900378892575ddf09544269 through
+43399cea9e24e762a53ae279c72f45970275d26e on refactor/297-operation-owners.
+The operator confirmed bastion can wait for the release. The controller
+client and both servers cut over together. No compatibility release.
+The public tables lost 185 protected and 27 local names. All 245 protected
+and 57 local operations remain, with all 335 native paths unchanged.
+Controller paths bind explicitly to existing private handler and receipt
+IDs. Current CLI choices still work. Old wire requests fail before dispatch.
+
+First the uniqueness check saw 430 protected names instead of 245 and
+local.output still dispatched. Both assertions now pass. Compared the
+frozen base definitions with the candidate for schemas, read flags, scopes,
+delegated content requirements, client choices, host capabilities, network
+registrations and receipt owners. The earlier checkpoint records the native
+red test. Review caught shadowed frontier declarations, a CLI spelling
+change and the SSH reply check comparing a path with a receipt ID.
+Corrected all three. Standards review consolidated imports and fixed
+the synthetic OAuth fixture to use clock evidence from the inventory.
+No unresolved blocking findings on the spec or standards review.
+
+Focused local CI on Python 3.12.13 with PYTHONPATH=src:tests and the
+temporary environment described for slice 1. Suites ran on 9ca00c79,
+with import cleanup and the installed OAuth fixture fix in 43399cea.
+The eight groups ran 66, 75, 84, 49, 39, 63, 32 and 24 tests. 430 passed
+after retry. Two network tests skipped for missing disposable PostgreSQL
+databases. Windows PowerShell timed out under parallel load and passed
+alone. Earlier clock and cancellation failures passed on rerun. No full
+suite, hosted CI, Python 3.11 or live peer qualification.
+
+```
+python tests/run_unit_tests.py test_a2a_mcp test_controller_defaults test_governor_commands test_harness_callers test_local_harness_routing test_profile_transport_parity test_runtime_a2a test_store_reconciliation test_tab_targets_mcp test_wake_route_permissions test_unified_contract
+python tests/run_unit_tests.py test_command_parity test_controller_notices test_grok_runtime test_lifecycle_configuration test_mcp_catalog test_recurring_schedules test_runtime_policies test_tab_contract test_unified_lifecycle test_wake_session_modes test_unified_transports
+python tests/run_unit_tests.py test_controller_accounts test_controller_operations test_handoff_acceptance_supervision test_lifecycle_mcp test_native_event_wait test_release_driver test_session_permissions test_tab_formatting test_wake_control_mcp test_harness_resource_callers test_enforcement_permissions
+python tests/run_unit_tests.py test_controller_builds test_goal_limits_mcp test_handoff_permissions test_local_control_wiring test_native_explicit_policy test_release_remediation test_skill_tool_names test_tab_lifecycle_cli test_wake_live_restore test_frontier_attention_callers test_ci_scope
+python tests/run_unit_tests.py test_command_contract test_session_bindings test_unified_bulk test_unified_connectors test_local_controller_server test_controller_auth test_wake_network_management
+python tests/run_unit_tests.py test_controller_portable_client test_controller_history_authorization test_controller_migration_authorization test_controller_product_authorization test_controller_flow_surfaces test_controller_recovery test_tab_remote_exit test_local_session_observation test_tab_format_policy test_account_observation
+python tests/run_unit_tests.py test_external_oauth_connector test_external_consent_delegation test_wake_network_messages test_controller_hosts test_controller_adoption
+python tests/run_unit_tests.py test_local_slash_commands test_self_limits test_session_binding_corrections test_session_binding_observer test_session_binding_transports test_profile_sync_reload test_release_workflow
+python tests/run_unit_tests.py test_local_controller_server.LocalControllerServerTests.test_powershell_roundtrip_shares_owned_discovery
+ruff check --select F821,F822,F823 src scripts tests .codex/hooks
+python -m compileall -q src tests scripts .codex/hooks
+python scripts/generate_command_reference.py --check
+python scripts/generate_unified_contract.py --check
+python scripts/check_policy_wiring.py
+python scripts/check_native_expiry_artifact.py
+git diff --check 3287e739...43399cea
+```
+
+Temporary install at 43399cea with PYTHONPATH unset. Wake control matched
+436 Python files and listed 340 tools. OAuth and A2A passed using the
+repository's tests.stable_time_fixture.stable_time_fixture in a wrapper
+that sets CODEX_WAKE_STABLE_TIME_CONFIG for the child. A2A without that
+fixture intermittently stopped on clock_anomaly during read or ack.
+No clock guard changed. Zero model turns, notifications or service restarts.
+These checks establish fixture behavior only. #897 owns the live upgrade
+and #898 owns the remaining canonical surface after observation.
+
+```
+python -m pip install --no-deps .
+python scripts/wake_control_qualification.py --prefix "$PREFIX" --output "$OUTPUT"
+python scripts/controller_oauth_acceptance.py
+python scripts/a2a_mcp_smoke.py --cli "$PREFIX/bin/codex-wake" --mcp "$PREFIX/bin/codex-wake-mcp"
+```
+
 ## 2026-12-19 | LOCAL-P297 slice 2 checkpoint
 
 Base 3287e7391c848a129900378892575ddf09544269 (PR #915).
