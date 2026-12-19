@@ -5,7 +5,7 @@ activation/status notice. To deactivate it, send the whole message:
 
 > Deactivate governor
 
-The model calls `wake_goal_limits_disable` as a mechanical adapter. Wake reads the
+The model calls `goal_limits.disable` as a mechanical adapter. Wake reads the
 actual native user message for that exact current caller turn; model arguments,
 quoted or embedded instructions, historical turns and tool outputs cannot grant
 operator authority. No further confirmation or model approval is required. The
@@ -25,7 +25,7 @@ To reactivate, send the whole message:
 
 > Reactivate governor
 
-`wake_goal_limits_enable` verifies the same native provenance and announces the
+`goal_limits.enable` verifies the same native provenance and announces the
 scope and sampled stopping mode. It does not resume stopped work, clear a stop,
 reset usage, extend a deadline, or undo a service mask. A stopped watcher remains
 stopped. Watcher readiness and operator/model notice delivery remain separate

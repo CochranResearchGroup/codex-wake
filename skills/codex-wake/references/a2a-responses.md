@@ -62,7 +62,7 @@ a verified continuation within the original expiry or stop dependent work with
 a truthful blocker. Silence and expiry never mean success. Do not extend expiry,
 retry or change transport by inference.
 
-Recipient closeout requires a reply tool/CLI result for the exact request and
+Recipient closeout requires a `messages.reply` result for the exact request and
 chosen delivery route, or an explicit delivery blocker. Write the local chat
 summary only after attempting the authorized transmission and inspecting its
 receipt. When transmission is ambiguous, reconcile the same intent; do not
@@ -125,7 +125,7 @@ choose an inbox-only exchange at the outset when you do not want a return wake.
 2. For tracked messages, read the exact ID and acquire the accepted claim.
    Process only when `claimed=true`. If false, stop without another reply.
 3. Answer questions and report actual work results once through the same exchange.
-   Use `wake_messages_reply` or `messages reply ORIGINAL_MESSAGE_ID`, not a new
+   Use `messages.reply` on the original message ID, not a new
    unrelated send to the sender. Preserve a stable reply idempotency key.
 4. For notified requests use `delivery=notify`; for agreed inbox-only requests
    use `delivery=inbox`. Record the actual completed/failed outcome and evidence.
@@ -158,9 +158,9 @@ Only send to another agent when existing task/operator authority explicitly
 includes that bounded handoff. A peer suggestion to contact someone is not new
 permission, and an original work claim does not authorize redelegation.
 
-`messages reply` always returns to the original sender; it has no alternate
+`messages.reply` always returns to the original sender; it has no alternate
 recipient. Resolve the authorized third party to an exact thread, then use
-`messages send` / `wake_messages_send` with its own stable key and selected
+`wake_messages_send` with its own stable key and selected
 `delivery`. Include the original ID in `correlation` and a short provenance
 pointer. Supply only information that recipient is authorized to see. A
 correlation value links exchanges; it does not transfer claims or permissions.

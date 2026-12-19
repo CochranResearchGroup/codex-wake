@@ -1,68 +1,16 @@
 # Agent lifecycle requests
 
 When the request includes token, time, memory, CPU, swap or task limits, read
-[resource-limit enforcement](resource-limits.md) first. The templates below do
+[resource-limit enforcement](resource-limits.md) first. The operations below do
 not opt a legacy profile into containment or bootstrap an ordinary caller.
 
-Use the same operation choice through MCP. These are argument templates, not
-requests to execute; replace placeholders with your actual identity, approved
-profile, checkpoint hash and expiry. Host registry and wake-root paths are
-configured on the MCP server, never supplied by an agent.
-
-`wake_sessions_configuration`:
-
-```json
-{
-  "caller_thread_id": "SOURCE_THREAD_UUID",
-  "thread_id": "SOURCE_THREAD_UUID",
-  "profile": "worker"
-}
-```
-
-`wake_sessions_spawn`:
-
-```json
-{
-  "caller_thread_id": "SOURCE_THREAD_UUID",
-  "profile": "worker",
-  "intent": "task-001",
-  "name": "worker",
-  "task": "Inspect the agreed fixture and return the result.",
-  "expires_at": "FIXED_FUTURE_ISO8601"
-}
-```
-
-`wake_sessions_refresh`:
-
-```json
-{
-  "caller_thread_id": "SOURCE_THREAD_UUID",
-  "thread_id": "SOURCE_THREAD_UUID",
-  "profile": "worker",
-  "intent": "refresh-001",
-  "checkpoint": "checkpoints/source.json",
-  "checkpoint_sha256": "CHECKPOINT_SHA256",
-  "expires_at": "FIXED_FUTURE_ISO8601",
-  "resources": [
-    "APPROVED_RESOURCE_NAME"
-  ]
-}
-```
-
-`wake_sessions_handoff`:
-
-```json
-{
-  "caller_thread_id": "SOURCE_THREAD_UUID",
-  "thread_id": "SOURCE_THREAD_UUID",
-  "profile": "worker",
-  "intent": "handoff-001",
-  "checkpoint": "checkpoints/source.json",
-  "checkpoint_sha256": "CHECKPOINT_SHA256",
-  "expires_at": "FIXED_FUTURE_ISO8601",
-  "mode": "new-tab"
-}
-```
+The four operations are `environment.discovery.configuration`,
+`environment.discovery.spawn`, `environment.discovery.refresh` and
+`environment.discovery.handoff`; `wake_schema` returns each one's arguments.
+Supply your actual identity as both caller and source thread, the approved
+profile, one stable intent, the checkpoint's workspace-relative path with its
+exact SHA256, and a fixed expiry. The host configures registry and wake-root
+paths on the MCP server.
 
 Read effective configuration first. Use the selected full writer/reviewer
 instructions and preserve its revision, remaining allowance and original
@@ -88,7 +36,7 @@ instructions require operator setup; an agent cannot invent replacements.
 
 ## Manual handoff reading
 
-The commands above manage an explicit runtime transition. They are not required
+The operations above manage an explicit runtime transition. They are not required
 when the operator starts a new session and asks it to read a handoff and continue.
 Continue the already-authorized objective in its existing manual or supervised
 mode, carrying forward remaining resources and the original deadline. Reading a
@@ -100,7 +48,7 @@ do not claim automatic supervised attachment from that read alone.
 ## Shared MCP refresh
 
 A host profile with `refresh_mode: "shared_mcp_idle"` uses the existing refresh
-request above. First inspect `wake_sessions_configuration` for its exact scope,
+request above. First inspect `environment.discovery.configuration` for its exact scope,
 resource names and package version. This profile permits configuration/refresh,
 without creating an objective budget or granting spawn/handoff. Missing setup,
 caller grant, scope approval or independent monitor refuses admission.
@@ -138,7 +86,7 @@ seconds), and `resources`. The registry remains version1 with exact caller/profi
 grants. Skill checks use the existing exact path/description/SHA256 fields; MCP
 checks use the existing host-approved read-only tool/arguments/expected_content.
 A fresh process alone does not prove readiness. Use a stable read-only behavior
-probe; `wake_sessions_configuration` on this profile returns static scope/version/
+probe; `environment.discovery.configuration` on this profile returns static scope/version/
 resource names without recursively returning its proof definitions. Operator
 provisioning can capture that response as the expected MCP content before reload.
 
@@ -152,7 +100,7 @@ After the shared reload, the public MCP can admit later self-refresh requests.
 
 A host profile with `refresh_mode: "thread_mcp_idle"` targets only the invoking
 thread's MCP connections. Common permissions use `refresh.connection` and the
-MCP/CLI request uses `scope: "current_connection"`. The profile retains exact
+request uses `scope: "current_connection"`. The profile retains exact
 workspace, endpoint, scope approval, checkpoint, expiry and resource proof checks.
 Before advertising support or admitting work, Wake calls native
 `thread/mcpServer/reload` with the exact `threadId` and `dryRun: true`, requiring

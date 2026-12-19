@@ -28,22 +28,15 @@ release can promise self-service enforcement from any ordinary TUI.
 Strict private homes currently reject unqualified `mcp_servers` and hooks. Do not
 add MCP there as a workaround, assume outer-session tools are inherited, or use
 operator CLI to bypass caller checks. A host-provisioned control route must be
-qualified separately. The MCP inspection template below is for clients that
-already have the granted tool; it does not install that tool in an executor.
+qualified separately. The inspection step below is for clients that
+already have the Wake tools; it does not install them in an executor.
 
 ## Agent steps for an already provisioned strict source
 
 1. Obtain your actual `CODEX_THREAD_ID` in a native shell. Use only the profile
    granted to that caller; never use a parent's ID or choose another objective.
-2. Read `wake_sessions_configuration`:
-
-   ```json
-   {
-     "caller_thread_id": "ACTUAL_CALLER_UUID",
-     "thread_id": "ACTUAL_CALLER_UUID",
-     "profile": "OPERATOR_GRANTED_STRICT_PROFILE"
-   }
-   ```
+2. Read `environment.discovery.configuration` with that ID as caller and thread
+   and the operator-granted strict profile.
 
 3. Verify these returned facts before heavy work:
    - `strict_execution` exists, with every required control and the declared
@@ -57,7 +50,7 @@ already have the granted tool; it does not install that tool in an executor.
      `execution_layout` or a visible tab alone does not prove enforcement.
    - Accounting is known and admission is available. Inspect explicit holds and
      exact receipt identity; initial missing usage does not permit more admission.
-4. Choose spawn, refresh or handoff using the packaged `lifecycle.md` templates.
+4. Choose spawn, refresh or handoff as the packaged `lifecycle.md` describes.
    Keep one stable intent and a fixed expiry within the remaining deadline.
    Preserve the host-selected writer/reviewer instructions and checkpoint hash.
    Reconcile the same intent after a timeout or uncertain effect.
