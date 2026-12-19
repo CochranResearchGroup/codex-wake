@@ -33,12 +33,12 @@ class LifecycleCLITests(unittest.TestCase):
             config.chmod(0o600)
             runner = CommandRunner(wake_root=wake)
             def rows():
-                value, failed = runner.call('wake_tabs_list', {})
+                value, failed = runner.call('wake_environment_tabs_list', {})
                 self.assertFalse(failed, value)
                 return {row['target']['workspace']: row for row in value['result']['resources']}
             def preview(pins, field, request):
                 target = pins['source'][field]
-                value, failed = runner.call('wake_tabs_move', dict(
+                value, failed = runner.call('wake_environment_tabs_move', dict(
                     workspace='source', window=window, destination='destination', index=1,
                     expected_target=target, expected_destination=pins['destination'][field], preview=True,
                     _request=dict(operation_id=request, idempotency_key=request,
@@ -100,6 +100,6 @@ class LifecycleCLITests(unittest.TestCase):
             payload=dict(workspace=workspace,window=window,name='native-mcp-renamed',expected_target=target)
             payload['_request']=dict(operation_id='native-rename',idempotency_key='native-rename',correlation_id='native-rename',binding='fixture',target=target)
             with patch.dict(os.environ,env):
-                native,failed=CommandRunner(wake_root=root/'wake').call('wake_tabs_rename',payload)
+                native,failed=CommandRunner(wake_root=root/'wake').call('wake_environment_tabs_rename',payload)
             self.assertFalse(failed,native)
             self.assertEqual(native['result']['operation']['execution'],'completed',native)

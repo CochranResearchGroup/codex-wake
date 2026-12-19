@@ -40,7 +40,7 @@ codex-wake controller remote --endpoint $Endpoint --token-file $TokenFile `
 ```
 
 API `/operations` uses operation `builds.run` and the same arguments. OAuth/native
-MCP exposes `wake_builds_run` and the corresponding stage/status tools. Existing
+MCP exposes `wake_harnesses_builds_run` and the corresponding stage/status tools. Existing
 host-local versus scoped remote admission applies; no token grants installation.
 
 ## Host recipe registration

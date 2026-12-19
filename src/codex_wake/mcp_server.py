@@ -246,8 +246,8 @@ from .session_identity_config_transport import tool_specs as identity_config_spe
 SPECS.update(identity_config_specs())
 from .command_contract import apply_native_contract
 apply_native_contract(SPECS)
-from .unified_contract import native_aliases
-native_aliases(SPECS)
+from .unified_contract import native_tools
+SPECS = native_tools(SPECS)
 
 class CommandRunner:
     def __init__(self, *, cli=None, bus_root=None, capability=None, app_server="unix://",
@@ -354,7 +354,7 @@ class CommandRunner:
     def call(self, name, arguments, native_context=None):
         from jsonschema import Draft202012Validator
         if name not in SPECS:
-            return {"error": {"code": "unknown_tool", "message": "Unknown tool."}}, True
+            return {"error": {"code": "unknown_tool", "message": "Unknown tool. Find one with wake_search or wake_catalog."}}, True
         group, verb, _, properties, required, readonly = SPECS[name]
         if self.actor_runtime == 'grok' and group not in ('messages','grok','agents','agent-state','resources','frontier'):
             return {'error':{'code':'native_caller_attestation_unavailable'}}, True
@@ -625,7 +625,7 @@ class CommandRunner:
                                   'message': str(exc)}}, True
         if any(isinstance(arguments.get(k), str) and arguments[k].startswith('-') for k in ('selector', 'to')):
             return {"error": {"code": "invalid_argument", "message": "Descriptor cannot start with an option prefix."}}, True
-        if name in ('wake_sessions_target', 'wake_messages_send') and any(
+        if (group, verb) in (('sessions', 'target'), ('messages', 'send')) and any(
                 arguments.get(k, 'error') != 'error' for k in ('on_missing', 'on_inactive')):
             if self.lifecycle_profiles is None or self.wake_root is None:
                 return {"error": {"code": "policy_denied", "message": "Host lifecycle scope is required."}}, True
@@ -935,9 +935,9 @@ def main(argv=None):
     parser.add_argument("--cli", help="explicit compatible installed CLI; defaults to this package")
     parser.add_argument("--call-timeout", type=float, default=90,
                         help="bounded CLI deadline, >0 and <=90 seconds; timeout never retries effects")
-    parser.add_argument("--tool-surface", choices=["full", "canonical", "catalog"], default=DEFAULT_TOOL_SURFACE,
-                        help="tools listed at startup: every name, one name per operation, or the catalogue "
-                             "with daily tools (default); every name stays callable; never a tool argument")
+    parser.add_argument("--tool-surface", choices=["canonical", "catalog"], default=DEFAULT_TOOL_SURFACE,
+                        help="tools listed at startup: one name per operation, or the catalogue "
+                             "with daily tools (default); every canonical name stays callable; never a tool argument")
     parser.add_argument("--bus-root", type=Path, default=os.environ.get("CODEX_WAKE_A2A_BUS_ROOT"))
     parser.add_argument("--capability", type=Path, default=os.environ.get("CODEX_WAKE_A2A_CAPABILITY"))
     parser.add_argument('--mailbox-operator-capability', type=Path,

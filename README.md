@@ -302,10 +302,10 @@ This replaces only the observation transport; original targets remain intact.
 
 | You want to… | Human CLI | Agent MCP tool |
 |---|---|---|
-| Inspect approved settings and remaining resources | `sessions configuration` | `wake_sessions_configuration` |
-| Give a separate worker a bounded task | `sessions spawn` | `wake_sessions_spawn` |
-| Reload selected skills or MCP resources in the same conversation | `sessions refresh` | `wake_sessions_refresh` |
-| Continue an objective in a fresh conversation | `sessions handoff` | `wake_sessions_handoff` |
+| Inspect approved settings and remaining resources | `sessions configuration` | `wake_environment_discovery_configuration` |
+| Give a separate worker a bounded task | `sessions spawn` | `wake_environment_discovery_spawn` |
+| Reload selected skills or MCP resources in the same conversation | `sessions refresh` | `wake_environment_discovery_refresh` |
+| Continue an objective in a fresh conversation | `sessions handoff` | `wake_environment_discovery_handoff` |
 
 Start with the [lifecycle quickstart](docs/agent-lifecycle.md#quickstart).
 Pre-release: [strict objective execution controls and limits](docs/agents/strict-objectives.md).

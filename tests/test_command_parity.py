@@ -12,8 +12,9 @@ class CommandParityTests(unittest.TestCase):
             with self.subTest(operation=operation):
                 self.assertEqual(MCP_TOOLS[operation], name)
                 self.assertEqual(TOOLS[name], (operation, schema))
-                self.assertIn(name, SPECS)
-                native = SPECS[name]
+                from codex_wake.unified_contract import canonical, tool_name
+                self.assertIn(tool_name(canonical(operation)), SPECS)
+                native = SPECS[tool_name(canonical(operation))]
                 for key, value in schema['properties'].items():
                     self.assertEqual(native[3][key], value)
                 self.assertEqual(set(native[4]) - {'caller_thread_id'}, set(schema['required']))

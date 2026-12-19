@@ -321,7 +321,7 @@ class PublicBuildAdapterTests(unittest.TestCase):
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
                 code = main(['--wake-root', str(root), 'builds', 'list', '--arguments', '{"account":"alice"}', '--json'])
-            mcp, failed = CommandRunner(wake_root=root).call('wake_builds_list', {'account': 'alice'})
+            mcp, failed = CommandRunner(wake_root=root).call('wake_harnesses_builds_list', {'account': 'alice'})
             self.assertFalse(failed)
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(output.getvalue()), mcp)
@@ -391,7 +391,7 @@ class PublicBuildAdapterTests(unittest.TestCase):
                 self.assertEqual(json.loads(cli.stdout)['result'], first['result'])
                 from dataclasses import asdict
                 from codex_wake.mcp_server import CommandRunner
-                absent, denied = CommandRunner(wake_root=root).call('wake_builds_launch', arguments)
+                absent, denied = CommandRunner(wake_root=root).call('wake_harnesses_builds_launch', arguments)
                 self.assertTrue(denied)
                 self.assertEqual(absent['error']['code'], 'configuration_unavailable')
                 local = asdict(authority.authenticate(token))
@@ -399,7 +399,7 @@ class PublicBuildAdapterTests(unittest.TestCase):
                 messaging = root / 'controller-messaging.json'
                 messaging.write_text(json.dumps({'version': 1, 'local_caller': local}))
                 messaging.chmod(0o600)
-                native_mcp, failed = CommandRunner(wake_root=root).call('wake_builds_launch', arguments)
+                native_mcp, failed = CommandRunner(wake_root=root).call('wake_harnesses_builds_launch', arguments)
                 self.assertFalse(failed, native_mcp)
                 self.assertEqual(native_mcp['result'], first['result'])
                 self.assertEqual((root / 'effects').read_text(), 'effect\n')

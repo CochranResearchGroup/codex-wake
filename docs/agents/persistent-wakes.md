@@ -51,7 +51,7 @@ completion or evidence reconciliation. A cancelled schedule needs a new explicit
 registration to restart. These commands support the existing bus/operator or
 actor capability flags when common permission policy is active.
 
-Native tools `wake_schedules_register|list|show|revise|cancel` use host-verified
+Native tools `wake_wakes_schedules_register|list|show|revise|cancel` use host-verified
 caller metadata and the host root/endpoint. Model arguments cannot select another
 conversation, root, executable, authority role or private restoration profile.
 Readiness and actual delivery/execution remain separate receipt boundaries.

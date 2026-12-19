@@ -2,12 +2,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import json
 import re
 
 from .unified_contract import FAMILIES, canonical, native_operation, tool_name
 
-SURFACES = ('full', 'canonical', 'catalog')
+SURFACES = ('canonical', 'catalog')
 
 _PURPOSE = (
     'Codex Wake resumes and coordinates agent work on this host. Use it to wake a conversation '
@@ -80,13 +79,12 @@ _SUMMARY_LIMIT = 80
 class Operation:
     path: str
     tool: str          # the one name listed for this operation
-    names: tuple       # every tool name that dispatches to it
     summary: str
     readonly: bool
     description: str
 
     def entry(self):
-        return dict(kind='operation', path=self.path, tool=self.tool, names=list(self.names),
+        return dict(kind='operation', path=self.path, tool=self.tool, names=[self.tool],
                     summary=self.summary, effect='read' if self.readonly else 'effect')
 
 
@@ -123,27 +121,19 @@ class Catalog:
     """One path, one listed tool name and one summary per operation in a tool table."""
 
     def __init__(self, specs):
-        grouped = {}
-        for name, spec in specs.items():
-            key = (spec[0], spec[1], json.dumps(spec[3], sort_keys=True, default=str),
-                   json.dumps(spec[4]), spec[5])
-            grouped.setdefault(key, []).append(name)
         self.operations, self._by_name = {}, {}
-        for (group, verb, *_), names in grouped.items():
+        for tool, spec in specs.items():
+            group, verb = spec[:2]
             operation = verb if group == 'unified' else canonical(native_operation(group, verb))
-            if tool_name(operation) in names and operation.split('.')[0] in FAMILIES:
-                path, tool = operation, tool_name(operation)
-            elif len(names) == 1:
-                path, tool = _unfiled_path(names[0]), names[0]
+            if tool == tool_name(operation) and operation.split('.')[0] in FAMILIES:
+                path = operation
             else:
-                raise ValueError('operation has several names and no canonical one: ' + ', '.join(names))
+                path = _unfiled_path(tool)
             if path in self.operations:
                 raise ValueError('conflicting catalogue path: ' + path)
-            spec = specs[tool]
-            entry = Operation(path, tool, tuple(sorted(names)), _summary(spec[2]), spec[5], spec[2])
+            entry = Operation(path, tool, _summary(spec[2]), spec[5], spec[2])
             self.operations[path] = entry
-            for name in names:
-                self._by_name[name] = entry
+            self._by_name[tool] = entry
         for path in self.operations:
             parts = path.split('.')
             if any('.'.join(parts[:depth]) in self.operations for depth in range(1, len(parts))):
@@ -161,8 +151,6 @@ class Catalog:
 
     def listed(self, surface):
         """Tool-table names a surface lists; every name stays callable on every surface."""
-        if surface == 'full':
-            return list(self._by_name)
         if surface == 'canonical':
             return [entry.tool for entry in self.operations.values()]
         if surface == 'catalog':
@@ -193,7 +181,7 @@ class Catalog:
         words = [word for word in re.split(r'[^a-z0-9]+', query.lower()) if word]
         scored = []
         for entry in self.operations.values():
-            names = (entry.path + ' ' + ' '.join(entry.names)).lower()
+            names = (entry.path + ' ' + entry.tool).lower()
             text = (entry.summary + ' ' + entry.description).lower()
             in_name = sum(word in names for word in words)
             in_text = sum(word in text for word in words if word not in names)
@@ -203,7 +191,7 @@ class Catalog:
 
     def describe(self, reference, input_schema):
         entry = self.resolve(reference)
-        return dict(operation=entry.path, tool=entry.tool, names=list(entry.names),
+        return dict(operation=entry.path, tool=entry.tool, names=[entry.tool],
                     description=entry.description, input_schema=input_schema(entry.tool),
                     effect='read' if entry.readonly else 'effect',
                     call_with='wake_read' if entry.readonly else 'wake_invoke')

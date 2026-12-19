@@ -8,7 +8,7 @@ background fallback is substituted. Opening a conversation with an active
 background check waits rather than launching another client.
 
 Inspect a recurring wake with `codex-wake wakes schedules show SCHEDULE_ID`,
-controller operation `wakes.schedules.show`, or MCP `wake_schedules_show`.
+controller operation `wakes.schedules.show`, or MCP `wake_wakes_schedules_show`.
 The receipt gives the saved state, monitor and armed state, restoration
 configuration, and uncertain delivery occurrences independently. A blocked
 restoration leaves exact live attachment delivery available.

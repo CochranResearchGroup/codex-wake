@@ -447,6 +447,7 @@ def qualify(options):
         + "\nargs="
         + json.dumps(
             [
+                "--tool-surface", "canonical",
                 "--wake-root",
                 str(root),
                 "--goal-limits-root",

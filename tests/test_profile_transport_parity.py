@@ -65,13 +65,13 @@ class ProfileTransportParityTests(unittest.TestCase):
             config = dict(version=1, local_caller=dict(subject=actor.subject, client_id=actor.client_id,
                 grant_id=actor.grant_id, issuer=actor.issuer, resource=actor.resource, scopes=sorted(actor.scopes), targets=actor.targets, expires_at=actor.expires_at))
             (root / 'controller-messaging.json').write_text(json.dumps(config))
-            native, failed = CommandRunner(wake_root=root).call('wake_controller_store_resolve', {'selector':'stock'})
+            native, failed = CommandRunner(wake_root=root).call('wake_accounts_stores_resolve', {'selector':'stock'})
             self.assertFalse(failed, native)
             self.assertEqual(native['result'], observed['result'])
-            self.assertEqual(TOOLS['wake_controller_store_resolve'][1]['properties'], SPECS['wake_controller_store_resolve'][3])
+            self.assertEqual(TOOLS['wake_controller_store_resolve'][1]['properties'], SPECS['wake_accounts_stores_resolve'][3])
             args = dict(source='stock', destinations=['alice'], categories=['mcp'], operation_id='remote')
             preview = protected.execute('token', 'configuration.sync.preview', args)
-            native_preview, failed = CommandRunner(wake_root=root).call('wake_controller_configuration_sync_preview', args)
+            native_preview, failed = CommandRunner(wake_root=root).call('wake_accounts_configuration_sync_preview', args)
             self.assertFalse(failed, native_preview)
             self.assertEqual(preview['result'], native_preview['result'])
             with self.assertRaises(InventoryError) as failure:

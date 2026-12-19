@@ -24,7 +24,7 @@ from codex_wake.process import process_identity
 def qualify(base, codex, import_boundary=False, governor=False):
     if governor and os.geteuid()!=1017:raise RuntimeError("governor native qualification requires UID1017")
     if governor and import_boundary:raise ValueError("governor and import-boundary modes are separate")
-    tool_name="wake_governor_activate" if governor else "wake_goal_limits_set"
+    tool_name="wake_programs_governor_activate" if governor else "wake_goal_limits_set"
     os.umask(0o077)
     base.mkdir(mode=0o700, parents=True, exist_ok=False)
     home=base/'home';home.mkdir(mode=0o700)
@@ -71,7 +71,7 @@ def qualify(base, codex, import_boundary=False, governor=False):
             finally:self.close_connection=True
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.daemon_threads=True
     threading.Thread(target=server.serve_forever,daemon=True).start();port=server.server_address[1]
-    config='model="gpt-5.4-mini"\nmodel_provider="local_fixture"\napproval_policy="never"\nsandbox_mode="danger-full-access"\n[model_providers.local_fixture]\nname="Local fixture only"\nbase_url="http://127.0.0.1:'+str(port)+'/v1"\nwire_api="responses"\nrequires_openai_auth=false\nrequest_max_retries=0\nstream_max_retries=0\nsupports_websockets=false\n[mcp_servers.wake]\ncommand='+json.dumps(sys.executable)+'\nargs='+json.dumps(['-m','codex_wake.mcp_server','--goal-limits-policy',str(policy),'--goal-limits-root',str(root),'--app-server','unix://'+str(base/'native.sock')])+'\n'
+    config='model="gpt-5.4-mini"\nmodel_provider="local_fixture"\napproval_policy="never"\nsandbox_mode="danger-full-access"\n[model_providers.local_fixture]\nname="Local fixture only"\nbase_url="http://127.0.0.1:'+str(port)+'/v1"\nwire_api="responses"\nrequires_openai_auth=false\nrequest_max_retries=0\nstream_max_retries=0\nsupports_websockets=false\n[mcp_servers.wake]\ncommand='+json.dumps(sys.executable)+'\nargs='+json.dumps(['-m','codex_wake.mcp_server','--tool-surface','canonical','--goal-limits-policy',str(policy),'--goal-limits-root',str(root),'--app-server','unix://'+str(base/'native.sock')])+'\n'
     if governor:config+='[features]\nmulti_agent=true\nmulti_agent_v2=true\n'
     (home/'config.toml').write_text(config);(home/'config.toml').chmod(0o600)
     config_hash=hashlib.sha256((home/'config.toml').read_bytes()).hexdigest()

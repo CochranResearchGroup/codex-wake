@@ -76,5 +76,5 @@ class ControllerNoticeTests(unittest.TestCase):
         for verb in ('publish','list','reconcile'):
             name = 'wake_controller_notices_' + verb
             self.assertEqual(TOOLS[name][0],'notices.'+verb)
-            self.assertEqual(SPECS[name][1],'notices.'+verb)
+            self.assertEqual(SPECS['wake_operations_notices_'+verb][1],'notices.'+verb)
             self.assertIn('notices.'+verb,ProtectedOperations.READ_POLICIES)

@@ -55,7 +55,7 @@ class ControllerDefaultTests(unittest.TestCase):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(main(['accounts','init','--json']),0)
                     self.assertEqual(main(['accounts','create','soylei','--json']),0)
-                result,failed=CommandRunner().call('wake_controller_account_resolve',{'selector':'soylei'})
+                result,failed=CommandRunner().call('wake_accounts_profiles_resolve',{'selector':'soylei'})
                 self.assertFalse(failed,result)
                 self.assertEqual(result['result']['account']['home'],str(base/'state/codex-wake/controller/accounts/codex-soylei'))
 

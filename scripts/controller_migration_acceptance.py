@@ -88,7 +88,7 @@ try:
         return explained['result']['account']['target']
     normal_preview = cli('--wake-root', str(root), 'migration', 'preview', '--json')
     assert normal_preview['result']['production_effect_status'] == 'not_authorized'
-    normal_mcp, failed = CommandRunner(wake_root=root).call('wake_controller_migration_preview', {})
+    normal_mcp, failed = CommandRunner(wake_root=root).call('wake_accounts_migration_preview', {})
     assert not failed, normal_mcp
     for key in ('accounts', 'links', 'plan', 'history', 'phase', 'production_effect_status', 'production_gate'):
         assert normal_mcp['result'][key] == normal_preview['result'][key], key
@@ -191,14 +191,14 @@ try:
             assert fixture.pointer.resolve() == fixture.legacy
             normal_consumers(fixture.home)
         native = CommandRunner(wake_root=root, migration_writer_probe=clear_witness)
-        native_preview, failed = native.call('wake_controller_migration_preview', {})
+        native_preview, failed = native.call('wake_accounts_migration_preview', {})
         assert not failed and native_preview['result']['status'] == 'ready'
-        native_applied, failed = native.call('wake_controller_migration_apply',
+        native_applied, failed = native.call('wake_accounts_migration_apply',
             request(native_preview['result']['target'], 'native-apply'))
         assert not failed and native_applied['result']['operation']['execution'] == 'completed', native_applied
         native_result = native_applied['result']['operation']['result']
         normal_consumers(fixture.lab / 'candidate' / 'accounts' / 'codex-alice')
-        native_rolled, failed = native.call('wake_controller_migration_rollback',
+        native_rolled, failed = native.call('wake_accounts_migration_rollback',
             request(native_result['target'], 'native-rollback', receipt_id=native_result['receipt_id']))
         assert not failed and native_rolled['result']['operation']['result']['status'] == 'rolled_back', native_rolled
         normal_consumers(fixture.home)

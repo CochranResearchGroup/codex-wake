@@ -61,12 +61,12 @@ work = "alice"
                 code = main(['--wake-root', str(root), 'accounts', 'resolve', 'work', '--json'])
             self.assertEqual(code, 0)
             cli = json.loads(output.getvalue())
-            mcp, failed = CommandRunner(wake_root=root).call('wake_controller_account_resolve', {'selector': 'work'})
+            mcp, failed = CommandRunner(wake_root=root).call('wake_accounts_profiles_resolve', {'selector': 'work'})
             self.assertFalse(failed)
             self.assertEqual(cli, mcp)
             target = cli['result']['account']['target']
             (root / 'controller-accounts.toml').write_text((root / 'controller-accounts.toml').read_text() + '\n# revision\n')
-            stale, failed = CommandRunner(wake_root=root).call('wake_controller_account_resolve',
+            stale, failed = CommandRunner(wake_root=root).call('wake_accounts_profiles_resolve',
                 {'selector': 'work', 'expected_target': target})
             self.assertTrue(failed)
             self.assertEqual(stale['error']['code'], 'stale_target')
@@ -214,7 +214,7 @@ model = "account"
             self.assertEqual(code, 0)
             cli = json.loads(output.getvalue())
             mcp, failed = CommandRunner(wake_root=root).call(
-                "wake_controller_accounts", {}
+                "wake_accounts_profiles_list", {}
             )
             self.assertFalse(failed, mcp)
             self.assertEqual(cli, mcp)

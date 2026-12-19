@@ -80,7 +80,7 @@ async def smoke(cli, mcp_command):
                     if inherited_pane:
                         environment["TMUX_PANE"] = inherited_pane
                     return StdioServerParameters(command=mcp_command,
-                        args=["--tool-surface", "full", "--bus-root", str(bus), "--capability", capability or capabilities[actor],
+                        args=["--tool-surface", "canonical", "--bus-root", str(bus), "--capability", capability or capabilities[actor],
                               "--app-server", "unix://" + str(socket)], cwd=roots[actor], env=environment)
 
                 async def call(client, name, arguments, error=False):
@@ -94,23 +94,23 @@ async def smoke(cli, mcp_command):
                 async with Client(parameters(0), mode="legacy") as sender, Client(parameters(1), mode="legacy") as recipient:
                     discovered = [tool.name for tool in (await sender.list_tools()).tools]
                     assert len(discovered) == len(set(discovered)), 'duplicate public tool names'
-                    assert {'wake_agents_list', 'wake_agents_show', 'wake_agents_enroll', 'wake_agents_reconcile',
+                    assert {'wake_environment_agents_list', 'wake_environment_agents_show', 'wake_environment_agents_enroll', 'wake_environment_agents_reconcile',
                             'wake_task_briefs_propose', 'wake_task_briefs_approve', 'wake_task_briefs_inspect',
-                            'wake_task_briefs_admit', 'wake_task_briefs_pin', 'wake_native_after',
-                            'wake_native_at', 'wake_native_file', 'wake_owner_complete'} <= set(discovered)
-                    assert {'wake_grok_sessions', 'wake_grok_show', 'wake_grok_after',
-                            'wake_grok_at', 'wake_grok_file'} <= set(discovered)
+                            'wake_task_briefs_admit', 'wake_task_briefs_pin', 'wake_wakes_intents_after',
+                            'wake_wakes_intents_at', 'wake_wakes_intents_file', 'wake_owner_complete'} <= set(discovered)
+                    assert {'wake_harnesses_grok_sessions', 'wake_harnesses_grok_show', 'wake_harnesses_grok_after',
+                            'wake_harnesses_grok_at', 'wake_harnesses_grok_file'} <= set(discovered)
                     assert {'wake_goal_limits_set', 'wake_goal_limits_show'} <= set(discovered)
                     unavailable = await call(sender, 'wake_goal_limits_set',
                         {'token_limit': 1000000, 'time_limit_seconds': 14400}, error=True)
                     assert unavailable['error']['code'] == 'goal_limits_host_scope_unavailable'
                     assert {"wake_list", "wake_cancel", "wake_pause", "wake_pause_status", "wake_interrupt", "wake_resume"} <= set(discovered)
-                    assert 'wake_sessions_target' in discovered
-                    assert 'wake_sessions_configuration' in discovered
-                    assert 'wake_sessions_spawn' in discovered
-                    assert 'wake_sessions_refresh' in discovered
-                    assert 'wake_sessions_handoff' in discovered
-                    current = await call(sender, "wake_sessions_current", {})
+                    assert 'wake_environment_discovery_target' in discovered
+                    assert 'wake_environment_discovery_configuration' in discovered
+                    assert 'wake_environment_discovery_spawn' in discovered
+                    assert 'wake_environment_discovery_refresh' in discovered
+                    assert 'wake_environment_discovery_handoff' in discovered
+                    current = await call(sender, "wake_environment_discovery_current", {})
                     assert current["session"]["thread_id"] == ids[0]
                     admission = await call(sender, "wake_messages_send", {
                         "to": "thread:" + ids[1], "body": "Private MCP fixture request",

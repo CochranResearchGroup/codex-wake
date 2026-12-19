@@ -164,7 +164,7 @@ class StoreReconciliationTests(unittest.TestCase):
             preview = protected.execute('token','stores.reconcile.preview',args)
             config = dict(version=1,local_caller=dict(subject=actor.subject,client_id=actor.client_id,grant_id=actor.grant_id,issuer=actor.issuer,resource=actor.resource,scopes=sorted(actor.scopes),targets=actor.targets,expires_at=actor.expires_at))
             (root/'controller-messaging.json').write_text(json.dumps(config))
-            native, failed = CommandRunner(wake_root=root).call('wake_controller_store_reconcile_preview',args)
+            native, failed = CommandRunner(wake_root=root).call('wake_accounts_stores_reconcile_preview',args)
             self.assertFalse(failed,native)
             self.assertEqual(native['result'],preview['result'])
             snapshot = preview['result']['snapshot']

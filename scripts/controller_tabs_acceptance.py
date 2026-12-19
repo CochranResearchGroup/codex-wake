@@ -92,7 +92,7 @@ def main():
             local_capture = cli('tabs','capture','--arguments',json.dumps(local_payload))
             assert local_capture['result']['operation']['phase']=='terminal',local_capture
             from codex_wake.mcp_server import CommandRunner
-            native,failed = CommandRunner(wake_root=root).call('wake_tabs_capture',local_payload)
+            native,failed = CommandRunner(wake_root=root).call('wake_environment_tabs_capture',local_payload)
             assert not failed and native['result']['operation']['operation_id']=='local-capture',native
             same=http('/operations',dict(operation='tabs.capture',arguments=payload))[1]
             assert same['result']['operation']['operation_id']==record['operation_id']
@@ -101,7 +101,7 @@ def main():
             shown=http('/operations',dict(operation='tabs.view-show',arguments=dict(name='errors')))
             assert shown[0]==200 and shown[1]['result']['view']['name']=='errors',shown
             assert mcp('wake_tabs_view_list',{})['result']['views'][0]['name']=='errors'
-            native_views,failed=CommandRunner(wake_root=root).call('wake_tabs_view_show',dict(name='errors'))
+            native_views,failed=CommandRunner(wake_root=root).call('wake_environment_tabs_view-show',dict(name='errors'))
             assert not failed and native_views['result']['view']['name']=='errors',native_views
             monitor=cli('tabs','monitor-start','--interval','.3','--probe-timeout','.5','--stale-after','2')
             assert monitor['result']['operation']['execution']=='completed',monitor

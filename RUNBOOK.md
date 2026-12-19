@@ -1,3 +1,56 @@
+## 2026-12-19 | LOCAL-P297 slice 1
+
+Primary isolated P276 edits in the main checkout by using p297 on
+feat/297-canonical-tools. Retire the checkout after integration.
+Compared 72514dcc4aae1dae81398af5d15dc270cbc8a728 with
+b7da40479cbcb11b01719f822aed8af24304c469. The ordered name inventory
+lost 222 aliases. All 335 paths, input schemas and read flags matched
+the base, including unfiled operations. Verified via MCP list_tools and
+wake_schema against the base's full listing. Catalog lists 18, canonical
+340 including five catalogue tools. No CLI or controller HTTP cutover.
+
+The first three tests failed before each fix. A retired name reached
+validation, full exited successfully and target creation reached the CLI
+without lifecycle scope. Now 222 names fail across four routes, full exits
+2, and target admission checks the operation regardless of spelling.
+
+```
+python -m unittest test_mcp_catalog.CatalogDispatchTests.test_retired_names_never_dispatch
+python -m unittest test_mcp_catalog.CatalogSurfaceTests.test_full_selector_is_rejected
+python -m unittest test_tab_targets_mcp.TabTargetMCPTests.test_target_creation_requires_host_scope
+python tests/run_unit_tests.py test_a2a_mcp test_controller_defaults test_governor_commands test_harness_callers test_local_harness_routing test_profile_transport_parity test_runtime_a2a test_store_reconciliation test_tab_targets_mcp test_wake_route_permissions test_unified_contract
+python tests/run_unit_tests.py test_command_parity test_controller_notices test_grok_runtime test_lifecycle_configuration test_mcp_catalog test_recurring_schedules test_runtime_policies test_tab_contract test_unified_lifecycle test_wake_session_modes test_unified_transports
+python tests/run_unit_tests.py test_controller_accounts test_controller_operations test_handoff_acceptance_supervision test_lifecycle_mcp test_native_event_wait test_release_driver test_session_permissions test_tab_formatting test_wake_control_mcp test_harness_resource_callers test_enforcement_permissions
+python tests/run_unit_tests.py test_controller_builds test_goal_limits_mcp test_handoff_permissions test_local_control_wiring test_native_explicit_policy test_release_remediation test_skill_tool_names test_tab_lifecycle_cli test_wake_live_restore test_frontier_attention_callers test_ci_scope
+python tests/run_unit_tests.py test_command_contract test_session_bindings
+python scripts/generate_command_reference.py --check
+ruff check --select F821,F822,F823 src scripts tests .codex/hooks
+python -m compileall -q src tests scripts .codex/hooks
+python scripts/check_policy_wiring.py
+python scripts/check_native_expiry_artifact.py
+git diff --check origin/main...HEAD
+```
+
+Python 3.12.13, PYTHONPATH=src:tests, Ruff 0.14.2. Passed 65, 75, 84,
+49 and 11 tests. Initial runs exposed missing msgspec and CLI entry point,
+a malformed example and a transient resume_binding_not_confirmed.
+Used a temporary venv with repository dependencies, msgspec and
+pip install --no-deps . for the entry points. Planning audit reported
+12 existing issues outside P297. With PYTHONPATH unset and that temporary
+prefix as PREFIX, both isolated checks passed.
+
+```
+python scripts/a2a_mcp_smoke.py --cli "$PREFIX/bin/codex-wake" --mcp "$PREFIX/bin/codex-wake-mcp"
+python scripts/wake_control_qualification.py --prefix "$PREFIX" --output "$PREFIX/control.json"
+```
+
+The latter first held a due record with its clock disabled. A private fixture
+clock restored the firing assertion, six MCP calls and an ungranted-root
+refusal. No native model turns. Full discovery, Python 3.11, live clients
+and deployment remain untested. Before rollout refresh installed skill
+copies that still reference retired names. Internal translation remains
+for slice 2.
+
 ## 2026-12-19 | P295 slice 3, #896
 
 Reviewed b77fcafcf775dd158f2c35122f9bbc7c897c7017 through

@@ -19,29 +19,29 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 f'pathlib.Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
                 'print(json.dumps({"argv":sys.argv[1:]}))\n')
             cli.chmod(0o700)
-            args = ['-m', 'codex_wake.mcp_server', '--tool-surface', 'full', '--cli', str(cli),
+            args = ['-m', 'codex_wake.mcp_server', '--tool-surface', 'canonical', '--cli', str(cli),
                     '--lifecycle-profiles', str(root / 'host-profiles.json'), '--wake-root', str(root / 'journal')]
             parameters = StdioServerParameters(command=sys.executable, args=args,
                 env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'src')))
             async with Client(parameters, mode='legacy') as client:
                 tools = {t.name: t for t in (await client.list_tools()).tools}
-                configuration_help = tools['wake_sessions_configuration'].description
-                spawn_help = tools['wake_sessions_spawn'].description
+                configuration_help = tools['wake_environment_discovery_configuration'].description
+                spawn_help = tools['wake_environment_discovery_spawn'].description
                 self.assertIn('resource limits', configuration_help)
                 self.assertIn('strict_execution', configuration_help)
                 self.assertIn('operator bootstrap', spawn_help)
                 self.assertIn('sampled', spawn_help)
                 self.assertIn('existing TUI', spawn_help)
-                schema = tools['wake_sessions_spawn'].input_schema
+                schema = tools['wake_environment_discovery_spawn'].input_schema
                 self.assertNotIn('profiles', schema['properties'])
                 self.assertNotIn('wake_root', schema['properties'])
                 body = dict(profile='worker', intent='worker157', name='worker', task='Report42',
                             expires_at='2030-01-01T00:00:00Z',
                             caller_thread_id='00000000-0000-7000-8000-000000000011')
-                invalid = await client.call_tool('wake_sessions_spawn', dict(body, profiles='/caller/override'))
+                invalid = await client.call_tool('wake_environment_discovery_spawn', dict(body, profiles='/caller/override'))
                 self.assertTrue(invalid.is_error)
                 self.assertFalse(marker.exists())
-                result = await client.call_tool('wake_sessions_spawn', body)
+                result = await client.call_tool('wake_environment_discovery_spawn', body)
                 self.assertFalse(result.is_error)
                 command = json.loads(result.content[0].text)['argv']
                 self.assertEqual(command[:4], ['--wake-root', str(root / 'journal'), 'sessions', 'spawn'])
@@ -57,23 +57,23 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 f'pathlib.Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
                 'print(json.dumps({"argv":sys.argv[1:]}))\n')
             cli.chmod(0o700)
-            args = ['-m','codex_wake.mcp_server', '--tool-surface', 'full','--cli',str(cli),
+            args = ['-m','codex_wake.mcp_server', '--tool-surface', 'canonical','--cli',str(cli),
                 '--lifecycle-profiles',str(root/'host.json'),'--lifecycle-root',str(root/'journal'),
                 '--wake-root',str(root/'legacy')]
             parameters = StdioServerParameters(command=sys.executable,args=args,
                 env=dict(os.environ,PYTHONPATH=str(Path(__file__).resolve().parents[1]/'src')))
             async with Client(parameters,mode='legacy') as client:
                 tools = {t.name:t for t in (await client.list_tools()).tools}
-                schema = tools['wake_sessions_refresh'].input_schema
+                schema = tools['wake_environment_discovery_refresh'].input_schema
                 self.assertNotIn('app_server',schema['properties'])
                 self.assertNotIn('tool',schema['properties'])
                 body = dict(profile='worker',intent='refresh158',thread_id='00000000-0000-7000-8000-000000000158',
                     checkpoint='checkpoint.json',checkpoint_sha256='a'*64,resources=['skill','mcp'],
                     expires_at='2030-01-01T00:00:00Z',caller_thread_id='00000000-0000-7000-8000-000000000158')
-                invalid=await client.call_tool('wake_sessions_refresh',dict(body,tool='arbitrary'))
+                invalid=await client.call_tool('wake_environment_discovery_refresh',dict(body,tool='arbitrary'))
                 self.assertTrue(invalid.is_error)
                 self.assertFalse(marker.exists())
-                result=await client.call_tool('wake_sessions_refresh',body)
+                result=await client.call_tool('wake_environment_discovery_refresh',body)
                 self.assertFalse(result.is_error)
                 command=json.loads(result.content[0].text)['argv']
                 self.assertEqual(command[:4],['--wake-root',str(root/'journal'),'sessions','refresh'])
@@ -82,7 +82,7 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(command.count('--resource'),2)
                 self.assertIn('--caller-thread-id',command)
 
-                legacy=await client.call_tool('wake_sessions_target',dict(selector='tab 18',caller_thread_id=body['caller_thread_id']))
+                legacy=await client.call_tool('wake_environment_discovery_target',dict(selector='tab 18',caller_thread_id=body['caller_thread_id']))
                 self.assertFalse(legacy.is_error)
                 legacy_command=json.loads(legacy.content[0].text)['argv']
                 self.assertEqual(legacy_command[:2],['--wake-root',str(root/'legacy')])
@@ -94,20 +94,20 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 f'pathlib.Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
                 'print(json.dumps({"argv":sys.argv[1:]}))\n')
             cli.chmod(0o700)
-            parameters=StdioServerParameters(command=sys.executable,args=['-m','codex_wake.mcp_server', '--tool-surface', 'full',
+            parameters=StdioServerParameters(command=sys.executable,args=['-m','codex_wake.mcp_server', '--tool-surface', 'canonical',
                 '--cli',str(cli),'--lifecycle-profiles',str(root/'host.json'),'--wake-root',str(root/'journal')],
                 env=dict(os.environ,PYTHONPATH=str(Path(__file__).resolve().parents[1]/'src')))
             async with Client(parameters,mode='legacy') as client:
                 tools={t.name:t for t in (await client.list_tools()).tools}
-                self.assertIn('wake_sessions_handoff',tools)
+                self.assertIn('wake_environment_discovery_handoff',tools)
                 body=dict(profile='worker',intent='handoff159',thread_id='00000000-0000-7000-8000-000000000159',
                     checkpoint='checkpoint.json',checkpoint_sha256='a'*64,mode='new-tab',
                     expires_at='2030-01-01T00:00:00Z',caller_thread_id='00000000-0000-7000-8000-000000000159')
                 for forbidden in ('profiles','token_cap','script','app_server'):
-                    result=await client.call_tool('wake_sessions_handoff',dict(body,**{forbidden:'override'}))
+                    result=await client.call_tool('wake_environment_discovery_handoff',dict(body,**{forbidden:'override'}))
                     self.assertTrue(result.is_error)
                     self.assertFalse(marker.exists())
-                result=await client.call_tool('wake_sessions_handoff',body)
+                result=await client.call_tool('wake_environment_discovery_handoff',body)
                 self.assertFalse(result.is_error)
                 command=json.loads(result.content[0].text)['argv']
                 self.assertEqual(command[:4],['--wake-root',str(root/'journal'),'sessions','handoff'])

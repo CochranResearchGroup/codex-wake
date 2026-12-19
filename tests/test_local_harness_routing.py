@@ -19,7 +19,7 @@ class LocalHarnessRoutingTests(unittest.TestCase):
             self.assertEqual(schema['properties']['harness']['enum'],['codex','grok'])
             self.assertIn('profile',schema['properties'])
         from codex_wake.mcp_server import SPECS
-        for tool in ('wake_local_create','wake_local_load','wake_local_prompt','wake_local_health','wake_control_slash_run'):
+        for tool in ('wake_environment_conversations_create','wake_environment_conversations_load','wake_environment_conversations_prompt','wake_environment_conversations_health','wake_environment_conversations_slash_run'):
             self.assertEqual(SPECS[tool][3]['harness']['enum'],['codex','grok'])
             self.assertIn('profile',SPECS[tool][3])
 

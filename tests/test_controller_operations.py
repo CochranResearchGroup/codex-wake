@@ -54,7 +54,7 @@ class ControllerOperationTests(unittest.TestCase):
                 code = main(['--wake-root', str(root), 'controller', 'list', '--json'])
             self.assertEqual(code, 0)
             cli = json.loads(output.getvalue())
-            mcp, failed = CommandRunner(wake_root=root).call('wake_controller_list', {})
+            mcp, failed = CommandRunner(wake_root=root).call('wake_environment_resources_list', {})
             self.assertFalse(failed)
             self.assertEqual(cli, mcp)
             self.assertEqual(cli['result']['resources'], [])

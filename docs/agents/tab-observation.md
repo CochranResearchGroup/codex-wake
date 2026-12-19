@@ -104,7 +104,7 @@ environment. Live bindings stay eligible for lookup. This setting does not
 delete saved conversations.
 
 For API and MCP, pass `former_tab` to `history.search` or
-`wake_controller_history_search`. Send the returned `history_locator` to the
+`wake_environment_conversations_history_search`. Send the returned `history_locator` to the
 existing history read operation to retrieve saved activity. Search uses
 account-level history observation authority, and reading content uses the
 existing exact history read authority. Both operations leave a destroyed tab

@@ -193,7 +193,7 @@ class RuntimeA2ATests(unittest.TestCase):
         calls=[]
         runner=CommandRunner(actor_runtime='grok',lifecycle_profiles=self.root/'profiles',wake_root=self.root/'wake')
         runner._execute=lambda *args:(calls.append(args) or ({'executed':True},False))
-        value,failed=runner.call('wake_sessions_spawn',dict(profile='native-profile',intent='same-intent',name='worker',
+        value,failed=runner.call('wake_environment_discovery_spawn',dict(profile='native-profile',intent='same-intent',name='worker',
             task='Synthetic',expires_at='2027-01-01T00:00:00Z',caller_thread_id=SESSION))
         self.assertTrue(failed)
         self.assertEqual(value['error']['code'],'native_caller_attestation_unavailable')

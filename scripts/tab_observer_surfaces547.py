@@ -50,14 +50,14 @@ def main():
         async def stdio(large=False):
             from mcp import ClientSession,StdioServerParameters
             from mcp.client.stdio import stdio_client
-            params=StdioServerParameters(command=str(Path(sys.executable).parent/'codex-wake-mcp'),args=['--tool-surface', 'full', '--wake-root',str(root)],env=env)
+            params=StdioServerParameters(command=str(Path(sys.executable).parent/'codex-wake-mcp'),args=['--tool-surface', 'canonical', '--wake-root',str(root)],env=env)
             async with stdio_client(params) as (reader,writer):
                 async with ClientSession(reader,writer) as session:
                     await session.initialize();tools={t.name:t for t in (await session.list_tools()).tools}
-                    for name in ('wake_tabs_monitor_start','wake_tabs_monitor_stop','wake_tabs_monitor_status','wake_tabs_monitor_refresh'):assert name in tools,name
-                    schema=tools['wake_tabs_monitor_start'].input_schema['properties']
+                    for name in ('wake_environment_tabs_monitor_start','wake_environment_tabs_monitor_stop','wake_environment_tabs_monitor_status','wake_environment_tabs_monitor_refresh'):assert name in tools,name
+                    schema=tools['wake_environment_tabs_monitor_start'].input_schema['properties']
                     assert {'activity','health','errors','health_interval','error_interval'}<=schema.keys()
-                    value=await session.call_tool('wake_tabs_monitor_status',{})
+                    value=await session.call_tool('wake_environment_tabs_monitor_status',{})
                     assert not value.is_error
                     if large:
                         payload=getattr(value,'structured_content',None) or getattr(value,'structuredContent',None)

@@ -55,14 +55,14 @@ def observe_native_preflight(request, source, target, guide, cwd):
                for d in skills['data'] for s in d['skills']):
         raise RuntimeError('actual native skill catalog did not load selected guide')
     resource=request('mcpServer/tool/call',dict(threadId=target,server='codex-wake',
-        tool='wake_sessions_show',arguments={'selector':'thread:'+source}))
+        tool='wake_environment_discovery_show',arguments={'selector':'thread:'+source}))
     if resource.get('isError',False):raise RuntimeError('native resource tool failed')
     observed=json.loads(resource['content'][0]['text'])
     if observed['session']['thread_id']!=source or observed['complete'] is not True:
         raise RuntimeError('native resource source identity/readiness mismatch')
     return dict(state='passed',source_thread_id=source,successor_thread_id=target,
         guide=str(guide),source_goal=source_goal,
-        native_resource=dict(state='passed',tool='wake_sessions_show',source_thread_id=source,
+        native_resource=dict(state='passed',tool='wake_environment_discovery_show',source_thread_id=source,
             content_sha256=hashlib.sha256(json.dumps(resource,sort_keys=True).encode()).hexdigest()))
 
 
@@ -85,11 +85,11 @@ def call_source_mcp(request,source,saved_goal,tool,arguments):
 def qualify_lifecycle_mcp(request,thread,profile,expiry):
     def call(tool,arguments):
         return request('mcpServer/tool/call',dict(threadId=thread,server='codex-wake',tool=tool,arguments=arguments))
-    result=call('wake_sessions_configuration',dict(thread_id=thread,profile=profile,caller_thread_id=thread))
+    result=call('wake_environment_discovery_configuration',dict(thread_id=thread,profile=profile,caller_thread_id=thread))
     if result.get('isError'):raise RuntimeError('native configuration readback rejected')
     configuration=json.loads(result['content'][0]['text'])
     if configuration['source_thread_id']!=thread:raise RuntimeError('native configuration identity changed')
-    held=call('wake_sessions_handoff',dict(thread_id=thread,profile=profile,caller_thread_id=thread,
+    held=call('wake_environment_discovery_handoff',dict(thread_id=thread,profile=profile,caller_thread_id=thread,
         intent='qualification-missing-checkpoint',checkpoint='missing-checkpoint.json',checkpoint_sha256='a'*64,
         expires_at=expiry,mode='new-tab'))
     error=json.loads(held['content'][0]['text'])
@@ -369,9 +369,9 @@ def execute(root,prefix,repo,parent_deadline,resume_setup=False,mode='new-tab',r
         for selected_path in (workflow,reviewer):
             lines+=['[[skills.config]]',f'path = {json.dumps(str(selected_path))}','enabled = true']
         lines+=['[mcp_servers.codex-wake]',f'command = {json.dumps(str(prefix/"bin/codex-wake-mcp"))}',
-            'args = '+json.dumps(['--wake-root',str(root/'wake'),'--lifecycle-profiles',str(profiles),
+            'args = '+json.dumps(['--tool-surface','canonical','--wake-root',str(root/'wake'),'--lifecycle-profiles',str(profiles),
                 '--app-server','unix://'+str(endpoint),'--tmux-socket',str(socket),'--tmux-session',session]),
-            'enabled_tools = ["wake_sessions_show", "wake_sessions_configuration", "wake_sessions_handoff"]',
+            'enabled_tools = ["wake_environment_discovery_show", "wake_environment_discovery_configuration", "wake_environment_discovery_handoff"]',
             'startup_timeout_sec = 20','tool_timeout_sec = 20']
         (home/'config.toml').write_text('\n'.join(lines)+'\n');server=launch_server()
         if locator.resolve()!=endpoint:raise RuntimeError('owned endpoint changed')
@@ -551,7 +551,7 @@ def execute(root,prefix,repo,parent_deadline,resume_setup=False,mode='new-tab',r
         mcp_args=dict(profile='worker',intent='handoff-1',thread_id=source,checkpoint='checkpoint.json',checkpoint_sha256=digest,expires_at=expiry,mode=mode,caller_thread_id=source)
         receipt['native_handoff_mcp_prepared']=call_source_mcp(
             lambda method,params:native_request('unix://'+str(endpoint),str(codex),method,params,70),
-            source,receipt['source_goal'],'wake_sessions_handoff',mcp_args)
+            source,receipt['source_goal'],'wake_environment_discovery_handoff',mcp_args)
         if correction:
             # Repair acceptance is its own axis. Both-mode continuation and
             # rollback already have native proof; do not purchase a duplicate.
@@ -613,7 +613,7 @@ def execute(root,prefix,repo,parent_deadline,resume_setup=False,mode='new-tab',r
         receipt.update(state='passed_continuation_axis',successor_usage=spent,continuation_turn_id=matching[0]['id'],final_source_goal=request('thread/goal/get',dict(threadId=source))['goal'],final_successor_goal=done)
         receipt['native_handoff_mcp_result']=call_source_mcp(
             lambda method,params:native_request('unix://'+str(endpoint),str(codex),method,params,70),
-            source,receipt['final_source_goal'],'wake_sessions_handoff',mcp_args)
+            source,receipt['final_source_goal'],'wake_environment_discovery_handoff',mcp_args)
         write(root/'native-continuation.json',native)
         if mode=='same-tab':
             old=receipt['handoff']['source_attachment'];fresh=receipt['handoff']['successor']['attachment']
@@ -633,7 +633,7 @@ def execute(root,prefix,repo,parent_deadline,resume_setup=False,mode='new-tab',r
                 raise RuntimeError('rollback source identity/counters not conserved')
             receipt['native_rollback_mcp_result']=call_source_mcp(
                 lambda method,params:native_request('unix://'+str(endpoint),str(codex),method,params,70),
-                source,after,'wake_sessions_handoff',dict(mcp_args,rollback=True))
+                source,after,'wake_environment_discovery_handoff',dict(mcp_args,rollback=True))
             receipt['rollback_source_goal']=request('thread/goal/get',dict(threadId=source))['goal']
     except SetupQualified:
         if receipt['state']!='passed_correction_acceptance_axis':receipt.update(state='qualified_setup')

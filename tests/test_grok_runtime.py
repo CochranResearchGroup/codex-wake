@@ -212,7 +212,7 @@ class GrokScheduleTests(unittest.TestCase):
             self.assertEqual(saved['runtime_delivery']['execution'],'not_observed')
             self.assertEqual(saved['runtime_delivery']['acknowledgment'],'not_observed')
             from codex_wake.mcp_server import CommandRunner
-            value,error=CommandRunner(wake_root=root).call('wake_grok_show',{'wake_id':saved['id']})
+            value,error=CommandRunner(wake_root=root).call('wake_harnesses_grok_show',{'wake_id':saved['id']})
             self.assertFalse(error,value)
             self.assertEqual(value['runtime_delivery']['evidence_kind'],'terminal_observation')
             self.assertNotIn('prompt',value)
@@ -260,14 +260,14 @@ class GrokScheduleTests(unittest.TestCase):
 class GrokMCPTests(unittest.TestCase):
     def test_tools_require_host_root_and_never_admit_socket_or_operator_binding(self):
         from codex_wake.mcp_server import SPECS, CommandRunner
-        self.assertTrue('wake_grok_sessions' in SPECS)
-        self.assertTrue('wake_grok_show' in SPECS)
+        self.assertTrue('wake_harnesses_grok_sessions' in SPECS)
+        self.assertTrue('wake_harnesses_grok_show' in SPECS)
         self.assertNotIn('wake_grok_bind',SPECS)
         runner=CommandRunner()
-        value,error=runner.call('wake_grok_after',dict(binding_id='grok_'+'a'*32,trigger='1m',prompt='Synthetic',idempotency_key='key'))
+        value,error=runner.call('wake_harnesses_grok_after',dict(binding_id='grok_'+'a'*32,trigger='1m',prompt='Synthetic',idempotency_key='key'))
         self.assertTrue(error)
         self.assertEqual(value['error']['code'],'runtime_host_scope_unavailable')
-        value,error=runner.call('wake_grok_after',dict(binding_id='grok_'+'a'*32,trigger='1m',prompt='Synthetic',idempotency_key='key',socket='/chosen/socket'))
+        value,error=runner.call('wake_harnesses_grok_after',dict(binding_id='grok_'+'a'*32,trigger='1m',prompt='Synthetic',idempotency_key='key',socket='/chosen/socket'))
         self.assertTrue(error)
         self.assertEqual(value['error']['code'],'invalid_argument')
 

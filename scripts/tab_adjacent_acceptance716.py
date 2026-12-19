@@ -181,7 +181,7 @@ def main():
                         async def call(name, arguments):
                             result = await session.call_tool(name, arguments)
                             return json.loads(result.content[0].text)
-                        listed = await call('wake_tabs_list', {})
+                        listed = await call('wake_environment_tabs_list', {})
                         pin = listed['result']['resources'][0]['lifecycle_target']
                         def request(key, index):
                             return dict(workspace='fixture', window=companion, destination='fixture', index=index,
@@ -190,19 +190,19 @@ def main():
                                               binding='acceptance716', target=pin))
                         tmux('select-pane', '-t', '@0', '-T', 'after MCP discovery')
                         args_preview = request('mcp-preview', 3)
-                        assert operation(await call('wake_tabs_move', args_preview))['result']['status'] == 'preview'
+                        assert operation(await call('wake_environment_tabs_move', args_preview))['result']['status'] == 'preview'
                         args_apply = request('mcp-apply', 3)
                         args_apply['preview'] = False
-                        applied = operation(await call('wake_tabs_move', args_apply))
+                        applied = operation(await call('wake_environment_tabs_move', args_apply))
                         assert applied['result']['status'] == 'applied', applied
-                        assert operation(await call('wake_tabs_move', args_apply)) == applied
-                        stale = operation(await call('wake_tabs_move', request('mcp-stale-layout', 2)))
+                        assert operation(await call('wake_environment_tabs_move', args_apply)) == applied
+                        stale = operation(await call('wake_environment_tabs_move', request('mcp-stale-layout', 2)))
                         assert stale['phase'] == 'uncertain' and stale['reason'] == 'stale_target', stale
-                        fresh = await call('wake_tabs_list', {})
+                        fresh = await call('wake_environment_tabs_list', {})
                         pin = fresh['result']['resources'][0]['lifecycle_target']
                         final = request('mcp-adjacent', target_index)
                         final['preview'] = False
-                        assert operation(await call('wake_tabs_move', final))['result']['status'] == 'applied'
+                        assert operation(await call('wake_environment_tabs_move', final))['result']['status'] == 'applied'
             asyncio.run(mcp_journey())
             report['checks'].append('actual-installed-sdk-mcp-metadata-stable-preview-apply-replay-and-stale-layout-refusal')
             after = roster()

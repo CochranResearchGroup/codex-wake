@@ -187,7 +187,7 @@ class LiveWakeRestoreTests(unittest.TestCase):
             meta = dict(threadId=THREAD, sessionId=THREAD, callId='restore-inspection',
                         **{'x-codex-turn-metadata': dict(thread_id=THREAD, session_id=THREAD,
                                                          turn_id='test-turn')})
-            result, failed = CommandRunner(wake_root=root).call('wake_schedules_show',
+            result, failed = CommandRunner(wake_root=root).call('wake_wakes_schedules_show',
                 dict(lookup, caller_thread_id=THREAD), native_context=meta)
             self.assertFalse(failed, result)
             self.assertEqual(result['restoration'], bound)

@@ -82,19 +82,19 @@ def main():
             async def stdio():
                 from mcp import ClientSession,StdioServerParameters
                 from mcp.client.stdio import stdio_client
-                parameters=StdioServerParameters(command=str(prefix/'bin/codex-wake-mcp'),args=['--tool-surface', 'full', '--wake-root',str(root)],env=env)
+                parameters=StdioServerParameters(command=str(prefix/'bin/codex-wake-mcp'),args=['--tool-surface', 'canonical', '--wake-root',str(root)],env=env)
                 async with stdio_client(parameters) as (reader,writer):
                     async with ClientSession(reader,writer) as session:
                         await session.initialize()
                         tools={t.name for t in (await session.list_tools()).tools}
-                        assert {'wake_tabs_format_enable','wake_tabs_format_rollback','wake_tabs_format_reenable'}<=tools
+                        assert {'wake_environment_tabs_format_enable','wake_environment_tabs_format_rollback','wake_environment_tabs_format_reenable'}<=tools
                         for verb in ('reenable','rollback'):
-                            called=await session.call_tool('wake_tabs_format_'+verb,request(verb))
+                            called=await session.call_tool('wake_environment_tabs_format_'+verb,request(verb))
                             assert not called.is_error,called
                             value=json.loads(called.content[0].text)
                             assert result(value)['status']==('rolled_back' if verb=='rollback' else 'applied'),value
                         policy_before=command('tabs','format','status','--workspace','work')['policy']
-                        invalid=await session.call_tool('wake_tabs_format_configure',request('configure',dict(policy={'render_mode':'invalid'})))
+                        invalid=await session.call_tool('wake_environment_tabs_format_configure',request('configure',dict(policy={'render_mode':'invalid'})))
                         rejected=json.loads(invalid.content[0].text)
                         assert rejected['result']['operation']['reason']=='invalid_argument',rejected
                         assert command('tabs','format','status','--workspace','work')['policy']==policy_before

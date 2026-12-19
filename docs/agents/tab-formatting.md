@@ -212,8 +212,8 @@ codex-wake controller remote --endpoint $Endpoint --token-file $TokenFile --tran
 
 Use `--transport mcp` for OAuth MCP. Mutations require the exact `expected_target`
 from status/inspect plus the common `_request` intent envelope; ordinary local WSL
-CLI resolves those pins. Registered MCP tools are `wake_tabs_format_STATUS`, with
-the lowercase verb substituted, for example `wake_tabs_format_rollback`. Remote
+CLI resolves those pins. Registered MCP tools are `wake_environment_tabs_format_STATUS`, with
+the lowercase verb substituted, for example `wake_environment_tabs_format_rollback`. Remote
 calls retain existing authentication/scoped-authority requirements. PowerShell
 completion generation is not currently provided. See the [generated command
 reference](command-reference.md) and [completion installation](shell-completion.md).

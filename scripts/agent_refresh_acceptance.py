@@ -51,7 +51,7 @@ for line in sys.stdin:
         '[mcp_servers.toy]', f'command = {json.dumps(str(prefix / "bin/python"))}',
         'args = ' + json.dumps([str(toy), str(version), str(root/'mcp-processes.jsonl'), *(['--dynamic'] if dynamic_mcp else [])]),
         '[mcp_servers.wake_lifecycle]', f'command = {json.dumps(str(prefix / "bin/codex-wake-mcp"))}',
-        'args = ' + json.dumps(['--cli', str(prefix/'bin/codex-wake'), '--wake-root', str(root/'wake'),
+        'args = ' + json.dumps(['--tool-surface', 'canonical', '--cli', str(prefix/'bin/codex-wake'), '--wake-root', str(root/'wake'),
                                '--lifecycle-profiles', str(profiles), '--call-timeout', '45'])]
     (home/'config.toml').write_text('\n'.join(lines)+'\n')
     (home/'auth.json').symlink_to(Path.home()/'.codex/auth.json')
@@ -139,7 +139,7 @@ for line in sys.stdin:
             checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),resources=['skill','mcp'],
             expires_at=expiry,caller_thread_id=thread)
         result=request('mcpServer/tool/call',{'threadId':thread,'server':'wake_lifecycle',
-            'tool':'wake_sessions_refresh','arguments':body})
+            'tool':'wake_environment_discovery_refresh','arguments':body})
         lifecycle=json.loads(result['content'][0]['text']);receipt['mcp_refresh']=lifecycle
         # Startup is observed through the same intent; never start a replacement.
         deadline=time.monotonic()+30
@@ -152,7 +152,7 @@ for line in sys.stdin:
                     (hashlib.sha256(body['intent'].encode()).hexdigest()+'.json')).read_text())
                 continue
             result=request('mcpServer/tool/call',{'threadId':thread,'server':'wake_lifecycle',
-                'tool':'wake_sessions_refresh','arguments':body})
+                'tool':'wake_environment_discovery_refresh','arguments':body})
             lifecycle=json.loads(result['content'][0]['text']);time.sleep(.2)
         receipt['mcp_refresh']=lifecycle
         if dynamic_mcp:
@@ -171,7 +171,7 @@ for line in sys.stdin:
         if goal_after!=goal:raise RuntimeError('native goal changed')
         if rollback:
             result=request('mcpServer/tool/call',{'threadId':thread,'server':'wake_lifecycle',
-                'tool':'wake_sessions_refresh','arguments':dict(body,rollback=True)})
+                'tool':'wake_environment_discovery_refresh','arguments':dict(body,rollback=True)})
             restored=json.loads(result['content'][0]['text']);receipt['mcp_rollback']=restored
             if restored.get('rollback',{}).get('state')!='completed':
                 raise RuntimeError('native original conversation rollback not completed')

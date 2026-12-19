@@ -252,12 +252,12 @@ class RecurringSchedules(unittest.TestCase):
             runner=CommandRunner(wake_root=Path(d))
             meta=dict(threadId=THREAD,sessionId=THREAD,callId='schedule',**{'x-codex-turn-metadata':dict(thread_id=THREAD,session_id=THREAD,turn_id='test-turn')})
             with patch('codex_wake.app_server.resolve_codex_cmd',return_value=sys.executable), patch('codex_wake.sessions.observe',return_value={'complete':False,'sessions':[]}):
-                value,failed=runner.call('wake_schedules_register',dict(caller_thread_id=THREAD,request=request()),native_context=meta)
+                value,failed=runner.call('wake_wakes_schedules_register',dict(caller_thread_id=THREAD,request=request()),native_context=meta)
             self.assertFalse(failed,value)
             self.assertFalse(value['armed'])
             other='22222222-2222-4222-8222-222222222222'
             othermeta=dict(threadId=other,sessionId=other,callId='peer',**{'x-codex-turn-metadata':dict(thread_id=other,session_id=other,turn_id='test-turn')})
-            denied,failed=runner.call('wake_schedules_show',dict(caller_thread_id=other,schedule_id=value['id']),native_context=othermeta)
+            denied,failed=runner.call('wake_wakes_schedules_show',dict(caller_thread_id=other,schedule_id=value['id']),native_context=othermeta)
             self.assertTrue(failed,denied)
     def test_large_prompt_backlog_remains_inspectable_without_copying_prompt_per_occurrence(self):
         with tempfile.TemporaryDirectory() as d:

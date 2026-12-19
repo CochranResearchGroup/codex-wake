@@ -213,7 +213,7 @@ class FormattingTests(unittest.TestCase):
         self.addCleanup(lambda:TabMonitor(self.root).execute('tabs.monitor.stop',{}))
         for verb in ('enable','rollback','reenable'):
             tool='wake_tabs_format_'+verb
-            self.assertIn(tool,tool_specs());self.assertIn(tool,TOOLS);self.assertIn(tool,SPECS)
+            self.assertIn(tool,tool_specs());self.assertIn(tool,TOOLS);self.assertIn('wake_environment_tabs_format_'+verb,SPECS)
             result=subprocess.run([sys.executable,'-m','codex_wake.entrypoint','--wake-root',str(self.root),'tabs','format',verb,'--workspace','work','--json'],capture_output=True,text=True,timeout=15)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             self.assertEqual(json.loads(result.stdout)['result']['operation']['result']['status'],'rolled_back' if verb=='rollback' else 'applied')
@@ -226,7 +226,7 @@ class FormattingTests(unittest.TestCase):
                                  capture_output=True, text=True, timeout=15)
         self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
         runner = CommandRunner(wake_root=self.root)
-        observed, failed = runner.call('wake_tabs_format_override_inspect',
+        observed, failed = runner.call('wake_environment_tabs_format_override-inspect',
                                        {'workspace': 'work', 'window': '@0'})
         self.assertFalse(failed, observed)
         self.assertEqual(observed['result']['override'], style)

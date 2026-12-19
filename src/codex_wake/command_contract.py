@@ -217,6 +217,7 @@ def apply_help(parser):
 
 
 def render_reference():
+    from .unified_contract import canonical, tool_name
     lines = ['# Generated command reference', '', 'Generated from `codex_wake.command_contract`; do not edit by hand.', '',
              'Scope: stores, accounts, configuration, builds, daemons, migration and history. Other Wake',
              'commands are deferred from this contract migration; their existing interfaces remain.', '',
@@ -234,7 +235,7 @@ def render_reference():
     lines += ['']
     for op in OPERATIONS:
         lines += ['## ' + op.name.replace('.', ' '), '', op.summary, '', op.effect, '',
-                  'Transport: ' + ('CLI / API / OAuth MCP / native MCP (`'+op.tool+'`).' if op.tool else 'Local human CLI only.'), '',
+                  'Transport: ' + ('CLI / API / OAuth MCP (`'+op.tool+'`) / native MCP (`'+tool_name(canonical(op.name))+'`).' if op.tool else 'Local human CLI only.'), '',
                   '```sh', 'codex-wake --wake-root ROOT '+op.example, '```', '']
         item = parsers.get(('tabs',tab_cli_verb(op.name)) if op.name.startswith('tabs.') else tuple(op.name.split('.')))
         if item is not None:
