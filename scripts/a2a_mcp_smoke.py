@@ -80,7 +80,7 @@ async def smoke(cli, mcp_command):
                     if inherited_pane:
                         environment["TMUX_PANE"] = inherited_pane
                     return StdioServerParameters(command=mcp_command,
-                        args=["--bus-root", str(bus), "--capability", capability or capabilities[actor],
+                        args=["--tool-surface", "full", "--bus-root", str(bus), "--capability", capability or capabilities[actor],
                               "--app-server", "unix://" + str(socket)], cwd=roots[actor], env=environment)
 
                 async def call(client, name, arguments, error=False):

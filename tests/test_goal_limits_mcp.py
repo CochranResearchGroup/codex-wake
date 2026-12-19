@@ -20,7 +20,7 @@ class GoalLimitsMCPTests(unittest.IsolatedAsyncioTestCase):
                 'print(json.dumps({"argv":sys.argv[1:],"caller":os.environ.get("CODEX_THREAD_ID")}))\n')
             cli.chmod(0o700)
             parameters = StdioServerParameters(command=sys.executable,
-                args=['-m', 'codex_wake.mcp_server', '--cli', str(cli),
+                args=['-m', 'codex_wake.mcp_server', '--tool-surface', 'full', '--cli', str(cli),
                       '--goal-limits-policy', str(root / 'host.json'),
                       '--wake-root', str(root / 'legacy'), '--goal-limits-root', str(root / 'journal')],
                 env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'src')))

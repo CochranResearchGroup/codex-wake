@@ -53,7 +53,7 @@ class AgentExchangeMCPTests(unittest.IsolatedAsyncioTestCase):
         from mcp import Client, StdioServerParameters
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
         parameters = StdioServerParameters(command=sys.executable,
-            args=["-m", "codex_wake.mcp_server"], cwd=ROOT, env=env)
+            args=["-m", "codex_wake.mcp_server", '--tool-surface', 'full'], cwd=ROOT, env=env)
         async with Client(parameters, mode="legacy") as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
             self.assertIn("wake_messages_send", tools)

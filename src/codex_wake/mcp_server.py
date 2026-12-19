@@ -842,7 +842,10 @@ class CommandRunner:
         return value, result.returncode != 0
 
 
-def create_server(runner, surface='full'):
+DEFAULT_TOOL_SURFACE = 'catalog'
+
+
+def create_server(runner, surface=DEFAULT_TOOL_SURFACE):
     from mcp.server.lowlevel import Server
     from mcp.types import CallToolResult, ListToolsResult, TextContent, Tool, ToolAnnotations
     from jsonschema import Draft202012Validator
@@ -919,7 +922,7 @@ def create_server(runner, surface='full'):
                   on_list_tools=list_tools, on_call_tool=call_tool)
 
 
-async def serve(runner, surface='full'):
+async def serve(runner, surface=DEFAULT_TOOL_SURFACE):
     from mcp.server.stdio import stdio_server
     server = create_server(runner, surface)
     async with stdio_server() as (read, write):
@@ -932,9 +935,9 @@ def main(argv=None):
     parser.add_argument("--cli", help="explicit compatible installed CLI; defaults to this package")
     parser.add_argument("--call-timeout", type=float, default=90,
                         help="bounded CLI deadline, >0 and <=90 seconds; timeout never retries effects")
-    parser.add_argument("--tool-surface", choices=["full", "canonical", "catalog"], default="full",
+    parser.add_argument("--tool-surface", choices=["full", "canonical", "catalog"], default=DEFAULT_TOOL_SURFACE,
                         help="tools listed at startup: every name, one name per operation, or the catalogue "
-                             "with daily tools; every name stays callable; never a tool argument")
+                             "with daily tools (default); every name stays callable; never a tool argument")
     parser.add_argument("--bus-root", type=Path, default=os.environ.get("CODEX_WAKE_A2A_BUS_ROOT"))
     parser.add_argument("--capability", type=Path, default=os.environ.get("CODEX_WAKE_A2A_CAPABILITY"))
     parser.add_argument('--mailbox-operator-capability', type=Path,

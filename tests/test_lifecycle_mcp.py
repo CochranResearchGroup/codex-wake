@@ -19,7 +19,7 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 f'pathlib.Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
                 'print(json.dumps({"argv":sys.argv[1:]}))\n')
             cli.chmod(0o700)
-            args = ['-m', 'codex_wake.mcp_server', '--cli', str(cli),
+            args = ['-m', 'codex_wake.mcp_server', '--tool-surface', 'full', '--cli', str(cli),
                     '--lifecycle-profiles', str(root / 'host-profiles.json'), '--wake-root', str(root / 'journal')]
             parameters = StdioServerParameters(command=sys.executable, args=args,
                 env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'src')))
@@ -57,7 +57,7 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 f'pathlib.Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
                 'print(json.dumps({"argv":sys.argv[1:]}))\n')
             cli.chmod(0o700)
-            args = ['-m','codex_wake.mcp_server','--cli',str(cli),
+            args = ['-m','codex_wake.mcp_server', '--tool-surface', 'full','--cli',str(cli),
                 '--lifecycle-profiles',str(root/'host.json'),'--lifecycle-root',str(root/'journal'),
                 '--wake-root',str(root/'legacy')]
             parameters = StdioServerParameters(command=sys.executable,args=args,
@@ -94,7 +94,7 @@ class LifecycleMCPTests(unittest.IsolatedAsyncioTestCase):
                 f'pathlib.Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
                 'print(json.dumps({"argv":sys.argv[1:]}))\n')
             cli.chmod(0o700)
-            parameters=StdioServerParameters(command=sys.executable,args=['-m','codex_wake.mcp_server',
+            parameters=StdioServerParameters(command=sys.executable,args=['-m','codex_wake.mcp_server', '--tool-surface', 'full',
                 '--cli',str(cli),'--lifecycle-profiles',str(root/'host.json'),'--wake-root',str(root/'journal')],
                 env=dict(os.environ,PYTHONPATH=str(Path(__file__).resolve().parents[1]/'src')))
             async with Client(parameters,mode='legacy') as client:

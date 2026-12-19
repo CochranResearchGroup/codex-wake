@@ -101,7 +101,7 @@ def qualify_public_surfaces(source, target, env, base, log):
     async def stdio_reads():
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
-        parameters = StdioServerParameters(command=str(Path(sys.executable).parent / 'codex-wake-mcp'), args=['--wake-root', str(source)], env=env)
+        parameters = StdioServerParameters(command=str(Path(sys.executable).parent / 'codex-wake-mcp'), args=['--tool-surface', 'full', '--wake-root', str(source)], env=env)
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 await session.initialize()

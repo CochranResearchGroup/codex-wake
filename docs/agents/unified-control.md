@@ -22,11 +22,16 @@ operation. Both accept a dotted path, a canonical tool name or a legacy tool
 name, and dispatch through the operation's original owner with its schema,
 caller identity and grant checks unchanged.
 
-The host chooses what `tools/list` returns with `codex-wake-mcp --tool-surface`:
-`full` (default) lists every name, `canonical` lists one name per operation, and
-`catalog` lists the catalogue tools plus the wake, schedule, cancel, current
-session and message tools used daily. A narrower listing hides names; it does
-not remove them, and it is never a tool argument. Operations outside the seven
+Without a host argument, `codex-wake-mcp` uses `catalog`. It lists the five
+catalogue tools and 13 frequently used tools. Select `--tool-surface canonical`
+to list one name per operation or `--tool-surface full` to include older names.
+Both wider listings include the five catalogue tools.
+
+The selector affects only startup discovery and instructions. Every supported
+name remains callable on every surface. Callers cannot change the selector.
+A client allow rule for `wake_invoke` covers all effect operations, including
+those also listed directly. Wake checks the schema, caller and grants for
+each operation. Operations outside the seven
 canonical families keep their published name as the catalogue path, for example
 `messages.send`, `goal_limits.show` and `control.list` for `wake_list`.
 

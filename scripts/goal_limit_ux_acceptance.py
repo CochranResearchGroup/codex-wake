@@ -351,6 +351,7 @@ async def qualify(prefix, source, output):
             params = StdioServerParameters(
                 command=str(mcp),
                 args=[
+                    "--tool-surface", "full",
                     "--wake-root",
                     str(root),
                     "--goal-limits-policy",

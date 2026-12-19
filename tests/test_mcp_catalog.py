@@ -9,7 +9,7 @@ import unittest
 
 from mcp import Client, StdioServerParameters
 
-from codex_wake.mcp_server import SPECS
+from codex_wake.mcp_server import SPECS, CommandRunner, create_server
 
 CATALOGUE = {'wake_catalog', 'wake_search', 'wake_schema', 'wake_read', 'wake_invoke'}
 SPAWN = dict(profile='worker', intent='worker-report', name='worker', task='Report42',
@@ -42,8 +42,8 @@ def body(result):
 
 
 class CatalogSurfaceTests(unittest.IsolatedAsyncioTestCase):
-    async def test_catalog_surface_meets_the_startup_budget(self):
-        async with server('--tool-surface', 'catalog') as (client, _):
+    async def test_default_surface_meets_the_startup_budget(self):
+        async with server() as (client, _):
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
             self.assertLessEqual(len(tools), 20)
             self.assertLessEqual(sum(map(len, tools)), 500)
@@ -59,8 +59,16 @@ class CatalogSurfaceTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(tools['wake_invoke'].annotations.read_only_hint)
             self.assertTrue(tools['wake_invoke'].annotations.destructive_hint)
 
-    async def test_default_surface_keeps_every_existing_name(self):
-        async with server() as (client, _):
+    async def test_embedded_default_matches_explicit_catalog(self):
+        async with server('--tool-surface', 'catalog') as (client, _):
+            expected = {tool.name for tool in (await client.list_tools()).tools}
+        async with Client(create_server(CommandRunner()), mode='legacy') as client:
+            names = {tool.name for tool in (await client.list_tools()).tools}
+            self.assertEqual(len(names), 18)
+            self.assertEqual(names, expected)
+
+    async def test_full_surface_keeps_every_existing_name(self):
+        async with server('--tool-surface', 'full') as (client, _):
             names = {tool.name for tool in (await client.list_tools()).tools}
             self.assertEqual(names, set(SPECS) | CATALOGUE)
             self.assert_wide_instructions(client.instructions)
@@ -135,7 +143,7 @@ class CatalogSurfaceTests(unittest.IsolatedAsyncioTestCase):
 
 class CatalogDispatchTests(unittest.IsolatedAsyncioTestCase):
     async def test_invoke_dispatches_exactly_like_the_direct_tool_under_any_name(self):
-        async with server('--tool-surface', 'catalog') as (client, marker):
+        async with server() as (client, marker):
             direct = await client.call_tool('wake_sessions_spawn', SPAWN)
             self.assertFalse(direct.is_error)
             expected = json.loads(marker.read_text())

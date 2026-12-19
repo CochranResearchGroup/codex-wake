@@ -163,7 +163,7 @@ def main():
             async def stdio():
                 from mcp import ClientSession,StdioServerParameters
                 from mcp.client.stdio import stdio_client
-                async with stdio_client(StdioServerParameters(command=str(prefix/'bin/codex-wake-mcp'),args=['--wake-root',str(root)],env=env)) as (reader,writer):
+                async with stdio_client(StdioServerParameters(command=str(prefix/'bin/codex-wake-mcp'),args=['--tool-surface', 'full', '--wake-root',str(root)],env=env)) as (reader,writer):
                     async with ClientSession(reader,writer) as session:
                         await session.initialize()
                         names={t.name for t in (await session.list_tools()).tools}
