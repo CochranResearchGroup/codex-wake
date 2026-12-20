@@ -17,7 +17,9 @@ def register_parser(subparsers):
     p = verbs.add_parser('cancel'); p.add_argument('schedule_id'); p.add_argument('--expected-revision',type=int,required=True)
     verbs.add_parser('list')
     p = verbs.add_parser('bind-restoration', help='pin an exact saved-conversation restoration profile')
-    p.add_argument('schedule_id')
+    target = p.add_mutually_exclusive_group(required=True)
+    target.add_argument('schedule_id', nargs='?')
+    target.add_argument('--wake-id', help='pending one-shot native reopen_live wake')
     p.add_argument('--profiles', type=Path, required=True)
     p.add_argument('--managed-agent-id', required=True)
     p.add_argument('--profile', required=True)
@@ -37,7 +39,8 @@ def command(args, root):
         from .permission_commands import verified_cli_principal
         principal = verified_cli_principal(args)
     if args.schedule_command == 'bind-restoration':
-        value = store.bind_restoration(args.schedule_id, profiles=args.profiles,
+        bind = store.bind_intent_restoration if args.wake_id is not None else store.bind_restoration
+        value = bind(args.wake_id if args.wake_id is not None else args.schedule_id, profiles=args.profiles,
             managed_agent_id=args.managed_agent_id, profile=args.profile, principal=principal)
     elif args.schedule_command == 'revise':
         if args.request.stat().st_size > 65536: raise WakeError('schedule_request_too_large')

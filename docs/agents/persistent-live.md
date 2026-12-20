@@ -23,6 +23,23 @@ codex-wake wakes schedules bind-restoration SCHEDULE_ID \
   --bus-root BUS_ROOT --operator-capability CAPABILITY_FILE
 ```
 
+For a pending native one-shot wake, an operator can use the existing wake ID
+directly from the CLI. Select the same wake root used for registration.
+
+```sh
+codex-wake --wake-root WAKE_ROOT schedules bind-restoration --wake-id WAKE_ID \
+  --profiles /absolute/private/resume-profiles.json \
+  --managed-agent-id agent_EXACT_ID --profile PROFILE \
+  --bus-root BUS_ROOT --operator-capability CAPABILITY_FILE
+```
+
+The command reads the saved target under the wake lock. It requires an
+enrolled conversation and a matching profile. Binding affects the conversation
+and therefore other `reopen_live` wakes for that conversation. It leaves the
+trigger, original delivery window and other pending wakes unchanged. Recheck
+the original registration with its original idempotency key and arguments.
+A configured binding alone does not prove monitor readiness or tab restoration.
+
 An admin owner with control of the exact schedule target can call
 `wakes.schedules.bind_restoration` through the controller API or its MCP
 tool `wake_wakes_schedules_bind_restoration`. The operation pins the

@@ -164,7 +164,7 @@ class LiveWakeRestorer:
         from .managed_inventory import ManagedInventory
         from .records import WakeLifecycleLock
         from .wake_policy import _write
-        if target['session_mode'] != 'reopen_live':
+        if target.get('session_mode') != 'reopen_live':
             raise WakeError('live_restore_reopen_live_required')
         profiles = Path(profiles)
         if not profiles.is_absolute():

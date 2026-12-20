@@ -84,7 +84,46 @@ class LiveWakeRestoreTests(unittest.TestCase):
         self.assertEqual(result['startup_policy'], 'active_tab')
         self.assertEqual(result['resume_policy'], 'hold')
 
+    def test_legacy_intent_without_live_mode_is_refused(self):
+        import contextlib
+        import io
+        from codex_wake.cli import run
+        from codex_wake.records import WakeError
+        from codex_wake.session_permissions import Principal
+        from test_wake_session_modes import CLOCK
+        with tempfile.TemporaryDirectory() as root:
+            out = io.StringIO()
+            with patch('codex_wake.native_clock.snapshot', return_value=CLOCK), contextlib.redirect_stdout(out):
+                run(['--wake-root', root, 'native', 'after', '--json', '--codex-path',
+                     sys.executable, THREAD, '1h', '--', 'check'])
+            with self.assertRaisesRegex(WakeError, 'live_restore_reopen_live_required'):
+                run(['--wake-root', root, 'schedules', 'bind-restoration',
+                     '--wake-id', json.loads(out.getvalue())['id'], '--profiles', root + '/profiles.json',
+                     '--profile', 'saved', '--managed-agent-id', 'agent_' + '2' * 32],
+                    permission_principal=Principal('local-operator', 'operator'))
+
+    def test_one_shot_binding(self):
+        self.check_binding(one_shot=True)
+
+    def test_one_shot_binding_rejects_session(self):
+        from codex_wake.cli import run
+        from codex_wake.records import WakeError
+        from codex_wake.session_permissions import Principal
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaisesRegex(WakeError, 'live_restore_operator_required'):
+                run(['--wake-root', root, 'schedules', 'bind-restoration',
+                     '--wake-id', 'wake_intent_' + '1' * 32, '--profiles', root + '/profiles.json',
+                     '--profile', 'saved', '--managed-agent-id', 'agent_' + '2' * 32],
+                    permission_principal=Principal(THREAD, 'session'))
+
+    def test_one_shot_binding_rejects_other_conversation(self):
+        with self.assertRaisesRegex(RuntimeTargetError, 'live_restore_managed_identity_changed'):
+            self.check_binding(one_shot=True, other_conversation=True)
+
     def test_public_binding_pins_profile_and_retains_live_reuse_on_drift(self):
+        self.check_binding(one_shot=False)
+
+    def check_binding(self, *, one_shot, other_conversation=False):
         import contextlib
         import io
         from codex_wake.a2a_identity import RuntimeIdentity
@@ -136,12 +175,39 @@ class LiveWakeRestoreTests(unittest.TestCase):
             operator = Principal('local-operator', 'operator')
             owner = WakeControls(root, principal=operator, codex_path=sys.executable,
                                  endpoint='unix:///fixture')
-            with patch('codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[])):
-                saved = owner.execute('wakes.schedules.register', {'request': request(session_mode='reopen_live')})
-            self.assertEqual(saved['restoration']['status'], 'blocked')
-            self.assertTrue(saved['persistence']['saved'])
-            self.assertFalse(saved['armed'])
-            self.assertFalse(saved['delivery']['uncertain'])
+            if one_shot:
+                from test_wake_session_modes import CLOCK
+                recipient = '22222222-2222-4222-8222-222222222222' if other_conversation else THREAD
+                command = ['--wake-root', str(root), 'native', 'file', '--json',
+                           '--session-mode', 'reopen_live', '--observation-policy', 'until_event_or_cancel',
+                           '--wake-lifetime', 'persistent', '--idempotency-key', 'restore-file',
+                           '--codex-path', sys.executable, '--endpoint', 'unix:///fixture',
+                           recipient, str(root / 'done'), '--', 'check']
+                def register():
+                    out = io.StringIO()
+                    with (patch('codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[])),
+                          patch('codex_wake.native_clock.snapshot', return_value=CLOCK),
+                          patch('codex_wake.native_protocol.native_request',
+                                return_value={'thread': dict(thread, id=recipient, status={'type':'notLoaded'})}),
+                          patch('codex_wake.signal_records.probe_managed_reader_capability') as reader,
+                          patch('codex_wake.monitor.read_monitor_health', return_value=dict(mode='loop',
+                              reader_capabilities=['wake_session_modes_v1','native_file_until_event_v1'])),
+                          contextlib.redirect_stdout(out)):
+                        reader.return_value.schema_versions = [8]
+                        self.assertEqual(run(command), 0)
+                    return json.loads(out.getvalue())
+                saved = register()
+                self.assertEqual(saved['harness']['reason'], 'live_restore_configuration_required')
+                selector = ['--wake-id', saved['id']]
+            else:
+                with patch('codex_wake.sessions.observe', return_value=dict(complete=True, sessions=[])):
+                    saved = owner.execute('wakes.schedules.register', {'request': request(session_mode='reopen_live')})
+                self.assertEqual(saved['restoration']['status'], 'blocked')
+                self.assertTrue(saved['persistence']['saved'])
+                self.assertFalse(saved['armed'])
+                self.assertFalse(saved['delivery']['uncertain'])
+
+                selector = [saved['id']]
 
             attachment = dict(socket=socket, pane_id='%7', pane_current_path=str(root),
                 session_name='work', window_name='qualified', window_index=1,
@@ -157,13 +223,18 @@ class LiveWakeRestoreTests(unittest.TestCase):
                 endpoint.server_metadata = metadata
                 endpoint.read_thread.return_value = thread
                 self.assertEqual(run(['--wake-root', str(root), 'schedules', 'bind-restoration',
-                    saved['id'], '--profiles', str(profiles), '--profile', 'saved',
+                    *selector, '--profiles', str(profiles), '--profile', 'saved',
                     '--managed-agent-id', agent['managed_agent_id']]), 0)
             bound = json.loads(output.getvalue())['restoration']
             self.assertEqual(bound['status'], 'configured')
             self.assertEqual(bound['profile'], 'saved')
             self.assertEqual(bound['account']['name'], 'saved-account')
             self.assertEqual(bound['account']['provider_identity'], 'not_required_for_stored_session')
+            if one_shot:
+                ready = register()
+                self.assertEqual(ready['id'], saved['id'])
+                self.assertTrue(ready['armed'], ready.get('harness'))
+                return
             # Host-side schedule admission had no ambient tmux or live attachment.
             from unittest.mock import Mock
             from codex_wake.runtime_delivery import RuntimeObservation, RuntimeRecipient

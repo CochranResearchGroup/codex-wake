@@ -279,6 +279,11 @@ does not override a permission denial or replay an expired occurrence.
 One planned execution arising from a recurring schedule, distinct from attempts
 to deliver or execute that occurrence.
 
+**Live restoration binding**:
+An operator-verified association between an exact managed conversation and
+a host resume profile. A pending native wake or recurring schedule identifies
+the conversation. Binding does not launch a tab or grant delivery permission.
+
 **Wake durability**:
 The interruptions or owner lifecycles a retained wake is required to survive.
 Durability is separate from its deadline and delivery outcome.
