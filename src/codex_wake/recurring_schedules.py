@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import math
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID
@@ -274,6 +275,30 @@ class ScheduleStore:
                     item['state'] = 'cancelled'
                     changed = True
         return changed
+
+    def bind_intent_restoration(self, identifier, *, profiles, managed_agent_id, profile, principal):
+        from .native_intents import valid_record
+        from .records import find_active_native_record
+        from .wake_live_restore import LiveWakeRestorer
+        if principal is None or principal.role != 'operator':
+            raise WakeError('live_restore_operator_required')
+        if not re.fullmatch(r'wake_intent_[0-9a-f]{32}', identifier):
+            raise WakeError('invalid_native_wake_id')
+        with WakeLifecycleLock(self.root, identifier):
+            found = find_active_native_record(self.root, identifier)
+            record = found.record
+            if (found.path != self.root / 'pending' / (identifier + '.json')
+                    or record.get('status') != 'pending' or not valid_record(record)
+                    or record['scheduling_intent']['canonical_root'] != str(self.root.resolve())):
+                raise WakeError('live_restore_pending_intent_required')
+            target = record['target']
+            restorer = LiveWakeRestorer(self.root)
+            def recheck():
+                if find_active_native_record(self.root, identifier) != found:
+                    raise WakeError('live_restore_intent_changed')
+            restorer.bind(target, profiles=profiles, managed_agent_id=managed_agent_id,
+                          profile=profile, authorize=recheck)
+            return dict(id=identifier, restoration=restorer.inspect(target))
 
     def bind_restoration(self, identifier, *, profiles, managed_agent_id, profile, principal, authorize=None):
         from .wake_live_restore import LiveWakeRestorer
