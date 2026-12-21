@@ -279,9 +279,14 @@ does not override a permission denial or replay an expired occurrence.
 One planned execution arising from a recurring schedule, distinct from attempts
 to deliver or execute that occurrence.
 
+**Session self-enrollment**:
+A session establishes its verified identity with Wake automatically when reliable
+conversation evidence becomes available. Enrollment
+alone grants no permission to launch a tab, deliver a wake or supervise a task.
+
 **Live restoration binding**:
-An operator-verified association between an exact managed conversation and
-a host resume profile. A pending native wake or recurring schedule identifies
+A verified association between an exact managed conversation and a host resume
+profile. A pending native wake or recurring schedule identifies
 the conversation. Binding does not launch a tab or grant delivery permission.
 
 **Wake durability**:
