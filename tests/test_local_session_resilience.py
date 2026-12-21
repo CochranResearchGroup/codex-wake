@@ -29,7 +29,7 @@ def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observatio
         os.environ.pop('TMUX',None);os.environ['TMUX_TMPDIR']=directory
         root=Path(directory);home=root/'home';home.mkdir();endpoint='unix://'+str(root/'native.sock')
         accepted=threading.Event();finish=threading.Event();drop=threading.Event()
-        state=dict(starts=[],interrupts=[],finish=finish,drop=drop,accepted=accepted,status='inProgress')
+        state=dict(delta_sent=threading.Event(),starts=[],interrupts=[],finish=finish,drop=drop,accepted=accepted,status='inProgress')
         ack=threading.Event();observation=threading.Event();release_observation=threading.Event()
         if not hold_ack:ack.set()
         if not hold_observation:release_observation.set()
@@ -48,7 +48,7 @@ def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observatio
                         if accepted.is_set() and thread=='one':
                             request=state['starts'][0]
                             user=dict(type='userMessage',id='question',content=request['input'])
-                            if echo_id:user['clientId']=request.get('clientUserMessageId')
+                            if state.get('echo_id',echo_id):user['clientId']=request.get('clientUserMessageId')
                             items=[user]
                             if finish.is_set():items += [dict(type='agentMessage',id='comment',phase='commentary',text='Working'),dict(type='agentMessage',id='answer',phase='final_answer',text='Retained answer')]
                         turn=dict(id='owned-turn',status=state['status'] if finish.is_set() else 'inProgress',items=items)
@@ -75,6 +75,7 @@ def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observatio
                         def event(kind,**body):ws.send(json.dumps(dict(method=kind,params=dict(threadId='one',turnId='owned-turn',**body))))
                         event('turn/started',turn={'id':'owned-turn','status':'inProgress'})
                         event('item/agentMessage/delta',itemId='answer',delta='Retained ')
+                        state['delta_sent'].set()
                         deadline=time.monotonic()+15
                         while not finish.wait(.01) and not drop.is_set() and time.monotonic()<deadline:pass
                         if drop.is_set():return
@@ -96,6 +97,19 @@ def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observatio
 def submit(state,key='intent'):
     value=state['owner'].prompt('thread:one','Bounded fixture prompt',key,endpoint=state['endpoint'])
     record=value['result']['operation'];state['operations'].append(record['operation_id']);return record
+
+
+def wait_for_acceptance(state, prompting):
+    # Discovery precedes the collector's own acknowledgement deadline. Stop
+    # immediately on a caller failure instead of hiding it behind an event wait.
+    deadline=time.monotonic()+30
+    while not state['accepted'].wait(.05):
+        if state['accepted'].is_set():return
+        if prompting.done():
+            record=prompting.result()
+            raise AssertionError(f"prompt returned before turn/start: {record['phase']} {record.get('reason')}")
+        if time.monotonic()>=deadline:
+            raise AssertionError('no turn/start during fixture setup')
 
 
 class SessionResilienceTests(unittest.TestCase):
@@ -312,19 +326,38 @@ class SessionResilienceTests(unittest.TestCase):
             self.assertEqual(state['interrupts'],[{'threadId':'one','turnId':'owned-turn'}])
             self.assertEqual(len(state['starts']),1)
 
+    def test_restart_recovers_final_only_after_unique_echo(self):
+        with peer(lost_ack=True,echo_id=False) as state:
+            identifier=submit(state)['operation_id']
+            restarted=LocalSessionControl(state['root'])
+            pending=restarted.output(identifier)
+            self.assertEqual(pending['phase'],'uncertain')
+            self.assertFalse(pending['terminal'])
+            state['status']='completed'
+            state['finish'].set()
+            self.assertFalse(restarted.output(identifier)['terminal'])
+            state['echo_id']=True
+            final=restarted.output(identifier)
+            self.assertEqual(final['text'],'Retained answer')
+            self.assertEqual(final['turn_id'],'owned-turn')
+            self.assertEqual(final['execution'],'completed')
+            self.assertEqual(len(state['starts']),1)
+            self.assertEqual(state['interrupts'],[])
+
     def test_late_ack_survives_an_older_unqualified_observation(self):
         with peer(echo_id=False,hold_ack=True,hold_observation=True) as state, ThreadPoolExecutor(2) as pool:
             prompting=pool.submit(submit,state)
-            self.assertTrue(state['accepted'].wait(5))
+            wait_for_acceptance(state,prompting)
             identifier=state['starts'][0]['clientUserMessageId']
             observing=pool.submit(state['owner'].result,identifier)
-            self.assertTrue(state['observation'].wait(5))
+            self.assertTrue(state['observation'].wait(10))
             state['ack'].set();accepted=prompting.result(10)
             self.assertEqual(accepted['result']['turn_id'],'owned-turn')
             state['release_observation'].set()
             result=observing.result(10)['result']['operation']
             self.assertEqual(result['result']['turn_id'],'owned-turn')
             self.assertEqual(result['phase'],'waiting')
+            self.assertEqual(len(state['starts']),1)
             state['status']='completed';state['finish'].set()
             terminal=state['owner'].output(identifier,timeout=3)
             self.assertTrue(terminal['terminal']);self.assertEqual(terminal['execution'],'completed')
@@ -332,19 +365,31 @@ class SessionResilienceTests(unittest.TestCase):
     def test_disconnected_stream_retains_cursor_and_late_final_without_cancelling(self):
         with peer() as state:
             record=submit(state);identifier=record['operation_id']
-            page=state['owner'].output(identifier,mode='stream',timeout=3);deadline=time.monotonic()+3
-            while not page['text'] and time.monotonic()<deadline:page=state['owner'].output(identifier,mode='stream',cursor=page['next_cursor'],timeout=1)
+            self.assertEqual(record['result']['turn_id'],'owned-turn')
+            self.assertTrue(state['delta_sent'].wait(3))
+            # A page containing only turn/started advances the cursor too.
+            cursor=0
+            deadline=time.monotonic()+3
+            while True:
+                page=state['owner'].output(identifier,mode='stream',cursor=cursor,timeout=1)
+                cursor=page['next_cursor']
+                if page['text']:break
+                self.assertEqual(page['retention']['status'],'collecting',page)
+                self.assertLess(time.monotonic(),deadline,page)
             self.assertEqual(page['text'],'Retained ')
-            cursor=page['next_cursor'];state['drop'].set();deadline=time.monotonic()+3
-            while TurnEvents(state['root']).state(identifier)['status']!='uncertain' and time.monotonic()<deadline:time.sleep(.01)
-            pending=state['owner'].output(identifier,mode='final',timeout=0)
+            state['drop'].set()
+            restarted=LocalSessionControl(state['root'])
+            pending=restarted.output(identifier,mode='final',timeout=3)
+            self.assertEqual(pending['retention']['status'],'uncertain')
             self.assertFalse(pending['terminal']);self.assertFalse(pending['wait']['ends_work'])
             self.assertEqual(state['interrupts'],[])
             state['status']='completed';state['finish'].set()
-            late=LocalSessionControl(state['root']).output(identifier,mode='final',timeout=1)
+            late=restarted.output(identifier,mode='final',cursor=cursor,timeout=1)
             self.assertEqual(late['text'],'Retained answer')
             self.assertEqual(late['execution'],'completed')
-            tail=state['owner'].output(identifier,mode='transcript',cursor=cursor)
+            self.assertEqual(late['turn_id'],'owned-turn')
+            self.assertEqual(late['next_cursor'],cursor)
+            tail=restarted.output(identifier,mode='transcript',cursor=cursor)
             self.assertEqual(tail['events'],[]);self.assertFalse(tail['retention']['history_complete'])
             Path(state['endpoint'][7:]).unlink()
             cached=state['owner'].result(identifier)['result']['operation']

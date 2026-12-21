@@ -151,8 +151,9 @@ class LocalSessionControl:
                 expired=True
                 page=store.read(operation_id,cursor,limit);terminal=record['phase']=='terminal'
                 break
-            if store.state(operation_id)['status']=='uncertain' and record.get('result') and record['phase']!='terminal':
-                # Read-only terminal reconciliation cannot reconstruct missing live events.
+            if store.state(operation_id)['status']=='uncertain' and record['phase']!='terminal':
+                # A lost acknowledgement may leave no handle. Only result() can
+                # bind a unique native echo. Missing stream events stay missing.
                 self.result(operation_id)
                 record=self.runtime._load(operation_id)
             page=store.read(operation_id,cursor,limit)
