@@ -21,3 +21,16 @@ caller authorization gates remain strict. An interrupt acknowledgement means
 requested; rejection, disconnect or fuse cutoff remains uncertain without replay.
 Terminal native evidence is separate, and this path neither pauses goals nor
 establishes autonomous-goal containment or installed Native acceptance.
+
+## Delivery resilience
+
+Before closing or releasing a delivery change, exercise the affected failure
+path through the public interface. Interrupt it, restart and inspect the
+recipient and durable state. Check the original deadline, ownership and
+cancellation. Verify each eligible occurrence reached the intended recipient
+once. An ambiguous submission must remain held until reconciled.
+
+Use the existing runbook for commands, revision, observed outcomes and gaps.
+Resolve unexplained failures, including intermittent ones. A queue receipt
+proves submission only. Claim execution, completion or reboot recovery only
+when observed directly.

@@ -1,6 +1,45 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: P298-928
+    owner: worker928 / ecochran76
+    objective: Unattended startup and interrupted polls
+    work_items: ['#918', '#928']
+    plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
+    branch: fix/p298-928
+    target: feat/p298
+    plan_state: IN_PROGRESS
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-21
+    disposition: PR 925, disposable resources only. Primary coordinates shared tests.
+  - id: P298-927
+    owner: worker927 / ecochran76
+    objective: Cancellation and revocation
+    work_items: ['#918', '#927']
+    plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
+    branch: fix/p298-927
+    target: feat/p298
+    plan_state: IN_PROGRESS
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: ['P298-926']
+    updated_at: 2026-12-21
+    disposition: PR 925, disposable resources only. Primary coordinates shared tests.
+  - id: P298-926
+    owner: primary / ecochran76
+    objective: Interrupted delivery and retained output
+    work_items: ['#918', '#926']
+    plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
+    branch: feat/p298
+    target: main
+    plan_state: IN_PROGRESS
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: ['P298-927']
+    updated_at: 2026-12-21
+    disposition: PR 925, disposable resources only. Primary coordinates shared tests.
   - id: P298-919
     owner: primary / ecochran76
     objective: First verified operator turn

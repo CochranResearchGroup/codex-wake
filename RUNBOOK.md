@@ -1,3 +1,28 @@
+## P298 | Recovery follow-up tickets
+
+Published #926, #927 and #928 under #918 by text reference. Verified the
+three new native blockers on #924 and retained its existing completed
+prerequisites. Updated #924 with unattended Windows reboot acceptance.
+No runtime actions authorized by publication.
+
+## P298 | Qualification reopened after closure
+
+Verified #924 and #918 reopened on GitHub. The five implementation tickets
+remain closed. The operator expanded acceptance to cover delivery resilience
+and controlled reboot evidence. No reboot, installation or live test ran.
+Plan 0298 now uses direct recovery evidence and the existing runbook.
+The proposed report checker, run quota and per-gap ticket requirement were
+removed. Monitoring expansion and latency targets are outside this cleanup.
+
+Local edits on ed430b56 share the declared terminal workspace check.
+PYTHONPATH=src:tests python -B tests/run_unit_tests.py test_automatic_restoration
+test_wake_live_restore test_live_recovery_acceptance passed 36 cases with
+Python 3.12 and isolated state. An initial stale observation prompted a
+controlled fixture clock. Two runs leaked a disposable tmux server each.
+Both were retired. The final run cleaned up before removing the socket
+directory and left no matching processes. Ruff F821/F822/F823, policy wiring
+and git diff --check passed. Earlier resilience failures remain open.
+
 ## 2026-12-20 | LOCAL-P298 implementation and verification
 
 GitHub reported #919–924 and parent #918 closed as completed. Primary owned

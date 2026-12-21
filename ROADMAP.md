@@ -2,10 +2,10 @@
 
 ## P298 | Automatic enrollment and live wake setup
 
-Spec #918 and tickets #919–924 closed on the integration branch in PR #925.
+Spec #918 and #924 reopened for delivery resilience. #919–923 remain closed.
 First-turn enrollment, Wake creation and resume share managed identity.
-A verified live request prepares recovery under Plan 0264. Deployment and
-reboot qualification remain outside P298. Related issue #742 is unchanged.
+A verified live request prepares recovery under Plan 0264. PR #925 remains in draft.
+Real reboot qualification requires separate authorization. Related issue #742 is unchanged.
 See docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md.
 
 ## P294 | Reclaimed tab keeps the conversation title
