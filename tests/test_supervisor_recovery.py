@@ -129,6 +129,28 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(self.tick()['status'], 'idle')
         self.assertFalse(self.calls)
 
+    def test_one_shot_only_root_authorizes_restart_until_cancelled(self):
+        from codex_wake.records import build_record, write_record
+        from codex_wake.supervisor import enroll_root, unenroll_root
+
+        unenroll_root(registry_dir=self.config.registry_dir, root_id='one')
+        root = self.root.parent / 'one-shot'
+        enroll_root(wake_root=root, registry_dir=self.config.registry_dir,
+                    root_id='file', now=datetime(2020, 1, 1, tzinfo=UTC))
+        now = datetime.fromtimestamp(self.now, UTC)
+        record = build_record(predicate=dict(type='file_exists', path=str(root / 'done')),
+                              target=dict(transport='tmux'), prompt='Check', cwd=root, now=now)
+        write_record(root, record)
+        self.assertEqual(self.tick()['status'], 'suspect')
+        result = self.tick()
+        self.assertEqual(result['status'], 'recovering')
+        self.assertEqual(len(self.calls), 1)
+
+        from codex_wake.records import cancel_record
+        cancel_record(root, record['id'], now=now)
+        self.assertEqual(self.tick()['status'], 'idle')
+        self.assertEqual(len(self.calls), 1)
+
     def test_restart_failure_consumes_bounded_attempt(self):
         self.runner.run = lambda *a, **k: (_ for _ in ()).throw(OSError('systemctl unavailable'))
         self.tick()

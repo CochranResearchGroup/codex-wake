@@ -565,6 +565,12 @@ def supervisor_poll_once(
 
 
 def supervisor_run_loop(config: SupervisorConfig, *, once: bool = False, dispatch: bool = True) -> int:
+    if dispatch:
+        from .supervisor_recovery import startup_hold_reason
+        reason = startup_hold_reason(config)
+        if reason:
+            print(f"supervisor startup held: {reason}", flush=True)
+            return 0
     if once:
         results = supervisor_poll_once(config, mode="once", dispatch=dispatch)
         for item in results:

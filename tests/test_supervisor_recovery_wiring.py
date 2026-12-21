@@ -143,6 +143,29 @@ class IntentSafety(unittest.TestCase):
             with self.assertRaises(WakeError):stop_supervisor(config,manager)
             self.assertIn(['systemctl','--user','disable','--now',config.name],manager.calls)
 
+    def test_stale_startup_activation_respects_persisted_stop(self):
+        import contextlib
+        import io
+        import sys
+
+        from codex_wake.cli import run
+        from codex_wake.supervisor import enroll_root
+        from codex_wake.supervisor_recovery import set_recovery_intent
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root, registry, state = base / 'wake', base / 'registry', base / 'supervisor'
+            enroll_root(wake_root=root, registry_dir=registry, root_id='fixture')
+            config = build_supervisor_config(state_dir=state, validate_executable=False)
+            set_recovery_intent(config, mode='stopped')
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(run(['--wake-root', str(root), 'supervisor', 'run', '--once',
+                    '--registry-dir', str(registry), '--state-dir', str(state),
+                    '--codex-wake-path', sys.executable]), 0)
+            self.assertIn('explicit_stop', output.getvalue())
+            self.assertFalse((base / 'monitors').exists())
+
     def test_maintenance_does_not_rearm_explicit_stop(self):
         from codex_wake.supervisor_recovery import set_recovery_intent,recovery_status
         from codex_wake.records import WakeError

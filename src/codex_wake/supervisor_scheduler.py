@@ -11,6 +11,7 @@ import re
 import time
 import threading
 import uuid
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -111,12 +112,13 @@ def recover_interrupted_root(config: SupervisorConfig, entry: dict[str, Any]) ->
     """Transfer a supervisor hold under poll custody, reporting temporary contention."""
     from .monitor_ownership import MonitorOwnership
     from .records import ACTIVE_STATUS_DIRS, classify_record, WakePath
+    from .wake_control import _lock
 
     root = Path(entry['wake_root']).expanduser().resolve()
     marker = root / 'monitor-reconciliation.json'
     if not marker.is_file() or marker.is_symlink():
         return
-    with MonitorOwnership(root) as owner:
+    with MonitorOwnership(root) as owner, ExitStack() as locks:
         if not owner.acquired:
             return 'owner_busy'
         task = json.loads(marker.read_text())
@@ -135,6 +137,11 @@ def recover_interrupted_root(config: SupervisorConfig, entry: dict[str, Any]) ->
             admission = json.loads(pending.read_text())
             if not isinstance(admission, dict) or admission.get('token') != token:
                 return
+        try:
+            # Legacy hold writes share the same effect custody as cancellation.
+            locks.enter_context(_lock(root, 'effects.lock', fcntl.LOCK_SH | fcntl.LOCK_NB))
+        except BlockingIOError:
+            return 'owner_busy'
         # A lifecycle entry that cannot be safely inspected is not evidence
         # that work stayed pending. In particular, never open a FIFO here.
         if any(path.is_symlink() or not path.is_file()
@@ -185,7 +192,7 @@ class SupervisorScheduler:
         self._closed = False
         self._entries: list[dict[str, Any]] = []
         self._refresh_at = 0.0
-        self._startup_recovery: set[str] = set()
+        self._recovery_roots: set[str] = set()
         self._poll_timings: dict[str, Any] = {}
         self._timings_dirty = False
         self._next_timing_write = 0.0
@@ -210,18 +217,18 @@ class SupervisorScheduler:
             self._flush_poll_timings(time.monotonic())
             for entry in iter_registry_entries(self.config.registry_dir):
                 if entry.get('enabled') and entry.get('wake_root'):
-                    self._recover_startup_entry(entry)
+                    self._recover_entry(entry)
         except Exception:
             self.close()
             raise
         return self
 
-    def _recover_startup_entry(self, entry: dict[str, Any]) -> None:
+    def _recover_entry(self, entry: dict[str, Any]) -> None:
         root_id = entry['root_id']
-        self._startup_recovery.discard(root_id)
+        self._recovery_roots.discard(root_id)
         try:
             if recover_interrupted_root(self.config, entry) == 'owner_busy':
-                self._startup_recovery.add(root_id)
+                self._recovery_roots.add(root_id)
         except (OSError, RuntimeError, TypeError, ValueError, WakeError):
             # Unreadable evidence keeps the original marker for this root.
             return
@@ -295,6 +302,8 @@ class SupervisorScheduler:
         self._record_poll_timing(task, 'uncertain', elapsed=time.monotonic() - worker.started)
         self._journal(task).unlink(missing_ok=True)
         self._retire(worker)
+        self._recovery_roots.add(task['root_id'])
+        self.next_due[task['key']] = time.monotonic() + task['interval']
         return {'root_id': task['root_id'], 'wake_root': task['wake_root'],
                 'ok': False, 'activity': True, 'error': reason,
                 'reconciliation_token': task['token']}
@@ -319,6 +328,7 @@ class SupervisorScheduler:
                 if not result['ok'] and self.dispatch:
                     _hold(task, 'poll_failed_with_possible_effects')
                     result['reconciliation_token'] = task['token']
+                    self._recovery_roots.add(task['root_id'])
                 self._journal(task).unlink(missing_ok=True)
                 result['poll_wall_seconds'] = now - worker.started
                 self._record_worker_result(task, result, result['poll_wall_seconds'])
@@ -340,10 +350,7 @@ class SupervisorScheduler:
                 del self._poll_timings[removed_id]
                 self._timings_dirty = True
             self._refresh_at = now + min(self.config.interval, 1.0)
-            for entry in self._entries:
-                if (entry.get('root_id') in self._startup_recovery
-                        and entry.get('enabled') and entry.get('wake_root')):
-                    self._recover_startup_entry(entry)
+            self._recovery_roots.intersection_update(registered)
         busy = {w.task['key'] for w in self.workers if w.task}
         due: dict[str, dict[str, Any]] = {}
         for entry in self._entries:
@@ -364,6 +371,11 @@ class SupervisorScheduler:
                 continue
             if key in busy or key in due or now < self.next_due.get(key, 0):
                 continue
+            if entry['root_id'] in self._recovery_roots:
+                self._recover_entry(entry)
+                if entry['root_id'] in self._recovery_roots:
+                    self.next_due[key] = now + min(self.config.interval, 1.0)
+                    continue
             from .monitor_ownership import reconciliation_required
             if reconciliation_required(Path(root)):
                 continue
