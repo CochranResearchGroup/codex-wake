@@ -1,16 +1,19 @@
 """Disposable tmux and native protocol peer, no real account or provider."""
 from contextlib import redirect_stdout
+from datetime import UTC, datetime
 from io import StringIO
 import json
 import os
 from pathlib import Path
 import shlex
+import signal
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -35,6 +38,8 @@ if args[0] == 'queue':
     message = args[args.index('--message')+1]
     with (root/'input').open('a') as stream:
         print(json.dumps([thread, message]), file=stream)
+    if (root/'withhold-ack').exists():
+        signal.pause()
     print('Queued message 20000000-0000-4000-a000-000000000001 for thread ' + thread + '.')
 else:
     assert args[0] == 'resume'
@@ -143,6 +148,66 @@ class LiveRecoveryAcceptance(unittest.TestCase):
         subprocess.run([sys.executable, '-B','-c',POLL,str(self.root),json.dumps(self.clock)],
                        check=True, timeout=60)
 
+    def boot_supervisor(self):
+        from tests.stable_time_fixture import stable_time_fixture
+        from codex_wake.monitor import monitor_health_path
+        from codex_wake.supervisor import build_supervisor_config, enroll_root, render_supervisor_unit
+        from codex_wake.supervisor_recovery import recovery_tick
+
+        origin = datetime.fromtimestamp(self.clock['utc']['lower'], UTC)
+        clock_config = self.enterContext(stable_time_fixture(utc_origin=origin))
+        cli = self.base / 'wake-cli'
+        cli.write_text('#!/bin/sh\nexec ' + shlex.quote(sys.executable)
+                       + ' -B -m codex_wake.entrypoint "$@"\n')
+        cli.chmod(0o700)
+        config = build_supervisor_config(codex_wake_path=str(cli), interval=0.2,
+            registry_dir=self.base / 'registry', state_dir=self.base / 'supervisor')
+        enroll_root(wake_root=self.root, registry_dir=config.registry_dir, root_id='fixture',
+                    now=origin)
+        inflight = config.state_dir / 'inflight'
+        inflight.mkdir(parents=True)
+        (inflight / 'previous.json').write_text(json.dumps({
+            'root_id': 'fixture', 'wake_root': str(self.root), 'token': 'boot-interrupted',
+            'recovery_schema': 1,
+        }))
+        command = next(line.split('=', 1)[1] for line in render_supervisor_unit(config).splitlines()
+                       if line.startswith('ExecStart='))
+        log = self.enterContext((self.base / 'supervisor.log').open('w'))
+
+        def activate():
+            process = subprocess.Popen(shlex.split(command), stdin=subprocess.DEVNULL,
+                stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                env=dict(os.environ, CODEX_WAKE_STABLE_TIME_CONFIG=str(clock_config)))
+            def stop():
+                if process.poll() is None:
+                    process.terminate()
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait(timeout=5)
+            self.addCleanup(stop)
+            return process
+
+        started = []
+        def restart(argv, *, check=True):
+            self.assertEqual(argv, ['systemctl', '--user', 'restart', config.name])
+            started.append(activate())
+            return subprocess.CompletedProcess(argv, 0, '', '')
+
+        manager = SimpleNamespace(run=restart)
+        now = origin.timestamp()
+        with patch('codex_wake.measurements.utc_bounds', return_value=(now, now)):
+            result = recovery_tick(config, runner=manager)
+            self.assertEqual(result['status'], 'suspect', result)
+        with patch('codex_wake.measurements.utc_bounds', return_value=(now+60, now+60)):
+            result = recovery_tick(config, runner=manager)
+            self.assertEqual(result['status'], 'recovering', result)
+            self.assertNotIn('restart_error', result)
+        process, = started
+        return config, process, activate, monitor_health_path(
+            self.root, config.state_dir.parent / 'monitors')
+
     def register(self, recurring):
         if recurring:
             owner = WakeControls(self.root, principal=self.principal, codex_path=str(self.client),
@@ -170,10 +235,25 @@ class LiveRecoveryAcceptance(unittest.TestCase):
             self.tmux('kill-server')
         self.wait_for(lambda: not self.loaded())
         (self.base/'done').touch()
-        self.poll()
+        config, process, activate, health = self.boot_supervisor()
+
+        def submitted():
+            return any(item.record['status'] == 'submitted'
+                       for item in all_records(self.root, include_archive=True))
+
+        self.wait_for(submitted)
         found, = all_records(self.root, include_archive=True)
-        self.assertEqual(found.record['status'], 'submitted', found.record.get('policy_outcome'))
-        self.poll()
+        self.wait_for(health.exists)
+        receipt = config.state_dir / 'reconciled' / 'boot-interrupted.json'
+        self.assertEqual(json.loads(receipt.read_text())['recovery'], 'record_scoped')
+        process.terminate()
+        self.assertEqual(process.wait(timeout=5), 0)
+        previous = json.loads(health.read_text())['checked_at']
+        activate()
+        self.wait_for(lambda: json.loads(health.read_text())['checked_at'] != previous)
+        self.assertEqual(json.loads(health.read_text())['source'], 'supervisor')
+        retained, = all_records(self.root, include_archive=True)
+        self.assertEqual(retained.record['native_delivery'], found.record['native_delivery'])
         lines = (self.base/'clients').read_text().splitlines()
         self.assertEqual([line.split()[1] for line in lines], [THREAD, THREAD])
         agent, = ManagedInventory(self.root).inspect()['agents']
@@ -198,6 +278,42 @@ class LiveRecoveryAcceptance(unittest.TestCase):
 
     def test_closed_tab(self):
         self.exercise(True)
+
+    def test_interruption_during_acknowledgement_holds_original_submission(self):
+        self.register(False)
+        (self.base / 'done').touch()
+        (self.base / 'withhold-ack').touch()
+        config, process, activate, health = self.boot_supervisor()
+        received = self.base / 'input'
+        self.wait_for(lambda: received.exists() and received.read_text().endswith('\n'))
+        original, = all_records(self.root)
+        self.assertEqual(original.record['native_delivery']['state'], 'uncertain')
+        admission_path, = (config.state_dir / 'inflight').glob('*.json')
+        admission = json.loads(admission_path.read_text())
+        os.killpg(process.pid, signal.SIGKILL)
+        self.assertEqual(process.wait(timeout=5), -signal.SIGKILL)
+        (self.base / 'withhold-ack').unlink()
+
+        activate()
+        self.wait_for(health.exists)
+
+        def unresolved():
+            item, = all_records(self.root)
+            return item.record['native_delivery'].get('reconciliation', {}).get('state') == 'unresolved'
+
+        self.wait_for(unresolved)
+        retained, = all_records(self.root)
+        receipt = config.state_dir / 'reconciled' / (admission['token'] + '.json')
+        self.assertEqual(json.loads(receipt.read_text())['recovery'], 'record_scoped')
+        self.assertEqual(retained.record['id'], original.record['id'])
+        self.assertEqual(retained.record['scheduling_intent'], original.record['scheduling_intent'])
+        delivery = retained.record['native_delivery']
+        self.assertEqual(delivery['state'], 'uncertain')
+        self.assertEqual(delivery['submission_id'], original.record['native_delivery']['submission_id'])
+        entry, = (self.base / 'input').read_text().splitlines()
+        recipient, prompt = json.loads(entry)
+        self.assertEqual(recipient, THREAD)
+        self.assertIn('WAKE_NATIVE_SUBMISSION_ID=' + delivery['submission_id'], prompt)
 
     def test_moved_live_tab_is_reused(self):
         self.register(False)
