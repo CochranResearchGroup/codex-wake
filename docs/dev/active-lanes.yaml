@@ -1,6 +1,45 @@
 schema_version: 1
 work_item_tracking: required
 lanes:
+  - id: P298-919
+    owner: primary / ecochran76
+    objective: First verified operator turn
+    work_items: ['#918', '#919']
+    plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
+    branch: feat/p298-919
+    target: feat/p298
+    plan_state: OPEN
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-20
+    disposition: Concurrent P298 implementation. Primary owns integration.
+  - id: P298-920
+    owner: creation / ecochran76
+    objective: Enrollment before initial assignment
+    work_items: ['#918', '#920']
+    plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
+    branch: feat/p298-920
+    target: feat/p298
+    plan_state: OPEN
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-20
+    disposition: Concurrent P298 implementation. Primary owns integration.
+  - id: P298-921
+    owner: resume / ecochran76
+    objective: Verified attachment refresh
+    work_items: ['#918', '#921']
+    plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
+    branch: feat/p298-921
+    target: feat/p298
+    plan_state: OPEN
+    custody_state: ACTIVE_WORKTREE
+    dependencies: []
+    overlaps: []
+    updated_at: 2026-12-20
+    disposition: Concurrent P298 implementation. Primary owns integration.
   - id: MCP-CATALOG-P295
     owner: primary / ecochran76
     objective: Small MCP startup surface with a browsable operation catalogue and server instructions
