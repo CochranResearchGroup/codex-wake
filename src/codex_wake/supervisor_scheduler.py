@@ -108,10 +108,72 @@ def reconcile_root(config: SupervisorConfig, root_id: str, *, expected_token: st
         hold.unlink()
 
 
+def _interrupted_task(config, entry, root):
+    marker = root / 'monitor-reconciliation.json'
+    if not marker.is_file() or marker.is_symlink():
+        return
+    task = json.loads(marker.read_text())
+    if not isinstance(task, dict) or type(task.get('recovery_schema')) is not int or task['recovery_schema'] != 1:
+        return
+    token = task.get('token')
+    if (not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', token)
+            or task.get('root_id') != entry['root_id'] or task.get('wake_root') != str(root)
+            or task.get('reason') not in ('supervisor_stopped_with_inflight_poll',
+                'coordinator_restarted_with_inflight_poll', 'poll_failed_with_possible_effects',
+                'worker_admission_outcome_unknown', 'worker_exited_with_inflight_poll',
+                'poll_timeout_outcome_unknown')):
+        return
+    pending = config.state_dir / 'inflight' / (_key(str(root)) + '.json')
+    if pending.exists() or pending.is_symlink():
+        if pending.is_symlink() or not pending.is_file():
+            return
+        admission = json.loads(pending.read_text())
+        if (not isinstance(admission, dict) or admission.get('token') != token
+                or admission.get('root_id') != task['root_id'] or admission.get('wake_root') != task['wake_root']
+                or type(admission.get('recovery_schema')) is not int or admission['recovery_schema'] != 1):
+            return
+    return task, marker, pending
+
+
+def _interrupted_records(root):
+    from .records import ACTIVE_STATUS_DIRS, classify_record, WakePath
+
+    # A lifecycle entry that cannot be safely inspected is not evidence that
+    # work stayed pending. In particular, never open a FIFO here.
+    if any(path.is_symlink() or not path.is_file()
+           for status in ACTIVE_STATUS_DIRS for path in (root / status).glob('*.json')):
+        return
+    legacy = []
+    for path in (root / 'firing').glob('*.json'):
+        record = json.loads(path.read_text())
+        if not isinstance(record, dict) or record.get('status') != 'firing' or record.get('id') != path.stem:
+            return
+        classification = classify_record(record)
+        if classification == 'hold':
+            return
+        if classification not in ('native_intent_v6', 'runtime_intent_v7'):
+            if any((root / status / path.name).exists() for status in ACTIVE_STATUS_DIRS if status != 'firing'):
+                return
+            if record.get('target', {}).get('transport') == 'native':
+                if record.get('native_delivery', {}).get('state') not in ('uncertain', 'accepted'):
+                    return
+                continue
+            legacy.append(WakePath(path, record))
+    return legacy
+
+
+def interrupted_root_restartable(config: SupervisorConfig, entry: dict[str, Any]) -> bool:
+    """Qualify restart demand without taking ownership or advancing any record."""
+    root = Path(entry['wake_root']).expanduser().resolve()
+    try:
+        return _interrupted_task(config, entry, root) is not None and _interrupted_records(root) is not None
+    except (OSError, RuntimeError, TypeError, ValueError, WakeError):
+        return False
+
+
 def recover_interrupted_root(config: SupervisorConfig, entry: dict[str, Any]) -> Literal['owner_busy'] | None:
     """Transfer a supervisor hold under poll custody, reporting temporary contention."""
     from .monitor_ownership import MonitorOwnership
-    from .records import ACTIVE_STATUS_DIRS, classify_record, WakePath
     from .wake_control import _lock
 
     root = Path(entry['wake_root']).expanduser().resolve()
@@ -121,54 +183,24 @@ def recover_interrupted_root(config: SupervisorConfig, entry: dict[str, Any]) ->
     with MonitorOwnership(root) as owner, ExitStack() as locks:
         if not owner.acquired:
             return 'owner_busy'
-        task = json.loads(marker.read_text())
-        if not isinstance(task, dict) or task.get('recovery_schema') != 1:
+        evidence = _interrupted_task(config, entry, root)
+        if evidence is None:
             return
-        token = task.get('token')
-        if (not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', token)
-                or task.get('root_id') != entry['root_id'] or task.get('wake_root') != str(root)
-                or task.get('reason') not in ('supervisor_stopped_with_inflight_poll',
-                    'coordinator_restarted_with_inflight_poll', 'poll_failed_with_possible_effects',
-                    'worker_admission_outcome_unknown', 'worker_exited_with_inflight_poll',
-                    'poll_timeout_outcome_unknown')):
-            return
-        pending = config.state_dir / 'inflight' / (_key(str(root)) + '.json')
-        if pending.exists():
-            admission = json.loads(pending.read_text())
-            if not isinstance(admission, dict) or admission.get('token') != token:
-                return
+        task, marker, pending = evidence
         try:
             # Legacy hold writes share the same effect custody as cancellation.
             locks.enter_context(_lock(root, 'effects.lock', fcntl.LOCK_SH | fcntl.LOCK_NB))
         except BlockingIOError:
             return 'owner_busy'
-        # A lifecycle entry that cannot be safely inspected is not evidence
-        # that work stayed pending. In particular, never open a FIFO here.
-        if any(path.is_symlink() or not path.is_file()
-               for status in ACTIVE_STATUS_DIRS for path in (root / status).glob('*.json')):
+        legacy = _interrupted_records(root)
+        if legacy is None:
             return
-        legacy = []
-        for path in (root / 'firing').glob('*.json'):
-            record = json.loads(path.read_text())
-            if not isinstance(record, dict) or record.get('status') != 'firing' or record.get('id') != path.stem:
-                return
-            classification = classify_record(record)
-            if classification == 'hold':
-                return
-            if classification not in ('native_intent_v6', 'runtime_intent_v7'):
-                if any((root / status / path.name).exists() for status in ACTIVE_STATUS_DIRS if status != 'firing'):
-                    return
-                if record.get('target', {}).get('transport') == 'native':
-                    if record.get('native_delivery', {}).get('state') not in ('uncertain', 'accepted'):
-                        return
-                    continue
-                legacy.append(WakePath(path, record))
         # Native dispatch retains its intent before submission and reconciles
         # that intent without replay. Older transports lack that guarantee.
         for item in legacy:
             if not item.record.get('ack_wait_time_held'):
                 _atomic_write_json(item.path, dict(item.record, ack_wait_time_held=True))
-        _atomic_write_json(config.state_dir / 'reconciled' / (token + '.json'),
+        _atomic_write_json(config.state_dir / 'reconciled' / (task['token'] + '.json'),
                            {**task, 'recovery': 'record_scoped', 'legacy_holds': [w.record['id'] for w in legacy]})
         pending.unlink(missing_ok=True)
         marker.unlink()

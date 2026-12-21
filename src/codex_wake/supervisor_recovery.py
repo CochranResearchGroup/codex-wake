@@ -178,6 +178,7 @@ def _observe(config, lower, upper, previous, *, expected_build=None):
     from .supervisor import iter_registry_entries
     from .recurring_schedules import ScheduleStore
     from .monitor import read_monitor_health, parse_health_time
+    from .supervisor_scheduler import interrupted_root_restartable
     roots, progress, held = [], {}, []
     for entry in iter_registry_entries(config.registry_dir):
         if not entry.get('enabled'):
@@ -189,7 +190,12 @@ def _observe(config, lower, upper, previous, *, expected_build=None):
         key = str(root.resolve())
         marker = root / 'monitor-reconciliation.json'
         if marker.exists() or marker.is_symlink():
-            held.append(key)
+            if interrupted_root_restartable(config, entry):
+                # Demand a new supervisor poll; an earlier healthy poll cannot
+                # account for the interrupted admission.
+                roots.append(key)
+            else:
+                held.append(key)
             continue
         roots.append(key)
         health = read_monitor_health(root, config.state_dir.parent / 'monitors')
