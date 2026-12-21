@@ -311,7 +311,8 @@ class LiveWakeRestoreTests(unittest.TestCase):
         self.exercise_restore(missing_server=True)
 
     def test_restore_observation_uses_authoritative_clock_when_guest_clock_is_ahead(self):
-        self.exercise_restore(clock=lambda:time.time()-60)
+        with patch('time.time', return_value=2_000_000_060):
+            self.exercise_restore()
 
     def test_visible_restore_reconciles_one_launch_until_native_attachment_is_ready(self):
         self.exercise_restore(delayed_attachment=True)
@@ -437,13 +438,18 @@ class LiveWakeRestoreTests(unittest.TestCase):
             finally:
                 tmux_command(runtime, 'kill-server')
 
-    def exercise_restore(self, missing_server=False, clock=time.time, delayed_attachment=False, idle_detached=False,
+    def exercise_restore(self, missing_server=False, delayed_attachment=False, idle_detached=False,
                          pinned_after_reboot=False, wrong_store=False):
+        def clock():
+            return 2_000_000_000
+
         from codex_wake.a2a_identity import RuntimeIdentity
         from codex_wake.managed_inventory import ManagedInventory, Observation
         from codex_wake.process import process_identity
         from codex_wake.session_permissions import PermissionStore, Principal
-        with tempfile.TemporaryDirectory() as directory:
+        from contextlib import ExitStack
+        with ExitStack() as cleanup:
+            directory = cleanup.enter_context(tempfile.TemporaryDirectory())
             base = Path(directory); root = base / 'wake'; home = base / 'home'; home.mkdir()
             cwd = base / 'latest-directory'; cwd.mkdir()
             thread = dict(id=THREAD, cwd=str(cwd), modelProvider='openai', status={'type':'idle'})
@@ -486,7 +492,7 @@ class LiveWakeRestoreTests(unittest.TestCase):
                 host_config.write_text(json.dumps(dict(schema_version=1, workspaces=dict(saved=dict(
                     kind='byobu', socket_path=str(socket), session_id='$0')))))
                 host_config.chmod(0o600)
-                self.addCleanup(lambda: subprocess.run(['tmux','-S',str(socket),'kill-server'], capture_output=True))
+                cleanup.callback(subprocess.run, ['tmux', '-S', str(socket), 'kill-server'], capture_output=True)
             target = self.target() | dict(codex_cmd='/missing-old-harness', _wake_permission_context=dict(
                 subject=THREAD, role='session', tasks=[], target=THREAD, task_id=None, revision=1),
                 _wake_expires_at='2035-01-01T00:00:00Z', _wake_occurrence_id='wake-original')

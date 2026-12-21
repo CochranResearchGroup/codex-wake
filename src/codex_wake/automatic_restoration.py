@@ -8,7 +8,7 @@ from .permission_wake import valid_context
 from .records import WakeLifecycleLock
 from .runtime_delivery import RuntimeTargetError
 from .session_permissions import PermissionStore, Principal, check_operation
-from .wake_live_restore import LiveWakeRestorer
+from .wake_live_restore import LiveWakeRestorer, verify_workspace
 from .wake_policy import _read, _write
 
 
@@ -128,18 +128,6 @@ def candidate(root, target):
                    codex_home=snapshot['sources']['app_server']['home'], tmux_socket=socket,
                    tmux_session=pane['session_name'], timeout=10)
     return agent, profile
-
-
-def verify_workspace(root, socket):
-    try:
-        host = _read(Path(root) / 'controller-tabs.json')
-        if (isinstance(socket, str) and Path(socket).is_absolute() and host['schema_version'] == 1
-                and any(row.get('kind') in ('tmux', 'byobu') and row.get('socket_path') == socket
-                        for row in host['workspaces'].values())):
-            return
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        pass
-    raise RuntimeTargetError('unavailable', 'live_restore_terminal_server_unqualified')
 
 
 def setup_principal(record):
