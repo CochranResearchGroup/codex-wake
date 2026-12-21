@@ -79,6 +79,21 @@ class TurnEvents:
             state['metadata_clock_status']='qualified' if state['updated_at'] is not None else 'unavailable'
             db.execute('INSERT OR REPLACE INTO native_turn_collectors VALUES(?,?)',(identifier,encoded(state)))
 
+    def begin_submission(self,identifier):
+        # Order the irreversible submission boundary against durable cancel and revocation.
+        with self.runtime.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            record=json.loads(db.execute('SELECT record FROM operations WHERE id=?',(identifier,)).fetchone()[0])
+            principal=record['principal']
+            revoked=db.execute('SELECT 1 FROM revoked_grants WHERE issuer=? AND resource=? AND grant_id=?',
+                (principal['issuer'],principal['resource'],principal['grant_id'])).fetchone()
+            if record['phase']=='terminal' or record['cancellation']!='not_requested' or revoked:
+                raise InventoryError('cancelled_before_submission','original operation was cancelled before native submission')
+            state=json.loads(db.execute('SELECT state FROM native_turn_collectors WHERE operation_id=?',
+                (identifier,)).fetchone()[0])
+            state['native_client_id']=identifier
+            db.execute('UPDATE native_turn_collectors SET state=? WHERE operation_id=?',(encoded(state),identifier))
+
     def append(self,identifier,kind,params):
         raw=encoded(params);cut=len(raw.encode())>MAX_EVENT_BYTES
         # An oversized event remains explicit and sequenced, never malformed JSON.
@@ -193,7 +208,8 @@ def collect(root,identifier):
                 settings=('id','model','modelProvider','reasoningEffort','cwd','environments')
                 if any(after.get(key)!=current.get(key) for key in settings):
                     raise InventoryError('stale_target','native event attachment changed session settings')
-                store.update(identifier,native_client_id=identifier)
+                remaining(preparation)
+                store.begin_submission(identifier)
                 remaining(preparation)
                 transmitted=True
                 turn=call('turn/start',dict(threadId=thread,clientUserMessageId=identifier,input=[dict(type='text',text=record['payload']['prompt'])]))['turn']
@@ -251,7 +267,8 @@ def collect(root,identifier):
             record=runtime._load(identifier)
             reason='stable_time_unavailable' if isinstance(error,measurements.TimeUnavailable) else getattr(error,'code','native_event_connection_lost')
             if record['phase']!='terminal':
-                record.update(phase='uncertain' if transmitted else 'terminal',execution='unknown' if transmitted else 'failed',delivery='uncertain' if transmitted else 'not_submitted',reason=reason)
+                execution='unknown' if transmitted else 'cancelled' if reason=='cancelled_before_submission' else 'failed'
+                record.update(phase='uncertain' if transmitted else 'terminal',execution=execution,delivery='uncertain' if transmitted else 'not_submitted',reason=reason)
                 runtime._save(record)
             # Publish collector failure only after the operation journal retains
             # definitive pre-submit refusal. The dispatcher may return as soon
