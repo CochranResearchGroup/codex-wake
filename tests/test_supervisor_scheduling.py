@@ -123,13 +123,14 @@ class SchedulingTests(unittest.TestCase):
 
     def test_startup_waits_for_cancellation_custody_before_legacy_recovery(self):
         import fcntl
+        from contextlib import ExitStack
         from datetime import UTC, datetime
 
         from codex_wake.records import build_record, write_record
         from codex_wake.supervisor_scheduler import SupervisorScheduler
         from codex_wake.wake_control import _lock
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as cleanup:
             base = Path(tmp)
             config = build_supervisor_config(registry_dir=base / 'registry',
                 state_dir=base / 'state/supervisor', interval=0.02, validate_executable=False)
@@ -147,7 +148,7 @@ class SchedulingTests(unittest.TestCase):
             }))
             hold = root / 'monitor-reconciliation.json'
             scheduler = SupervisorScheduler(config, dispatch=False)
-            self.addCleanup(scheduler.close)
+            cleanup.callback(scheduler.close)
             with _lock(root, 'effects.lock', fcntl.LOCK_EX):
                 scheduler.__enter__()
                 scheduler.tick()
@@ -160,7 +161,6 @@ class SchedulingTests(unittest.TestCase):
                 time.sleep(0.01)
             self.assertFalse(hold.exists())
             self.assertTrue(json.loads(firing.read_text())['ack_wait_time_held'])
-            scheduler.close()
 
     def test_hung_root_does_not_block_another_root_and_is_held(self):
         from codex_wake.supervisor_scheduler import SupervisorScheduler
