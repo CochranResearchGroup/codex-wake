@@ -7,7 +7,7 @@ hostile code with the same UID.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import fcntl
 import json
 import math
@@ -267,6 +267,45 @@ class ManagedInventory:
             self._apply(agent, sample)
             return {'status': 'enrolled', 'agent': self._view(agent), 'policy': data['policy']}
 
+    def refresh_attachment(self, observation):
+        """Reconcile host-observed resume evidence for an existing enrollment."""
+        from .process import process_exists, process_identity
+
+        sample = observation.validated(self.clock())
+        key = identity_key(sample.runtime, sample.namespace, sample.conversation_id)
+        with self._transaction() as data:
+            agent = data['agents'].get(key)
+            if agent is None:
+                if any(row['runtime'] == sample.runtime
+                       and row['conversation_id'] == sample.conversation_id
+                       for row in data['agents'].values()):
+                    raise InventoryError('identity_changed', 'managed conversation account changed')
+                return {'status': 'not_enrolled'}
+            if sample.root != agent['root']:
+                raise InventoryError('identity_changed', 'managed conversation root changed')
+            if agent['enrollment'] == 'suppressed':
+                return {'status': 'suppressed', 'agent': self._view(agent)}
+            if sample.state != 'ready' and (
+                    sample.attachments or sample.capabilities.get('saved_resume') != 'supported'):
+                raise InventoryError('attachment_identity_unqualified', 'resume attachment is unverified')
+            prior = next((entry['process'] for entry in reversed(agent['history'])
+                          if entry.get('event') == 'binding_observed' and entry.get('state') == 'ready'), None)
+            if prior and prior != sample.process:
+                current = process_identity(prior['pid'])
+                if current is None and process_exists(prior['pid']):
+                    raise InventoryError('attachment_identity_unqualified', 'prior attachment generation is unverified')
+                if (current is not None and current.get('start_time_ticks') == prior['start_ticks']
+                        and current.get('boot_id') == prior['boot_id']):
+                    raise InventoryError('attachment_ambiguous', 'prior attachment process is still live')
+            if sample.state != 'ready':
+                return {'status': 'detached', 'agent': self._view(agent)}
+            if sample.observed_at < agent['observed_at']:
+                raise InventoryError('observation_stale', 'a newer attachment observation already exists')
+            changed = (agent['state'], agent['process'], agent['attachments']) != (
+                sample.state, sample.process, sample.attachments)
+            self._apply(agent, replace(sample, profile=agent['profile']), record_history=changed)
+            return {'status': 'reconciled', 'agent': self._view(agent)}
+
     def reconcile(self, managed_agent_id, observation):
         sample = observation.validated(self.clock())
         key = identity_key(sample.runtime, sample.namespace, sample.conversation_id)
@@ -306,7 +345,7 @@ class ManagedInventory:
                                      'at': self.now()})
             return {'status': agent['enrollment'], 'agent': self._view(agent)}
 
-    def _apply(self, agent, sample):
+    def _apply(self, agent, sample, *, record_history=True):
         if sample.root != agent['root']:
             raise InventoryError('identity_changed', 'managed conversation root changed')
         agent.update(state=sample.state, observed_at=sample.observed_at, evidence_kind=sample.source,
@@ -316,9 +355,10 @@ class ManagedInventory:
             agent['clock_observation'] = json.loads(json.dumps(sample.clock_observation))
         else:
             agent.pop('clock_observation', None)
-        agent['history'].append({'event': 'binding_observed', 'at': self.now(),
-                                 'state': sample.state, 'process': sample.process,
-                                 'attachments': sample.attachments})
+        if record_history:
+            agent['history'].append({'event': 'binding_observed', 'at': self.now(),
+                                     'state': sample.state, 'process': sample.process,
+                                     'attachments': sample.attachments})
 
 
 def _unique(pairs):
