@@ -1,3 +1,30 @@
+## 2026-12-21 | P298 interrupted local sessions (#926, #927)
+
+On feat/p298 at 2eb3d9b8, Python 3.12 with disposable XDG state, unset
+CODEX_WAKE_MESSAGE_DB_DSN and the runner's synthetic clock passed 25 tests.
+
+    PYTHONPATH=src:tests python -B tests/run_unit_tests.py -v test_local_session_resilience test_local_sessions test_local_session_observation
+
+The original 16 resilience cases passed here. The previous intermittent
+timeouts did not establish lost inputs. Synchronization now observes peer
+progress and caller completion. A separate probe delayed setup 5.25 seconds
+before submission and still observed one input and an intact late ack.
+Production deadlines are unchanged. After a lost ack, the new regression
+returned empty text before the fix. Fresh CLI processes using control output
+--mode final returned exit 3 without text until a unique echo appeared, then
+exit 0 with the retained answer. One start and zero interrupts were recorded.
+The initial probe expected JSON instead of raw final text. A separate
+synthetic clock transport error during admission did not recur under tracing.
+
+A cancelled pre-send request originally reached the recipient once. The
+journal now checks cancellation and revocation at submission admission.
+Reopening showed no submission and no interrupt. Clock loss and revocation
+interrupted only the owned turn once. Rejection and fuse expiry stayed
+uncertain without replay. The unrelated active turn remained active.
+Local Ruff 0.14.2 F821/F822/F823, test_ci_scope, compileall, native expiry,
+policy wiring and whitespace passed. These are affected source checks.
+Installed, provider and Windows reboot acceptance remain open.
+
 ## P298 | Recovery follow-up tickets
 
 Published #926, #927 and #928 under #918 by text reference. Verified the
