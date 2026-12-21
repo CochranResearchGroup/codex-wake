@@ -1,6 +1,5 @@
 """Manual local recovery from a saved roster row using the exact-resume runtime."""
 import os
-import re
 import socket
 import subprocess
 import time
@@ -8,6 +7,7 @@ from pathlib import Path
 
 from .agent_resume import fingerprint
 from .managed_inventory import InventoryError
+from .process import codex_client_scope as _client_scope
 from .runtime_identity_key import codex_identity
 from .wake_restore_placement import _panes, plan_placement, launch_placed
 from .goal_supervision import _save
@@ -75,32 +75,6 @@ def _binding_in_tab(tab, context, binding, prior, cwd):
     exact = [window for window in candidates if window['index'] == tab['index']]
     candidates = exact or candidates
     return len(candidates) == 1 and candidates[0]['window_id'] == binding['window_id']
-
-
-def _client_scope(process, profile, conversation_id):
-    # Only compare the process account and endpoint. Neither environment nor
-    # command-line contents belong in the result or recovery journal.
-    homes = {}
-    for entry in (process / 'environ').read_bytes().split(b'\0'):
-        key, _, value = entry.partition(b'=')
-        if key in (b'HOME', b'CODEX_HOME'):
-            homes[key] = os.fsdecode(value)
-    home = Path(homes.get(b'CODEX_HOME') or Path(homes.get(b'HOME', '')) / '.codex')
-    if not home.is_absolute() or home.resolve() != Path(profile['codex_home']).resolve():
-        return False
-    argv = [os.fsdecode(a) for a in (process / 'cmdline').read_bytes().split(b'\0') if a]
-    if 'resume' in argv:
-        identifiers = [a for a in argv[argv.index('resume')+1:] if re.fullmatch(
-            r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', a)]
-        if conversation_id is not None and any(value != conversation_id for value in identifiers):
-            return False
-    endpoints = [a.split('=', 1)[1] for a in argv if a.startswith('--remote=')]
-    endpoints.extend(argv[i+1] for i, a in enumerate(argv[:-1]) if a == '--remote')
-    if not endpoints:
-        endpoints = ['unix://' + str(home / 'app-server-control/app-server-control.sock')]
-    expected = Path(profile['app_server'].removeprefix('unix://')).resolve(strict=True)
-    return len(endpoints) == 1 and endpoints[0].startswith('unix:///') and (
-        Path(endpoints[0].removeprefix('unix://')).resolve(strict=True) == expected)
 
 
 class ManualRecoveryRuntime(WorkspaceRecoveryRuntime):
