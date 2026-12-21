@@ -121,6 +121,47 @@ class SchedulingTests(unittest.TestCase):
             self.assertEqual(scheduler.running_count, 1)
             scheduler.close()
 
+    def test_startup_waits_for_cancellation_custody_before_legacy_recovery(self):
+        import fcntl
+        from contextlib import ExitStack
+        from datetime import UTC, datetime
+
+        from codex_wake.records import build_record, write_record
+        from codex_wake.supervisor_scheduler import SupervisorScheduler
+        from codex_wake.wake_control import _lock
+
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as cleanup:
+            base = Path(tmp)
+            config = build_supervisor_config(registry_dir=base / 'registry',
+                state_dir=base / 'state/supervisor', interval=0.02, validate_executable=False)
+            root = base / 'wake'
+            enroll_root(wake_root=root, registry_dir=config.registry_dir, root_id='one')
+            record = build_record(predicate=dict(type='file_exists', path=str(root / 'done')),
+                target=dict(transport='tmux'), prompt='Check', cwd=root,
+                now=datetime(2020, 1, 1, tzinfo=UTC))
+            firing = write_record(root, dict(record, status='firing'))
+            inflight = config.state_dir / 'inflight'
+            inflight.mkdir(parents=True)
+            (inflight / 'previous.json').write_text(json.dumps({
+                'root_id': 'one', 'wake_root': str(root), 'token': 'cancel-custody',
+                'recovery_schema': 1,
+            }))
+            hold = root / 'monitor-reconciliation.json'
+            scheduler = SupervisorScheduler(config, dispatch=False)
+            cleanup.callback(scheduler.close)
+            with _lock(root, 'effects.lock', fcntl.LOCK_EX):
+                scheduler.__enter__()
+                scheduler.tick()
+                self.assertTrue(hold.exists())
+                self.assertNotIn('ack_wait_time_held', json.loads(firing.read_text()))
+                self.assertEqual(scheduler.running_count, 0)
+            end = time.monotonic() + 5
+            while hold.exists() and time.monotonic() < end:
+                scheduler.tick()
+                time.sleep(0.01)
+            self.assertFalse(hold.exists())
+            self.assertTrue(json.loads(firing.read_text())['ack_wait_time_held'])
+
     def test_hung_root_does_not_block_another_root_and_is_held(self):
         from codex_wake.supervisor_scheduler import SupervisorScheduler
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,6 +186,48 @@ class SchedulingTests(unittest.TestCase):
                 self.assertEqual(failures[0]['error'], 'poll_timeout_outcome_unknown')
                 self.assertTrue((blocked / 'monitor-reconciliation.json').is_file())
                 self.assertLessEqual(len(scheduler.worker_pids), 2)
+
+    def test_interrupted_worker_recovers_without_restarting_coordinator(self):
+        from codex_wake.monitor import read_monitor_health
+        from codex_wake.supervisor_scheduler import SupervisorScheduler
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            config = build_supervisor_config(registry_dir=base / 'registry',
+                state_dir=base / 'state/supervisor', interval=0.05,
+                poll_timeout=1.0, validate_executable=False)
+            root = base / 'wake'
+            enroll_root(wake_root=root, registry_dir=config.registry_dir, root_id='one',
+                        poll_interval=0.25)
+            stalled = root / 'pending/wake-blocked.json'
+            stalled.parent.mkdir(parents=True)
+            os.mkfifo(stalled)
+            with SupervisorScheduler(config, dispatch=False) as scheduler:
+                end = time.monotonic() + 8
+                while time.monotonic() < end:
+                    results = scheduler.tick()
+                    if results:
+                        break
+                    time.sleep(0.01)
+                else:
+                    self.fail('worker did not hit the interrupted poll boundary')
+                failure, = results
+                self.assertEqual(failure['error'], 'poll_timeout_outcome_unknown')
+                self.assertTrue((root / 'monitor-reconciliation.json').exists())
+                stalled.unlink()
+
+                while time.monotonic() < end:
+                    results = scheduler.tick()
+                    if results:
+                        break
+                    time.sleep(0.01)
+                else:
+                    self.fail('root did not resume polling')
+                completed, = results
+                self.assertTrue(completed['ok'], completed)
+                self.assertTrue(read_monitor_health(root, config.state_dir.parent / 'monitors'))
+                receipt = config.state_dir / 'reconciled' / (failure['reconciliation_token'] + '.json')
+                self.assertEqual(json.loads(receipt.read_text())['recovery'], 'record_scoped')
 
     def test_status_replaces_old_timing_on_abandoned_poll_recovery(self):
         from codex_wake.supervisor import supervisor_status

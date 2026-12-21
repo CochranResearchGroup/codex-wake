@@ -21,6 +21,19 @@ PINNED_IDENTITY_FIELDS = {
 }
 
 
+def verify_workspace(root, socket):
+    from .wake_policy import _read
+    try:
+        host = _read(Path(root) / 'controller-tabs.json')
+        if (isinstance(socket, str) and Path(socket).is_absolute() and host['schema_version'] == 1
+                and any(row.get('kind') in ('tmux', 'byobu') and row.get('socket_path') == socket
+                        for row in host['workspaces'].values())):
+            return
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    raise RuntimeTargetError('unavailable', 'live_restore_terminal_server_unqualified')
+
+
 class LiveWakeRestorer:
     def __init__(self, root, *, now=None):
         self.root = Path(root)
@@ -159,7 +172,7 @@ class LiveWakeRestorer:
         if profile['cwd'] != agent['root']:
             raise RuntimeTargetError('unavailable', 'live_restore_workspace_unverified')
 
-    def bind(self, target, *, profiles, managed_agent_id, profile, authorize):
+    def bind(self, target, *, profiles, managed_agent_id, profile, authorize, expected_client=None):
         from .agent_resume_commands import load_profiles
         from .managed_inventory import ManagedInventory
         from .records import WakeLifecycleLock
@@ -190,6 +203,15 @@ class LiveWakeRestorer:
             entry = dict(profiles=str(profiles), managed_agent_id=managed_agent_id,
                          profile=profile, identity=observed)
             terminal = capture_terminal_binding(target['thread_id'], selected)
+            if expected_client is not None:
+                origin = (terminal or {}).get('terminal_origin', {})
+                process = expected_client['process']
+                if (not origin or origin['pid'] != process['pid']
+                        or origin['identity']['start_time_ticks'] != process['start_ticks']
+                        or origin['identity']['boot_id'] != process['boot_id']
+                        or origin['pane_id'] != expected_client['attachments'][0]['pane_id']
+                        or terminal['placement']['session'] != selected['tmux_session']):
+                    raise WakeError('live_restore_attachment_changed')
             previous = saved['bindings'].get(target['thread_id'], {})
             if terminal:
                 entry.update(terminal)
@@ -345,15 +367,7 @@ class _RestoreRuntime(SavedRuntime):
             socket = profile.get('tmux_socket')
             if not isinstance(socket, str) or not Path(socket).is_absolute():
                 raise RuntimeTargetError('unavailable', 'live_restore_terminal_server_required')
-            # The fixed host attachment configuration authorizes which server is
-            # managed. It is not inferred from a name or the daemon environment.
-            from .wake_policy import _read
-            host = _read(self.root / 'controller-tabs.json')
-            workspaces = host.get('workspaces', {})
-            if host.get('schema_version') != 1 or not any(
-                    row.get('kind') in ('tmux', 'byobu') and row.get('socket_path') == socket
-                    for row in workspaces.values()):
-                raise RuntimeTargetError('unavailable', 'live_restore_terminal_server_unqualified')
+            verify_workspace(self.root, socket)
             from .controller_tabs import controller_tabs_from_root
             from .terminal_sessions import TerminalSessions
             guard()

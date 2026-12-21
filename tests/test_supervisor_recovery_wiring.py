@@ -94,6 +94,75 @@ class RecurringRecoveryChain(unittest.TestCase):
                 poll_registered_root(config,entry,dispatch=False)
                 self.assertEqual(store.read(registered['id'])['occurrences'][0]['wake_id'],first[0]['wake_id'])
 
+    def test_watchdog_restarts_only_root_with_recoverable_interrupted_poll(self):
+        from datetime import UTC, datetime
+        from unittest.mock import patch
+        from codex_wake.recurring_schedules import ScheduleStore
+        from codex_wake.supervisor import enroll_root, poll_registered_root
+        from codex_wake.supervisor_recovery import recovery_tick
+        from codex_wake.supervisor_scheduler import SupervisorScheduler, _key
+        import sys
+
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory);root=base/'wake'
+            config=build_supervisor_config(codex_wake_path=sys.executable,
+                unit_dir=base/'units',log_path=base/'log',registry_dir=base/'registry',
+                state_dir=base/'state/supervisor')
+            now=[2000000000.0]
+            clock=lambda: {'utc':{'lower':now[0],'upper':now[0],'status':'network','sources':['clock-a','clock-b']},'counter':None}
+            request=dict(idempotency_key='interrupted-chain',thread_id='11111111-1111-4111-8111-111111111111',
+                prompt='Synthetic interrupted poll',session_mode='background',
+                cadence=dict(kind='interval',seconds=43200,start_at='2033-05-18T03:33:20Z'),
+                end=dict(kind='count',count=3),missed=dict(policy='latest',max_lateness_seconds=86400),
+                overlap=dict(policy='queue',limit=2),delivery_window_seconds=3600)
+            with (patch('codex_wake.measurements.utc_bounds',side_effect=lambda:(now[0],now[0])),
+                  patch('codex_wake.native_clock.snapshot',side_effect=clock),
+                  patch('codex_wake.sessions.observe',return_value={'complete':False,'sessions':[]})):
+                store=ScheduleStore(root);registered=store.register(request,codex_path=sys.executable)
+                registry=enroll_root(wake_root=root,registry_dir=config.registry_dir,root_id='fixture',
+                    now=datetime.fromtimestamp(now[0],UTC))
+                entry=json.loads(registry.read_text())
+                self.assertTrue(poll_registered_root(config,entry,dispatch=False)['ok'])
+                before=store.read(registered['id'])['occurrences']
+                self.assertEqual(len(before),1)
+                marker=root/'monitor-reconciliation.json'
+                task=dict(root_id='fixture',wake_root=str(root),token='interrupted-poll',recovery_schema=1,
+                          reason='worker_exited_with_inflight_poll')
+                manager=NativeServices()
+                marker.write_text(json.dumps(dict(task,reason='manual')))
+                now[0]+=60
+                self.assertEqual(recovery_tick(config,runner=manager)['status'],'held')
+
+                marker.write_text(json.dumps(task))
+                pending=config.state_dir/'inflight'/(_key(str(root))+'.json')
+                pending.parent.mkdir(parents=True,exist_ok=True)
+                pending.write_text(json.dumps(dict(task,token='different-generation')))
+                now[0]+=60
+                self.assertEqual(recovery_tick(config,runner=manager)['status'],'held')
+                self.assertEqual(manager.calls,[])
+                pending.unlink()
+
+                now[0]+=60
+                self.assertEqual(recovery_tick(config,runner=manager)['status'],'suspect')
+                now[0]+=60
+                self.assertEqual(recovery_tick(config,runner=manager)['status'],'recovering')
+                self.assertEqual(manager.calls,[['systemctl','--user','restart',config.name]])
+                self.assertTrue(marker.exists())
+
+                with SupervisorScheduler(config,dispatch=False):
+                    self.assertFalse(marker.exists())
+                    receipt=config.state_dir/'reconciled'/'interrupted-poll.json'
+                    self.assertEqual(json.loads(receipt.read_text())['recovery'],'record_scoped')
+                    self.assertTrue(poll_registered_root(config,entry,dispatch=False)['ok'])
+                now[0]+=60
+                self.assertEqual(recovery_tick(config,runner=manager)['status'],'healthy')
+                original, = before
+                recovered, = store.read(registered['id'])['occurrences']
+                for field in ('id','wake_id','due_at','expires_at'):
+                    self.assertEqual(recovered[field],original[field])
+                from codex_wake.records import all_records
+                self.assertEqual([item.record['id'] for item in all_records(root)], [original['wake_id']])
+
 class UpgradeAcceptance(unittest.TestCase):
     def test_upgrade_verifier_rejects_active_process_without_progress(self):
         from unittest.mock import patch
@@ -142,6 +211,29 @@ class IntentSafety(unittest.TestCase):
             manager=NativeServices()
             with self.assertRaises(WakeError):stop_supervisor(config,manager)
             self.assertIn(['systemctl','--user','disable','--now',config.name],manager.calls)
+
+    def test_stale_startup_activation_respects_persisted_stop(self):
+        import contextlib
+        import io
+        import sys
+
+        from codex_wake.cli import run
+        from codex_wake.supervisor import enroll_root
+        from codex_wake.supervisor_recovery import set_recovery_intent
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root, registry, state = base / 'wake', base / 'registry', base / 'supervisor'
+            enroll_root(wake_root=root, registry_dir=registry, root_id='fixture')
+            config = build_supervisor_config(state_dir=state, validate_executable=False)
+            set_recovery_intent(config, mode='stopped')
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(run(['--wake-root', str(root), 'supervisor', 'run', '--once',
+                    '--registry-dir', str(registry), '--state-dir', str(state),
+                    '--codex-wake-path', sys.executable]), 0)
+            self.assertIn('explicit_stop', output.getvalue())
+            self.assertFalse((base / 'monitors').exists())
 
     def test_maintenance_does_not_rearm_explicit_stop(self):
         from codex_wake.supervisor_recovery import set_recovery_intent,recovery_status

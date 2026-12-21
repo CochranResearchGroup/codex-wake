@@ -32,8 +32,31 @@ def open_session(args, root=None):
     from .session_binding_cli import request as binding_request
     from .session_launches import LaunchJournal, owned_client
     from .shortcut_store import default_root
+    from .managed_inventory import InventoryError, ManagedInventory
+    from .managed_inventory_commands import RuntimeObserver, require_exact_attachment
+    from .measurements import TimeUnavailable
+
     kwargs = dict(endpoint=args.app_server, socket_path=args.tmux_socket, timeout=args.timeout)
+    selected_root = default_root(root if root is not None else getattr(args,'wake_root',None))
     snapshot = None
+
+    def refresh_resume(conversation_id, expected_attachments=None):
+        sample = RuntimeObserver(**kwargs, require_exact_client=True, allow_idle_saved=True)(
+            {'conversation_id': conversation_id})
+        if expected_attachments is not None:
+            observed_panes = {pane['pane_id'] for pane in sample.attachments}
+            expected_panes = {pane['pane_id'] for pane in expected_attachments}
+            same_process = not expected_attachments or (
+                sample.state == 'ready' and all(
+                    pane['client_pid'] == sample.process['pid']
+                    and pane['client_start_time_ticks'] == sample.process['start_ticks']
+                    for pane in expected_attachments))
+            if observed_panes != expected_panes or not same_process:
+                raise InventoryError('attachment_identity_unqualified', 'native attachment changed before resume')
+        result = ManagedInventory(selected_root).refresh_attachment(sample)
+        agent = result.get('agent')
+        return dict(status=result['status'], managed_agent_id=agent['managed_agent_id'] if agent else None)
+
     if args.resume:
         try:
             thread_id = str(UUID(args.resume))
@@ -49,12 +72,16 @@ def open_session(args, root=None):
             if not isinstance(exc, SelectionError) or exc.code != 3:
                 raise
             row = None
-        if row and row['attachments'] and not args.extra_attachment:
+        require_exact_attachment(snapshot, row or {'attachments': []}, thread_id)
+        resume_attachments = row['attachments'] if row else []
+        resume_attachment = refresh_resume(thread_id, resume_attachments)
+        if resume_attachments and not args.extra_attachment:
             existing_root = root if root is not None else getattr(args,'wake_root',None)
             prior = (LaunchJournal(default_root(existing_root)).show(args.intent)
                      if existing_root is not None and getattr(args,'intent',None) else None)
             if prior is None or prior['phase']=='prepared':
-                return dict(action='reused', thread_id=thread_id, attachments=row['attachments'])
+                return dict(action='reused', thread_id=thread_id, attachments=row['attachments'],
+                            managed_attachment=resume_attachment)
     else:
         if not args.cwd or not Path(args.cwd).is_dir():
             raise WakeError('new conversation requires an existing --cwd directory')
@@ -77,7 +104,6 @@ def open_session(args, root=None):
     codex=resolve_codex_cmd(args.codex_path,required=True)
     resume_metadata = (native_request(endpoint,codex,'thread/read',
         {'threadId':thread_id,'includeTurns':False},args.timeout)['thread'] if thread_id else None)
-    selected_root = default_root(root if root is not None else getattr(args,'wake_root',None))
     journal = LaunchJournal(selected_root)
     destination = dict(server=server,session=args.tmux_session,name=args.name,
                        cwd=resume_metadata['cwd'] if resume_metadata else str(Path(args.cwd).resolve()),
@@ -87,12 +113,18 @@ def open_session(args, root=None):
     intent = record['intent']
 
     def outcome(current):
-        return dict(action='reconciled' if current['status']=='confirmed' else current['status'],
+        result = dict(action='reconciled' if current['status']=='confirmed' else current['status'],
                     ready=current['status']=='confirmed',intent=intent,launch_status=current['status'],
                     launch_phase=current['phase'],thread_id=current.get('confirmed_conversation_id') or
                     current.get('created_conversation_id') or current.get('requested_conversation_id'),
                     window_id=current.get('window_id'),pane_id=current.get('pane_id'),
                     reason=current.get('reason'))
+        if args.resume and current['status'] == 'confirmed':
+            try:
+                result['managed_attachment'] = refresh_resume(thread_id)
+            except (InventoryError, TimeUnavailable) as error:
+                result['managed_attachment'] = dict(status='held', reason=getattr(error, 'code', str(error)))
+        return result
 
     def reconcile():
         result=binding_request(selected_root,'list',home=home,app_server=endpoint,tmux_socket=server,
@@ -127,6 +159,8 @@ def open_session(args, root=None):
         if record['phase']=='starting_thread':return outcome(record)
         thread_id=record.get('created_conversation_id') or record.get('requested_conversation_id')
         if record['phase']=='thread_created':
+            if args.resume:
+                refresh_resume(thread_id, resume_attachments)
             metadata=native_request(endpoint,codex,'thread/read',
                 {'threadId':thread_id,'includeTurns':False},args.timeout)['thread']
             if not metadata.get('name'):

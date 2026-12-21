@@ -8,6 +8,8 @@
 - Record known validation gaps plainly in closeout.
 - Do not claim a wake feature works unless a deterministic trigger can be registered, observed, and resolved.
 
+For scheduling, delivery, recovery or interruption changes, verify delivery resilience as described in `docs/agents/runtime-proof.md` before ticket closure and release.
+
 ## Minimum Wake-Timer Validation
 
 Before marking an implementation slice complete, verify:

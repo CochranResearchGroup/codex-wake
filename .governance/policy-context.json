@@ -52,7 +52,7 @@
     },
     {
       "path": "docs/dev/policies/0006-validation-and-closeout.md",
-      "sha256": "9d9ae771172b9a6f44baf018ce4e152e6585f8f83e834d99f69bf8e47152f8ce"
+      "sha256": "77f950cf6b30686cddedeed3433da8e4d0d0d813382e13e7a027f14a634a953c"
     },
     {
       "path": "docs/dev/policies/0007-graph-backed-memory-usage.md",
@@ -173,7 +173,7 @@
         },
         {
           "path": "docs/dev/policies/0006-validation-and-closeout.md",
-          "sha256": "9d9ae771172b9a6f44baf018ce4e152e6585f8f83e834d99f69bf8e47152f8ce",
+          "sha256": "77f950cf6b30686cddedeed3433da8e4d0d0d813382e13e7a027f14a634a953c",
           "sections": [
             {
               "heading_path": [

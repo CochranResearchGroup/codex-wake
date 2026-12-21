@@ -88,19 +88,36 @@ def _request(args, root):
     key = getattr(args, "idempotency_key", None)
     if key is not None and (not key.strip() or len(key) > 200):
         raise WakeError("idempotency key must contain 1..200 characters")
-    fingerprint = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    fingerprint = _fingerprint(content)
     lock = hashlib.sha256((str(root) + "\n" + key).encode()).hexdigest() if key else fingerprint
     return root, content, predicate, fingerprint, key, lock
 
 
-def _existing(root, fingerprint, key):
+def _fingerprint(content):
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
+def _legacy_background_match(record, intent, content):
+    cwd = record.get('cwd')
+    if not isinstance(cwd, str) or not Path(cwd).is_absolute():
+        return False
+    return (record.get('target') == content['target']
+            and record.get('prompt') == content['prompt']
+            and record.get('wake_policy') == content.get('wake_policy')
+            and all(intent.get(field) == content[field]
+                    for field in ('schedule', 'ttl_seconds', 'tolerance_seconds', 'stop_at'))
+            and intent.get('fingerprint') == _fingerprint(dict(content, cwd=cwd)))
+
+
+def _existing(root, fingerprint, key, *, legacy_background=None):
     for item in all_records(root, include_archive=key is not None):
         intent = item.record.get("scheduling_intent", {})
         if not isinstance(intent, dict):
             continue
         matches = intent.get("idempotency_key") == key if key else intent.get("fingerprint") == fingerprint and item.record.get("status") in {"pending", "firing"}
         if matches and intent.get("canonical_root") == str(root):
-            if intent.get("fingerprint") != fingerprint:
+            if (intent.get("fingerprint") != fingerprint
+                    and (legacy_background is None or not _legacy_background_match(item.record, intent, legacy_background))):
                 raise WakeError("idempotency_conflict: original scheduling request differs")
             if not valid_record(item.record):
                 raise WakeError("original scheduling intent is invalid; reconcile instead of retrying")
@@ -161,6 +178,10 @@ def project_schedule(record):
 def _receipt(args, record, path, deduplicated):
     from .signal_records import probe_managed_reader_capability
     root = Path(record['scheduling_intent']['canonical_root'])
+    setup = None
+    if record['status'] == 'pending' and record['target'].get('session_mode') == 'reopen_live':
+        from .automatic_restoration import provision
+        setup = provision(root, record, getattr(args, '_permission_principal', None))
     reader = probe_managed_reader_capability(root)
     from .monitor import read_monitor_health
     health = read_monitor_health(root) or {}
@@ -180,6 +201,8 @@ def _receipt(args, record, path, deduplicated):
              "time_recovery": record["time_recovery"], "deduplicated": deduplicated,
              "automatic_recovery": recovery, "requires_original_clock_evidence": unanchored,
              "requires_worker_schema": record["schema_version"], "requires_worker_capabilities": required_capabilities, "wake_policy": record.get("wake_policy")}
+    if setup is not None:
+        value['restoration'] = setup
     projection = schedule_projection(record)
     current_time = record['time_recovery']
     if until_event(record) and intent.get('event_match') is not None:
@@ -244,16 +267,29 @@ def existing_receipt(args, root):
     with WakeLifecycleLock(root, "native-intent-" + lock):
         found = _existing(root, fingerprint, key)
         if found:
+            if found.record['scheduling_intent'].get('recovery_source'):
+                raise WakeError('idempotency_conflict: occurrence recovery owner differs')
             return _receipt(args, found.record, found.path, True)
     return None
 
 
-def retain(args, root):
+def retain(args, root, *, background_occurrence=False):
     from .native_clock import snapshot
     root, content, predicate, fingerprint, key, lock = _request(args, root)
+    legacy_background = None
+    if (background_occurrence and content['target'].get('session_mode') == 'background'
+            and key and re.fullmatch(r'schedule_[0-9a-f]{32}:[0-9]+:[0-9]+', key)):
+        # Older monitors captured their own cwd when retaining a schedule child.
+        # Only the original background occurrence key can recover that intent.
+        legacy_background = content
     with WakeLifecycleLock(root, "native-intent-" + lock):
-        found = _existing(root, fingerprint, key)
+        found = _existing(root, fingerprint, key, legacy_background=legacy_background)
+        source = getattr(args, '_recovery_source', None)
         if found:
+            if found.record['scheduling_intent'].get('recovery_source') != source:
+                raise WakeError('idempotency_conflict: occurrence recovery owner differs')
+            if source and found.record['status'] == 'pending' and args._recovery_ready:
+                inherit_occurrence_binding(root, found.record, source)
             return _receipt(args, found.record, found.path, True)
         clock = args._schedule_clock if hasattr(args, "_schedule_clock") else snapshot()
         version = EVENT_SCHEMA_VERSION if content['schedule'].get('observation_policy') == 'until_event_or_cancel' else SCHEMA_VERSION
@@ -281,8 +317,17 @@ def retain(args, root):
         _observe_event_match(record, clock)
         record['time_recovery'] = eligibility(record, clock)
         project_schedule(record)
+        if source:
+            record['scheduling_intent']['recovery_source'] = source
+            if args._recovery_ready:
+                inherit_occurrence_binding(root, record, source)
         path = _save(root, record)
         return _receipt(args, record, path, False)
+
+
+def inherit_occurrence_binding(root, record, source):
+    from .automatic_restoration import inherit_binding
+    inherit_binding(root, source, record['id'], record['target'])
 
 
 def valid_counter(value):

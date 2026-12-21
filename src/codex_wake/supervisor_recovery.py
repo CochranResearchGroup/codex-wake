@@ -138,21 +138,64 @@ def recovery_status(config):
         return dict(status='held', reason=str(exc))
 
 
+def startup_hold_reason(config):
+    # State is atomically replaced. Do not wait on the watchdog's lock while
+    # systemd is starting the service in response to that watchdog.
+    try:
+        intent = _read(config)['intent']
+        if intent['mode'] == 'stopped':
+            return 'explicit_stop'
+        if intent['mode'] == 'maintenance' and _bounds()[0] < intent['until']:
+            return 'maintenance'
+    except (OSError, ValueError, TypeError, WakeError):
+        return 'recovery_evidence_unavailable'
+    return None
+
+
+def _has_active_wake(root):
+    from .records import classify_record
+
+    # Canonical intents retain their terminal records in pending until archived.
+    # Inspect the persisted status, without blocking on an invalid path.
+    for directory in ('pending', 'firing'):
+        for path in (root / directory).glob('*.json'):
+            try:
+                fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                with os.fdopen(fd, 'r', encoding='utf-8') as handle:
+                    if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                        continue
+                    record = json.load(handle)
+                if (isinstance(record, dict) and record.get('id') == path.stem
+                        and record.get('status') in ('pending', 'firing')
+                        and classify_record(record) != 'hold'):
+                    return True
+            except (OSError, ValueError):
+                continue
+    return False
+
+
 def _observe(config, lower, upper, previous, *, expected_build=None):
     from .supervisor import iter_registry_entries
     from .recurring_schedules import ScheduleStore
     from .monitor import read_monitor_health, parse_health_time
+    from .supervisor_scheduler import interrupted_root_restartable
     roots, progress, held = [], {}, []
     for entry in iter_registry_entries(config.registry_dir):
         if not entry.get('enabled'):
             continue
         root = Path(entry['wake_root'])
-        if not any(record['state'] == 'enabled' for record in ScheduleStore(root).records()):
+        if not (any(record['state'] == 'enabled' for record in ScheduleStore(root).records())
+                or _has_active_wake(root)):
             continue
         key = str(root.resolve())
         marker = root / 'monitor-reconciliation.json'
         if marker.exists() or marker.is_symlink():
-            held.append(key)
+            if interrupted_root_restartable(config, entry):
+                # Demand a new supervisor poll; an earlier healthy poll cannot
+                # account for the interrupted admission.
+                roots.append(key)
+            else:
+                held.append(key)
             continue
         roots.append(key)
         health = read_monitor_health(root, config.state_dir.parent / 'monitors')
@@ -211,7 +254,7 @@ def recovery_tick(config, runner=None, notify=None):
             roots, progress, held, changed = _observe(config, lower, upper, state['progress'])
             state['held_roots'] = held
             if not roots:
-                _event(state, 'held' if held else 'idle', upper, reason='reconciliation_required' if held else 'no_enabled_schedule_demand')
+                _event(state, 'held' if held else 'idle', upper, reason='reconciliation_required' if held else 'no_active_wake_demand')
             elif changed:
                 recovered_incident = state.get('incident_id') if state['attempts'] else None
                 state.update(attempts=0, failures=0, notified=False, progress=progress)

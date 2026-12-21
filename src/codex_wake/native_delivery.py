@@ -137,12 +137,12 @@ def expire_native(root, found, now):
     return True
 
 
-def _codex_adapter():
+def _codex_adapter(*, request=None):
     from .bounded_native import BoundedNativeAdapter
     from .bounded_native_qualification import QualifiedBoundedNativeRequest
     qualified = QualifiedBoundedNativeRequest(request=native_request)
     return CodexRuntimeAdapter(
-        read_thread=read_native_thread, request=native_request,
+        read_thread=read_native_thread, request=request or native_request,
         run=subprocess.run, project_failure=submission_failure,
         bounded_adapter=BoundedNativeAdapter(request=qualified, qualification=qualified.capability),
     )
@@ -351,9 +351,9 @@ def native_prompt(root, record):
     return prefix + record['prompt']
 
 
-def native_evidence(target, prompt):
+def native_evidence(target, prompt, *, request=None):
     """Compatibility entrypoint for exact native evidence inspection."""
-    adapter = _codex_adapter()
+    adapter = _codex_adapter(request=request)
     observed = adapter.reconcile(adapter.resolve(dict(target, transport='native')), prompt)
     return observed.evidence, observed.reason
 

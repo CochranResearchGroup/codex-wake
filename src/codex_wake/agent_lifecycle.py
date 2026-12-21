@@ -162,7 +162,8 @@ def spawn_command(args, root):
         if compatibility is not None:
             receipt['compatibility_preflight'] = compatibility
         if receipt['state'] == 'starting' and receipt['thread_id'] is None:
-            receipt.update(state='uncertain', uncertain_effect='thread/start')
+            receipt.update(state='uncertain', uncertain_effect='thread/start',
+                           reason='thread_creation_outcome_unknown')
             save(path, receipt)
         if receipt['state'] == 'prepared':
             if (binding and not intent.get('budget_inherited')
@@ -212,18 +213,40 @@ def spawn_command(args, root):
                     from .sessions_cli import emit
                     emit(receipt,args.as_json)
                     return 5
-                receipt.update(state='starting', uncertain_effect='thread/start')
-                save(path, receipt)
-                try:
-                    response = native_request(runtime.app_server, runtime.codex, 'thread/start',
-                        {'cwd': str(Path(runtime.cwd).resolve()), 'ephemeral': False}, runtime.timeout)
-                    receipt.update(thread_id=response['thread']['id'], state='awaiting_preflight')
+                if runtime.tmux_socket is None:
+                    runtime.tmux_socket = tmux_command(runtime, 'display-message', '-p',
+                                                       '-t', runtime.tmux_session, '#{socket_path}')
+                from .spawn_enrollment import created_identity, native_configuration
+                configuration = {}
+
+                def verify_start(connection, metadata):
+                    configuration.update(native_configuration(connection, metadata, runtime))
+                    receipt.update(state='starting', uncertain_effect='thread/start', launch_nonce=uuid4().hex)
+                    receipt.pop('reason', None)
+                    receipt.pop('native_start_error', None)
+                    save(path, receipt)
+
+                def retain_start(_connection, response):
+                    identity = created_identity(response['thread'], configuration)
+                    started = dict(receipt, thread_id=identity.thread_id, state='awaiting_preflight',
+                                   verified_runtime=configuration, launch_namespace=identity.namespace)
+                    started.pop('uncertain_effect', None)
+                    save(path, started)
+                    receipt.update(started)
                     receipt.pop('uncertain_effect', None)
+
+                try:
+                    native_request(runtime.app_server, runtime.codex, 'thread/start',
+                        {'cwd': str(Path(runtime.cwd).resolve()), 'ephemeral': False}, runtime.timeout,
+                        verify_connection=verify_start, observe_result=retain_start)
                 except Exception as exc:
-                    # The peer may have created the thread before its connection failed.
-                    receipt.update(state='uncertain', uncertain_effect='thread/start',
-                        native_start_error=type(exc).__name__+': '+str(exc)[:240])
-                save(path, receipt)
+                    if receipt['thread_id'] is None:
+                        if receipt.get('uncertain_effect') == 'thread/start':
+                            receipt.update(state='uncertain', reason='thread_creation_outcome_unknown')
+                        else:
+                            receipt['reason'] = 'launch_runtime_unqualified'
+                        receipt['native_start_error'] = type(exc).__name__
+                        save(path, receipt)
         if receipt['thread_id'] is not None and receipt['state']!='completed':
             advance_spawn(path, receipt, profile)
         from .sessions_cli import emit
@@ -237,19 +260,92 @@ def advance_spawn(path, receipt, profile):
     from .session_lifecycle import tmux_command
     from .sessions import observe, revalidate_attachment, in_session
     from .native_delivery import native_evidence
+    from .spawn_enrollment import created_identity, enroll_spawn, native_configuration, owned_attachment
+    from .managed_inventory import InventoryError
     runtime = SimpleNamespace(**(dict(tmux_socket=None) | profile),
                               codex=resolve_codex_cmd(profile['codex_path'], required=True))
+    configuration = receipt.get('verified_runtime')
+    spawn = receipt['intent']['operation'] == 'spawn'
+    if configuration:
+        runtime.tmux_socket = configuration['tmux_socket']
     target = dict(endpoint=runtime.app_server, codex_cmd=runtime.codex,
                   thread_id=receipt['thread_id'])
+
+    def verify_runtime(connection, metadata):
+        try:
+            current = native_configuration(connection, metadata, runtime)
+        except (OSError, ValueError, WakeError):
+            raise InventoryError('launch_runtime_changed', 'spawn native configuration cannot be reverified') from None
+        if current != configuration:
+            raise InventoryError('launch_runtime_changed', 'spawn native configuration changed')
+
+    def qualified_request(endpoint, codex, method, params, timeout):
+        return native_request(endpoint, codex, method, params, timeout,
+                              **({'verify_connection': verify_runtime} if configuration else {}))
+
     def request(method, params):
-        return native_request(runtime.app_server, runtime.codex, method, params, runtime.timeout)
+        return qualified_request(runtime.app_server, runtime.codex, method, params, runtime.timeout)
+
+    def assignment_request(method, params):
+        def admit():
+            if not before_effect(path, receipt):
+                return False
+            receipt.update(state='starting', uncertain_effect=method)
+            save(path, receipt)
+            return True
+
+        if configuration:
+            def verify_and_admit(connection, metadata):
+                verify_runtime(connection, metadata)
+                return admit()
+
+            return native_request(runtime.app_server, runtime.codex, method, params, runtime.timeout,
+                                  verify_connection=verify_and_admit)
+        if admit():
+            return request(method, params)
+        return None
+
+    def evidence_for_assignment():
+        evidence, reason = native_evidence(target, receipt['intent']['task'],
+                                           **({'request': qualified_request} if configuration else {}))
+        if evidence and evidence.get('client_message_id') == receipt['submission_id']:
+            accepted = receipt.setdefault('assignment_input', dict(
+                state='accepted', client_message_id=receipt['submission_id']))
+            if evidence['source'] == 'native_queue':
+                accepted.setdefault('queue_id', evidence['queue_id'])
+        return evidence, reason
+
+    def apply_enrollment(attachment):
+        if not spawn:
+            return True
+        if not configuration or not owned_attachment(receipt, attachment) or not revalidate_attachment(attachment):
+            receipt['reason'] = 'launch_client_unqualified'
+            save(path, receipt)
+            return False
+        thread = request('thread/read', {'threadId': receipt['thread_id'], 'includeTurns': False})['thread']
+        identity = created_identity(thread, configuration)
+        if identity.thread_id != receipt['thread_id'] or identity.namespace != receipt['launch_namespace']:
+            raise InventoryError('identity_changed', 'spawn native conversation changed')
+        try:
+            enrolled = enroll_spawn(path.parent.parent, receipt, attachment)
+        except InventoryError as error:
+            receipt['reason'] = error.code
+            save(path, receipt)
+            return False
+        if receipt.get('enrollment', enrolled)['managed_agent_id'] != enrolled['managed_agent_id']:
+            raise InventoryError('identity_changed', 'spawn managed identity changed')
+        receipt['enrollment'] = enrolled
+        save(path, receipt)
+        return True
+
     try:
         if receipt.get('uncertain_effect') in ('tmux/new-window','tmux/respawn-pane'):
             snapshot = observe(endpoint=runtime.app_server, socket_path=runtime.tmux_socket, timeout=runtime.timeout)
             rows = [r for r in snapshot['sessions'] if r['thread_id'] == receipt['thread_id']
                     and r['name'] == receipt['thread_name']]
             panes = [p for r in rows for p in r['attachments']
-                     if in_session(p, runtime.tmux_session)]
+                     if in_session(p, runtime.tmux_session)
+                     and (not spawn or owned_attachment(receipt, p))]
             if not snapshot['complete'] or len(rows) != 1 or len(panes) != 1:
                 receipt.update(state='uncertain', reason='no_unique_existing_owned_tab')
                 save(path, receipt)
@@ -269,7 +365,7 @@ def advance_spawn(path, receipt, profile):
             receipt.pop('uncertain_effect', None)
             save(path, receipt)
         if receipt.get('uncertain_effect') in ('thread/queue/add', 'thread/queue/start'):
-            evidence, reason = native_evidence(target, receipt['intent']['task'])
+            evidence, reason = evidence_for_assignment()
             if not evidence or evidence.get('client_message_id') != receipt['submission_id']:
                 receipt.update(state='uncertain', reason=reason or 'submission_identity_mismatch')
                 save(path, receipt)
@@ -285,6 +381,10 @@ def advance_spawn(path, receipt, profile):
             receipt.pop('uncertain_effect', None)
             save(path, receipt)
         if receipt['state'] == 'awaiting_preflight' and not receipt.get('pane_id'):
+            if spawn and not configuration:
+                receipt['reason'] = 'launch_runtime_unqualified'
+                save(path, receipt)
+                return
             if not before_effect(path, receipt):
                 return
             # Set an exact correlation name before the non-idempotent tab effect.
@@ -304,7 +404,9 @@ def advance_spawn(path, receipt, profile):
             removed = ['CODEX_THREAD_ID', 'TMUX_PANE', 'CODEX_WAKE_A2A_CAPABILITY',
                        'CODEX_WAKE_A2A_BUS_ROOT', 'CODEX_WAKE_SENDER_RECEIPT_AUTHORITY']
             home = ['CODEX_HOME=' + profile['codex_home']] if 'codex_home' in profile else []
-            command = shlex.join(['env', *[part for name in removed for part in ('-u', name)], *home,
+            launch = (['CODEX_HOME=' + configuration['home'],
+                       'CODEX_WAKE_LAUNCH_INTENT=' + receipt['launch_nonce']] if configuration else home)
+            command = shlex.join(['env', *[part for name in removed for part in ('-u', name)], *launch,
                                   runtime.codex, 'resume', '--no-alt-screen', '-C',
                                   str(Path(runtime.cwd).resolve()), receipt['thread_id'],
                                   '--remote', runtime.app_server])
@@ -331,6 +433,7 @@ def advance_spawn(path, receipt, profile):
             attachments = [p for r in rows for p in r['attachments']]
             if (not snapshot['complete'] or len(rows) != 1 or len(attachments) != 1
                     or attachments[0]['pane_id'] != receipt['pane_id']
+                    or attachments[0]['window_id'] != receipt['window_id']
                     or rows[0]['cwd'] != str(Path(runtime.cwd).resolve())
                     or rows[0]['runtime_state'] != 'idle'
                     or rows[0]['can_accept_direct_input'] is not True
@@ -368,11 +471,13 @@ def advance_spawn(path, receipt, profile):
             if not before_effect(path, receipt):
                 return
             if not receipt.get('queue_id'):
-                receipt.update(state='starting', uncertain_effect='thread/queue/add')
-                save(path, receipt)
-                response = request('thread/queue/add', dict(threadId=receipt['thread_id'],
+                if not apply_enrollment(receipt['attachment']):
+                    return
+                response = assignment_request('thread/queue/add', dict(threadId=receipt['thread_id'],
                     clientUserMessageId=receipt['submission_id'],
                     input=[dict(type='text', text=receipt['intent']['task'])]))
+                if receipt['state'] != 'starting':
+                    return
                 queued = response['queuedSubmission']
                 items = queued['input']
                 if (queued['clientUserMessageId'] != receipt['submission_id']
@@ -381,25 +486,34 @@ def advance_spawn(path, receipt, profile):
                         or items[0].get('text_elements', []) != []):
                     raise WakeError('native task receipt identity mismatch')
                 receipt['queue_id'] = queued['id']
-            save(path, receipt)
-            evidence, reason = native_evidence(target, receipt['intent']['task'])
+                receipt['assignment_input'] = dict(state='accepted', client_message_id=receipt['submission_id'],
+                                                   queue_id=queued['id'])
+                receipt.update(state='ready')
+                receipt.pop('uncertain_effect', None)
+                save(path, receipt)
+            evidence, reason = evidence_for_assignment()
             if not evidence or evidence.get('client_message_id') != receipt['submission_id']:
                 receipt.update(state='uncertain', uncertain_effect='thread/queue/add',
                                reason=reason or 'submission_identity_mismatch')
                 save(path, receipt)
                 return
             if evidence['source'] == 'native_queue':
-                if not before_effect(path, receipt):
+                if evidence['queue_id'] != receipt['queue_id']:
+                    receipt.update(state='uncertain', reason='submission_queue_changed',
+                                   uncertain_effect='thread/queue/start')
+                    save(path, receipt)
                     return
-                receipt.update(state='starting', uncertain_effect='thread/queue/start')
-                save(path, receipt)
-                request('thread/queue/start', dict(threadId=receipt['thread_id'],
-                                                queuedSubmissionId=receipt['queue_id']))
+                if not apply_enrollment(receipt['attachment']):
+                    return
+                assignment_request('thread/queue/start', dict(threadId=receipt['thread_id'],
+                                                            queuedSubmissionId=receipt['queue_id']))
+                if receipt['state'] != 'starting':
+                    return
             receipt.update(state='awaiting_preflight')
             receipt.pop('uncertain_effect', None)
             save(path, receipt)
         if receipt.get('submission_id'):
-            evidence, reason = native_evidence(target, receipt['intent']['task'])
+            evidence, reason = evidence_for_assignment()
             if evidence and evidence.get('client_message_id') == receipt['submission_id']:
                 receipt['execution'] = evidence
                 if evidence.get('execution') == 'turn_completed':
@@ -421,8 +535,9 @@ def advance_spawn(path, receipt, profile):
                         receipt.update(state='awaiting_preflight',reason='final_usage_unknown')
                 save(path, receipt)
     except Exception as exc:
+        code = getattr(exc, 'code', None) if isinstance(exc, WakeError) else None
         receipt.update(state='uncertain' if receipt.get('uncertain_effect') else 'blocked',
-                       reason=type(exc).__name__)
+                       reason=code if isinstance(code, str) else type(exc).__name__)
         save(path, receipt)
 
 

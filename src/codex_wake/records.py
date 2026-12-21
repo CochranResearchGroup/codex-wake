@@ -226,6 +226,18 @@ def default_wake_root(cwd: Path | None = None) -> Path:
     return base / ".codex" / "wake"
 
 
+def resolve_wake_root(explicit: Path | None = None, *, cwd: Path | None = None) -> Path:
+    if explicit is not None:
+        return explicit.resolve()
+    configured = os.environ.get("CODEX_WAKE_WAKE_ROOT")
+    if configured:
+        root = Path(configured)
+        if not root.is_absolute():
+            raise WakeError("CODEX_WAKE_WAKE_ROOT must be an absolute path")
+        return root.resolve()
+    return default_wake_root(cwd).resolve()
+
+
 def normalize_prompt(parts: list[str]) -> str:
     cleaned = list(parts)
     if cleaned and cleaned[0] == "--":

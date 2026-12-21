@@ -69,7 +69,8 @@ class SavedRuntime:
         from .managed_inventory_commands import RuntimeObserver
         sample = RuntimeObserver(endpoint=profile['app_server'], socket_path=profile.get('tmux_socket'),
                                  timeout=profile['timeout'], now=self.now,
-                                 allow_idle_saved=self.allow_idle_saved)({'conversation_id': record['conversation_id']})
+                                 allow_idle_saved=self.allow_idle_saved,
+                                 require_exact_client=True)({'conversation_id': record['conversation_id']})
         if not sample.attachments and sample.capabilities.get('saved_resume') != 'supported':
             raise InventoryError('identity_unavailable', 'saved recovery requires qualified detached-thread evidence')
         return sample
@@ -179,6 +180,11 @@ class AgentResume:
                              record_sha256=fingerprint(chosen),prior_process=chosen['process'],
                              permission_revision=permission.get('revision'),effects_attempted=0)
                 _save(path,receipt)
+            def refresh_attachment(sample):
+                guard()
+                if self.inventory.refresh_attachment(sample)['status'] != 'reconciled':
+                    raise ResumeError('resume_agent_suppressed')
+
             try:
                 if self.runtime.identity(agent,profile)!=expected:raise ResumeError('resume_identity_changed')
                 sample=self.runtime.binding(agent,profile)
@@ -187,7 +193,7 @@ class AgentResume:
                 if sample.state=='ambiguous':raise ResumeError('resume_binding_ambiguous')
                 if sample.state=='ready':
                     # Positive current process observation, never the stored PID alone.
-                    guard();self.inventory.reconcile(agent['managed_agent_id'],sample)
+                    refresh_attachment(sample)
                     receipt.update(status='resumed',reason=None,process=sample.process)
                     _save(path,receipt);return self._public(receipt)
                 if sample.attachments:
@@ -217,7 +223,7 @@ class AgentResume:
                 sample=self.runtime.binding(agent,profile)
                 sample.validated(self.now())
                 if sample.state=='ready' and {key:getattr(sample,key) for key in expected}==expected:
-                    guard();self.inventory.reconcile(agent['managed_agent_id'],sample)
+                    refresh_attachment(sample)
                     receipt.update(status='resumed',reason=None,process=sample.process)
                 _save(path,receipt)
                 return self._public(receipt)

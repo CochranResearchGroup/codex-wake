@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -62,3 +63,31 @@ def boot_id_value(proc_root: Path = Path("/proc")) -> str | None:
     if host and value:
         _HOST_BOOT_ID = value
     return value or None
+
+
+def codex_client_scope(process, profile, conversation_id):
+    # Only compare the process account and endpoint. Neither environment nor
+    # command-line contents belong in the result or recovery journal.
+    if process.stat().st_uid != os.geteuid():
+        return False
+    homes = {}
+    for entry in (process / 'environ').read_bytes().split(b'\0'):
+        key, _, value = entry.partition(b'=')
+        if key in (b'HOME', b'CODEX_HOME'):
+            homes[key] = os.fsdecode(value)
+    home = Path(homes.get(b'CODEX_HOME') or Path(homes.get(b'HOME', '')) / '.codex')
+    if not home.is_absolute() or home.resolve() != Path(profile['codex_home']).resolve():
+        return False
+    argv = [os.fsdecode(a) for a in (process / 'cmdline').read_bytes().split(b'\0') if a]
+    if 'resume' in argv:
+        identifiers = [a for a in argv[argv.index('resume')+1:] if re.fullmatch(
+            r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', a)]
+        if conversation_id is not None and any(value != conversation_id for value in identifiers):
+            return False
+    endpoints = [a.split('=', 1)[1] for a in argv if a.startswith('--remote=')]
+    endpoints.extend(argv[i+1] for i, a in enumerate(argv[:-1]) if a == '--remote')
+    if not endpoints:
+        endpoints = ['unix://' + str(home / 'app-server-control/app-server-control.sock')]
+    expected = Path(profile['app_server'].removeprefix('unix://')).resolve(strict=True)
+    return len(endpoints) == 1 and endpoints[0].startswith('unix:///') and (
+        Path(endpoints[0].removeprefix('unix://')).resolve(strict=True) == expected)

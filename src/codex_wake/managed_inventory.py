@@ -7,7 +7,7 @@ hostile code with the same UID.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import fcntl
 import json
 import math
@@ -105,7 +105,7 @@ class Observation:
 
 class ManagedInventory:
     """Serialize policy and identity transitions in one crash-safe private document."""
-    def __init__(self, root, *, now=None):
+    def __init__(self, root, *, now=None, wait_for_lock=True):
         self.root = Path(root).absolute()
         if self.root != self.root.resolve():
             raise InventoryError('store_unavailable', 'Wake root must not traverse symlinks')
@@ -118,6 +118,7 @@ class ManagedInventory:
         self._private(self.directory, directory=True)
         self.path = self.directory / 'inventory.json'
         self.lock_path = self.directory / 'inventory.lock'
+        self.wait_for_lock = wait_for_lock
         self.now = measurements.utc_time if now is None else now
         self.clock = (lambda: measurements.snapshot()) if now is None else (lambda: self.now())
 
@@ -134,7 +135,8 @@ class ManagedInventory:
         fd = os.open(self.lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, 'r+') as lock:
             self._private(self.lock_path)
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            flags = fcntl.LOCK_EX if self.wait_for_lock else fcntl.LOCK_EX | fcntl.LOCK_NB
+            fcntl.flock(lock, flags)
             if self.path.exists() or self.path.is_symlink():
                 self._private(self.path)
                 fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW)
@@ -225,47 +227,92 @@ class ManagedInventory:
 
     def enroll(self, observation, *, operator=False, predecessor=None, task_id=None, allocation_id=None):
         sample = observation.validated(self.clock())
+        with self._transaction() as data:
+            return self._enroll(data, sample, operator=operator, predecessor=predecessor,
+                                task_id=task_id, allocation_id=allocation_id)
+
+    def _enroll(self, data, sample, *, operator=False, predecessor=None, task_id=None, allocation_id=None):
         if sample.state != 'ready':
             raise InventoryError('identity_unavailable', 'new enrollment requires ready verified binding')
         key = identity_key(sample.runtime, sample.namespace, sample.conversation_id)
+        agent = data['agents'].get(key)
+        if agent is not None and agent['enrollment'] == 'suppressed':
+            return {'status': 'suppressed', 'agent': self._view(agent), 'policy': data['policy']}
+        mode = data['policy']['mode']
+        if not operator and (mode == 'operator_only' or
+                (mode == 'operator_selected' and key not in data['policy']['selected'])):
+            raise InventoryError('policy_denied', 'operator enrollment or selection is required')
+        parent = None
+        if predecessor is not None:
+            parent = next((a for a in data['agents'].values()
+                           if a['managed_agent_id'] == predecessor), None)
+            if parent is None:
+                raise InventoryError('agent_not_found', 'predecessor managed agent is not present')
+            if key == identity_key(parent['runtime'], parent['namespace'], parent['conversation_id']):
+                raise InventoryError('invalid_argument', 'successor must be a different conversation')
+            for name, value in [('task_id', task_id), ('allocation_id', allocation_id)]:
+                if value is not None and value != parent.get(name):
+                    raise InventoryError('identity_changed', 'successor cannot change task or allocation continuity')
+            task_id, allocation_id = parent.get('task_id'), parent.get('allocation_id')
+        for name, value in [('task_id', task_id), ('allocation_id', allocation_id)]:
+            if value is not None:
+                _text(value, name)
+        if agent is not None:
+            for name, value in [('predecessor', predecessor), ('task_id', task_id), ('allocation_id', allocation_id)]:
+                if value is not None and value != agent.get(name):
+                    raise InventoryError('identity_changed', 'managed identity linkage cannot be replaced')
+        if agent is None:
+            if len(data['agents']) >= 1000:
+                raise InventoryError('population_limit', 'inventory population limit reached')
+            agent = dict(managed_agent_id='agent_' + uuid4().hex,
+                         runtime=sample.runtime, namespace=sample.namespace,
+                         conversation_id=sample.conversation_id, enrollment='enrolled',
+                         root=sample.root, created_at=self.now(), history=[], predecessor=predecessor,
+                         task_id=task_id, allocation_id=allocation_id)
+            data['agents'][key] = agent
+        self._apply(agent, sample)
+        return {'status': 'enrolled', 'agent': self._view(agent), 'policy': data['policy']}
+
+    def refresh_attachment(self, observation, *, enroll_missing=False):
+        """Refresh an existing host-observed attachment or atomically enroll it."""
+        from .process import process_exists, process_identity
+
+        sample = observation.validated(self.clock())
+        key = identity_key(sample.runtime, sample.namespace, sample.conversation_id)
         with self._transaction() as data:
             agent = data['agents'].get(key)
-            if agent is not None and agent['enrollment'] == 'suppressed':
-                return {'status': 'suppressed', 'agent': self._view(agent), 'policy': data['policy']}
-            mode = data['policy']['mode']
-            if not operator and (mode == 'operator_only' or
-                    (mode == 'operator_selected' and key not in data['policy']['selected'])):
-                raise InventoryError('policy_denied', 'operator enrollment or selection is required')
-            parent = None
-            if predecessor is not None:
-                parent = next((a for a in data['agents'].values()
-                               if a['managed_agent_id'] == predecessor), None)
-                if parent is None:
-                    raise InventoryError('agent_not_found', 'predecessor managed agent is not present')
-                if key == identity_key(parent['runtime'], parent['namespace'], parent['conversation_id']):
-                    raise InventoryError('invalid_argument', 'successor must be a different conversation')
-                for name, value in [('task_id', task_id), ('allocation_id', allocation_id)]:
-                    if value is not None and value != parent.get(name):
-                        raise InventoryError('identity_changed', 'successor cannot change task or allocation continuity')
-                task_id, allocation_id = parent.get('task_id'), parent.get('allocation_id')
-            for name, value in [('task_id', task_id), ('allocation_id', allocation_id)]:
-                if value is not None:
-                    _text(value, name)
-            if agent is not None:
-                for name, value in [('predecessor', predecessor), ('task_id', task_id), ('allocation_id', allocation_id)]:
-                    if value is not None and value != agent.get(name):
-                        raise InventoryError('identity_changed', 'managed identity linkage cannot be replaced')
             if agent is None:
-                if len(data['agents']) >= 1000:
-                    raise InventoryError('population_limit', 'inventory population limit reached')
-                agent = dict(managed_agent_id='agent_' + uuid4().hex,
-                             runtime=sample.runtime, namespace=sample.namespace,
-                             conversation_id=sample.conversation_id, enrollment='enrolled',
-                             root=sample.root, created_at=self.now(), history=[], predecessor=predecessor,
-                             task_id=task_id, allocation_id=allocation_id)
-                data['agents'][key] = agent
-            self._apply(agent, sample)
-            return {'status': 'enrolled', 'agent': self._view(agent), 'policy': data['policy']}
+                if any(row['runtime'] == sample.runtime
+                       and row['conversation_id'] == sample.conversation_id
+                       for row in data['agents'].values()):
+                    raise InventoryError('identity_changed', 'managed conversation account changed')
+                if enroll_missing:
+                    return self._enroll(data, sample)
+                return {'status': 'not_enrolled'}
+            if sample.root != agent['root']:
+                raise InventoryError('identity_changed', 'managed conversation root changed')
+            if agent['enrollment'] == 'suppressed':
+                return {'status': 'suppressed', 'agent': self._view(agent)}
+            if sample.state != 'ready' and (
+                    sample.attachments or sample.capabilities.get('saved_resume') != 'supported'):
+                raise InventoryError('attachment_identity_unqualified', 'resume attachment is unverified')
+            prior = next((entry['process'] for entry in reversed(agent['history'])
+                          if entry.get('event') == 'binding_observed' and entry.get('state') == 'ready'), None)
+            if prior and prior != sample.process:
+                current = process_identity(prior['pid'])
+                if current is None and process_exists(prior['pid']):
+                    raise InventoryError('attachment_identity_unqualified', 'prior attachment generation is unverified')
+                if (current is not None and current.get('start_time_ticks') == prior['start_ticks']
+                        and current.get('boot_id') == prior['boot_id']):
+                    raise InventoryError('attachment_ambiguous', 'prior attachment process is still live')
+            if sample.state != 'ready':
+                return {'status': 'detached', 'agent': self._view(agent)}
+            if sample.observed_at < agent['observed_at']:
+                raise InventoryError('observation_stale', 'a newer attachment observation already exists')
+            changed = (agent['state'], agent['process'], agent['attachments']) != (
+                sample.state, sample.process, sample.attachments)
+            self._apply(agent, replace(sample, profile=agent['profile']), record_history=changed)
+            return {'status': 'reconciled', 'agent': self._view(agent)}
 
     def reconcile(self, managed_agent_id, observation):
         sample = observation.validated(self.clock())
@@ -306,7 +353,7 @@ class ManagedInventory:
                                      'at': self.now()})
             return {'status': agent['enrollment'], 'agent': self._view(agent)}
 
-    def _apply(self, agent, sample):
+    def _apply(self, agent, sample, *, record_history=True):
         if sample.root != agent['root']:
             raise InventoryError('identity_changed', 'managed conversation root changed')
         agent.update(state=sample.state, observed_at=sample.observed_at, evidence_kind=sample.source,
@@ -316,9 +363,10 @@ class ManagedInventory:
             agent['clock_observation'] = json.loads(json.dumps(sample.clock_observation))
         else:
             agent.pop('clock_observation', None)
-        agent['history'].append({'event': 'binding_observed', 'at': self.now(),
-                                 'state': sample.state, 'process': sample.process,
-                                 'attachments': sample.attachments})
+        if record_history:
+            agent['history'].append({'event': 'binding_observed', 'at': self.now(),
+                                     'state': sample.state, 'process': sample.process,
+                                     'attachments': sample.attachments})
 
 
 def _unique(pairs):

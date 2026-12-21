@@ -1,5 +1,13 @@
 # Codex Wake Roadmap
 
+## P298 | Automatic enrollment and live wake setup
+
+Spec #918 and #924 await reboot qualification. #919–923 and #926–928 are closed.
+First-turn enrollment, Wake creation and resume share managed identity.
+A verified live request prepares recovery under Plan 0264. PR #925 remains in draft.
+Real reboot qualification requires separate authorization. Related issue #742 is unchanged.
+See docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md.
+
 ## P294 | Reclaimed tab keeps the conversation title
 
 CLOSED 2026-12-17, merged 2c37b9c1 (PR891), deployed. When a resumed conversation reclaims an

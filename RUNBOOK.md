@@ -1,3 +1,232 @@
+## 2026-12-21 | P298 review and remediation
+
+GitHub confirmed #926, #927 and #928 completed before the single commit-only
+review from 955a1d30 to 9285b5c9. The review excluded local edits to
+GLOSSARY.md and Plan 0276. The following results cover the one TDD pass.
+
+### Standards
+
+The legacy background replay test lost the child ID after a working
+directory change. d1ce8029 recovers only an exact occurrence with a matching
+legacy fingerprint and preserves its original bytes and deadline. Unlinked
+live children with no ownership evidence remain held. 82221588 reconciles
+the control guide with CLI, shortcut and standalone daemon root selection.
+Sharing the revocation lookup across the controller and collector remains
+a nonblocking maintenance item.
+
+### Spec
+
+8fdf6ded recovers output after a collector dies before acknowledgment.
+The caller checks custody and requires the original native evidence.
+The recipient saw one input after a committed cancellation in the failing
+test and zero after the send was serialized against it. Writer contention
+retries only lock acquisition under the original deadline. be72cb89 lets
+the watchdog restart the only eligible root with a qualified interrupted
+poll. Manual and mismatched holds remain in place.
+
+At 82221588 the integration run had one failure in 182 cases. A five-second
+pane wait expired while waiting for supervisor submission. A separate
+delayed-launch probe found the wake pending at 5.04 seconds and submitted
+once at 8.59 seconds. This reproduced the fixture limitation. The first
+run did not retain enough evidence to attribute its delay. 9e7a4b26
+observes supervisor progress with a separate bounded fixture wait and
+reports service exit, health and wake state. Product deadlines did not
+change. The delayed-launch probe passed.
+
+At 9e7a4b26 the following Python 3.12 affected selection passed all 182
+tests with isolated XDG paths, synthetic time and no message database DSN.
+
+    PYTHONPATH=src:tests python -B tests/run_unit_tests.py -v test_local_session_resilience test_local_session_observation test_local_sessions test_controller_runtime test_supervisor_recovery test_supervisor_recovery_wiring test_supervisor_scheduling test_live_recovery_acceptance test_automatic_restoration test_wake_live_restore test_supervisor_recovery_notices test_native_intent_recovery test_recurring_schedules test_monitor_ownership test_first_turn_enrollment test_host_counter
+
+Local static checks passed on the same revision.
+
+    git diff --check origin/main...HEAD
+    python scripts/check_ci_scope.py --event pull_request --base origin/main --head HEAD
+    uvx --offline ruff@0.14.2 check --select F821,F822,F823 src scripts tests .codex/hooks
+    python -m unittest discover -s tests -p test_ci_scope.py
+    python -m compileall -q src tests .codex/hooks
+    python scripts/check_native_expiry_artifact.py
+    python scripts/check_policy_wiring.py
+
+This covers affected source behavior on WSL. Full CI matrix, installed
+qualification, provider activity and unattended Windows reboot were outside
+this run. #924 and #918 remain open.
+
+## 2026-12-21 | P298 unattended startup (#928)
+
+At 0028fe21 the integrated Python 3.12 affected run passed 123 cases with
+the same isolation as the session checks below.
+
+    PYTHONPATH=src:tests python -B tests/run_unit_tests.py -v test_supervisor_recovery test_supervisor_recovery_wiring test_supervisor_scheduling test_live_recovery_acceptance test_automatic_restoration test_wake_live_restore test_supervisor_recovery_notices test_native_intent_recovery test_recurring_schedules test_monitor_ownership
+
+An isolated service-manager substitute launched the rendered supervisor
+command from the watchdog. The supervisor polled and restored a missing
+server and a closed tab. One-shot and recurring recipients each recorded
+one input matching the original trigger and submission IDs. A second
+generation advanced monitor health with no duplicate input. Killing the
+supervisor group during acknowledgment preserved the unresolved submission
+and original scheduling intent across restart. Stop, cancellation custody,
+overlap, missed runs, deadline and ownership checks passed.
+
+The worker passed 142 affected checks and 18 final supervisor and recovery
+checks. At 65131543 the only subsequent integration change was cancellation
+fixture teardown ordering. Its test passed again, along with the same static
+checks as below. No production installation, real systemd activation,
+Windows restart, pre-login observation or provider call was tested.
+
+## 2026-12-21 | P298 interrupted local sessions (#926, #927)
+
+On feat/p298 at 2eb3d9b8, Python 3.12 with disposable XDG state, unset
+CODEX_WAKE_MESSAGE_DB_DSN and the runner's synthetic clock passed 25 tests.
+
+    PYTHONPATH=src:tests python -B tests/run_unit_tests.py -v test_local_session_resilience test_local_sessions test_local_session_observation
+
+The original 16 resilience cases passed here. The previous intermittent
+timeouts did not establish lost inputs. Synchronization now observes peer
+progress and caller completion. A separate probe delayed setup 5.25 seconds
+before submission and still observed one input and an intact late ack.
+Production deadlines are unchanged. After a lost ack, the new regression
+returned empty text before the fix. Fresh CLI processes using control output
+--mode final returned exit 3 without text until a unique echo appeared, then
+exit 0 with the retained answer. One start and zero interrupts were recorded.
+The initial probe expected JSON instead of raw final text. A separate
+synthetic clock transport error during admission did not recur under tracing.
+
+A cancelled pre-send request originally reached the recipient once. The
+journal now checks cancellation and revocation at submission admission.
+Reopening showed no submission and no interrupt. Clock loss and revocation
+interrupted only the owned turn once. Rejection and fuse expiry stayed
+uncertain without replay. The unrelated active turn remained active.
+Local Ruff 0.14.2 F821/F822/F823, test_ci_scope, compileall, native expiry,
+policy wiring and whitespace passed. These are affected source checks.
+Installed, provider and Windows reboot acceptance remain open.
+
+## P298 | Recovery follow-up tickets
+
+Published #926, #927 and #928 under #918 by text reference. Verified the
+three new native blockers on #924 and retained its existing completed
+prerequisites. Updated #924 with unattended Windows reboot acceptance.
+No runtime actions authorized by publication.
+
+## P298 | Qualification reopened after closure
+
+Verified #924 and #918 reopened on GitHub. The five implementation tickets
+remain closed. The operator expanded acceptance to cover delivery resilience
+and controlled reboot evidence. No reboot, installation or live test ran.
+Plan 0298 now uses direct recovery evidence and the existing runbook.
+The proposed report checker, run quota and per-gap ticket requirement were
+removed. Monitoring expansion and latency targets are outside this cleanup.
+
+Local edits on ed430b56 share the declared terminal workspace check.
+PYTHONPATH=src:tests python -B tests/run_unit_tests.py test_automatic_restoration
+test_wake_live_restore test_live_recovery_acceptance passed 36 cases with
+Python 3.12 and isolated state. An initial stale observation prompted a
+controlled fixture clock. Two runs leaked a disposable tmux server each.
+Both were retired. The final run cleaned up before removing the socket
+directory and left no matching processes. Ruff F821/F822/F823, policy wiring
+and git diff --check passed. Earlier resilience failures remain open.
+
+## 2026-12-20 | LOCAL-P298 implementation and verification
+
+GitHub reported #919–924 and parent #918 closed as completed. Primary owned
+#919 and downstream #922–924. The creation and resume workers delivered
+#920 and #921 independently. PR #925 carries the result on feat/p298.
+No change to #742, deployment, live wake, provider session or reboot.
+
+One commit-only review covered 955a1d30..866c047b. One TDD pass at d4ccd747
+fixed admission ordering, inventory contention and ownership, default-root
+visibility, test isolation, launcher checks, durable holds and recovery after
+interrupted revisions. All 119 affected cases passed. Nonblocking follow-ups
+are to move setup out of receipt construction and share workspace validation.
+
+Local CI used Python 3.12.13 and a Git archive of d4ccd747. The runner used
+a synthetic clock and disposable state with CODEX_WAKE_MESSAGE_DB_DSN unset.
+Each line below gives the modules for PYTHONPATH=src:tests python -B
+tests/run_unit_tests.py. The wheel run substituted its staged package for src.
+
+- 184 passed — test_agent_resume test_automatic_restoration
+  test_first_turn_enrollment test_hook test_lifecycle_configuration
+  test_lifecycle_mcp test_live_recovery_acceptance test_managed_inventory
+  test_managed_inventory_commands test_native_delivery
+  test_native_intent_recovery test_recurring_calendar test_recurring_schedules
+  test_session_lifecycle test_spawn_enrollment test_unified_wakes
+  test_wake_live_restore test_wake_mode_runtime test_wake_session_modes
+- 36 passed — test_agent_spawn
+- 15/16 on each of two runs — test_local_session_resilience
+- 29 passed from wheel — test_first_turn_enrollment
+  test_live_recovery_acceptance test_automatic_restoration test_spawn_enrollment
+- 131 passed serially — test_agent_resume_protocol test_bounded_native_delivery
+  test_bounded_native_qualification test_hook_config
+  test_local_session_observation test_native_event_wait
+  test_native_explicit_policy test_native_input_reconciliation
+  test_native_launcher_continuity test_native_queue_clock
+  test_pinned_native_lookup test_session_binding_corrections
+  test_session_binding_observer test_session_binding_transports
+  test_session_bindings test_session_catalog test_session_identity_config
+  test_session_identity_config_transports test_session_launches
+  test_session_permissions test_tab_native_feed test_unified_session_input
+  test_unified_session_presentation test_wake_session_modes
+
+The preview test captured a prompt before its draft appeared under concurrent
+load. Its full group passed serially. The late acknowledgment case hit a five-second wait
+on both base 955a1d30 and d4ccd747, then passed alone on the latter.
+A second 16-case run instead missed the same wait in uncertain cancellation.
+Splitting those two cases from the other 14 reproduced both timeouts.
+Disconnected output and protective fuse rejection failed and private
+revocation lacked protective_scope_status in the other group. Host CPU
+pressure was high. Causality remains unresolved. Keep PR #925 in draft
+pending a clean resilience run and investigation of any remaining failures. Only the manual-repair spawn fixture's transport
+allowance changed from one to five seconds. Assignment deadlines stayed fixed.
+
+Ruff 0.14.2 check --select F821,F822,F823 src scripts tests .codex/hooks,
+python -m compileall -q src tests .codex/hooks, python scripts/check_policy_wiring.py,
+python scripts/check_native_expiry_artifact.py and git diff --check passed.
+Built via uv build --wheel and staged via uv pip install --no-deps --target.
+Wheel SHA256 23d2ad204e93e5601454208a2a5993d4120449989ef201f7ed3a063eaf7640d0.
+Disposable tmux and simulated clients exercised window and server loss,
+exact identity and one correlated input across monitor restarts. This was
+a focused local check. The full release matrix and installed-host
+qualification remain outside this ticket set.
+
+## 2026-12-20 | LOCAL-P298 publication
+
+Published spec #918 and six approved tickets #919 through #924 as ecochran76.
+Verified each GitHub URL, author, open state, title and full body. Checked
+all five blocker references and six parent references. Used text links only.
+No labels, native edges or changes to #742. Implementation remains pending.
+
+## 2026-12-20 | LOCAL-P298 breakdown approved
+
+Operator approved the three test boundaries, six tickets and blocking edges.
+Verified the local drafts against the approved graph. Tickets 01, 02 and 03
+have no prerequisites. Start with 01 under the one-slice WIP limit.
+No GitHub or runtime changes.
+
+## 2026-12-20 | LOCAL-P298 spec revision
+
+Supersedes the pre-prompt requirement below. Operator-opened sessions enroll
+on the first verified turn. Wake-created sessions enroll during verified
+creation before assignment. Resume refreshes the managed identity.
+Drafted six dependent and independent slices for review. No GitHub changes.
+Checked 18 stories, six ticket drafts, dependency order and whitespace.
+No implementation or runtime acceptance was attempted.
+
+## 2026-12-20 | LOCAL-P298 design
+
+Recorded automatic startup enrollment and request-authorized recovery setup
+on docs/298-automatic-wake-recovery from 955a1d30be9db207ee5e20f97800aa28d1da50f7.
+Plan 0264 remains the restoration authority. The inventory RuntimeObserver can
+read native thread and process evidence without a turn, but the self-enrollment
+command requires turn metadata. Prove a verified startup source before using
+the observer. No runtime changes or live acceptance.
+
+Local baseline with the dev49 release interpreter and checkout sources passed
+`PYTHONPATH=src:tests python -B -m unittest test_managed_inventory test_wake_live_restore`
+(32 tests). Local docs checks passed with
+`uvx --from ruff==0.14.2 ruff check --select F821,F822,F823 src scripts tests .codex/hooks`
+and `python -m unittest discover -s tests -p test_ci_scope.py` (one test).
+Used the pinned checker via uvx instead of installing development extras.
+
 ## 2026-12-19 | LOCAL-P297 slice 2
 
 Reviewed 3287e7391c848a129900378892575ddf09544269 through

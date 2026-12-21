@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from codex_wake.cli import run
+# Load the launch owner before patching process evidence in resume fixtures.
+from codex_wake import session_launches  # noqa: F401
 
 
 class SessionLifecycleTests(unittest.TestCase):
@@ -15,20 +17,95 @@ class SessionLifecycleTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 2)
                 subprocess.assert_not_called()
 
-    def test_resume_reuses_exact_existing_attachment(self):
-        from codex_wake.session_lifecycle import open_session
-        thread = '01a123a8-5782-7d43-a214-55b293bbd65f'
-        row = {'thread_id': thread, 'attachments': [{'pane_id': '%4', 'window_id': '@3'}]}
-        args = SimpleNamespace(resume=thread, new=False, extra_attachment=False,
-                               tmux_socket='/tmp/fixture', app_server='unix://', timeout=10,
-                               codex_path='codex', tmux_session='work', name='worker', cwd=None)
-        with patch('codex_wake.session_lifecycle.observe', return_value={'complete': True}), patch(
-                'codex_wake.session_lifecycle.resolve', return_value=row), patch(
-                'codex_wake.session_lifecycle.subprocess.run') as command:
-            result = open_session(args)
-        self.assertEqual(result['thread_id'], thread)
-        self.assertEqual(result['action'], 'reused')
-        command.assert_not_called()
+    def test_resume_reuses_verified_process_and_refreshes_managed_identity(self):
+        from codex_wake.a2a_identity import RuntimeIdentity
+        from codex_wake.managed_inventory import ManagedInventory, Observation
+        from codex_wake.sessions import build_snapshot
+        from test_session_bindings import A, B, pane
+
+        endpoint = 'unix:///private/native.sock'
+        metadata = {'codexHome': '/private/codex'}
+        thread = dict(id=A, name='Shared', cwd='/work', modelProvider='openai', status={'type': 'idle'})
+        other = dict(thread, id=B)
+        identity = RuntimeIdentity.from_metadata(thread, metadata)
+        sources = dict(app_server=dict(availability='available', home=metadata['codexHome'],
+                                       endpoint=endpoint), tmux=dict(availability='available'))
+        moved = dict(pane('Shared | ' + A, '%7', 456), window_id='@4', client_start_time_ticks=900)
+        neighbor = dict(pane('Shared | ' + B, '%1', 789), client_start_time_ticks=901)
+        snapshot = build_snapshot([thread, other], [moved, neighbor], sources)
+        args = SimpleNamespace(resume=A, new=False, extra_attachment=False,
+                               tmux_socket='/private/tmux.sock', app_server=endpoint, timeout=10,
+                               codex_path='codex', tmux_session='work', name='Shared', cwd=None)
+
+        class Reader:
+            server_metadata = metadata
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read_thread(self, identifier):
+                self.assert_id(identifier)
+                return thread
+
+            @staticmethod
+            def assert_id(identifier):
+                if identifier != A:
+                    raise AssertionError('resume selected a neighboring conversation')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            clock = dict(reason='authenticated_utc',
+                         valid_for_ns=1_000_000_000, utc=dict(status='network', lower=100.0, upper=100.0),
+                         counter=dict(epoch='c357309d-c209-4467-b757-e1488e6b1aaa',
+                                      counter=1000, frequency=1000, rate_ppm=0))
+            self.enterContext(patch('codex_wake.measurements.snapshot', return_value=clock))
+            prior = Observation('codex', identity.namespace, A, '/work', 'ready',
+                                clock['utc']['upper'], 'native_metadata',
+                                dict(pid=123, start_ticks=500, boot_id='fixture'),
+                                [dict(pane_id='%1', window_id='@1')], {'inspect': 'supported'},
+                                profile='operator-selected', clock_observation=clock)
+            agent_id = ManagedInventory(tmp).enroll(prior)['agent']['managed_agent_id']
+            with patch('codex_wake.shared_app_server.SharedAppServerReader', return_value=Reader()), patch(
+                    'codex_wake.session_lifecycle.observe', return_value=snapshot), patch(
+                    'codex_wake.sessions.observe', return_value=snapshot) as observed, patch(
+                    'codex_wake.sessions.revalidate_attachment', return_value=True), patch(
+                    'codex_wake.process.codex_client_scope', return_value=True), patch(
+                    'codex_wake.process.process_identity',
+                    side_effect=lambda pid: {'boot_id': 'fixture', 'start_time_ticks': 900}
+                    if pid == 456 else None) as process, patch(
+                    'codex_wake.process.process_exists', return_value=False), patch(
+                    'codex_wake.session_lifecycle.tmux_command') as command:
+                from codex_wake.session_lifecycle import open_session
+                self.assertEqual(open_session(args, tmp)['action'], 'reused')
+                first = ManagedInventory(tmp).inspect(agent_id)['agent']
+                self.assertEqual(first['attachments'][0]['pane_id'], '%7')
+                self.assertEqual(first['process']['pid'], 456)
+                self.assertFalse(first['grants_operations'])
+                self.assertEqual(first['profile'], 'operator-selected')
+                self.assertEqual(open_session(args, tmp)['action'], 'reused')
+                current = ManagedInventory(tmp).inspect(agent_id)['agent']
+                self.assertEqual(current['history'], first['history'])
+
+                from codex_wake.managed_inventory import InventoryError
+                raced = build_snapshot([thread, other], [neighbor], sources)
+                observed.return_value = raced
+                process.side_effect = None
+                process.return_value = None
+                with self.assertRaises(InventoryError) as error:
+                    open_session(args, tmp)
+                self.assertEqual(error.exception.code, 'attachment_identity_unqualified')
+                observed.return_value = snapshot
+                process.side_effect = lambda pid: {'boot_id': 'fixture', 'start_time_ticks': 900} if pid == 456 else None
+                inventory = ManagedInventory(tmp)
+                inventory.set_enrollment(agent_id, enabled=False)
+                suppressed = inventory.inspect(agent_id)['agent']
+                for _ in range(2):
+                    result = open_session(args, tmp)
+                    self.assertEqual(result['managed_attachment']['status'], 'suppressed')
+                self.assertEqual(ManagedInventory(tmp).inspect(agent_id)['agent'], suppressed)
+                command.assert_not_called()
 
     def test_close_refuses_split_tab_without_killing_any_pane(self):
         from codex_wake.records import WakeError

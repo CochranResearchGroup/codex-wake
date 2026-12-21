@@ -164,6 +164,42 @@ class RecurringSchedules(unittest.TestCase):
             self.assertEqual(after_restart['state'], 'firing')
             poll_schedules(root, {'utc':dict(clock['utc'],lower=2000043200,upper=2000043200),'counter':None}, include_receipts=False)
             self.assertEqual(len(self.cli(root,'show',registered['id'])['occurrences']),2)
+    def test_interrupted_legacy_background_occurrence_keeps_its_original_child(self):
+        from codex_wake.native_intents import retain
+        from codex_wake.recurring_schedules import poll_schedules
+
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            root=base/'wake'
+            root.mkdir()
+            monitor_cwd=base/'old-monitor'
+            monitor_cwd.mkdir()
+            spec=root/'request.json'
+            spec.write_text(json.dumps(request()))
+            registered=self.cli(root,'register','--request',str(spec),'--codex-path',sys.executable)
+            clock={'utc': {'lower':2000000000,'upper':2000000000,'status':'network','sources':['a','b']},'counter':None}
+
+            def interrupted_legacy_retain(args,root,**kwargs):
+                args._registration_cwd=monitor_cwd
+                retain(args,root)
+                raise SystemExit
+
+            with patch('codex_wake.native_intents.retain',side_effect=interrupted_legacy_retain):
+                with self.assertRaises(SystemExit):
+                    poll_schedules(root,clock,include_receipts=False)
+            original,=all_records(root)
+            pending,=self.cli(root,'show',registered['id'])['occurrences']
+            self.assertNotIn('wake_id',pending)
+            self.assertEqual(original.record['cwd'],str(monitor_cwd))
+            original_bytes=original.path.read_bytes()
+
+            poll_schedules(root,clock,include_receipts=False)
+            recovered,=self.cli(root,'show',registered['id'])['occurrences']
+            self.assertEqual(recovered['wake_id'],original.record['id'])
+            self.assertEqual(recovered['expires_at'],pending['expires_at'])
+            child,=all_records(root)
+            self.assertEqual(child.path.read_bytes(),original_bytes)
+
     def test_unconfirmed_submission_does_not_block_an_independent_schedule_after_restart(self):
         from codex_wake.recurring_schedules import poll_schedules
         from codex_wake.records import replace_record
