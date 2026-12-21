@@ -8,9 +8,13 @@ codex-wake control server status
 codex-wake control remote list
 ```
 
-The new control and self-limit commands use the saved shortcut default root, or
-user-local state when no preference exists. Global `--wake-root ROOT` selects an
-explicit root. Existing wake/admin commands retain their previous root rules.
+The `control` and `self-limits` commands use the saved shortcut default root,
+or user-local controller state when no preference exists. Global
+`--wake-root ROOT` overrides that selection.
+
+Workspace wake commands use `--wake-root ROOT` first, then an absolute
+`CODEX_WAKE_WAKE_ROOT`, then the workspace's `.codex/wake`. Pass
+`--wake-root ROOT` explicitly when starting a standalone daemon for that root.
 Startup creates a private connection receipt automatically; no OAuth enrollment
 or manual grants are required. The server is loopback-only. Public OAuth ingress
 is a separate deployment surface.
