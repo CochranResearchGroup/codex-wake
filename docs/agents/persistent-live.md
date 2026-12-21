@@ -13,6 +13,31 @@ The receipt gives the saved state, monitor and armed state, restoration
 configuration, and uncertain delivery occurrences independently. A blocked
 restoration leaves exact live attachment delivery available.
 
+## Automatic enrollment and recovery setup
+
+An ordinary Codex turn can enroll its session through the host's
+`UserPromptSubmit` hook. Empty clients need no synthetic prompt. The hook
+uses the host's `CODEX_WAKE_LIFECYCLE_ROOT` or the user's XDG state directory
+under `codex-wake/lifecycle`. A host using a custom root should use the same
+root for its verified MCP connection. Missing evidence leaves prompt
+submission alone. Wake-created workers enroll before assignment. A verified
+resume refreshes the existing managed identity and respects explicit suppression.
+
+A session using the verified MCP connection can ask to reopen itself without
+first creating a recovery profile. Registration checks the active permission
+policy, exact client, account home, working directory, endpoint and declared
+terminal workspace. It can complete enrollment even when the hook was absent.
+If setup is blocked, inspect the reason and repeat the original registration
+with the same arguments and idempotency key once evidence is available.
+
+Automatic recovery applies only to that wake or schedule revision. A cadence
+change with an unchanged target carries forward the existing placement. Each
+occurrence uses its own retained revision. The private recovery records do
+not change other callers' profile grants. The monitor and restored client
+must both run compatible code before claiming operational recovery.
+
+## Operator repair
+
 An operator can bind the saved conversation to an existing private resume
 profile and managed enrollment.
 

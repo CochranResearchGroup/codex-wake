@@ -9,11 +9,11 @@ lanes:
     branch: feat/p298-919
     target: feat/p298
     plan_state: OPEN
-    custody_state: ACTIVE_WORKTREE
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-20
-    disposition: Concurrent P298 implementation. Primary owns integration.
+    disposition: Integrated in feat/p298 (PR #925). Worker checkout retired. No deployment.
   - id: P298-920
     owner: creation / ecochran76
     objective: Enrollment before initial assignment
@@ -22,11 +22,11 @@ lanes:
     branch: feat/p298-920
     target: feat/p298
     plan_state: OPEN
-    custody_state: ACTIVE_WORKTREE
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-20
-    disposition: Concurrent P298 implementation. Primary owns integration.
+    disposition: Integrated in feat/p298 (PR #925). Worker checkout retired. No deployment.
   - id: P298-921
     owner: resume / ecochran76
     objective: Verified attachment refresh
@@ -35,11 +35,11 @@ lanes:
     branch: feat/p298-921
     target: feat/p298
     plan_state: OPEN
-    custody_state: ACTIVE_WORKTREE
+    custody_state: INTEGRATED
     dependencies: []
     overlaps: []
     updated_at: 2026-12-20
-    disposition: Concurrent P298 implementation. Primary owns integration.
+    disposition: Integrated in feat/p298 (PR #925). Worker checkout retired. No deployment.
   - id: MCP-CATALOG-P295
     owner: primary / ecochran76
     objective: Small MCP startup surface with a browsable operation catalogue and server instructions

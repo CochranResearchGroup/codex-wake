@@ -2,7 +2,7 @@
 
 ## P298 | Automatic enrollment and live wake setup
 
-PLANNED, related to #742. Enroll on the first verified operator turn, during
+OPEN under #918, related to #742. Enroll on the first verified operator turn, during
 Wake creation or on verified resume. Prepare recovery on a live wake request
 under Plan 0264.
 See docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md.
