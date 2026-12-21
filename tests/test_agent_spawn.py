@@ -115,7 +115,8 @@ class AgentSpawnTests(unittest.TestCase):
                     starts.append(request['params'])
                     ws.close()
                     return
-                ws.send(json.dumps({'id': request['id'], 'result': {}}))
+                result = {'codexHome': tmp} if request['method'] == 'initialize' else {}
+                ws.send(json.dumps({'id': request['id'], 'result': result}))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             endpoint = root / 'native.sock'
@@ -134,7 +135,7 @@ class AgentSpawnTests(unittest.TestCase):
                     with patch('subprocess.run') as command, patch(
                             'codex_wake.native_clock.snapshot', return_value={
                                 'utc': {'lower': 1000, 'upper': 1001}, 'counter': None}):
-                        command.return_value.stdout = ''
+                        command.return_value.stdout = str(root / 'tmux.sock')
                         for _ in range(2):
                             output = StringIO()
                             with redirect_stdout(output):
@@ -288,10 +289,12 @@ class AgentSpawnTests(unittest.TestCase):
                 if 'id' not in request:
                     continue
                 method, params = request['method'], request.get('params', {})
-                thread = dict(id=thread_id, name=state['name'], cwd=tmp, status={'type': recipient_guard if recipient_guard in ('active', 'unknown') else 'idle'},
+                thread = dict(id=thread_id, name=state['name'], cwd=tmp, modelProvider='fixture', status={'type': recipient_guard if recipient_guard in ('active', 'unknown') else 'idle'},
                               canAcceptDirectInput=True, turns=state['turns'])
                 if budget:thread['path']=str(rollout)
-                if method == 'thread/start':
+                if method == 'initialize':
+                    result = {'codexHome': native_home}
+                elif method == 'thread/start':
                     starts.append(params)
                     result = {'thread': thread}
                 elif method == 'thread/name/set':
@@ -357,7 +360,10 @@ class AgentSpawnTests(unittest.TestCase):
             client_script.chmod(0o700)
             profile = {
                 'cwd': tmp, 'app_server': 'unix://' + str(endpoint), 'codex_path': str(client_script),
-                'tmux_session': 'fixture-27' if grouped else 'fixture', 'timeout': 1,
+                'tmux_session': 'fixture-27' if grouped else 'fixture',
+                # Manual preflight records durable evidence before the native
+                # reply. Allow real fixture I/O without relaxing synthetic expiry.
+                'timeout': 5 if host_preflight == 'manual' else 1,
             }
             if resource_profile:
                 profile['resources']={'version':{'kind':'mcp','server':'unused','tool':'version',
@@ -424,6 +430,8 @@ class AgentSpawnTests(unittest.TestCase):
                 grant['callers'][source_thread]['codex_home'] = profile['codex_home']
                 policy.write_text(json.dumps(grant))
             profiles.write_text(json.dumps(registry))
+            native_home = profile.get('codex_home', str(root / 'native-home'))
+            Path(native_home).mkdir(exist_ok=True)
             master, slave = pty.openpty()
             client = None
             tty = os.ttyname(slave)
@@ -446,7 +454,10 @@ class AgentSpawnTests(unittest.TestCase):
                     if composer == 'background':
                         output = output.replace('\x1b[0m', '\x1b[0m\x1b[48;2;41;41;41m')
                 elif 'display-message' in argv:
-                    output = '23,2' if composer == 'draft' else '2,2'
+                    if argv[-1] == '#{socket_path}':
+                        output = str(root / 'tmux.sock')
+                    else:
+                        output = '23,2' if composer == 'draft' else '2,2'
                 elif 'list-panes' in argv:
                     output = (('%157\n%158' if recipient_guard == 'split' else '%157') if '-a' not in argv else '\t'.join([
                         '$1', 'fixture', '@157', '1', 'worker', '%157', '0', state['name'], tmp, tty, 'fixture' if grouped else '']))

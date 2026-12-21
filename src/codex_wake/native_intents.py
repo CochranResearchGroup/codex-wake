@@ -250,6 +250,8 @@ def existing_receipt(args, root):
     with WakeLifecycleLock(root, "native-intent-" + lock):
         found = _existing(root, fingerprint, key)
         if found:
+            if found.record['scheduling_intent'].get('recovery_source'):
+                raise WakeError('idempotency_conflict: occurrence recovery owner differs')
             return _receipt(args, found.record, found.path, True)
     return None
 
@@ -259,7 +261,12 @@ def retain(args, root):
     root, content, predicate, fingerprint, key, lock = _request(args, root)
     with WakeLifecycleLock(root, "native-intent-" + lock):
         found = _existing(root, fingerprint, key)
+        source = getattr(args, '_recovery_source', None)
         if found:
+            if found.record['scheduling_intent'].get('recovery_source') != source:
+                raise WakeError('idempotency_conflict: occurrence recovery owner differs')
+            if source and found.record['status'] == 'pending' and args._recovery_ready:
+                inherit_occurrence_binding(root, found.record, source)
             return _receipt(args, found.record, found.path, True)
         clock = args._schedule_clock if hasattr(args, "_schedule_clock") else snapshot()
         version = EVENT_SCHEMA_VERSION if content['schedule'].get('observation_policy') == 'until_event_or_cancel' else SCHEMA_VERSION
@@ -287,11 +294,17 @@ def retain(args, root):
         _observe_event_match(record, clock)
         record['time_recovery'] = eligibility(record, clock)
         project_schedule(record)
-        if hasattr(args, '_recovery_source'):
-            from .automatic_restoration import inherit_binding
-            inherit_binding(root, args._recovery_source, record['id'], record['target'])
+        if source:
+            record['scheduling_intent']['recovery_source'] = source
+            if args._recovery_ready:
+                inherit_occurrence_binding(root, record, source)
         path = _save(root, record)
         return _receipt(args, record, path, False)
+
+
+def inherit_occurrence_binding(root, record, source):
+    from .automatic_restoration import inherit_binding
+    inherit_binding(root, source, record['id'], record['target'])
 
 
 def valid_counter(value):

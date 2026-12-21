@@ -161,6 +161,35 @@ class SpawnEnrollmentTests(unittest.TestCase):
         self.assertEqual(admission['verified_runtime']['endpoint'], self.endpoint)
         self.assertEqual(receipt['execution']['execution'], 'turn_completed')
 
+    def test_expiry_during_initial_enrollment_prevents_queue_add(self):
+        self.check_expiry_during_enrollment(False)
+
+    def test_expiry_during_repeat_enrollment_prevents_queue_start(self):
+        self.check_expiry_during_enrollment(True)
+
+    def check_expiry_during_enrollment(self, queued):
+        from codex_wake.spawn_enrollment import enroll_spawn
+
+        clock = CLOCK
+
+        def enroll(*args):
+            nonlocal clock
+            result = enroll_spawn(*args)
+            if (self.queue is not None) == queued:
+                clock = dict(CLOCK, utc={'upper': 1893456001, 'lower': 1893456000})
+            return result
+
+        with (patch('codex_wake.spawn_enrollment.enroll_spawn', side_effect=enroll),
+              patch('codex_wake.native_clock.snapshot', side_effect=lambda: clock)):
+            code, receipt = self.invoke()
+        self.assertEqual(code, 5, receipt['state'])
+        self.assertEqual(receipt['state'], 'expired')
+        self.assertEqual(receipt['reason'], 'expiry_reached')
+        allowed = ['thread/start', 'new-window']
+        if queued:
+            allowed.append('thread/queue/add')
+        self.assertEqual(self.effects, allowed)
+
     def test_interruption_after_creation_recovers_the_original_thread(self):
         from codex_wake.native_protocol import native_request
 

@@ -286,6 +286,25 @@ def advance_spawn(path, receipt, profile):
     def request(method, params):
         return qualified_request(runtime.app_server, runtime.codex, method, params, runtime.timeout)
 
+    def assignment_request(method, params):
+        def admit():
+            if not before_effect(path, receipt):
+                return False
+            receipt.update(state='starting', uncertain_effect=method)
+            save(path, receipt)
+            return True
+
+        if configuration:
+            def verify_and_admit(connection, metadata):
+                verify_runtime(connection, metadata)
+                return admit()
+
+            return native_request(runtime.app_server, runtime.codex, method, params, runtime.timeout,
+                                  verify_connection=verify_and_admit)
+        if admit():
+            return request(method, params)
+        return None
+
     def evidence_for_assignment():
         evidence, reason = native_evidence(target, receipt['intent']['task'],
                                            **({'request': qualified_request} if configuration else {}))
@@ -454,11 +473,11 @@ def advance_spawn(path, receipt, profile):
             if not receipt.get('queue_id'):
                 if not apply_enrollment(receipt['attachment']):
                     return
-                receipt.update(state='starting', uncertain_effect='thread/queue/add')
-                save(path, receipt)
-                response = request('thread/queue/add', dict(threadId=receipt['thread_id'],
+                response = assignment_request('thread/queue/add', dict(threadId=receipt['thread_id'],
                     clientUserMessageId=receipt['submission_id'],
                     input=[dict(type='text', text=receipt['intent']['task'])]))
+                if receipt['state'] != 'starting':
+                    return
                 queued = response['queuedSubmission']
                 items = queued['input']
                 if (queued['clientUserMessageId'] != receipt['submission_id']
@@ -484,12 +503,12 @@ def advance_spawn(path, receipt, profile):
                                    uncertain_effect='thread/queue/start')
                     save(path, receipt)
                     return
-                if not before_effect(path, receipt) or not apply_enrollment(receipt['attachment']):
+                if not apply_enrollment(receipt['attachment']):
                     return
-                receipt.update(state='starting', uncertain_effect='thread/queue/start')
-                save(path, receipt)
-                request('thread/queue/start', dict(threadId=receipt['thread_id'],
-                                                queuedSubmissionId=receipt['queue_id']))
+                assignment_request('thread/queue/start', dict(threadId=receipt['thread_id'],
+                                                            queuedSubmissionId=receipt['queue_id']))
+                if receipt['state'] != 'starting':
+                    return
             receipt.update(state='awaiting_preflight')
             receipt.pop('uncertain_effect', None)
             save(path, receipt)
@@ -516,8 +535,9 @@ def advance_spawn(path, receipt, profile):
                         receipt.update(state='awaiting_preflight',reason='final_usage_unknown')
                 save(path, receipt)
     except Exception as exc:
+        code = getattr(exc, 'code', None) if isinstance(exc, WakeError) else None
         receipt.update(state='uncertain' if receipt.get('uncertain_effect') else 'blocked',
-                       reason=getattr(exc, 'code', type(exc).__name__))
+                       reason=code if isinstance(code, str) else type(exc).__name__)
         save(path, receipt)
 
 

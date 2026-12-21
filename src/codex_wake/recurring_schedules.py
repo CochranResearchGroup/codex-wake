@@ -374,8 +374,13 @@ class ScheduleStore:
         request = context['request']
         target = context['target']
         args = self.native_args(request, due, occurrence['id'], target['codex_cmd'], target['endpoint'])
-        from .automatic_restoration import schedule_scope
-        args._recovery_source = schedule_scope(value['id'], occurrence['revision'])
+        from .automatic_restoration import prepare_schedule, schedule_scope, setup_principal
+        if request['session_mode'] == 'reopen_live':
+            principal = setup_principal(context)
+            setup = prepare_schedule(self.root, value, principal, revision=occurrence['revision'])
+            args._recovery_ready = bool(setup and setup.get('status') == 'configured')
+            args._recovery_source = schedule_scope(value['id'], occurrence['revision'])
+        args._registration_cwd = self.root
         args._schedule_clock = clock
         args._schedule_target = target
         args._schedule_wake_policy = context['wake_policy']
@@ -385,6 +390,30 @@ class ScheduleStore:
             retain(args, self.root)
         occurrence['wake_id'] = json.loads(output.getvalue())['id']
         occurrence['state'] = 'pending'
+
+
+def recover_occurrence_binding(store, schedule, occurrence, wake):
+    if wake['status'] != 'pending' or wake.get('native_delivery'):
+        return
+    target = wake.get('target', {})
+    if target.get('session_mode') != 'reopen_live':
+        return
+    from .automatic_restoration import RequestRestorer, inherit_binding, prepare_schedule, schedule_scope, setup_principal
+    from .native_intents import schedule_projection, valid_record
+
+    context = store.context(schedule, occurrence)
+    scope = schedule_scope(schedule['id'], occurrence['revision'])
+    intent = wake.get('scheduling_intent', {})
+    if (intent.get('idempotency_key') != occurrence['id']
+            or intent.get('canonical_root') != str(store.root)
+            or intent.get('recovery_source', scope) != scope
+            or target != context['target'] or wake.get('wake_policy') != context['wake_policy']
+            or not valid_record(wake) or schedule_projection(wake)['due_at'] != occurrence['due_at']
+            or RequestRestorer(store.root, wake['id']).binding_path.exists()):
+        return
+    setup = prepare_schedule(store.root, schedule, setup_principal(context), revision=occurrence['revision'])
+    if setup and setup.get('status') == 'configured':
+        inherit_binding(store.root, scope, wake['id'], target)
 
 
 def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool = True, record_reads=None):
@@ -428,6 +457,10 @@ def poll_schedules(root, clock, *, runtime_adapter=None, include_receipts: bool 
                     continue
                 wake = wakes.get(item.get('wake_id'))
                 if wake:
+                    try:
+                        recover_occurrence_binding(store, value, item, wake)
+                    except (WakeError, OSError, ValueError):
+                        pass  # Keep the original child and retry missing setup while it is pending.
                     item['state'] = wake['status']
                     delivery = wake.get('native_delivery', {})
                     if delivery.get('state') == 'uncertain':

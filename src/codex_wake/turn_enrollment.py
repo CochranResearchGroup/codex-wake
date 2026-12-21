@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 from .managed_inventory import ManagedInventory
+from .records import resolve_wake_root
 
 
 def observe_prompt(payload):
@@ -22,24 +23,24 @@ def observe_prompt(payload):
     try:
         if str(UUID(thread)) != thread:
             return
-        state = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state')
-        root = Path(os.environ.get('CODEX_WAKE_LIFECYCLE_ROOT') or state / 'codex-wake/lifecycle')
-        if not root.is_absolute():
-            return
         sample = RuntimeObserver(timeout=2, require_exact_client=True)({'conversation_id': thread})
         if (sample.runtime != 'codex' or sample.conversation_id != thread
                 or sample.root != payload.get('cwd') or sample.state != 'ready'):
             return
-        ensure_enrollment(root, sample)
+        legacy = os.environ.get('CODEX_WAKE_LIFECYCLE_ROOT')
+        if legacy and not os.environ.get('CODEX_WAKE_WAKE_ROOT'):
+            root = Path(legacy)
+            if not root.is_absolute():
+                return
+        else:
+            root = resolve_wake_root(cwd=Path(sample.root))
+        ensure_enrollment(root, sample, wait_for_lock=False)
     except (ValueError, OSError, TimeoutError):
         # A later event can reobserve. Registration checks readiness independently.
         return
 
 
-def ensure_enrollment(root, sample):
+def ensure_enrollment(root, sample, *, wait_for_lock=True):
     """Honor existing identity, suppression and account continuity on replay."""
-    inventory = ManagedInventory(root)
-    result = inventory.refresh_attachment(sample)
-    if result['status'] == 'not_enrolled':
-        result = inventory.enroll(sample)
-    return result['agent']
+    inventory = ManagedInventory(root, wait_for_lock=wait_for_lock)
+    return inventory.refresh_attachment(sample, enroll_missing=True)['agent']

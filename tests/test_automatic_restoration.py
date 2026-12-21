@@ -21,6 +21,8 @@ from test_wake_session_modes import CLOCK, THREAD
 
 class AutomaticRestoration(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ))
+        os.environ.pop('CODEX_WAKE_MESSAGE_DB_DSN', None)
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
@@ -64,12 +66,12 @@ class AutomaticRestoration(unittest.TestCase):
             app_server=dict(availability='available', home=str(self.home), endpoint=self.endpoint),
             tmux=dict(availability='available')))
 
-    def register(self, key='check'):
+    def register(self, key='check', *, codex_path=sys.executable):
         out = StringIO()
         with redirect_stdout(out):
             self.assertEqual(run(['--wake-root', str(self.root), 'native','file','--json',
                 '--session-mode','reopen_live','--observation-policy','until_event_or_cancel',
-                '--wake-lifetime','persistent','--idempotency-key',key,'--codex-path',sys.executable,
+                '--wake-lifetime','persistent','--idempotency-key',key,'--codex-path',codex_path,
                 '--endpoint',self.endpoint,THREAD,str(self.root/'done'),'--','check'],
                 permission_principal=self.principal), 0)
         return json.loads(out.getvalue())
@@ -116,13 +118,122 @@ class AutomaticRestoration(unittest.TestCase):
         self.assertFalse(held['armed'])
         self.assertEqual(held['restoration']['reason'], 'live_restore_terminal_server_unqualified')
 
+    def test_requested_launcher_must_match_the_verified_client(self):
+        held = self.register(codex_path='/bin/true')
+        self.assertFalse(held['armed'])
+        self.assertEqual(held['restoration']['reason'], 'live_restore_launcher_unverified')
+
+    def test_one_shot_show_retains_precise_setup_hold_until_resolution(self):
+        host = self.host.read_bytes()
+        self.host.unlink()
+        held = self.register()
+        self.assertEqual(held['restoration']['reason'], 'live_restore_terminal_server_unqualified')
+
+        def show():
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(run(['--wake-root', str(self.root), 'show', held['id']]), 0)
+            return json.loads(output.getvalue())['restoration']
+
+        self.assertEqual(show(), held['restoration'])
+        self.host.write_bytes(host)
+        self.host.chmod(0o600)
+        ready = self.register()
+        self.assertEqual(show(), ready['restoration'])
+        self.assertEqual(ready['restoration']['status'], 'configured')
+
+    def test_schedule_show_retains_precise_setup_hold_with_live_attachment(self):
+        from codex_wake.unified_wakes import WakeControls
+        from test_recurring_schedules import request
+
+        host = self.host.read_bytes()
+        self.host.unlink()
+        args = dict(request=request(session_mode='reopen_live'))
+        controls = WakeControls(self.root, principal=self.principal, codex_path=sys.executable,
+                                endpoint=self.endpoint)
+        held = controls.execute('wakes.schedules.register', args)
+        self.assertEqual(held['restoration']['reason'], 'live_restore_terminal_server_unqualified')
+        show_args = dict(schedule_id=held['id'])
+        shown = controls.execute('wakes.schedules.show', show_args)
+        self.assertEqual(shown['restoration'], held['restoration'])
+        self.assertEqual(shown['scheduling_status'], 'held_restoration')
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(run(['--wake-root', str(self.root), 'schedules', 'show', held['id']],
+                                 permission_principal=self.principal), 0)
+        self.assertEqual(json.loads(output.getvalue())['restoration'], held['restoration'])
+        self.host.write_bytes(host)
+        self.host.chmod(0o600)
+        ready = controls.execute('wakes.schedules.register', args)
+        self.assertEqual(controls.execute('wakes.schedules.show', show_args)['restoration'],
+                         ready['restoration'])
+        self.assertTrue(ready['armed'])
+
     def test_explicit_resume_denial_prevents_setup(self):
         PermissionStore(self.root).configure({'version':1, 'global':{'actions':{'resume.self':'deny'}}},
                                             Principal('owner','operator'), expected_revision=1)
         held = self.register()
         self.assertFalse(held['armed'])
         self.assertEqual(held['restoration']['reason'], 'permission_deny')
-        self.assertFalse((self.root/'wake-recovery').exists())
+        recovery = self.root / 'wake-recovery'
+        self.assertEqual(list(recovery.glob('*/profiles.json')), [])
+        self.assertEqual(list(recovery.glob('*/binding.json')), [])
+        self.assertEqual(len(list(recovery.glob('*/setup-hold.json'))), 1)
+
+    def test_restart_recovers_interrupted_revision_and_child_inheritance(self):
+        from codex_wake.automatic_restoration import RequestRestorer
+        from codex_wake.recurring_schedules import poll_schedules, ScheduleStore
+        from codex_wake.unified_wakes import WakeControls
+        from codex_wake.wake_mode_runtime import registration_harness_readiness
+        from test_recurring_schedules import request
+
+        controls = WakeControls(self.root, principal=self.principal, codex_path=sys.executable,
+                                endpoint=self.endpoint)
+        original = request(session_mode='reopen_live')
+        first = controls.execute('wakes.schedules.register', dict(request=original))
+        with patch('codex_wake.automatic_restoration.prepare_schedule', side_effect=SystemExit):
+            with self.assertRaises(SystemExit):
+                controls.execute('wakes.schedules.revise', dict(schedule_id=first['id'],
+                    request=dict(original, end=dict(kind='count', count=4)), expected_revision=1))
+        store = ScheduleStore(self.root)
+        self.assertEqual(store.read(first['id'])['revision'], 2)
+        poll_schedules(self.root, CLOCK)
+        child, = all_records(self.root)
+        self.assertEqual(registration_harness_readiness(self.root, child.record)['state'], 'ready')
+        self.assertEqual(store.read(first['id'])['occurrences'][0]['revision'], 2)
+
+        # Reproduce interruption after the child was retained and before its
+        # identifier was published back into the scheduler's occurrence.
+        schedule = store.read(first['id'])
+        occurrence, = schedule['occurrences']
+        occurrence.pop('wake_id')
+        occurrence['state'] = 'queued'
+        store.save(schedule)
+        RequestRestorer(self.root, child.record['id']).binding_path.unlink()
+        poll_schedules(self.root, CLOCK)
+        restored, = all_records(self.root)
+        self.assertEqual(restored.record['id'], child.record['id'])
+        self.assertEqual(registration_harness_readiness(self.root, restored.record)['state'], 'ready')
+
+        # Legacy children lack the marker. An exact published occurrence can
+        # still prove ownership; a matching arbitrary idempotency key cannot.
+        from codex_wake.records import write_record
+        restored.record['scheduling_intent'].pop('recovery_source')
+        write_record(self.root, restored.record)
+        binding = RequestRestorer(self.root, restored.record['id']).binding_path
+        binding.unlink()
+        poll_schedules(self.root, CLOCK)
+        self.assertEqual(registration_harness_readiness(self.root, restored.record)['state'], 'ready')
+
+        schedule = store.read(first['id'])
+        occurrence, = schedule['occurrences']
+        occurrence.pop('wake_id')
+        occurrence['state'] = 'queued'
+        store.save(schedule)
+        binding.unlink()
+        poll_schedules(self.root, CLOCK)
+        self.assertFalse(binding.exists())
+        self.assertIn('occurrence recovery owner differs', store.read(first['id'])['attention'])
 
     def test_schedule_revision_and_restart_keep_recovery_on_correct_occurrence(self):
         from codex_wake.unified_wakes import WakeControls

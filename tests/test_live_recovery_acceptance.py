@@ -62,6 +62,8 @@ with patch('codex_wake.native_clock.snapshot', return_value=clock), patch(
 @unittest.skipUnless(sys.platform == 'linux' and shutil.which('tmux'), 'requires Linux tmux')
 class LiveRecoveryAcceptance(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ))
+        os.environ.pop('CODEX_WAKE_MESSAGE_DB_DSN', None)
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory(prefix='cw-')))
         self.root = self.base/'state'
         self.home = self.base/'home'

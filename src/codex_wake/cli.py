@@ -45,7 +45,7 @@ from .records import (
     cleanup_archived_records,
     capture_tmux_target,
     creation_utc_upper,
-    default_wake_root,
+    resolve_wake_root,
     find_record,
     format_utc,
     iter_records,
@@ -928,7 +928,7 @@ def add_user_hook_options(parser: argparse.ArgumentParser) -> None:
 
 
 def resolve_root(args: argparse.Namespace) -> Path:
-    return (args.wake_root or default_wake_root()).resolve()
+    return resolve_wake_root(args.wake_root)
 
 
 def create_after(args: argparse.Namespace, root: Path) -> int:
@@ -2221,7 +2221,13 @@ def show_record(args: argparse.Namespace, root: Path) -> int:
             raise WakeError(f"signal authority is unavailable: {inspected.code}")
         print(json.dumps(inspected, indent=2, sort_keys=True))
         return 0
-    print(json.dumps(found.record, indent=2, sort_keys=True))
+    record = found.record
+    target = record.get('target', {})
+    if target.get('session_mode') == 'reopen_live':
+        from .automatic_restoration import for_request
+        restorer = for_request(root, record['id'], target['thread_id'])
+        record = dict(record, restoration=restorer.inspect(target))
+    print(json.dumps(record, indent=2, sort_keys=True))
     return 0
 
 

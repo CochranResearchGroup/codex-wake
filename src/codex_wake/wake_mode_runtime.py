@@ -283,6 +283,16 @@ def registration_harness_readiness(root, record):
     from .native_protocol import native_request
     target = record['target']
     try:
+        if target.get('session_mode') == 'reopen_live':
+            from .automatic_restoration import for_request
+            owner = for_request(root, record['id'], target['thread_id'])
+            restoration = owner.inspect(target)
+            if restoration.get('status') == 'blocked':
+                return dict(state='unavailable', reason=restoration['reason'], restoration=restoration)
+            target = owner.observation_target(target)
+            if target['endpoint'] == 'unix://':
+                from .shared_app_server import locate_shared_endpoint
+                target = dict(target, endpoint=locate_shared_endpoint(timeout=5))
         response = native_request(target['endpoint'], target['codex_cmd'],
             'thread/read', dict(threadId=target['thread_id'], includeTurns=False), 5)
         thread = response.get('thread', {})
@@ -292,11 +302,6 @@ def registration_harness_readiness(root, record):
             return dict(state='unavailable', reason='direct_input_unsupported')
         if thread.get('status', {}).get('type') not in ('idle', 'active', 'notLoaded'):
             return dict(state='unavailable', reason='recipient_state_unverified')
-        if target.get('session_mode') == 'reopen_live':
-            from .automatic_restoration import for_request
-            restoration = for_request(root, record['id'], target['thread_id']).inspect(target)
-            if restoration.get('status') == 'blocked':
-                return dict(state='unavailable', reason=restoration['reason'], restoration=restoration)
         from .runtime_delivery import bounded_nonadmitted_terminal
         for peer in _peer_records(root, time.monotonic() + 5):
             other = peer.get('target', {})
