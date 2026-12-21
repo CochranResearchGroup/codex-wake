@@ -287,6 +287,9 @@ def retain(args, root):
         _observe_event_match(record, clock)
         record['time_recovery'] = eligibility(record, clock)
         project_schedule(record)
+        if hasattr(args, '_recovery_source'):
+            from .automatic_restoration import inherit_binding
+            inherit_binding(root, args._recovery_source, record['id'], record['target'])
         path = _save(root, record)
         return _receipt(args, record, path, False)
 

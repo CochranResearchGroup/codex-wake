@@ -148,6 +148,11 @@ class ScheduleStore:
                 return revision
         raise WakeError('occurrence_revision_context_missing')
 
+    def _registered(self, value, principal):
+        from .automatic_restoration import prepare_schedule
+        setup = prepare_schedule(self.root, value, principal)
+        return self.receipt(value, setup=setup)
+
     def register(self, request, *, codex_path='codex', endpoint='unix://', principal=None, authorize=None):
         request = validate_request(request)
         from .session_permissions import PermissionStore
@@ -164,7 +169,7 @@ class ScheduleStore:
                 if old['request'] != request:
                     raise WakeError('idempotency_conflict: schedule differs')
                 self.authorize(old, principal, authorize)
-                return self.receipt(old)
+                return self._registered(old, principal)
             due = first_due(request['cadence'])
             args = self.native_args(request, due, 'schedule-admission:' + identifier, codex_path, endpoint)
             args._permission_principal = principal
@@ -176,7 +181,7 @@ class ScheduleStore:
                 request=request, target=content['target'], wake_policy=policy,
                 next_due_at=iso(due), next_index=0, occurrences=[], revisions=[], last_poll_generation=monitor_generation(self.root))
             self.save(value)
-            return self.receipt(value)
+            return self._registered(value, principal)
 
     @staticmethod
     def native_args(request, due, key, codex_path, endpoint):
@@ -240,7 +245,7 @@ class ScheduleStore:
             value.update(revision=value['revision']+1, request=request, target=content['target'], wake_policy=content.get('wake_policy'), next_due_at=iso(due), state='enabled')
             value.pop('attention', None)
             self.save(value)
-            return self.receipt(value)
+            return self._registered(value, principal)
 
     def cancel(self, identifier, expected_revision, *, principal=None, authorize=None):
         with WakeLifecycleLock(self.root, 'recurring-schedules'):
@@ -312,14 +317,14 @@ class ScheduleStore:
                                             authorize=lambda: self.authorize(value, principal, authorize))
         return self.receipt(value)
 
-    def receipt(self, value, *, wake_records=None):
+    def receipt(self, value, *, wake_records=None, setup=None):
         from .monitor import read_monitor_health
         from .signal_records import probe_managed_reader_capability
         health = read_monitor_health(self.root) or {}
         reader = probe_managed_reader_capability(self.root)
         ready = bool(reader and 8 in reader.schema_versions and health.get('mode') == 'loop'
                      and all(c in health.get('reader_capabilities', []) for c in ('recurring_schedules_v1', 'wake_session_modes_v1')))
-        from .wake_live_restore import LiveWakeRestorer
+        from .automatic_restoration import for_request, schedule_scope
         identifiers = {item['wake_id']: item['id'] for item in value['occurrences'] if item.get('wake_id')}
         uncertain = []
         held = []
@@ -343,7 +348,8 @@ class ScheduleStore:
                     reason = delivery.get('reconciliation', {}).get('reason') or 'delivery_outcome_unknown'
                     uncertain.append(dict(occurrence_id=occurrence_id, wake_id=wake_id,
                         reconciliation=dict(reason=reason, command=['native', 'reconcile', wake_id])))
-        restoration = LiveWakeRestorer(self.root).inspect(
+        owner = for_request(self.root, schedule_scope(value['id'], value['revision']), value['target']['thread_id'])
+        restoration = setup or owner.inspect(
             dict(value['target'], session_mode=value['request']['session_mode']))
         restoration_ready = restoration.get('status') != 'blocked'
         armed = ready and restoration_ready and value['state'] == 'enabled'
@@ -368,6 +374,8 @@ class ScheduleStore:
         request = context['request']
         target = context['target']
         args = self.native_args(request, due, occurrence['id'], target['codex_cmd'], target['endpoint'])
+        from .automatic_restoration import schedule_scope
+        args._recovery_source = schedule_scope(value['id'], occurrence['revision'])
         args._schedule_clock = clock
         args._schedule_target = target
         args._schedule_wake_policy = context['wake_policy']

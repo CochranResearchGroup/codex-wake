@@ -54,7 +54,7 @@ class AutomaticRestoration(unittest.TestCase):
         self.mock('process.codex_client_scope', return_value=True)
         self.mock('signal_records.probe_managed_reader_capability').return_value.schema_versions = [8]
         self.mock('monitor.read_monitor_health', return_value=dict(mode='loop',
-            reader_capabilities=['wake_session_modes_v1','native_file_until_event_v1']))
+            reader_capabilities=['wake_session_modes_v1','native_file_until_event_v1','recurring_schedules_v1']))
 
     def mock(self, name, **kwargs):
         return self.enterContext(patch('codex_wake.' + name, **kwargs))
@@ -123,3 +123,32 @@ class AutomaticRestoration(unittest.TestCase):
         self.assertFalse(held['armed'])
         self.assertEqual(held['restoration']['reason'], 'permission_deny')
         self.assertFalse((self.root/'wake-recovery').exists())
+
+    def test_schedule_revision_and_restart_keep_recovery_on_correct_occurrence(self):
+        from codex_wake.unified_wakes import WakeControls
+        from codex_wake.recurring_schedules import poll_schedules, ScheduleStore
+        from codex_wake.wake_mode_runtime import registration_harness_readiness
+        from test_recurring_schedules import request
+        controls = WakeControls(self.root, principal=self.principal, codex_path=sys.executable,
+                                endpoint=self.endpoint)
+        req = request(session_mode='reopen_live')
+        first = controls.execute('wakes.schedules.register', dict(request=req))
+        self.assertTrue(first['armed'], first['restoration'])
+        again = controls.execute('wakes.schedules.register', dict(request=req))
+        self.assertEqual(first['id'], again['id'])
+        self.assertEqual(first['revision'], again['revision'])
+        self.client['window_name'] = 'Renamed'
+        revised = controls.execute('wakes.schedules.revise', dict(schedule_id=first['id'],
+            request=dict(req, end=dict(kind='count', count=4)), expected_revision=1))
+        self.assertEqual(revised['next_due_at'], first['next_due_at'])
+        self.assertEqual(revised['restoration'], first['restoration'])
+        poll_schedules(self.root, CLOCK)
+        found, = all_records(self.root)
+        self.assertEqual(registration_harness_readiness(self.root, found.record)['state'], 'ready')
+        store = ScheduleStore(self.root)
+        item = store.read(first['id'])
+        self.assertEqual(len(item['occurrences']), 1)
+        self.assertEqual(item['occurrences'][0]['wake_id'], found.record['id'])
+        self.assertEqual(store.receipt(item)['restoration'], first['restoration'])
+        self.host.unlink()
+        self.assertFalse(controls.execute('wakes.schedules.show', dict(schedule_id=first['id']))['armed'])

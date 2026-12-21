@@ -11,10 +11,13 @@ from .wake_live_restore import LiveWakeRestorer
 from .wake_policy import _read, _write
 
 
+SCOPE = re.compile(r'(?:wake_intent_[0-9a-f]{32}|schedule_[0-9a-f]{32}-[1-9][0-9]*)')
+
+
 class RequestRestorer(LiveWakeRestorer):
     def __init__(self, root, request_id):
         super().__init__(root)
-        if not re.fullmatch(r'wake_intent_[0-9a-f]{32}', request_id):
+        if not SCOPE.fullmatch(request_id):
             raise WakeError('invalid_recovery_scope')
         self.directory = self.root / 'wake-recovery' / request_id
         if self.directory.resolve() != self.directory.absolute():
@@ -33,7 +36,7 @@ class RequestRestorer(LiveWakeRestorer):
 def for_request(root, request_id, thread):
     """Explicit operator decisions take precedence. Never infer scope from model input."""
     manual = LiveWakeRestorer(root)
-    if not isinstance(request_id, str) or not re.fullmatch(r'wake_intent_[0-9a-f]{32}', request_id):
+    if not isinstance(request_id, str) or not SCOPE.fullmatch(request_id):
         return manual
     try:
         if thread in manual._bindings()['bindings']:
@@ -127,3 +130,31 @@ def provision(root, record, principal):
         if not code and type(error) is WakeError and str(error).startswith('live_restore_'):
             code = str(error)
         return dict(status='blocked', reason=code or 'live_restore_observation_unavailable')
+
+
+def schedule_scope(identifier, revision):
+    return f'{identifier}-{revision}'
+
+
+def inherit_binding(root, source, destination, target):
+    # Only the schedule owner supplies this relationship. Never interpret
+    # arbitrary idempotency keys as authority to use a schedule's profile.
+    if target.get('session_mode') != 'reopen_live':
+        return
+    prior = RequestRestorer(root, source)
+    owner = RequestRestorer(root, destination)
+    if not prior.binding_path.exists() or owner.binding_path.exists():
+        return
+    binding = prior._bindings()['bindings'][target['thread_id']]
+    _write(owner.binding_path, dict(version=1, bindings={target['thread_id']: binding}))
+
+
+def prepare_schedule(root, value, principal):
+    if value['state'] != 'enabled' or value['request']['session_mode'] != 'reopen_live':
+        return None
+    scope = schedule_scope(value['id'], value['revision'])
+    if value['revisions']:
+        prior = value['revisions'][-1]
+        if prior['target'] == value['target']:
+            inherit_binding(root, schedule_scope(value['id'], prior['revision']), scope, value['target'])
+    return provision(root, dict(value, id=scope), principal)
