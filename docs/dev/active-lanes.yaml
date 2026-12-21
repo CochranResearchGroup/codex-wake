@@ -8,7 +8,7 @@ lanes:
     plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
     branch: feat/p298-919
     target: feat/p298
-    plan_state: OPEN
+    plan_state: CLOSED
     custody_state: INTEGRATED
     dependencies: []
     overlaps: []
@@ -21,7 +21,7 @@ lanes:
     plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
     branch: feat/p298-920
     target: feat/p298
-    plan_state: OPEN
+    plan_state: CLOSED
     custody_state: INTEGRATED
     dependencies: []
     overlaps: []
@@ -34,7 +34,7 @@ lanes:
     plan: docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md
     branch: feat/p298-921
     target: feat/p298
-    plan_state: OPEN
+    plan_state: CLOSED
     custody_state: INTEGRATED
     dependencies: []
     overlaps: []

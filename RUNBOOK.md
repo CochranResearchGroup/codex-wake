@@ -1,3 +1,65 @@
+## 2026-12-20 | LOCAL-P298 implementation and verification
+
+GitHub reported #919–924 and parent #918 closed as completed. Primary owned
+#919 and downstream #922–924. The creation and resume workers delivered
+#920 and #921 independently. PR #925 carries the result on feat/p298.
+No change to #742, deployment, live wake, provider session or reboot.
+
+One commit-only review covered 955a1d30..866c047b. One TDD pass at d4ccd747
+fixed admission ordering, inventory contention and ownership, default-root
+visibility, test isolation, launcher checks, durable holds and recovery after
+interrupted revisions. All 119 affected cases passed. Nonblocking follow-ups
+are to move setup out of receipt construction and share workspace validation.
+
+Local CI used Python 3.12.13 and a Git archive of d4ccd747. The runner used
+a synthetic clock and disposable state with CODEX_WAKE_MESSAGE_DB_DSN unset.
+Each line below gives the modules for PYTHONPATH=src:tests python -B
+tests/run_unit_tests.py. The wheel run substituted its staged package for src.
+
+- 184 passed — test_agent_resume test_automatic_restoration
+  test_first_turn_enrollment test_hook test_lifecycle_configuration
+  test_lifecycle_mcp test_live_recovery_acceptance test_managed_inventory
+  test_managed_inventory_commands test_native_delivery
+  test_native_intent_recovery test_recurring_calendar test_recurring_schedules
+  test_session_lifecycle test_spawn_enrollment test_unified_wakes
+  test_wake_live_restore test_wake_mode_runtime test_wake_session_modes
+- 36 passed — test_agent_spawn
+- 15/16 on each of two runs — test_local_session_resilience
+- 29 passed from wheel — test_first_turn_enrollment
+  test_live_recovery_acceptance test_automatic_restoration test_spawn_enrollment
+- 131 passed serially — test_agent_resume_protocol test_bounded_native_delivery
+  test_bounded_native_qualification test_hook_config
+  test_local_session_observation test_native_event_wait
+  test_native_explicit_policy test_native_input_reconciliation
+  test_native_launcher_continuity test_native_queue_clock
+  test_pinned_native_lookup test_session_binding_corrections
+  test_session_binding_observer test_session_binding_transports
+  test_session_bindings test_session_catalog test_session_identity_config
+  test_session_identity_config_transports test_session_launches
+  test_session_permissions test_tab_native_feed test_unified_session_input
+  test_unified_session_presentation test_wake_session_modes
+
+The preview test captured a prompt before its draft appeared under concurrent
+load. Its full group passed serially. The late acknowledgment case hit a five-second wait
+on both base 955a1d30 and d4ccd747, then passed alone on the latter.
+A second 16-case run instead missed the same wait in uncertain cancellation.
+Splitting those two cases from the other 14 reproduced both timeouts.
+Disconnected output and protective fuse rejection failed and private
+revocation lacked protective_scope_status in the other group. Host CPU
+pressure was high. Causality remains unresolved. Keep PR #925 in draft
+pending a clean resilience run and investigation of any remaining failures. Only the manual-repair spawn fixture's transport
+allowance changed from one to five seconds. Assignment deadlines stayed fixed.
+
+Ruff 0.14.2 check --select F821,F822,F823 src scripts tests .codex/hooks,
+python -m compileall -q src tests .codex/hooks, python scripts/check_policy_wiring.py,
+python scripts/check_native_expiry_artifact.py and git diff --check passed.
+Built via uv build --wheel and staged via uv pip install --no-deps --target.
+Wheel SHA256 23d2ad204e93e5601454208a2a5993d4120449989ef201f7ed3a063eaf7640d0.
+Disposable tmux and simulated clients exercised window and server loss,
+exact identity and one correlated input across monitor restarts. This was
+a focused local check. The full release matrix and installed-host
+qualification remain outside this ticket set.
+
 ## 2026-12-20 | LOCAL-P298 publication
 
 Published spec #918 and six approved tickets #919 through #924 as ecochran76.

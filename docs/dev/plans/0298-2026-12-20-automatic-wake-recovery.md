@@ -1,8 +1,8 @@
 # P298 | Automatic enrollment and live wake setup
 
-State: OPEN
+State: CLOSED (source scope on feat/p298, PR #925)
 Work item: LOCAL-P298. Related issue #742. Owner: ecochran76 / primary.
-Priority: high. Ticket state: IN_PROGRESS.
+Priority: high. Ticket state: #918 and #919–924 CLOSED.
 Design branch: docs/298-automatic-wake-recovery. Base: 955a1d30. User authorized three concurrent slices with one integration owner on feat/p298.
 
 ## Problem Statement
@@ -112,10 +112,11 @@ wakes, service installation, host reboot and provider activity.
 
 ## Further Notes
 
-The current enrollment command checks turn metadata. The runtime observer can
-verify a known thread without a turn. Neither fact proves that every first turn
-is observable. The first slice must establish that evidence. The existing
-one-shot selector remains the operator repair path. No new schema is mandated.
+The first-turn path depends on a verified prompt event and exact runtime
+evidence. A failed observation leaves the prompt usable. Registration can
+retry setup in the same turn. The existing one-shot selector remains available
+for repairs. See RUNBOOK.md for the disposable acceptance environment and
+limits of the evidence.
 
 Done when all three origins and both registration paths pass the observable
 checks above and disposable recovery demonstrates exact delivery once.

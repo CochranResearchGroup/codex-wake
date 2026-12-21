@@ -2,9 +2,10 @@
 
 ## P298 | Automatic enrollment and live wake setup
 
-OPEN under #918, related to #742. Enroll on the first verified operator turn, during
-Wake creation or on verified resume. Prepare recovery on a live wake request
-under Plan 0264.
+Spec #918 and tickets #919–924 closed on the integration branch in PR #925.
+First-turn enrollment, Wake creation and resume share managed identity.
+A verified live request prepares recovery under Plan 0264. Deployment and
+reboot qualification remain outside P298. Related issue #742 is unchanged.
 See docs/dev/plans/0298-2026-12-20-automatic-wake-recovery.md.
 
 ## P294 | Reclaimed tab keeps the conversation title

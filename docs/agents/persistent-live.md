@@ -17,10 +17,12 @@ restoration leaves exact live attachment delivery available.
 
 An ordinary Codex turn can enroll its session through the host's
 `UserPromptSubmit` hook. Empty clients need no synthetic prompt. The hook
-uses the host's `CODEX_WAKE_LIFECYCLE_ROOT` or the user's XDG state directory
-under `codex-wake/lifecycle`. A host using a custom root should use the same
-root for its verified MCP connection. Missing evidence leaves prompt
-submission alone. Wake-created workers enroll before assignment. A verified
+and CLI use the verified workspace's `.codex/wake` by default. A host can
+set `CODEX_WAKE_WAKE_ROOT` to an absolute path and use that same root for
+its MCP connection. The older `CODEX_WAKE_LIFECYCLE_ROOT` overrides the
+hook alone when the shared variable is absent. If evidence is missing or
+the inventory is busy, the prompt proceeds and a later turn can retry.
+Wake-created workers enroll before assignment. A verified
 resume refreshes the existing managed identity and respects explicit suppression.
 
 A session using the verified MCP connection can ask to reopen itself without
