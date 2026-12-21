@@ -387,7 +387,7 @@ class ScheduleStore:
         from .native_intents import retain
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            retain(args, self.root)
+            retain(args, self.root, background_occurrence=request['session_mode'] == 'background')
         occurrence['wake_id'] = json.loads(output.getvalue())['id']
         occurrence['state'] = 'pending'
 

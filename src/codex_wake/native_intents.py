@@ -88,19 +88,36 @@ def _request(args, root):
     key = getattr(args, "idempotency_key", None)
     if key is not None and (not key.strip() or len(key) > 200):
         raise WakeError("idempotency key must contain 1..200 characters")
-    fingerprint = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    fingerprint = _fingerprint(content)
     lock = hashlib.sha256((str(root) + "\n" + key).encode()).hexdigest() if key else fingerprint
     return root, content, predicate, fingerprint, key, lock
 
 
-def _existing(root, fingerprint, key):
+def _fingerprint(content):
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
+def _legacy_background_match(record, intent, content):
+    cwd = record.get('cwd')
+    if not isinstance(cwd, str) or not Path(cwd).is_absolute():
+        return False
+    return (record.get('target') == content['target']
+            and record.get('prompt') == content['prompt']
+            and record.get('wake_policy') == content.get('wake_policy')
+            and all(intent.get(field) == content[field]
+                    for field in ('schedule', 'ttl_seconds', 'tolerance_seconds', 'stop_at'))
+            and intent.get('fingerprint') == _fingerprint(dict(content, cwd=cwd)))
+
+
+def _existing(root, fingerprint, key, *, legacy_background=None):
     for item in all_records(root, include_archive=key is not None):
         intent = item.record.get("scheduling_intent", {})
         if not isinstance(intent, dict):
             continue
         matches = intent.get("idempotency_key") == key if key else intent.get("fingerprint") == fingerprint and item.record.get("status") in {"pending", "firing"}
         if matches and intent.get("canonical_root") == str(root):
-            if intent.get("fingerprint") != fingerprint:
+            if (intent.get("fingerprint") != fingerprint
+                    and (legacy_background is None or not _legacy_background_match(item.record, intent, legacy_background))):
                 raise WakeError("idempotency_conflict: original scheduling request differs")
             if not valid_record(item.record):
                 raise WakeError("original scheduling intent is invalid; reconcile instead of retrying")
@@ -256,11 +273,17 @@ def existing_receipt(args, root):
     return None
 
 
-def retain(args, root):
+def retain(args, root, *, background_occurrence=False):
     from .native_clock import snapshot
     root, content, predicate, fingerprint, key, lock = _request(args, root)
+    legacy_background = None
+    if (background_occurrence and content['target'].get('session_mode') == 'background'
+            and key and re.fullmatch(r'schedule_[0-9a-f]{32}:[0-9]+:[0-9]+', key)):
+        # Older monitors captured their own cwd when retaining a schedule child.
+        # Only the original background occurrence key can recover that intent.
+        legacy_background = content
     with WakeLifecycleLock(root, "native-intent-" + lock):
-        found = _existing(root, fingerprint, key)
+        found = _existing(root, fingerprint, key, legacy_background=legacy_background)
         source = getattr(args, '_recovery_source', None)
         if found:
             if found.record['scheduling_intent'].get('recovery_source') != source:
