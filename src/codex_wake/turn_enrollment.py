@@ -30,15 +30,16 @@ def observe_prompt(payload):
         if (sample.runtime != 'codex' or sample.conversation_id != thread
                 or sample.root != payload.get('cwd') or sample.state != 'ready'):
             return
-        inventory = ManagedInventory(root)
-        for agent in inventory.inspect()['agents']:
-            if (agent['runtime'], agent['namespace'], agent['conversation_id']) == (
-                    'codex', sample.namespace, thread):
-                if (agent['enrollment'] == 'suppressed' or agent['profile'] is not None
-                        or (agent['binding_current'] and agent['process'] == sample.process
-                            and agent['attachments'] == sample.attachments)):
-                    return
-        inventory.enroll(sample)
+        ensure_enrollment(root, sample)
     except (ValueError, OSError, TimeoutError):
         # A later event can reobserve. Registration checks readiness independently.
         return
+
+
+def ensure_enrollment(root, sample):
+    """Honor existing identity, suppression and account continuity on replay."""
+    inventory = ManagedInventory(root)
+    result = inventory.refresh_attachment(sample)
+    if result['status'] == 'not_enrolled':
+        result = inventory.enroll(sample)
+    return result['agent']
