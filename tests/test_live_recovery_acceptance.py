@@ -111,6 +111,18 @@ class LiveRecoveryAcceptance(unittest.TestCase):
                 self.fail('terminal state did not settle')
             time.sleep(.03)
 
+    def wait_for_supervisor(self, process, health, predicate):
+        # A fresh interpreter, worker and restored client can outlast a pane
+        # transition. Observe the actual effect and fail early on service exit.
+        end = time.monotonic() + 30
+        while not predicate():
+            if process.poll() is not None or time.monotonic() >= end:
+                progress = json.loads(health.read_text()) if health.exists() else {}
+                states = [item.record['status'] for item in all_records(self.root, include_archive=True)]
+                self.fail(f'supervisor exit={process.returncode}, last poll={progress.get("checked_at")}, '
+                          f'poll error={bool(progress.get("last_error"))}, wakes={states}')
+            time.sleep(.03)
+
     def tmux(self, *args, check=True):
         return subprocess.run(['tmux','-f','/dev/null','-S',self.socket,*args],
                               capture_output=True, check=check, timeout=5, text=True).stdout.strip()
@@ -241,16 +253,17 @@ class LiveRecoveryAcceptance(unittest.TestCase):
             return any(item.record['status'] == 'submitted'
                        for item in all_records(self.root, include_archive=True))
 
-        self.wait_for(submitted)
+        self.wait_for_supervisor(process, health, submitted)
         found, = all_records(self.root, include_archive=True)
-        self.wait_for(health.exists)
+        self.wait_for_supervisor(process, health, health.exists)
         receipt = config.state_dir / 'reconciled' / 'boot-interrupted.json'
         self.assertEqual(json.loads(receipt.read_text())['recovery'], 'record_scoped')
         process.terminate()
         self.assertEqual(process.wait(timeout=5), 0)
         previous = json.loads(health.read_text())['checked_at']
-        activate()
-        self.wait_for(lambda: json.loads(health.read_text())['checked_at'] != previous)
+        restarted = activate()
+        self.wait_for_supervisor(restarted, health,
+            lambda: json.loads(health.read_text())['checked_at'] != previous)
         self.assertEqual(json.loads(health.read_text())['source'], 'supervisor')
         retained, = all_records(self.root, include_archive=True)
         self.assertEqual(retained.record['native_delivery'], found.record['native_delivery'])
@@ -285,7 +298,7 @@ class LiveRecoveryAcceptance(unittest.TestCase):
         (self.base / 'withhold-ack').touch()
         config, process, activate, health = self.boot_supervisor()
         received = self.base / 'input'
-        self.wait_for(lambda: received.exists() and received.read_text().endswith('\n'))
+        self.wait_for_supervisor(process, health, lambda: received.exists() and received.read_text().endswith('\n'))
         original, = all_records(self.root)
         self.assertEqual(original.record['native_delivery']['state'], 'uncertain')
         admission_path, = (config.state_dir / 'inflight').glob('*.json')
@@ -294,14 +307,14 @@ class LiveRecoveryAcceptance(unittest.TestCase):
         self.assertEqual(process.wait(timeout=5), -signal.SIGKILL)
         (self.base / 'withhold-ack').unlink()
 
-        activate()
-        self.wait_for(health.exists)
+        restarted = activate()
+        self.wait_for_supervisor(restarted, health, health.exists)
 
         def unresolved():
             item, = all_records(self.root)
             return item.record['native_delivery'].get('reconciliation', {}).get('state') == 'unresolved'
 
-        self.wait_for(unresolved)
+        self.wait_for_supervisor(restarted, health, unresolved)
         retained, = all_records(self.root)
         receipt = config.state_dir / 'reconciled' / (admission['token'] + '.json')
         self.assertEqual(json.loads(receipt.read_text())['recovery'], 'record_scoped')
