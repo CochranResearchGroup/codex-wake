@@ -23,13 +23,15 @@ from codex_wake.local_session_events import TurnEvents
 
 
 @contextlib.contextmanager
-def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observation=False,interrupt_reply='ack'):
+def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observation=False,interrupt_reply='ack',hold_resume=False):
     with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ):
         # Wire fixtures own no operator panes; inherit isolation in collectors.
         os.environ.pop('TMUX',None);os.environ['TMUX_TMPDIR']=directory
         root=Path(directory);home=root/'home';home.mkdir();endpoint='unix://'+str(root/'native.sock')
         accepted=threading.Event();finish=threading.Event();drop=threading.Event()
         state=dict(delta_sent=threading.Event(),starts=[],interrupts=[],finish=finish,drop=drop,accepted=accepted,status='inProgress')
+        resuming=threading.Event();release_resume=threading.Event()
+        state.update(resuming=resuming,release_resume=release_resume)
         ack=threading.Event();observation=threading.Event();release_observation=threading.Event()
         if not hold_ack:ack.set()
         if not hold_observation:release_observation.set()
@@ -53,11 +55,17 @@ def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observatio
                             if finish.is_set():items += [dict(type='agentMessage',id='comment',phase='commentary',text='Working'),dict(type='agentMessage',id='answer',phase='final_answer',text='Retained answer')]
                         turn=dict(id='owned-turn',status=state['status'] if finish.is_set() else 'inProgress',items=items)
                         active=thread=='one' and (busy or (accepted.is_set() and not finish.is_set()))
+                        if thread=='unrelated' and state.get('unrelated_active'):
+                            active=True
                         result={'thread':dict(id=thread,cwd=str(root),status={'type':'active' if active else 'idle'},turns=[turn] if items else [])}
                         if echo_id=='duplicate' and items:result['thread']['turns'].append(dict(turn,id='another-turn'))
                         if params.get('includeTurns') and accepted.is_set() and hold_observation and not state.get('observation_once'):
                             state['observation_once']=True;observation.set();release_observation.wait(10)
-                    elif method=='thread/resume':result={'thread':{'id':params['threadId']}}
+                    elif method=='thread/resume':
+                        if hold_resume:
+                            resuming.set()
+                            if not release_resume.wait(10):return
+                        result={'thread':{'id':params['threadId']}}
                     elif method=='turn/start':
                         state['starts'].append(params);accepted.set()
                         if not ack.wait(10):return
@@ -88,7 +96,7 @@ def peer(*,lost_ack=False,echo_id=True,busy=False,hold_ack=False,hold_observatio
             state.update(root=root,home=home,endpoint=endpoint,owner=LocalSessionControl(root),operations=operations,handler=handler)
             try:yield state
             finally:
-                ack.set();release_observation.set();finish.set();drop.set();server.shutdown();worker.join(2)
+                release_resume.set();ack.set();release_observation.set();finish.set();drop.set();server.shutdown();worker.join(2)
                 for identifier in operations:
                     metadata=TurnEvents(root).state(identifier);pid=metadata.get('pid');deadline=time.monotonic()+3
                     while pid and Path('/proc',str(pid)).exists() and time.monotonic()<deadline:time.sleep(.01)
@@ -99,17 +107,17 @@ def submit(state,key='intent'):
     record=value['result']['operation'];state['operations'].append(record['operation_id']);return record
 
 
-def wait_for_acceptance(state, prompting):
+def wait_for_peer(state, prompting, event='accepted'):
     # Discovery precedes the collector's own acknowledgement deadline. Stop
     # immediately on a caller failure instead of hiding it behind an event wait.
     deadline=time.monotonic()+30
-    while not state['accepted'].wait(.05):
-        if state['accepted'].is_set():return
+    while not state[event].wait(.05):
+        if state[event].is_set():return
         if prompting.done():
             record=prompting.result()
-            raise AssertionError(f"prompt returned before turn/start: {record['phase']} {record.get('reason')}")
+            raise AssertionError(f"prompt returned before {event}: {record['phase']} {record.get('reason')}")
         if time.monotonic()>=deadline:
-            raise AssertionError('no turn/start during fixture setup')
+            raise AssertionError(f'no {event} signal during fixture setup')
 
 
 class SessionResilienceTests(unittest.TestCase):
@@ -219,8 +227,10 @@ class SessionResilienceTests(unittest.TestCase):
                 spawn.assert_not_called()
 
     def test_private_revocation_interrupts_qualified_owned_turn_during_total_clock_loss_once(self):
+        from codex_wake.controller_auth import AuthError
         from codex_wake.measurements import TimeUnavailable
         with peer() as state:
+            state['unrelated_active']=True
             admitted=submit(state,'protective-clock-loss')
             identifier=admitted['operation_id']
             record=state['owner'].runtime._load(identifier)
@@ -232,12 +242,21 @@ class SessionResilienceTests(unittest.TestCase):
                 outcome=state['owner'].runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
                 self.assertEqual(state['interrupts'],[dict(threadId='one',turnId='owned-turn')])
                 self.assertEqual(outcome['operations'][0]['cancellation'],'requested')
-                state['owner'].runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
+                restarted=LocalSessionControl(state['root'])
+                restarted.runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
                 self.assertEqual(len(state['interrupts']),1)
+                with self.assertRaises(AuthError) as denied:
+                    restarted.prompt('thread:unrelated','Forbidden during clock loss','new-clockless-prompt',
+                                     endpoint=state['endpoint'])
+                self.assertEqual(denied.exception.code,'qualified_time_unavailable')
                 from codex_wake.native_protocol import native_request
-                native_request(state['endpoint'],'/unused','thread/read',dict(threadId='one',includeTurns=False),1)
+                unrelated=native_request(state['endpoint'],'/unused','thread/read',dict(threadId='unrelated',includeTurns=False),1)
+                self.assertEqual(unrelated['thread']['id'],'unrelated')
+                self.assertEqual(unrelated['thread']['status']['type'],'active')
                 self.assertEqual(len(state['starts']),1)
                 self.assertEqual(TurnEvents(state['root']).state(identifier)['protective_scope'],original_scope)
+            with self.assertRaises(AuthError):
+                restarted.result(identifier)
             self.assertEqual(len(state['starts']),1)
 
     def test_total_clock_loss_does_not_reconcile_unacknowledged_turn_or_create_scope(self):
@@ -293,9 +312,13 @@ class SessionResilienceTests(unittest.TestCase):
                     outcome=state['owner'].runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
                     self.assertEqual(outcome['operations'][0]['cancellation'],'uncertain')
                     self.assertEqual(len(state['interrupts']),0 if response=='unsupported_fuse' else 1)
-                    state['owner'].runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
+                    restarted=LocalSessionControl(state['root'])
+                    restarted.runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
                     self.assertEqual(len(state['interrupts']),0 if response=='unsupported_fuse' else 1)
-                current=state['owner'].runtime._load(identifier)
+                reconciled=restarted.runtime.revoke_grant(principal['grant_id'],issuer=principal['issuer'],resource=principal['resource'])
+                self.assertEqual(reconciled['operations'][0]['cancellation'],'uncertain')
+                self.assertEqual(len(state['interrupts']),0 if response=='unsupported_fuse' else 1)
+                current=restarted.runtime._load(identifier)
                 self.assertNotEqual(current['phase'],'terminal')
                 self.assertEqual(TurnEvents(state['root']).state(identifier)['protective_attempt']['status'],'uncertain')
 
@@ -347,7 +370,7 @@ class SessionResilienceTests(unittest.TestCase):
     def test_late_ack_survives_an_older_unqualified_observation(self):
         with peer(echo_id=False,hold_ack=True,hold_observation=True) as state, ThreadPoolExecutor(2) as pool:
             prompting=pool.submit(submit,state)
-            wait_for_acceptance(state,prompting)
+            wait_for_peer(state,prompting)
             identifier=state['starts'][0]['clientUserMessageId']
             observing=pool.submit(state['owner'].result,identifier)
             self.assertTrue(state['observation'].wait(10))
@@ -419,10 +442,39 @@ class SessionResilienceTests(unittest.TestCase):
                     self.assertEqual(len(state['starts']),1);self.assertEqual(state['interrupts'],[])
                 finally:replacement.shutdown();worker.join(2)
 
+    def test_cancel_before_native_submission_fences_delivery_across_reopen(self):
+        import hashlib
+
+        key='cancel-before-start'
+        identifier='local-prompt-'+hashlib.sha256(key.encode()).hexdigest()[:32]
+        with peer(hold_resume=True) as state, ThreadPoolExecutor(1) as pool:
+            prompting=pool.submit(submit,state,key)
+            try:
+                wait_for_peer(state,prompting,'resuming')
+                reopened=LocalSessionControl(state['root'])
+                cancelled=reopened.cancel(identifier)['result']['operation']
+                self.assertEqual(cancelled['cancellation'],'uncertain')
+                self.assertEqual(state['interrupts'],[])
+            finally:
+                state['release_resume'].set()
+            result=prompting.result(10)
+            self.assertEqual(state['starts'],[])
+            self.assertEqual((result['phase'],result['execution'],result['delivery']),
+                             ('terminal','cancelled','not_submitted'))
+            self.assertEqual(result['cancellation'],'uncertain')
+            self.assertEqual(result['reason'],'cancelled_before_submission')
+            state['owner']=LocalSessionControl(state['root'])
+            retry=submit(state,key)
+            self.assertEqual(retry['operation_id'],identifier)
+            self.assertEqual(retry['execution'],'cancelled')
+            self.assertEqual(state['starts'],[])
+            self.assertEqual(state['interrupts'],[])
+
     def test_cancel_before_ack_is_uncertain_then_late_ack_and_terminal_are_preserved(self):
         with peer(echo_id=False,hold_ack=True) as state, ThreadPoolExecutor(1) as pool:
             prompting=pool.submit(submit,state)
-            self.assertTrue(state['accepted'].wait(5));identifier=state['starts'][0]['clientUserMessageId']
+            wait_for_peer(state,prompting)
+            identifier=state['starts'][0]['clientUserMessageId']
             cancel=state['owner'].cancel(identifier)['result']['operation']
             self.assertEqual(cancel['cancellation'],'uncertain');self.assertEqual(state['interrupts'],[])
             state['ack'].set();accepted=prompting.result(10)
@@ -438,9 +490,10 @@ class SessionResilienceTests(unittest.TestCase):
     def test_older_uncertain_cancel_cannot_erase_a_confirmed_exact_cancel(self):
         with peer(echo_id=False,hold_ack=True,hold_observation=True) as state, ThreadPoolExecutor(2) as pool:
             prompting=pool.submit(submit,state)
-            self.assertTrue(state['accepted'].wait(5));identifier=state['starts'][0]['clientUserMessageId']
+            wait_for_peer(state,prompting)
+            identifier=state['starts'][0]['clientUserMessageId']
             older_cancel=pool.submit(state['owner'].cancel,identifier)
-            self.assertTrue(state['observation'].wait(5))
+            self.assertTrue(state['observation'].wait(10))
             state['ack'].set();prompting.result(10)
             confirmed=state['owner'].cancel(identifier)['result']['operation']
             self.assertEqual(confirmed['cancellation'],'confirmed')
@@ -448,4 +501,8 @@ class SessionResilienceTests(unittest.TestCase):
             final=older_cancel.result(10)['result']['operation']
             self.assertEqual(final['cancellation'],'confirmed')
             self.assertEqual(final['execution'],'cancelled')
+            restored=LocalSessionControl(state['root']).result(identifier)['result']['operation']
+            self.assertEqual(restored['cancellation'],'confirmed')
+            self.assertEqual(restored['execution'],'cancelled')
             self.assertEqual(state['interrupts'],[{'threadId':'one','turnId':'owned-turn'}])
+            self.assertEqual(len(state['starts']),1)
