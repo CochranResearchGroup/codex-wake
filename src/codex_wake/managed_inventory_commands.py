@@ -108,9 +108,10 @@ class RuntimeObserver:
             raise InventoryError('identity_unavailable', 'qualified runtime identity or process generation is unavailable') from None
 
     def _codex(self, conversation_id):
+        from pathlib import Path
         from .a2a_identity import RuntimeIdentity
         from .managed_inventory import Observation
-        from .process import process_identity
+        from .process import codex_client_scope, process_identity
         from .sessions import observe, resolve, may_have_native_client, revalidate_attachment
         from .shared_app_server import SharedAppServerReader, locate_shared_endpoint
         endpoint = locate_shared_endpoint(timeout=self.timeout) if self.endpoint == 'unix://' else self.endpoint
@@ -152,9 +153,11 @@ class RuntimeObserver:
                     or (saved_only and current.get('status', {}).get('type') != 'notLoaded')):
                 raise InventoryError('identity_changed', 'native conversation changed during observation')
         attachments = row['attachments']
-        if (self.require_exact_client and attachments
-                and not all(revalidate_attachment(pane) for pane in attachments)):
-            raise InventoryError('attachment_identity_unqualified', 'native attachment changed during observation')
+        if self.require_exact_client and attachments:
+            profile = dict(codex_home=reader.server_metadata['codexHome'], app_server=endpoint)
+            if not all(codex_client_scope(Path('/proc') / str(pane['client_pid']), profile, conversation_id)
+                       and revalidate_attachment(pane) for pane in attachments):
+                raise InventoryError('attachment_identity_unqualified', 'native attachment scope changed during observation')
         generations = {(pane.get('client_pid'), pane.get('client_start_time_ticks')) for pane in attachments}
         process, state = None, 'unavailable'
         if len(generations) > 1:

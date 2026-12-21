@@ -82,6 +82,7 @@ class ManagedInventoryCommandTests(unittest.TestCase):
                 'codex_wake.sessions.observe', side_effect=lambda **_: build_snapshot(
                     [thread], [client], sources)), patch(
                 'codex_wake.sessions.revalidate_attachment', return_value=True), patch(
+                'codex_wake.process.codex_client_scope', return_value=True) as scope, patch(
                 'codex_wake.process.process_identity',
                 return_value={'boot_id': 'fixture', 'start_time_ticks': 42}):
             with self.assertRaises(InventoryError) as error:
@@ -91,6 +92,10 @@ class ManagedInventoryCommandTests(unittest.TestCase):
             sample = observer({'conversation_id': THREAD})
             self.assertEqual(sample.state, 'ready')
             self.assertEqual(sample.process['pid'], 123)
+            scope.return_value = False
+            with self.assertRaises(InventoryError) as error:
+                observer({'conversation_id': THREAD})
+            self.assertEqual(error.exception.code, 'attachment_identity_unqualified')
 
     def test_saved_unloaded_recipient_is_observable_without_claiming_a_live_binding(self):
         class SavedReader(Reader):

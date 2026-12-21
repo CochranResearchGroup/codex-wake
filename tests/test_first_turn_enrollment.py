@@ -67,6 +67,7 @@ class FirstTurnTests(unittest.TestCase):
               patch('codex_wake.shared_app_server.locate_shared_endpoint', return_value=endpoint),
               patch('codex_wake.sessions.observe', side_effect=lambda **_: build_snapshot(
                   [thread], [client], sources)),
+              patch('codex_wake.process.codex_client_scope', return_value=True),
               patch('codex_wake.sessions.revalidate_attachment', return_value=True),
               patch('codex_wake.process.process_identity',
                     return_value={'boot_id': 'fixture', 'start_time_ticks': 42}),
