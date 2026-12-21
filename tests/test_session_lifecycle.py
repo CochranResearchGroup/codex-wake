@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from codex_wake.cli import run
+# Load the launch owner before patching process evidence in resume fixtures.
+from codex_wake import session_launches  # noqa: F401
 
 
 class SessionLifecycleTests(unittest.TestCase):

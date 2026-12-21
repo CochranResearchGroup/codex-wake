@@ -57,7 +57,9 @@ class FirstTurnTests(unittest.TestCase):
         from codex_wake.sessions import build_snapshot
         endpoint = 'unix:///fixture/server'
         thread = dict(id=THREAD, cwd='/fixture/repo', name='Shared', status={'type': 'active'})
-        client = dict(pane('Shared'), pane_current_path=thread['cwd'], client_start_time_ticks=42)
+        from codex_wake.process import process_identity
+        client = dict(pane('Shared', pid=os.getpid()), pane_current_path=thread['cwd'],
+                      client_start_time_ticks=process_identity(os.getpid())['start_time_ticks'])
         sources = dict(app_server=dict(availability='available', home='/fixture/codex',
                                        endpoint=endpoint), tmux=dict(availability='available'))
         clock = dict(reason='authenticated_utc', valid_for_ns=1000000000, utc=dict(status='network', upper=NOW, lower=NOW), counter=dict(
@@ -69,8 +71,6 @@ class FirstTurnTests(unittest.TestCase):
                   [thread], [client], sources)),
               patch('codex_wake.process.codex_client_scope', return_value=True),
               patch('codex_wake.sessions.revalidate_attachment', return_value=True),
-              patch('codex_wake.process.process_identity',
-                    return_value={'boot_id': 'fixture', 'start_time_ticks': 42}),
               patch('codex_wake.measurements.snapshot', return_value=clock),
               patch('codex_wake.measurements.utc_time', return_value=NOW)):
             for title, count in [('Shared', 0), ('Shared | ' + THREAD, 1)]:

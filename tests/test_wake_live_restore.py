@@ -501,12 +501,12 @@ class LiveWakeRestoreTests(unittest.TestCase):
                 if live and unready_samples:
                     ready = False
                     unready_samples -= 1
-                pane = dict(pane_id='%7', client_pid=os.getpid(), client_start_time_ticks=identity['start_time_ticks'])
-                absent = missing_server and not socket.exists()
-                return dict(complete=not absent, sources=dict(app_server=dict(availability='available'),
-                    tmux=dict(availability='unavailable' if absent else 'available')),
+                pane = dict(pane_id='%7', evidence='identity_matched', client_pid=os.getpid(), client_start_time_ticks=identity['start_time_ticks'])
+                # An absent declared socket in the private directory yields an empty inventory.
+                return dict(complete=True, sources=dict(app_server=dict(availability='available', home=str(home)),
+                    tmux=dict(availability='available')),
                     sessions=[dict(thread_id=THREAD,cwd=str(cwd),runtime_state='idle' if ready else 'not_loaded',
-                        binding_status='metadata_matched',attachments=[pane] if ready else [])])
+                        binding_status='identity_matched',attachments=[pane] if ready else [])])
             def terminal(argv, **kwargs):
                 nonlocal live
                 commands.append(argv)
@@ -516,7 +516,7 @@ class LiveWakeRestoreTests(unittest.TestCase):
                 if missing_server:
                     return real_run(argv, **kwargs)
                 return subprocess.CompletedProcess(argv, 0, stdout='@4\t%7', stderr='')
-            with patch('codex_wake.sessions.observe', side_effect=observe), patch('codex_wake.sessions.revalidate_attachment', return_value=True), patch('codex_wake.shared_app_server.SharedAppServerReader') as reader, patch('codex_wake.session_lifecycle.subprocess.run', side_effect=terminal):
+            with patch('codex_wake.process.codex_client_scope', return_value=True), patch('codex_wake.sessions.observe', side_effect=observe), patch('codex_wake.sessions.revalidate_attachment', return_value=True), patch('codex_wake.shared_app_server.SharedAppServerReader') as reader, patch('codex_wake.session_lifecycle.subprocess.run', side_effect=terminal):
                 reader.return_value.__enter__.return_value.read_thread.return_value = thread
                 reader.return_value.__enter__.return_value.server_metadata = metadata
                 thread['status'] = {'type':'active'}
