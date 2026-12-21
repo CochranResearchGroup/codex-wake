@@ -1,3 +1,42 @@
+## 2026-12-20 | LOCAL-P298 publication
+
+Published spec #918 and six approved tickets #919 through #924 as ecochran76.
+Verified each GitHub URL, author, open state, title and full body. Checked
+all five blocker references and six parent references. Used text links only.
+No labels, native edges or changes to #742. Implementation remains pending.
+
+## 2026-12-20 | LOCAL-P298 breakdown approved
+
+Operator approved the three test boundaries, six tickets and blocking edges.
+Verified the local drafts against the approved graph. Tickets 01, 02 and 03
+have no prerequisites. Start with 01 under the one-slice WIP limit.
+No GitHub or runtime changes.
+
+## 2026-12-20 | LOCAL-P298 spec revision
+
+Supersedes the pre-prompt requirement below. Operator-opened sessions enroll
+on the first verified turn. Wake-created sessions enroll during verified
+creation before assignment. Resume refreshes the managed identity.
+Drafted six dependent and independent slices for review. No GitHub changes.
+Checked 18 stories, six ticket drafts, dependency order and whitespace.
+No implementation or runtime acceptance was attempted.
+
+## 2026-12-20 | LOCAL-P298 design
+
+Recorded automatic startup enrollment and request-authorized recovery setup
+on docs/298-automatic-wake-recovery from 955a1d30be9db207ee5e20f97800aa28d1da50f7.
+Plan 0264 remains the restoration authority. The inventory RuntimeObserver can
+read native thread and process evidence without a turn, but the self-enrollment
+command requires turn metadata. Prove a verified startup source before using
+the observer. No runtime changes or live acceptance.
+
+Local baseline with the dev49 release interpreter and checkout sources passed
+`PYTHONPATH=src:tests python -B -m unittest test_managed_inventory test_wake_live_restore`
+(32 tests). Local docs checks passed with
+`uvx --from ruff==0.14.2 ruff check --select F821,F822,F823 src scripts tests .codex/hooks`
+and `python -m unittest discover -s tests -p test_ci_scope.py` (one test).
+Used the pinned checker via uvx instead of installing development extras.
+
 ## 2026-12-19 | LOCAL-P297 slice 2
 
 Reviewed 3287e7391c848a129900378892575ddf09544269 through

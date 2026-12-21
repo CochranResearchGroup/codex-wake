@@ -67,6 +67,31 @@ class ManagedInventoryCommandTests(unittest.TestCase):
                 execute('enroll', {'conversation_id': THREAD}, self.root / 'wake2',
                         native_context=native_context(), observer=observer)
 
+    def test_exact_client_observation_rejects_display_title_even_with_unique_pid(self):
+        from codex_wake.managed_inventory import InventoryError
+        from codex_wake.sessions import build_snapshot
+        from test_session_bindings import pane
+
+        endpoint = 'unix:///fixture/server'
+        sources = dict(app_server=dict(availability='available', home='/fixture/codex',
+                                       endpoint=endpoint), tmux=dict(availability='available'))
+        thread = dict(id=THREAD, name='Shared', cwd='/fixture/repo', status={'type': 'idle'})
+        client = dict(pane('Shared'), pane_current_path='/fixture/repo', client_start_time_ticks=42)
+        observer = RuntimeObserver(endpoint=endpoint, now=lambda: 100, require_exact_client=True)
+        with patch('codex_wake.shared_app_server.SharedAppServerReader', Reader), patch(
+                'codex_wake.sessions.observe', side_effect=lambda **_: build_snapshot(
+                    [thread], [client], sources)), patch(
+                'codex_wake.sessions.revalidate_attachment', return_value=True), patch(
+                'codex_wake.process.process_identity',
+                return_value={'boot_id': 'fixture', 'start_time_ticks': 42}):
+            with self.assertRaises(InventoryError) as error:
+                observer({'conversation_id': THREAD})
+            self.assertEqual(error.exception.code, 'attachment_identity_unqualified')
+            client['pane_title'] = 'Shared | ' + THREAD
+            sample = observer({'conversation_id': THREAD})
+            self.assertEqual(sample.state, 'ready')
+            self.assertEqual(sample.process['pid'], 123)
+
     def test_saved_unloaded_recipient_is_observable_without_claiming_a_live_binding(self):
         class SavedReader(Reader):
             def read_thread(self, identifier):

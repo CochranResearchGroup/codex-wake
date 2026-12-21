@@ -55,14 +55,34 @@ def execute(action, arguments, root, *, native_context=None, observer=None,
                             task_id=arguments.get('task_id'), allocation_id=arguments.get('allocation_id'))
 
 
+def require_exact_attachment(snapshot, row, conversation_id):
+    """Hold possible competing owners and reject display-only attribution."""
+    from .sessions import may_have_native_client
+
+    if not snapshot.get('complete'):
+        raise InventoryError('identity_unavailable', 'complete native and terminal inventory required')
+    for candidate in snapshot['sessions']:
+        if conversation_id in candidate.get('candidates', []) and may_have_native_client(candidate):
+            raise InventoryError('attachment_ambiguous', 'possible competing native attachment')
+    attachments = row['attachments']
+    if any(pane.get('evidence') != 'identity_matched' for pane in attachments):
+        raise InventoryError('attachment_identity_unqualified', 'attachment lacks native client identity')
+    owners = {(pane.get('pane_id'), pane.get('client_pid'), pane.get('client_start_time_ticks'))
+              for pane in attachments}
+    if len(owners) > 1:
+        raise InventoryError('attachment_ambiguous', 'multiple exact native attachments')
+
+
 class RuntimeObserver:
     """Read existing runtime evidence without any terminal input or native turn."""
     def __init__(self, *, endpoint='unix://', socket_path=None, timeout=10,
-                 grok_runtime=None, bus=None, capability=None, operator=False, now=None, allow_idle_saved=False):
+                 grok_runtime=None, bus=None, capability=None, operator=False, now=None, allow_idle_saved=False,
+                 require_exact_client=False):
         self.endpoint, self.socket_path, self.timeout = endpoint, socket_path, timeout
         self.grok_runtime, self.bus, self.capability = grok_runtime, bus, capability
         self.operator, self.now = operator, now
         self.allow_idle_saved = allow_idle_saved
+        self.require_exact_client = require_exact_client
 
     def _time_observation(self):
         if self.now is not None:
@@ -91,7 +111,7 @@ class RuntimeObserver:
         from .a2a_identity import RuntimeIdentity
         from .managed_inventory import Observation
         from .process import process_identity
-        from .sessions import observe, resolve, may_have_native_client
+        from .sessions import observe, resolve, may_have_native_client, revalidate_attachment
         from .shared_app_server import SharedAppServerReader, locate_shared_endpoint
         endpoint = locate_shared_endpoint(timeout=self.timeout) if self.endpoint == 'unix://' else self.endpoint
         with SharedAppServerReader(endpoint, timeout=self.timeout) as reader:
@@ -115,6 +135,11 @@ class RuntimeObserver:
                 row = dict(cwd=identity.cwd, attachments=[])
             else:
                 row = resolve(snapshot, 'thread:' + conversation_id)
+            if self.require_exact_client:
+                source = snapshot.get('sources', {}).get('app_server', {})
+                if source.get('home') != reader.server_metadata.get('codexHome'):
+                    raise InventoryError('identity_changed', 'native account changed during observation')
+                require_exact_attachment(snapshot, row, conversation_id)
             idle_detached = (
                 self.allow_idle_saved and not saved_only and not row['attachments']
                 and snapshot.get('complete') and thread.get('status', {}).get('type') == 'idle'
@@ -127,6 +152,9 @@ class RuntimeObserver:
                     or (saved_only and current.get('status', {}).get('type') != 'notLoaded')):
                 raise InventoryError('identity_changed', 'native conversation changed during observation')
         attachments = row['attachments']
+        if (self.require_exact_client and attachments
+                and not all(revalidate_attachment(pane) for pane in attachments)):
+            raise InventoryError('attachment_identity_unqualified', 'native attachment changed during observation')
         generations = {(pane.get('client_pid'), pane.get('client_start_time_ticks')) for pane in attachments}
         process, state = None, 'unavailable'
         if len(generations) > 1:
