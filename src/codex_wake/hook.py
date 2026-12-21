@@ -147,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
     except json.JSONDecodeError as exc:
         print(f"codex-wake hook: invalid JSON input: {exc}", file=sys.stderr)
         return 2
+    from .turn_enrollment import observe_prompt
+    observe_prompt(payload)
     output = handle_payload(payload)
     if output is not None:
         print(json.dumps(output, indent=2, sort_keys=True))
