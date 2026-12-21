@@ -1,3 +1,57 @@
+## 2026-12-21 | P298 review and remediation
+
+GitHub confirmed #926, #927 and #928 completed before the single commit-only
+review from 955a1d30 to 9285b5c9. The review excluded local edits to
+GLOSSARY.md and Plan 0276. The following results cover the one TDD pass.
+
+### Standards
+
+The legacy background replay test lost the child ID after a working
+directory change. d1ce8029 recovers only an exact occurrence with a matching
+legacy fingerprint and preserves its original bytes and deadline. Unlinked
+live children with no ownership evidence remain held. 82221588 reconciles
+the control guide with CLI, shortcut and standalone daemon root selection.
+Sharing the revocation lookup across the controller and collector remains
+a nonblocking maintenance item.
+
+### Spec
+
+8fdf6ded recovers output after a collector dies before acknowledgment.
+The caller checks custody and requires the original native evidence.
+The recipient saw one input after a committed cancellation in the failing
+test and zero after the send was serialized against it. Writer contention
+retries only lock acquisition under the original deadline. be72cb89 lets
+the watchdog restart the only eligible root with a qualified interrupted
+poll. Manual and mismatched holds remain in place.
+
+At 82221588 the integration run had one failure in 182 cases. A five-second
+pane wait expired while waiting for supervisor submission. A separate
+delayed-launch probe found the wake pending at 5.04 seconds and submitted
+once at 8.59 seconds. This reproduced the fixture limitation. The first
+run did not retain enough evidence to attribute its delay. 9e7a4b26
+observes supervisor progress with a separate bounded fixture wait and
+reports service exit, health and wake state. Product deadlines did not
+change. The delayed-launch probe passed.
+
+At 9e7a4b26 the following Python 3.12 affected selection passed all 182
+tests with isolated XDG paths, synthetic time and no message database DSN.
+
+    PYTHONPATH=src:tests python -B tests/run_unit_tests.py -v test_local_session_resilience test_local_session_observation test_local_sessions test_controller_runtime test_supervisor_recovery test_supervisor_recovery_wiring test_supervisor_scheduling test_live_recovery_acceptance test_automatic_restoration test_wake_live_restore test_supervisor_recovery_notices test_native_intent_recovery test_recurring_schedules test_monitor_ownership test_first_turn_enrollment test_host_counter
+
+Local static checks passed on the same revision.
+
+    git diff --check origin/main...HEAD
+    python scripts/check_ci_scope.py --event pull_request --base origin/main --head HEAD
+    uvx --offline ruff@0.14.2 check --select F821,F822,F823 src scripts tests .codex/hooks
+    python -m unittest discover -s tests -p test_ci_scope.py
+    python -m compileall -q src tests .codex/hooks
+    python scripts/check_native_expiry_artifact.py
+    python scripts/check_policy_wiring.py
+
+This covers affected source behavior on WSL. Full CI matrix, installed
+qualification, provider activity and unattended Windows reboot were outside
+this run. #924 and #918 remain open.
+
 ## 2026-12-21 | P298 unattended startup (#928)
 
 At 0028fe21 the integrated Python 3.12 affected run passed 123 cases with
