@@ -1,3 +1,25 @@
+## 2026-12-21 | P298 unattended startup (#928)
+
+At 0028fe21 the integrated Python 3.12 affected run passed 123 cases with
+the same isolation as the session checks below.
+
+    PYTHONPATH=src:tests python -B tests/run_unit_tests.py -v test_supervisor_recovery test_supervisor_recovery_wiring test_supervisor_scheduling test_live_recovery_acceptance test_automatic_restoration test_wake_live_restore test_supervisor_recovery_notices test_native_intent_recovery test_recurring_schedules test_monitor_ownership
+
+An isolated service-manager substitute launched the rendered supervisor
+command from the watchdog. The supervisor polled and restored a missing
+server and a closed tab. One-shot and recurring recipients each recorded
+one input matching the original trigger and submission IDs. A second
+generation advanced monitor health with no duplicate input. Killing the
+supervisor group during acknowledgment preserved the unresolved submission
+and original scheduling intent across restart. Stop, cancellation custody,
+overlap, missed runs, deadline and ownership checks passed.
+
+The worker passed 142 affected checks and 18 final supervisor and recovery
+checks. At 65131543 the only subsequent integration change was cancellation
+fixture teardown ordering. Its test passed again, along with the same static
+checks as below. No production installation, real systemd activation,
+Windows restart, pre-login observation or provider call was tested.
+
 ## 2026-12-21 | P298 interrupted local sessions (#926, #927)
 
 On feat/p298 at 2eb3d9b8, Python 3.12 with disposable XDG state, unset
