@@ -349,6 +349,31 @@ class SessionResilienceTests(unittest.TestCase):
             self.assertEqual(state['interrupts'],[{'threadId':'one','turnId':'owned-turn'}])
             self.assertEqual(len(state['starts']),1)
 
+    def test_output_reconciles_after_collector_is_killed_before_ack(self):
+        import signal
+
+        with peer(hold_ack=True,echo_id=False) as state, ThreadPoolExecutor(1) as pool:
+            prompting=pool.submit(submit,state)
+            wait_for_peer(state,prompting)
+            identifier=state['starts'][0]['clientUserMessageId']
+            metadata=TurnEvents(state['root']).state(identifier)
+            os.kill(metadata['pid'],signal.SIGKILL)
+            self.assertEqual(prompting.result(10)['phase'],'uncertain')
+            restarted=LocalSessionControl(state['root'])
+            state['status']='completed';state['finish'].set()
+            pending=restarted.output(identifier)
+            self.assertEqual(pending['retention']['status'],'uncertain')
+            self.assertFalse(pending['terminal'])
+            self.assertFalse(pending['retention']['history_complete'])
+
+            state['echo_id']=True
+            recovered=restarted.output(identifier)
+            self.assertEqual(recovered['text'],'Retained answer')
+            self.assertEqual(recovered['turn_id'],'owned-turn')
+            self.assertTrue(recovered['terminal'])
+            self.assertFalse(recovered['retention']['history_complete'])
+            self.assertEqual(len(state['starts']),1)
+
     def test_restart_recovers_final_only_after_unique_echo(self):
         with peer(lost_ack=True,echo_id=False) as state:
             identifier=submit(state)['operation_id']
@@ -469,6 +494,97 @@ class SessionResilienceTests(unittest.TestCase):
             self.assertEqual(retry['execution'],'cancelled')
             self.assertEqual(state['starts'],[])
             self.assertEqual(state['interrupts'],[])
+
+    def test_cancel_committed_after_correlation_before_send_fences_native_input(self):
+        from codex_wake.local_session_events import collect
+        from codex_wake.managed_inventory import InventoryError
+
+        original=TurnEvents.begin_submission
+        with peer(lost_ack=True) as state:
+            def cancel_at_boundary(store,identifier):
+                original(store,identifier)
+                outcome=LocalSessionControl(state['root']).cancel(identifier)['result']['operation']
+                self.assertEqual(outcome['cancellation'],'uncertain')
+
+            def run_collector(root,identifier):
+                collect(root,identifier)
+                raise InventoryError('uncertain_effect','fixture collector ended')
+
+            with patch.object(TurnEvents,'begin_submission',cancel_at_boundary),patch(
+                    'codex_wake.local_session_events.launch',side_effect=run_collector):
+                outcome=submit(state,'cancel-after-correlation')
+            self.assertEqual(state['starts'],[])
+            self.assertEqual(state['interrupts'],[])
+            self.assertEqual((outcome['execution'],outcome['delivery']),('cancelled','not_submitted'))
+            self.assertEqual(submit(state,'cancel-after-correlation')['operation_id'],outcome['operation_id'])
+            self.assertEqual(state['starts'],[])
+
+    def test_final_send_waits_for_an_unrelated_journal_writer(self):
+        from codex_wake.controller_runtime import ControllerRuntime
+        from codex_wake.local_session_events import collect
+
+        original_begin=TurnEvents.begin_submission
+        original_connect=ControllerRuntime.connect
+        held=threading.Event()
+        release=threading.Event()
+        done=threading.Event()
+
+        def hold_journal(runtime):
+            with original_connect(runtime) as db:
+                db.execute('BEGIN IMMEDIATE')
+                held.set()
+                release.wait(10)
+            done.set()
+
+        with peer() as state, ThreadPoolExecutor(1) as pool:
+            contender=None
+            attempts=0
+
+            def begin(store,identifier):
+                nonlocal contender
+                original_begin(store,identifier)
+                contender=pool.submit(hold_journal,store.runtime)
+                self.assertTrue(held.wait(5))
+
+            def connect(runtime):
+                db=original_connect(runtime)
+                if held.is_set() and not release.is_set():
+                    def trace(statement):
+                        nonlocal attempts
+                        if statement=='BEGIN IMMEDIATE':
+                            attempts+=1
+                            if attempts==2:
+                                release.set()
+                                done.wait(5)
+                    db.set_trace_callback(trace)
+                return db
+
+            def run_collector(root,identifier):
+                collect(root,identifier)
+                return state['owner'].runtime._load(identifier)['result']
+
+            # Finish the provider-free turn immediately after the peer reports
+            # receipt, so the in-process collector can return to the caller.
+            def finish():
+                if state['accepted'].wait(10):
+                    state['status']='completed'
+                    state['finish'].set()
+            finisher=threading.Thread(target=finish,daemon=True)
+            finisher.start()
+            try:
+                with patch.object(TurnEvents,'begin_submission',begin),patch.object(
+                        ControllerRuntime,'connect',connect),patch(
+                        'codex_wake.local_session_events.launch',side_effect=run_collector):
+                    outcome=submit(state,'concurrent-journal-writer')
+                self.assertEqual(outcome['execution'],'completed')
+                self.assertEqual(len(state['starts']),1)
+                self.assertEqual(attempts,2)
+            finally:
+                release.set()
+                state['accepted'].set()
+                finisher.join(2)
+                if contender is not None:
+                    contender.result(5)
 
     def test_cancel_before_ack_is_uncertain_then_late_ack_and_terminal_are_preserved(self):
         with peer(echo_id=False,hold_ack=True) as state, ThreadPoolExecutor(1) as pool:

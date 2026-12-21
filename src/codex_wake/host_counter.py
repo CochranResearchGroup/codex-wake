@@ -56,7 +56,8 @@ class _TransportFuse:
             self.fd=create(1,os.O_CLOEXEC|os.O_NONBLOCK)
             if self.fd<0:
                 raise OSError(ctypes.get_errno(),'timerfd_create failed')
-            value=Itimerspec(Timespec(0,0),Timespec(seconds,0))
+            whole,fraction=divmod(max(1,int(seconds*1_000_000_000)),1_000_000_000)
+            value=Itimerspec(Timespec(0,0),Timespec(whole,fraction))
             if arm(self.fd,0,ctypes.byref(value),None):
                 raise OSError(ctypes.get_errno(),'timerfd_settime failed')
         except (OSError,AttributeError,TypeError):

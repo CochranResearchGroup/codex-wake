@@ -4,9 +4,12 @@ Only the admitted dispatcher starts this collector. Reopening output never start
 or repeats a prompt. Socket loss leaves an explicit history gap, never replay.
 """
 import argparse
+from contextlib import ExitStack, contextmanager
 import fcntl
 import json
 import os
+import select
+import sqlite3
 from pathlib import Path
 import socket
 import stat
@@ -44,10 +47,31 @@ class TurnEvents:
                 CREATE TABLE IF NOT EXISTS native_turn_collectors
                 (operation_id TEXT PRIMARY KEY, state TEXT);''')
 
-    def state(self,identifier):
+    def _saved_state(self,identifier):
         with self.runtime.connect() as db:
             row=db.execute('SELECT state FROM native_turn_collectors WHERE operation_id=?',(identifier,)).fetchone()
         return json.loads(row[0]) if row else dict(status='unavailable',reason='native_event_history_unavailable',sequence=0,truncated=False)
+
+    def collector_lock(self,identifier):
+        return self.runtime.path.parent/(identifier+'.collector.lock')
+
+    def state(self,identifier):
+        state=self._saved_state(identifier)
+        if state['status'] not in ('connecting','collecting'):
+            return state
+        try:
+            # Only the exact operation's collector holds this lock for its
+            # lifetime. A PID or a previously saved status cannot prove custody.
+            with self.collector_lock(identifier).open('r') as lock:
+                fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                state=self._saved_state(identifier)
+        except BlockingIOError:
+            return state
+        except FileNotFoundError:
+            pass
+        if state['status'] in ('connecting','collecting'):
+            return dict(state,status='uncertain',reason='collector_ownership_lost')
+        return state
 
     def publish_scope(self,record,row,connection,turn_id):
         from .native_protocol import _protective_scope
@@ -71,33 +95,57 @@ class TurnEvents:
             db.execute('INSERT OR REPLACE INTO native_turn_collectors VALUES(?,?)',(record['operation_id'],encoded(state)))
 
     def update(self,identifier,**values):
+        stamp=_metadata_time()
         with self.runtime.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             row=db.execute('SELECT state FROM native_turn_collectors WHERE operation_id=?',(identifier,)).fetchone()
-            state=json.loads(row[0]) if row else dict(sequence=0,truncated=False,created_at=_metadata_time())
-            state.update(values,updated_at=_metadata_time())
+            state=json.loads(row[0]) if row else dict(sequence=0,truncated=False,created_at=stamp)
+            state.update(values,updated_at=stamp)
             state['metadata_clock_status']='qualified' if state['updated_at'] is not None else 'unavailable'
             db.execute('INSERT OR REPLACE INTO native_turn_collectors VALUES(?,?)',(identifier,encoded(state)))
 
+    def _authorize_submission(self,db,identifier):
+        record=json.loads(db.execute('SELECT record FROM operations WHERE id=?',(identifier,)).fetchone()[0])
+        principal=record['principal']
+        revoked=db.execute('SELECT 1 FROM revoked_grants WHERE issuer=? AND resource=? AND grant_id=?',
+            (principal['issuer'],principal['resource'],principal['grant_id'])).fetchone()
+        if record['phase']=='terminal' or record['cancellation']!='not_requested' or revoked:
+            raise InventoryError('cancelled_before_submission','original operation was cancelled before native submission')
+
     def begin_submission(self,identifier):
-        # Order the irreversible submission boundary against durable cancel and revocation.
+        # Commit correlation before any possible send, including a crash in send.
         with self.runtime.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            record=json.loads(db.execute('SELECT record FROM operations WHERE id=?',(identifier,)).fetchone()[0])
-            principal=record['principal']
-            revoked=db.execute('SELECT 1 FROM revoked_grants WHERE issuer=? AND resource=? AND grant_id=?',
-                (principal['issuer'],principal['resource'],principal['grant_id'])).fetchone()
-            if record['phase']=='terminal' or record['cancellation']!='not_requested' or revoked:
-                raise InventoryError('cancelled_before_submission','original operation was cancelled before native submission')
+            self._authorize_submission(db,identifier)
             state=json.loads(db.execute('SELECT state FROM native_turn_collectors WHERE operation_id=?',
                 (identifier,)).fetchone()[0])
             state['native_client_id']=identifier
             db.execute('UPDATE native_turn_collectors SET state=? WHERE operation_id=?',(encoded(state),identifier))
 
+    @contextmanager
+    def submission(self,identifier,remaining):
+        with self.runtime.connect() as db:
+            db.execute('PRAGMA busy_timeout=0')
+            while True:
+                # Renew the qualified deadline outside write custody after
+                # contention. Only local lock acquisition can be repeated.
+                budget=remaining()
+                try:
+                    db.execute('BEGIN IMMEDIATE')
+                except sqlite3.OperationalError as error:
+                    if (error.sqlite_errorcode & 0xff) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):
+                        raise
+                    time.sleep(min(.025,budget))
+                    continue
+                break
+            self._authorize_submission(db,identifier)
+            yield budget
+
     def append(self,identifier,kind,params):
         raw=encoded(params);cut=len(raw.encode())>MAX_EVENT_BYTES
         # An oversized event remains explicit and sequenced, never malformed JSON.
         if cut:params=dict(omitted=True,original_bytes=len(raw.encode()),reason='event_size_limit')
+        stamp=_metadata_time()
         with self.runtime.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             row=db.execute('SELECT state FROM native_turn_collectors WHERE operation_id=?',(identifier,)).fetchone()
@@ -109,7 +157,7 @@ class TurnEvents:
                 first=db.execute('SELECT sequence,size FROM native_turn_events WHERE operation_id=? ORDER BY sequence LIMIT 1',(identifier,)).fetchone()
                 db.execute('DELETE FROM native_turn_events WHERE operation_id=? AND sequence=?',(identifier,first[0]))
                 count-=1;total-=first[1];state['truncated']=True
-            state.update(sequence=sequence,updated_at=_metadata_time(),truncated=state['truncated'] or cut)
+            state.update(sequence=sequence,updated_at=stamp,truncated=state['truncated'] or cut)
             state['metadata_clock_status']='qualified' if state['updated_at'] is not None else 'unavailable'
             db.execute('UPDATE native_turn_collectors SET state=? WHERE operation_id=?',(encoded(state),identifier))
 
@@ -122,6 +170,7 @@ class TurnEvents:
             if cursor>state['sequence']:raise InventoryError('invalid_cursor','cursor is beyond retained native event history')
             first=db.execute('SELECT MIN(sequence) FROM native_turn_events WHERE operation_id=?',(identifier,)).fetchone()[0]
             rows=db.execute('SELECT payload FROM native_turn_events WHERE operation_id=? AND sequence>? ORDER BY sequence LIMIT ?',(identifier,cursor,limit)).fetchall()
+        custody=self.state(identifier) if state['status'] in ('connecting','collecting') else state
         events=[json.loads(row[0]) for row in rows]
         return dict(events=events,next_cursor=events[-1]['sequence'] if events else cursor,latest_cursor=state['sequence'],
             retention=dict(max_events=MAX_EVENTS,max_bytes=MAX_BYTES,max_event_bytes=MAX_EVENT_BYTES,max_collector_seconds=MAX_SECONDS,
@@ -129,7 +178,7 @@ class TurnEvents:
                 truncated=state.get('truncated',False),cursor_gap=first is not None and cursor<first-1,
                 history_complete=state.get('status')=='completed' and not state.get('truncated') and not state.get('unsupported_event_kinds'),
                 excluded_item_types=['reasoning','userMessage'],unsupported_event_kinds=state.get('unsupported_event_kinds',[]),
-                status=state['status'],reason=state.get('reason')))
+                status=custody['status'],reason=custody.get('reason')))
 
 
 def launch(root,identifier):
@@ -152,9 +201,41 @@ def launch(root,identifier):
     raise InventoryError('uncertain_effect','collector acknowledgement deadline; original operation retained')
 
 
+@contextmanager
+def _send_fuse(sock,budget):
+    """Abort blocking socket I/O. The qualified caller deadline owns admission."""
+    from .host_counter import _TransportFuse
+    with _TransportFuse(min(1,budget)) as fuse:
+        stopped_r,stopped_w=os.pipe()
+        try:
+            poller=select.poll()
+            poller.register(fuse.fd,select.POLLIN)
+            poller.register(stopped_r,select.POLLIN)
+
+            def abort():
+                stopped=False
+                try:
+                    stopped=any(fd==stopped_r and event&select.POLLIN for fd,event in poller.poll())
+                finally:
+                    if not stopped:
+                        try:sock.shutdown(socket.SHUT_RDWR)
+                        except OSError:pass
+
+            watcher=threading.Thread(target=abort,daemon=True)
+            watcher.start()
+            try:
+                yield
+            finally:
+                os.write(stopped_w,b'1')
+                watcher.join()
+        finally:
+            os.close(stopped_r)
+            os.close(stopped_w)
+
+
 def collect(root,identifier):
     store=TurnEvents(root);runtime=store.runtime;record=runtime._load(identifier)
-    lock_path=runtime.path.parent/(identifier+'.collector.lock')
+    lock_path=store.collector_lock(identifier)
     with lock_path.open('a') as lock:
         os.chmod(lock_path,0o600)
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -178,12 +259,20 @@ def collect(root,identifier):
                 pid,uid,_=struct.unpack('3i',ws.socket.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
                 if uid!=os.getuid() or pid!=target['process']['pid']:raise InventoryError('stale_target','native peer changed')
                 counter=0
-                def call(method,params):
-                    nonlocal counter
+                def call(method,params,*,submission=False):
+                    nonlocal counter,transmitted
                     deadline=preparation
-                    remaining(deadline)
                     counter+=1;request_id=counter
-                    ws.send(encoded(dict(id=request_id,method=method,params=params)))
+                    frame=encoded(dict(id=request_id,method=method,params=params))
+                    if submission:
+                        with ExitStack() as transport:
+                            with store.submission(identifier,lambda:remaining(deadline)) as budget:
+                                transport.enter_context(_send_fuse(ws.socket,budget))
+                                transmitted=True
+                                ws.send(frame)
+                    else:
+                        remaining(deadline)
+                        ws.send(frame)
                     remaining(deadline)
                     while True:
                         frame=json.loads(ws.recv(timeout=remaining(deadline)))
@@ -210,9 +299,8 @@ def collect(root,identifier):
                     raise InventoryError('stale_target','native event attachment changed session settings')
                 remaining(preparation)
                 store.begin_submission(identifier)
-                remaining(preparation)
-                transmitted=True
-                turn=call('turn/start',dict(threadId=thread,clientUserMessageId=identifier,input=[dict(type='text',text=record['payload']['prompt'])]))['turn']
+                turn=call('turn/start',dict(threadId=thread,clientUserMessageId=identifier,
+                    input=[dict(type='text',text=record['payload']['prompt'])]),submission=True)['turn']
                 turn_id=turn.get('id')
                 if not isinstance(turn_id,str) or not turn_id:raise InventoryError('uncertain_effect','native turn acknowledgement missing')
                 handle=dict(kind='native_turn',local_control=True,turn_id=turn_id,target=target)
@@ -262,7 +350,7 @@ def collect(root,identifier):
                         record.update(phase='terminal',execution=execution,delivery='retained',acceptance='owner_observed',reason=None,
                             answer=dict(text=raw[:32768].decode(errors='replace'),truncated=final_truncated or len(raw)>32768,source='native_turn_events',turn_id=turn_id))
                         remaining(lifetime)
-                        store.update(identifier,status='completed');runtime._save(record);return
+                        runtime._save(record);store.update(identifier,status='completed');return
         except Exception as error:
             record=runtime._load(identifier)
             reason='stable_time_unavailable' if isinstance(error,measurements.TimeUnavailable) else getattr(error,'code','native_event_connection_lost')
