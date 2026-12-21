@@ -159,7 +159,7 @@ class LiveWakeRestorer:
         if profile['cwd'] != agent['root']:
             raise RuntimeTargetError('unavailable', 'live_restore_workspace_unverified')
 
-    def bind(self, target, *, profiles, managed_agent_id, profile, authorize):
+    def bind(self, target, *, profiles, managed_agent_id, profile, authorize, expected_client=None):
         from .agent_resume_commands import load_profiles
         from .managed_inventory import ManagedInventory
         from .records import WakeLifecycleLock
@@ -190,6 +190,15 @@ class LiveWakeRestorer:
             entry = dict(profiles=str(profiles), managed_agent_id=managed_agent_id,
                          profile=profile, identity=observed)
             terminal = capture_terminal_binding(target['thread_id'], selected)
+            if expected_client is not None:
+                origin = (terminal or {}).get('terminal_origin', {})
+                process = expected_client['process']
+                if (not origin or origin['pid'] != process['pid']
+                        or origin['identity']['start_time_ticks'] != process['start_ticks']
+                        or origin['identity']['boot_id'] != process['boot_id']
+                        or origin['pane_id'] != expected_client['attachments'][0]['pane_id']
+                        or terminal['placement']['session'] != selected['tmux_session']):
+                    raise WakeError('live_restore_attachment_changed')
             previous = saved['bindings'].get(target['thread_id'], {})
             if terminal:
                 entry.update(terminal)

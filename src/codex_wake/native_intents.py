@@ -161,6 +161,10 @@ def project_schedule(record):
 def _receipt(args, record, path, deduplicated):
     from .signal_records import probe_managed_reader_capability
     root = Path(record['scheduling_intent']['canonical_root'])
+    setup = None
+    if record['status'] == 'pending' and record['target'].get('session_mode') == 'reopen_live':
+        from .automatic_restoration import provision
+        setup = provision(root, record, getattr(args, '_permission_principal', None))
     reader = probe_managed_reader_capability(root)
     from .monitor import read_monitor_health
     health = read_monitor_health(root) or {}
@@ -180,6 +184,8 @@ def _receipt(args, record, path, deduplicated):
              "time_recovery": record["time_recovery"], "deduplicated": deduplicated,
              "automatic_recovery": recovery, "requires_original_clock_evidence": unanchored,
              "requires_worker_schema": record["schema_version"], "requires_worker_capabilities": required_capabilities, "wake_policy": record.get("wake_policy")}
+    if setup is not None:
+        value['restoration'] = setup
     projection = schedule_projection(record)
     current_time = record['time_recovery']
     if until_event(record) and intent.get('event_match') is not None:

@@ -109,8 +109,8 @@ class ModeRuntimeAdapter:
             return self.adapter.observe(recipient)
         try:
             if mode == 'reopen_live':
-                from .wake_live_restore import LiveWakeRestorer
-                restorer = LiveWakeRestorer(self.root)
+                from .automatic_restoration import for_request
+                restorer = for_request(self.root, self.occurrence_id, target['thread_id'])
                 target = restorer.observation_target(target)
             route = self._presence(target)
             requested = target.get('wake_route')
@@ -293,8 +293,8 @@ def registration_harness_readiness(root, record):
         if thread.get('status', {}).get('type') not in ('idle', 'active', 'notLoaded'):
             return dict(state='unavailable', reason='recipient_state_unverified')
         if target.get('session_mode') == 'reopen_live':
-            from .wake_live_restore import LiveWakeRestorer
-            restoration = LiveWakeRestorer(root).inspect(target)
+            from .automatic_restoration import for_request
+            restoration = for_request(root, record['id'], target['thread_id']).inspect(target)
             if restoration.get('status') == 'blocked':
                 return dict(state='unavailable', reason=restoration['reason'], restoration=restoration)
         from .runtime_delivery import bounded_nonadmitted_terminal
