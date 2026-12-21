@@ -2,7 +2,7 @@
 
 ## P298 | Automatic enrollment and live wake setup
 
-Spec #918 and #924 reopened for delivery resilience. #919–923 remain closed.
+Spec #918 and #924 await reboot qualification. #919–923 and #926–928 are closed.
 First-turn enrollment, Wake creation and resume share managed identity.
 A verified live request prepares recovery under Plan 0264. PR #925 remains in draft.
 Real reboot qualification requires separate authorization. Related issue #742 is unchanged.

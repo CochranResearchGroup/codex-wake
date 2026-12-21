@@ -1,8 +1,8 @@
 # P298 | Automatic enrollment and live wake setup
 
-State: OPEN (resilience qualification pending, PR #925)
+State: OPEN (Windows qualification pending, PR #925)
 Work item: LOCAL-P298. Related issue #742. Owner: ecochran76 / primary.
-Priority: high. Ticket state: #918, #924 and #926–928 OPEN. #919–923 CLOSED.
+Priority: high. Ticket state: #918 and #924 OPEN. #919–923 and #926–928 CLOSED.
 Design branch: docs/298-automatic-wake-recovery. Base: 955a1d30. User authorized three concurrent slices with one integration owner on feat/p298.
 
 ## Problem Statement
@@ -103,7 +103,10 @@ the recipient’s recorded inputs and interrupts. For boot recovery, compare
 the saved requests with monitor progress and independent completion markers
 from the installed recipients. Preserve original deadlines in both cases.
 
-## What remains for #924 and #918
+## Recovery acceptance for #924 and #918
+
+On December 21, GitHub confirmed #926–928 completed. Items 1 and 2 below
+passed in disposable resources. Item 3 remains open. See RUNBOOK.md.
 
 1. Resolve the intermittent acknowledgment, cancellation, stream and revocation
    failures recorded in RUNBOOK.md. Synchronize tests on observable events.
