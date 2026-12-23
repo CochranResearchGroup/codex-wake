@@ -1,6 +1,7 @@
 """Durable schedule behavior through registration/inspection and polling."""
 import contextlib
 import io
+import os
 import json
 from pathlib import Path
 import sys
@@ -20,6 +21,34 @@ def request(**changes):
     return value
 
 class RecurringSchedules(unittest.TestCase):
+    def test_session_only_requires_one_current_identity_owner(self):
+        from codex_wake.process import process_identity
+        from codex_wake.records import WakeError
+        from codex_wake.recurring_schedules import ScheduleStore
+
+        pid = os.getpid()
+        ticks = process_identity(pid)['start_time_ticks']
+        client = dict(client_pid=pid, client_start_time_ticks=ticks, pane_id='%1', socket=None)
+        row = dict(thread_id=THREAD, binding_status='identity_matched', attachments=[client])
+        spec = request(session_mode='session_only')
+        with tempfile.TemporaryDirectory() as directory, patch('codex_wake.sessions.observe') as observe:
+            store = ScheduleStore(Path(directory))
+            for complete, rows in [
+                (False, [row]), (True, []), (True, [row, row]),
+                (True, [row, dict(thread_id=None, binding_status='ambiguous', candidates=[THREAD, 'other'])]),
+                (True, [dict(row, binding_status='candidate')]),
+                (True, [dict(row, attachments=[client, client])]),
+                (True, [dict(row, attachments=[dict(client, client_start_time_ticks=ticks + 1)])]),
+            ]:
+                observe.return_value = dict(complete=complete, sessions=rows)
+                with self.assertRaisesRegex(WakeError, 'session_owner_unverified'):
+                    store.register(spec, codex_path=sys.executable)
+                self.assertEqual(list(store.records()), [])
+            observe.return_value = dict(complete=True, sessions=[row])
+            store.register(spec, codex_path=sys.executable)
+            saved, = store.records()
+            self.assertEqual(saved['target']['session_owner']['pid'], pid)
+
     def test_temporary_native_identity_loss_does_not_disarm_recurring_checks(self):
         from codex_wake.recurring_schedules import ScheduleStore, poll_schedules
         from codex_wake.records import replace_record

@@ -78,3 +78,16 @@ class WakeSessionModes(unittest.TestCase):
         from codex_wake.mcp_server import SPECS
         for verb in ('after','at','file'):
             self.assertNotIn('session_mode', SPECS['wake_harnesses_grok_'+verb][3])
+
+    def test_identity_owner(self):
+        identity = process_identity(os.getpid())
+        client = dict(client_pid=os.getpid(), client_start_time_ticks=identity["start_time_ticks"],
+                      pane_id="%1", socket=None)
+        row = dict(thread_id=THREAD, binding_status="identity_matched", attachments=[client])
+        with tempfile.TemporaryDirectory() as root, patch(
+            "codex_wake.sessions.observe", return_value=dict(complete=True, sessions=[row])
+        ), patch("codex_wake.native_clock.snapshot", return_value=CLOCK), contextlib.redirect_stdout(io.StringIO()):
+            run(["--wake-root", root, "native", "after", "--json", "--session-mode",
+                 "session_only", "--codex-path", sys.executable, THREAD, "1h", "--", "check"])
+            owner = all_records(Path(root))[0].record["target"]["session_owner"]
+            self.assertEqual(owner["pid"], os.getpid())
