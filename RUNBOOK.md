@@ -12449,3 +12449,31 @@ cursor untouched. Actual next delivery/execution is still unobserved. No real
 reboot or whole-native-package upgrade claimed. Memory disposition: forbidden
 under operator no-write boundary. Private machine receipts retain failure logs,
 immutable manifests, unit preimages, and qualification archives.
+
+## LOCAL-OBS89 | 2026-12-23 | Session-only owner admission
+
+From f99b1483, the native registration regression failed twice with
+session_owner_unverified. The schedule registration regression failed
+through ScheduleStore.register at the same check. With a fixed current
+client, changing just identity_matched to metadata_matched admitted it.
+A stale client start time failed. Source correction 075b8a1e accepts both
+verified states. From the Wake checkout using Python 3.12.13 run
+
+```sh
+PYTHONPATH=src:tests python -B -m unittest test_wake_session_modes test_recurring_schedules test_session_bindings
+```
+
+38 tests passed including isolated registration and lifecycle checks.
+This is targeted local validation. No hosted CI, release or deployment.
+The CLI and schedule tests inject session observations. Separately, with
+two disposable tmux clients (Codex 0.180.0, default and --remote unix://),
+sessions.observe on unix:// returned a unique identity_matched attachment
+for each. Calling bind_mode with session_only and that thread ID rejected
+the remote client before the patch. Afterward both clients matched their
+actual PIDs before and after MCP list calls. Both lists were empty. Clients
+exited and the dedicated tmux session was gone. No schedules were written
+on the host. The installed 0.22.0.dev49 service was unchanged.
+
+Botswarma's earlier identity_not_loaded snapshot did not recur. That state
+still cannot establish ownership. Recheck at registration on the installed
+candidate before claiming live cutover, delivery or recovery.

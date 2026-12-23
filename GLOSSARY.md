@@ -325,6 +325,8 @@ background recipient. Selecting a mode does not define recurrence or cadence.
 **This session only**:
 A wake session mode that cancels future wakes when the recipient agent exits or
 its pane or tab is destroyed. Detaching a terminal client is not session closure.
+Registration requires one live client generation on the selected endpoint.
+A unique identity or metadata match can identify that client.
 
 **Re-open session live**:
 A wake session mode that restores the same conversation in a visible terminal
