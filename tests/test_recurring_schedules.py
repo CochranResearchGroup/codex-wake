@@ -35,6 +35,7 @@ class RecurringSchedules(unittest.TestCase):
             store = ScheduleStore(Path(directory))
             for complete, rows in [
                 (False, [row]), (True, []), (True, [row, row]),
+                (True, [row, dict(thread_id=None, binding_status='ambiguous', candidates=[THREAD, 'other'])]),
                 (True, [dict(row, binding_status='candidate')]),
                 (True, [dict(row, attachments=[client, client])]),
                 (True, [dict(row, attachments=[dict(client, client_start_time_ticks=ticks + 1)])]),

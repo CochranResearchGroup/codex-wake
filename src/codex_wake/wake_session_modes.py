@@ -49,11 +49,13 @@ def bind_mode(args, root, target):
                 if field in old:
                     target[field] = old[field]
             return
-    from .sessions import observe
+    from .sessions import may_have_native_client, observe
     try:
         snapshot = observe(endpoint=target["endpoint"], timeout=SESSION_OBSERVATION_TIMEOUT)
         rows = [row for row in snapshot.get("sessions", []) if row.get("thread_id") == target["thread_id"]]
-        if (not snapshot.get("complete") or len(rows) != 1
+        ambiguous = any(target["thread_id"] in row.get("candidates", []) and may_have_native_client(row)
+                        for row in snapshot["sessions"])
+        if (not snapshot.get("complete") or ambiguous or len(rows) != 1
                 or rows[0].get("binding_status") not in ("metadata_matched", "identity_matched")
                 or len(rows[0].get("attachments", [])) != 1):
             raise WakeError("session_owner_unverified")
