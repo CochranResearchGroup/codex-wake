@@ -53,7 +53,9 @@ def bind_mode(args, root, target):
     try:
         snapshot = observe(endpoint=target["endpoint"], timeout=SESSION_OBSERVATION_TIMEOUT)
         rows = [row for row in snapshot.get("sessions", []) if row.get("thread_id") == target["thread_id"]]
-        if not snapshot.get("complete") or len(rows) != 1 or rows[0].get("binding_status") != "metadata_matched" or len(rows[0].get("attachments", [])) != 1:
+        if (not snapshot.get("complete") or len(rows) != 1
+                or rows[0].get("binding_status") not in ("metadata_matched", "identity_matched")
+                or len(rows[0].get("attachments", [])) != 1):
             raise WakeError("session_owner_unverified")
         attachment = rows[0]["attachments"][0]
         pid = attachment.get("client_pid")
