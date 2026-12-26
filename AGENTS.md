@@ -1,11 +1,10 @@
 # Codex Wake
 
-## GitHub CI cost policy
+## Advisory CI
 
-- The operator does not pay for GitHub Actions CI. Skip hosted GitHub CI and run the applicable checks locally instead.
-- Documented passing local checks satisfy CI validation for review, merge and release. Billing or spending limits that prevent hosted checks from starting are not a blocker and require no repeated approval.
-- Record commands, results, source commit and material differences from the hosted environment. Resolve actual local failures before declaring validation complete.
-- Do not purchase CI capacity, change billing settings or enable paid runs. Merge, deployment and live effects retain their separate authorization requirements.
+- CI is optional for all Codex Wake changes. Follow the review and merge rules in policy 0021.
+- Skip hosted GitHub Actions. Do not purchase CI capacity, change billing settings or enable paid runs.
+- Run relevant local checks and record commands, results, source commit and material environment differences. Report failures and gaps accurately.
 
 ## Repo Context
 

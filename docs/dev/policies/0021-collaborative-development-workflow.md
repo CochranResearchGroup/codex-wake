@@ -32,9 +32,14 @@
 - Prefer squash merge for independently mergeable slices. Preserve a merge
   commit only when its component history has durable review or reconciliation
   value.
-- The accountable owner may self-check and merge after required CI passes when
-  no separate review or approval rule applies. Self-check the published diff,
-  base, scope, validation, and live effect before merging.
+- Hosted CI and local CI suites are advisory for review, merge, release and
+  deployment. Missing, pending, skipped or failed CI alone never blocks these
+  actions or requires a waiver. Document failures and assess their impact.
+  Preserve independent requirements for correctness, runtime acceptance,
+  review and authorization.
+- The accountable owner may self-check and merge when no separate review or
+  approval rule applies. Check the published diff, base, scope, validation
+  evidence and live effect before merging.
 - Close an issue only when its stated outcome is complete. A merged pull
   request, successful check, release, deployment, or runtime observation proves
   only its own boundary.
@@ -64,6 +69,6 @@
 ## Adoption Notes
 
 The GitHub target registry lives at `docs/dev/forge-issue-targets.json`.
-Repository CI runs the `release-gates` matrix for Python 3.11 and 3.12. This
+The optional CI workflow defines the `release-gates` matrix for Python 3.11 and 3.12. This
 policy does not grant live dispatch, release, deployment, or new provider
 authority.
