@@ -54,6 +54,43 @@ class RecoveryTests(unittest.TestCase):
             path.write_text(json.dumps(dict(self.health, wake_root=str(self.root.resolve()))))
         return recovery_tick(self.config, runner=self.runner, **kwargs)
 
+    def test_alias_cannot_hide_replacement_hold_during_recovery(self):
+        from codex_wake.supervisor import enroll_root
+        enroll_root(wake_root=self.root, registry_dir=self.config.registry_dir,
+                    root_id='two', now=datetime(2020, 1, 1, tzinfo=UTC))
+        marker = self.root / 'monitor-reconciliation.json'
+        task = dict(root_id='one', wake_root=str(self.root.resolve()), recovery_schema=1,
+                    token='original', reason='supervisor_stopped_with_inflight_poll')
+        marker.write_text(json.dumps(task))
+        self.assertEqual(self.tick()['status'], 'suspect')
+
+        replacement = marker.with_suffix('.new')
+        replacement.write_text(json.dumps(dict(task, token='replacement', reason='manual')))
+        read = Path.read_text
+
+        def replace_after_read(path, *args, **kwargs):
+            content = read(path, *args, **kwargs)
+            if path == marker and replacement.exists():
+                replacement.replace(marker)
+            return content
+
+        with patch.object(Path, 'read_text', replace_after_read):
+            result = self.tick()
+        self.assertEqual(json.loads(marker.read_text())['token'], 'replacement')
+        self.assertEqual(result['held_roots'], [str(self.root.resolve())])
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(self.calls, [])
+
+    def test_old_marker_remains_restartable_when_read_updates_access_time(self):
+        import os
+        marker = self.root / 'monitor-reconciliation.json'
+        marker.write_text(json.dumps(dict(
+            root_id='one', wake_root=str(self.root.resolve()), recovery_schema=1,
+            token='original', reason='supervisor_stopped_with_inflight_poll')))
+        os.utime(marker, (1, 2))
+        self.assertEqual(self.tick()['status'], 'suspect')
+        self.assertEqual(self.tick()['status'], 'recovering')
+
     def test_missing_progress_two_observations_then_restart_and_escalate(self):
         self.assertEqual(self.tick()['status'], 'suspect')
         self.assertEqual(self.tick()['status'], 'recovering')
