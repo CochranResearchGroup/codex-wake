@@ -12477,3 +12477,40 @@ on the host. The installed 0.22.0.dev49 service was unchanged.
 Botswarma's earlier identity_not_loaded snapshot did not recur. That state
 still cannot establish ownership. Recheck at registration on the installed
 candidate before claiming live cutover, delivery or recovery.
+
+## 2026-12-26 | #723 interrupted poll diagnosis
+
+Base 9dc27b32. Synthetic enabled interval schedule, shutdown marker, two
+watchdog ticks, fake systemctl and dispatch disabled. Installed dev48-2022e830
+held twice and produced zero occurrences. Removing the marker or exercising
+scheduler startup directly produced one. Installed dev49-9dc27b32 admitted
+recovery. A second enrollment falsely reported the same root as held.
+Count each resolved root once and retain a conflicting generation as held.
+Both alias orders produced one occurrence with the fix.
+
+Local PYTHONPATH=src python -m unittest discover -s tests -p 'test_supervisor*.py'
+passed 53 tests using dev48 Python. After removing an extra test tick,
+'test_supervisor_recovery*.py' passed 27. git diff --check passed.
+No live changes. Signal sender and two native submission outcomes remain
+unknown. Real interruption, delivery and installed service recovery remain open.
+
+## 2026-12-26 | #723 alias review correction
+
+Base 7c788649. The watchdog now groups enabled aliases before qualifying
+a root. A changed or unreadable marker during qualification retains a hold.
+Reading an unchanged marker may update access time without invalidating it.
+The longest alias interval preserves the prior health acceptance window.
+
+Local red and green commands from the branch checkout
+
+    export PYTHONPATH=src
+    p=$HOME/.local/share/codex-wake/releases/0.22.0.dev49-9dc27b32/bin/python
+    $p -m unittest discover -s tests -p test_supervisor_recovery.py -k replacement_hold
+    $p -m unittest discover -s tests -p test_supervisor_recovery.py -k access_time
+    $p -m unittest discover -s tests -p 'test_supervisor*.py'
+    git diff --check
+
+First case failed with a missing hold at base. Second failed with a false
+hold on the first implementation. Both passed after correction, as did
+the original review reproducer, all 55 supervisor tests and whitespace check.
+Source only. Native service acceptance, deployment and live delivery remain open.

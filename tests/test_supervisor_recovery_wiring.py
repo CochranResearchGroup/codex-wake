@@ -126,6 +126,8 @@ class RecurringRecoveryChain(unittest.TestCase):
                 before=store.read(registered['id'])['occurrences']
                 self.assertEqual(len(before),1)
                 marker=root/'monitor-reconciliation.json'
+                enroll_root(wake_root=root,registry_dir=config.registry_dir,root_id='alias',
+                    now=datetime.fromtimestamp(now[0],UTC))
                 task=dict(root_id='fixture',wake_root=str(root),token='interrupted-poll',recovery_schema=1,
                           reason='worker_exited_with_inflight_poll')
                 manager=NativeServices()
@@ -138,14 +140,18 @@ class RecurringRecoveryChain(unittest.TestCase):
                 pending.parent.mkdir(parents=True,exist_ok=True)
                 pending.write_text(json.dumps(dict(task,token='different-generation')))
                 now[0]+=60
-                self.assertEqual(recovery_tick(config,runner=manager)['status'],'held')
+                blocked = recovery_tick(config, runner=manager)
+                self.assertEqual(blocked['status'], 'held')
+                self.assertEqual(blocked['held_roots'], [str(root)])
                 self.assertEqual(manager.calls,[])
                 pending.unlink()
 
                 now[0]+=60
                 self.assertEqual(recovery_tick(config,runner=manager)['status'],'suspect')
                 now[0]+=60
-                self.assertEqual(recovery_tick(config,runner=manager)['status'],'recovering')
+                recovering = recovery_tick(config, runner=manager)
+                self.assertEqual(recovering['status'], 'recovering')
+                self.assertEqual(recovering['held_roots'], [])
                 self.assertEqual(manager.calls,[['systemctl','--user','restart',config.name]])
                 self.assertTrue(marker.exists())
 

@@ -174,23 +174,39 @@ def _has_active_wake(root):
     return False
 
 
+def _marker_generation(marker):
+    # Reading the marker can update atime without changing the hold.
+    info = marker.lstat()
+    return info.st_dev, info.st_ino, info.st_ctime_ns, info.st_mtime_ns, info.st_size
+
+
 def _observe(config, lower, upper, previous, *, expected_build=None):
     from .supervisor import iter_registry_entries
     from .recurring_schedules import ScheduleStore
     from .monitor import read_monitor_health, parse_health_time
     from .supervisor_scheduler import interrupted_root_restartable
     roots, progress, held = [], {}, []
+    enrollments = {}
     for entry in iter_registry_entries(config.registry_dir):
-        if not entry.get('enabled'):
-            continue
-        root = Path(entry['wake_root'])
+        if entry.get('enabled'):
+            root = Path(entry['wake_root']).expanduser().resolve()
+            enrollments.setdefault(root, []).append(entry)
+
+    for root, aliases in enrollments.items():
         if not (any(record['state'] == 'enabled' for record in ScheduleStore(root).records())
                 or _has_active_wake(root)):
             continue
-        key = str(root.resolve())
+        key = str(root)
         marker = root / 'monitor-reconciliation.json'
         if marker.exists() or marker.is_symlink():
-            if interrupted_root_restartable(config, entry):
+            # An alias may qualify only the generation observed for this root.
+            try:
+                generation = _marker_generation(marker)
+                qualified = any(interrupted_root_restartable(config, alias) for alias in aliases)
+                stable = generation == _marker_generation(marker)
+            except OSError:
+                stable = False
+            if stable and qualified:
                 # Demand a new supervisor poll; an earlier healthy poll cannot
                 # account for the interrupted admission.
                 roots.append(key)
@@ -211,7 +227,8 @@ def _observe(config, lower, upper, previous, *, expected_build=None):
             continue
         timestamp = checked.timestamp()
         # Never accept future evidence or freshness that depends on uncertainty.
-        if timestamp > lower or upper - timestamp > max(120, float(entry.get('poll_interval') or 1) * 2):
+        interval = max(float(alias.get('poll_interval') or 1) for alias in aliases)
+        if timestamp > lower or upper - timestamp > max(120, interval * 2):
             continue
         progress[key] = health['checked_at']
     changed = bool(roots) and all(key in progress and (previous.get(key) is None or parse_health_time(progress[key]) > parse_health_time(previous[key])) for key in roots)
