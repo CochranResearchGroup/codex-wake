@@ -138,8 +138,8 @@ selection, and setup stdout preserves versions. Required failures stop later che
 corrected runs need a new receipt. No environment values are dumped, but check
 stdout/stderr can contain sensitive output, so keep all receipts private.
 
-Passing documented local checks satisfies the CI cost policy. Material differences
-from hosted Actions are explicit: local OS and selected runtime, no hosted execution,
+Policy 0021 makes CI advisory. Record actual results and material differences
+from hosted Actions, including local OS and selected runtime, no hosted execution,
 no dependency downloads during validation, no OpenClaw/plugin checks, no installed
 wheel or legacy-package smoke, and no provider/native/live acceptance. Those excluded
 surfaces require separate applicable authority and evidence; a tier PASS does not

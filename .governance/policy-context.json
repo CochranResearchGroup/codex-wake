@@ -28,7 +28,7 @@
   "governance_inventory": [
     {
       "path": "AGENTS.md",
-      "sha256": "60a2b87fc9c31e96eb4fb4b5ed11bfa84366f9e8f8d6b6ff3d2b14dbfb7515b8"
+      "sha256": "39c2058f25666a6e3fd2367868aa27f03dbceafd2b3b6c6dbf1f6d76c39674ac"
     },
     {
       "path": "docs/dev/policies/0001-policy-selection.md",
@@ -112,7 +112,7 @@
     },
     {
       "path": "docs/dev/policies/0021-collaborative-development-workflow.md",
-      "sha256": "0de96e2f30464fc7837f28331835dcc8b737e8a4346189289909d9fc383386de"
+      "sha256": "3433b40725651b6f4070987332a7a7ec66f8545569296dd2f9e4fb9d2b3178f5"
     },
     {
       "path": "docs/dev/policies/0022-policy-context-pilot.md",
@@ -129,7 +129,7 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "sha256": "60a2b87fc9c31e96eb4fb4b5ed11bfa84366f9e8f8d6b6ff3d2b14dbfb7515b8",
+          "sha256": "39c2058f25666a6e3fd2367868aa27f03dbceafd2b3b6c6dbf1f6d76c39674ac",
           "sections": [
             {
               "heading_path": [
@@ -250,7 +250,7 @@
         },
         {
           "path": "docs/dev/policies/0021-collaborative-development-workflow.md",
-          "sha256": "0de96e2f30464fc7837f28331835dcc8b737e8a4346189289909d9fc383386de",
+          "sha256": "3433b40725651b6f4070987332a7a7ec66f8545569296dd2f9e4fb9d2b3178f5",
           "sections": [
             {
               "heading_path": [
@@ -373,7 +373,7 @@
           {
             "id": "gate.pull-request-integration",
             "kind": "required_gate",
-            "statement": "Use origin/main as canonical integration ref and change it through a merged pull request; preserve unrelated dirty work.",
+            "statement": "Use origin/main as canonical integration ref and change it through a merged pull request; preserve unrelated dirty work. CI is advisory and requires no waiver.",
             "citations": [
               {
                 "path": "docs/dev/policies/0021-collaborative-development-workflow.md",
