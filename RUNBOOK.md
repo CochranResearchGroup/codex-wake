@@ -12477,3 +12477,19 @@ on the host. The installed 0.22.0.dev49 service was unchanged.
 Botswarma's earlier identity_not_loaded snapshot did not recur. That state
 still cannot establish ownership. Recheck at registration on the installed
 candidate before claiming live cutover, delivery or recovery.
+
+## 2026-12-26 | #723 interrupted poll diagnosis
+
+Base 9dc27b32. Synthetic enabled interval schedule, shutdown marker, two
+watchdog ticks, fake systemctl and dispatch disabled. Installed dev48-2022e830
+held twice and produced zero occurrences. Removing the marker or exercising
+scheduler startup directly produced one. Installed dev49-9dc27b32 admitted
+recovery. A second enrollment falsely reported the same root as held.
+Count each resolved root once and retain a conflicting generation as held.
+Both alias orders produced one occurrence with the fix.
+
+Local PYTHONPATH=src python -m unittest discover -s tests -p 'test_supervisor*.py'
+passed 53 tests using dev48 Python. After removing an extra test tick,
+'test_supervisor_recovery*.py' passed 27. git diff --check passed.
+No live changes. Signal sender and two native submission outcomes remain
+unknown. Real interruption, delivery and installed service recovery remain open.

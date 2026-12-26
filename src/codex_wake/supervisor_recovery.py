@@ -180,6 +180,7 @@ def _observe(config, lower, upper, previous, *, expected_build=None):
     from .monitor import read_monitor_health, parse_health_time
     from .supervisor_scheduler import interrupted_root_restartable
     roots, progress, held = [], {}, []
+    restartable = set()
     for entry in iter_registry_entries(config.registry_dir):
         if not entry.get('enabled'):
             continue
@@ -193,6 +194,7 @@ def _observe(config, lower, upper, previous, *, expected_build=None):
             if interrupted_root_restartable(config, entry):
                 # Demand a new supervisor poll; an earlier healthy poll cannot
                 # account for the interrupted admission.
+                restartable.add(key)
                 roots.append(key)
             else:
                 held.append(key)
@@ -214,6 +216,10 @@ def _observe(config, lower, upper, previous, *, expected_build=None):
         if timestamp > lower or upper - timestamp > max(120, float(entry.get('poll_interval') or 1) * 2):
             continue
         progress[key] = health['checked_at']
+    # Only the enrollment named by the interrupted task can qualify it.
+    # A sibling alias failing that identity check is not a second hold.
+    roots = list(dict.fromkeys(roots))
+    held = [key for key in dict.fromkeys(held) if key not in restartable]
     changed = bool(roots) and all(key in progress and (previous.get(key) is None or parse_health_time(progress[key]) > parse_health_time(previous[key])) for key in roots)
     return roots, progress, held, changed
 
